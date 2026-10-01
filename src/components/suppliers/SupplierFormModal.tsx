@@ -1,0 +1,129 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Button,
+  Group,
+  Modal,
+  SimpleGrid,
+  Textarea,
+  TextInput,
+} from '@mantine/core';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { useCreateSupplier, useUpdateSupplier } from '@/api/queries';
+import type { ISupplier, SupplierPayload } from '@/interfaces';
+import { supplierSchema, type SupplierFormValues } from '@/schema';
+import { emptyToNull } from '@/utils';
+
+type SupplierFormModalProps = {
+  opened: boolean;
+  /** Supplier being edited; undefined means "create". */
+  supplier?: ISupplier;
+  onClose: () => void;
+};
+
+const toFormValues = (supplier?: ISupplier): SupplierFormValues => ({
+  name: supplier?.name ?? '',
+  country: supplier?.country ?? 'China',
+  contactName: supplier?.contactName ?? '',
+  email: supplier?.email ?? '',
+  phone: supplier?.phone ?? '',
+  notes: supplier?.notes ?? '',
+});
+
+const toPayload = (values: SupplierFormValues): SupplierPayload => ({
+  name: values.name.trim(),
+  country: values.country.trim(),
+  contactName: emptyToNull(values.contactName),
+  email: emptyToNull(values.email),
+  phone: emptyToNull(values.phone),
+  notes: emptyToNull(values.notes),
+});
+
+const SupplierFormModal = ({
+  opened,
+  supplier,
+  onClose,
+}: SupplierFormModalProps) => {
+  const isEdit = Boolean(supplier);
+  const createSupplier = useCreateSupplier();
+  const updateSupplier = useUpdateSupplier();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<SupplierFormValues>({
+    resolver: zodResolver(supplierSchema),
+    defaultValues: toFormValues(supplier),
+  });
+
+  useEffect(() => {
+    if (opened) reset(toFormValues(supplier));
+  }, [opened, supplier, reset]);
+
+  const onSubmit = (values: SupplierFormValues) => {
+    const payload = toPayload(values);
+    const options = { onSuccess: onClose };
+    if (supplier) {
+      updateSupplier.mutate({ id: supplier.id, payload }, options);
+    } else {
+      createSupplier.mutate(payload, options);
+    }
+  };
+
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={isEdit ? 'Edit supplier' : 'Add supplier'}
+      size='lg'
+      centered
+    >
+      <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <TextInput
+            label='Name'
+            withAsterisk
+            {...register('name')}
+            error={errors.name?.message}
+          />
+          <TextInput
+            label='Country'
+            withAsterisk
+            {...register('country')}
+            error={errors.country?.message}
+          />
+          <TextInput label='Contact name' {...register('contactName')} />
+          <TextInput
+            label='Email'
+            {...register('email')}
+            error={errors.email?.message}
+          />
+          <TextInput label='Phone' {...register('phone')} />
+        </SimpleGrid>
+        <Textarea
+          label='Notes'
+          mt='sm'
+          autosize
+          minRows={3}
+          {...register('notes')}
+        />
+
+        <Group justify='flex-end' mt='lg'>
+          <Button variant='default' onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type='submit'
+            loading={createSupplier.isPending || updateSupplier.isPending}
+          >
+            {isEdit ? 'Save changes' : 'Create supplier'}
+          </Button>
+        </Group>
+      </form>
+    </Modal>
+  );
+};
+
+export default SupplierFormModal;

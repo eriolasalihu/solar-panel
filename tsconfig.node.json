@@ -1,0 +1,30 @@
+{
+    "compilerOptions": {
+        "composite": true,
+        "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+
+        /* Node target & libs */
+        "target": "ES2022",
+        "lib": ["ES2022"],
+
+        /* Node modules, no need to emit, just for type checking */
+        "module": "CommonJS",
+        "moduleResolution": "node",
+        "isolatedModules": true,
+        "noEmit": true,
+
+        /* Strict & helpful checks */
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "allowSyntheticDefaultImports": true,
+
+        /* Additional flags you want: */
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true
+    },
+    "include": ["vite.config.ts", "eslint.config.js"],
+    "exclude": ["node_modules", "dist"]
+}

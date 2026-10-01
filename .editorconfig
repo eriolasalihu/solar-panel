@@ -1,0 +1,23 @@
+# Root indicates this is the top-most EditorConfig file
+root = true
+
+# General settings for all files
+[*]
+charset = utf-8               # Encoding format
+indent_style = space          # Use spaces for indentation
+indent_size = 2               # Number of spaces per indentation level
+end_of_line = lf              # Use Unix-style line endings (LF)
+insert_final_newline = true   # Ensure files end with a newline
+trim_trailing_whitespace = true # Remove trailing whitespace on save
+
+# Specific settings for Markdown files
+[*.md]
+trim_trailing_whitespace = false # Allow trailing whitespace in Markdown
+
+# Specific settings for JSON files
+[*.json]
+indent_size = 4
+
+# Specific settings for Makefiles
+[Makefile]
+indent_style = tab
