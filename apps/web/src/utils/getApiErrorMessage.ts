@@ -8,5 +8,5 @@ export const getApiErrorMessage = (error: unknown): string => {
     if (Array.isArray(message)) return message.join(', ');
     if (message) return message;
   }
-  return error instanceof Error ? error.message : 'Something went wrong';
+  return error instanceof Error ? error.message : 'Diçka shkoi keq';
 };

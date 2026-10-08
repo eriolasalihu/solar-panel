@@ -1,0 +1,63 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ProductCategory } from '@prisma/client';
+import { CurrentUserId } from '../auth/current-user.decorator';
+import { StockRoles } from '../stock/stock-roles.decorator';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { ProductsService } from './products.service';
+import { parseEnum, parseWholeNumber } from '../common/query';
+
+// Every route here starts with /products
+@Controller('products')
+export class ProductsController {
+  constructor(private readonly productsService: ProductsService) {}
+
+  // Creating and editing products is for stock managers and admins.
+  @Post()
+  @StockRoles('MANAGER')
+  create(@Body() dto: CreateProductDto, @CurrentUserId() userId: number) {
+    return this.productsService.create(dto, userId);
+  }
+
+  // Optional filters: /products?category=PANEL&supplierId=2&maxStock=10
+  @Get()
+  findAll(
+    @Query('category') category?: string,
+    @Query('supplierId') supplierId?: string,
+    @Query('maxStock') maxStock?: string,
+  ) {
+    return this.productsService.findAll({
+      category: parseEnum('category', category, ProductCategory),
+      supplierId: parseWholeNumber('supplierId', supplierId),
+      maxStock: parseWholeNumber('maxStock', maxStock),
+    });
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.findOne(id);
+  }
+
+  // stockQuantity can't be changed here (see ProductsService.update).
+  @Patch(':id')
+  @StockRoles('MANAGER')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductDto) {
+    return this.productsService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @StockRoles('MANAGER')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.remove(id);
+  }
+}

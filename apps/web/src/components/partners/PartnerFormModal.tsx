@@ -14,6 +14,7 @@ import { useCreatePartner, useUpdatePartner } from '@/api/queries';
 import { PARTNER_TYPE_OPTIONS } from '@/config';
 import type { IPartner, PartnerPayload } from '@/interfaces';
 import { partnerSchema, type PartnerFormValues } from '@/schema';
+import { useIsMobile } from '@/hooks';
 import { emptyToNull } from '@/utils';
 
 type PartnerFormModalProps = {
@@ -48,6 +49,7 @@ const PartnerFormModal = ({
   partner,
   onClose,
 }: PartnerFormModalProps) => {
+  const isMobile = useIsMobile();
   const isEdit = Boolean(partner);
   const createPartner = useCreatePartner();
   const updatePartner = useUpdatePartner();
@@ -81,14 +83,16 @@ const PartnerFormModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={isEdit ? 'Edit partner' : 'Add partner'}
+      title={isEdit ? 'Ndrysho partnerin' : 'Shto partner'}
       size='lg'
       centered
+      // Full screen on phones so the keyboard doesn't squeeze the form.
+      fullScreen={isMobile}
     >
       <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <TextInput
-            label='Name'
+            label='Emri'
             withAsterisk
             {...register('name')}
             error={errors.name?.message}
@@ -98,9 +102,9 @@ const PartnerFormModal = ({
             name='type'
             render={({ field }) => (
               <Select
-                label='Type'
+                label='Lloji'
                 withAsterisk
-                placeholder='Select type'
+                placeholder='Zgjidh llojin'
                 data={PARTNER_TYPE_OPTIONS}
                 value={field.value ?? null}
                 onChange={field.onChange}
@@ -109,17 +113,17 @@ const PartnerFormModal = ({
               />
             )}
           />
-          <TextInput label='Contact name' {...register('contactName')} />
+          <TextInput label='Personi kontaktues' {...register('contactName')} />
           <TextInput
-            label='Email'
+            label='Email-i'
             {...register('email')}
             error={errors.email?.message}
           />
-          <TextInput label='Phone' {...register('phone')} />
-          <TextInput label='City' {...register('city')} />
+          <TextInput label='Telefoni' {...register('phone')} />
+          <TextInput label='Qyteti' {...register('city')} />
         </SimpleGrid>
         <Textarea
-          label='Notes'
+          label='Shënime'
           mt='sm'
           autosize
           minRows={3}
@@ -128,13 +132,13 @@ const PartnerFormModal = ({
 
         <Group justify='flex-end' mt='lg'>
           <Button variant='default' onClick={onClose}>
-            Cancel
+            Anulo
           </Button>
           <Button
             type='submit'
             loading={createPartner.isPending || updatePartner.isPending}
           >
-            {isEdit ? 'Save changes' : 'Create partner'}
+            {isEdit ? 'Ruaj ndryshimet' : 'Krijo partnerin'}
           </Button>
         </Group>
       </form>

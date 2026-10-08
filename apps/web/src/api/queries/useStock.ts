@@ -1,0 +1,308 @@
+import { skipToken, useQuery } from '@tanstack/react-query';
+import {
+  adjustStock,
+  cancelShipment,
+  createShipment,
+  createStockRequest,
+  createDamageReport,
+  createWarehouse,
+  decideDamageReport,
+  decideStockRequest,
+  deleteDamageReport,
+  deleteStockProductImage,
+  getDamageReports,
+  getShipments,
+  getStockActivity,
+  getStockMovements,
+  getStockOverview,
+  getStockProduct,
+  getStockProducts,
+  getStockRequests,
+  getStockUsers,
+  getWarehouses,
+  importStock,
+  receiveShipment,
+  recordStockIn,
+  rejectStockRequest,
+  updateShipment,
+  updateStockProfile,
+  updateStockUserRole,
+  uploadStockProductImage,
+} from '@/api/services';
+import { DAMAGE_STATUS_LOOKS } from '@/config';
+import type {
+  DamageDecisionPayload,
+  DamageReportPayload,
+  DamageStatus,
+  ImportRow,
+  MovementFilters,
+  ShipmentPayload,
+  StockProfilePayload,
+  StockRole,
+} from '@/interfaces';
+import { useAuthStore } from '@/stores';
+import { formatQuantity } from '@/utils';
+import { useApiMutation } from './useApiMutation';
+import { useUploadProgress } from './useUploadProgress';
+
+// Every stock figure (overview, products, requests, ledger) lives under
+// 'stock', so one invalidation refreshes the whole workspace. A change may
+// also notify someone (low stock, a decided request), so the bell refreshes
+// too; changes to product fields refresh the catalogue as well. Requests
+// and stock levels decide a project's "Në pritje" status and its alerts
+// ("… mungon në stok"), so projects refresh with them.
+const STOCK = [['stock'], ['notifications'], ['projects']] as const;
+const STOCK_AND_PRODUCTS = [...STOCK, ['products']] as const;
+// Damaged units change what is free on every stock screen, the
+// Inxhinieri's included, and a site report lands in the project's history.
+const DAMAGE = [...STOCK_AND_PRODUCTS, ['engineer']] as const;
+// A photo shows on the stock, the catalogue and the Inxhinieri screens
+// (stock list, calculator), but changes no figure.
+const PRODUCT_PHOTO = [['stock'], ['products'], ['engineer']] as const;
+
+export const useStockOverview = () =>
+  useQuery({ queryKey: ['stock', 'overview'], queryFn: getStockOverview });
+
+export const useStockProducts = () =>
+  useQuery({ queryKey: ['stock', 'products'], queryFn: getStockProducts });
+
+/** One product with its latest activity; idle while `id` is null. */
+export const useStockProduct = (id: number | null) =>
+  useQuery({
+    queryKey: ['stock', 'products', id],
+    queryFn: id === null ? skipToken : () => getStockProduct(id),
+  });
+
+export const useStockActivity = (params: {
+  productId?: number;
+  limit?: number;
+}) =>
+  useQuery({
+    queryKey: ['stock', 'activity', params],
+    queryFn: () => getStockActivity(params),
+  });
+
+/** The ledger, newest first; idle while `filters` is null. */
+export const useStockMovements = (filters: MovementFilters | null) =>
+  useQuery({
+    queryKey: ['stock', 'movements', filters],
+    queryFn: filters === null ? skipToken : () => getStockMovements(filters),
+  });
+
+/** Every request, or one project's (shown on its profile). */
+export const useStockRequests = (projectId?: number) =>
+  useQuery({
+    queryKey: ['stock', 'requests', projectId ?? 'all'],
+    queryFn: () => getStockRequests({ projectId }),
+  });
+
+export const useShipments = () =>
+  useQuery({ queryKey: ['stock', 'shipments'], queryFn: getShipments });
+
+export const useWarehouses = () =>
+  useQuery({ queryKey: ['stock', 'warehouses'], queryFn: getWarehouses });
+
+/** Only admins may list them; idle for everyone else. */
+export const useStockUsers = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['stock', 'users'],
+    queryFn: enabled ? getStockUsers : skipToken,
+  });
+
+export const useUpdateStockProfile = () =>
+  useApiMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: StockProfilePayload;
+    }) => updateStockProfile(id, payload),
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (product) => `Të dhënat e "${product.name}" u ruajtën`,
+  });
+
+/** The product photo's upload, with its progress (0–100, null when idle). */
+export function useUploadStockProductImage() {
+  const { progress, setProgress, reset } = useUploadProgress();
+  const mutation = useApiMutation({
+    mutationFn: ({ id, image }: { id: number; image: File }) =>
+      uploadStockProductImage(id, image, setProgress),
+    onSettled: reset,
+    invalidate: PRODUCT_PHOTO,
+    successMessage: (product) => `Fotoja e "${product.name}" u ruajt`,
+  });
+  return { ...mutation, progress };
+}
+
+export const useDeleteStockProductImage = () =>
+  useApiMutation({
+    mutationFn: deleteStockProductImage,
+    invalidate: PRODUCT_PHOTO,
+    successMessage: (product) => `Fotoja e "${product.name}" u hoq`,
+  });
+
+export const useRecordStockIn = () =>
+  useApiMutation({
+    mutationFn: recordStockIn,
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (m) =>
+      `U shtuan në depo: ${formatQuantity(m.quantity, m.product.unit)} ${m.product.name}`,
+  });
+
+export const useAdjustStock = () =>
+  useApiMutation({
+    mutationFn: adjustStock,
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (m) =>
+      `Numërimi u ruajt: në depo ka tani ${formatQuantity(m.balanceAfter, m.product.unit)} ${m.product.name}`,
+  });
+
+export const useCreateStockRequest = () =>
+  useApiMutation({
+    mutationFn: createStockRequest,
+    invalidate: STOCK,
+    successMessage: 'Kërkesa u dërgua. Menaxheri i stokut u njoftua.',
+  });
+
+const DECISION_MESSAGES = {
+  approve: 'Kërkesa u miratua. Sasia u zu për projektin.',
+  issue: 'U shënua që materiali u mor nga depoja',
+  cancel: 'Kërkesa u anulua',
+} as const;
+
+/** approve / issue / cancel a request. */
+export const useDecideStockRequest = () =>
+  useApiMutation({
+    mutationFn: ({
+      id,
+      action,
+    }: {
+      id: number;
+      action: keyof typeof DECISION_MESSAGES;
+    }) => decideStockRequest(id, action),
+    // Issuing writes an OUT movement, which changes the product's stock.
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (_, { action }) => DECISION_MESSAGES[action],
+  });
+
+export const useRejectStockRequest = () =>
+  useApiMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      rejectStockRequest(id, reason),
+    invalidate: STOCK,
+    successMessage: 'Kërkesa u refuzua',
+  });
+
+export const useSaveShipment = () =>
+  useApiMutation({
+    mutationFn: ({ id, payload }: { id?: number; payload: ShipmentPayload }) =>
+      id === undefined ? createShipment(payload) : updateShipment(id, payload),
+    invalidate: STOCK,
+    successMessage: (shipment, { id }) =>
+      `Dërgesa "${shipment.name}" u ${id === undefined ? 'shtua' : 'ndryshua'}`,
+  });
+
+export const useReceiveShipment = () =>
+  useApiMutation({
+    mutationFn: ({ id, receivedAt }: { id: number; receivedAt: string }) =>
+      receiveShipment(id, receivedAt),
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (shipment) =>
+      `Malli arriti: "${shipment.name}" u shtua në depo`,
+  });
+
+export const useCancelShipment = () =>
+  useApiMutation({
+    mutationFn: cancelShipment,
+    invalidate: STOCK,
+    successMessage: (shipment) => `"${shipment.name}" u anulua`,
+  });
+
+export const useCreateWarehouse = () =>
+  useApiMutation({
+    mutationFn: createWarehouse,
+    invalidate: [['stock', 'warehouses']],
+    successMessage: (warehouse) => `Depoja "${warehouse.name}" u shtua`,
+  });
+
+/** A dry run: computes what the import would do, changes nothing. */
+export const usePreviewImport = () =>
+  useApiMutation({
+    mutationFn: (rows: ImportRow[]) => importStock({ dryRun: true, rows }),
+  });
+
+export const useCommitImport = () =>
+  useApiMutation({
+    mutationFn: (rows: ImportRow[]) => importStock({ dryRun: false, rows }),
+    invalidate: [...STOCK_AND_PRODUCTS, ['suppliers']],
+    successMessage: ({ created, updated }) =>
+      `Importi përfundoi: ${created} të reja, ${updated} të përditësuara`,
+  });
+
+export function useUpdateStockUserRole() {
+  const user = useAuthStore((s) => s.user);
+  const setUser = useAuthStore((s) => s.setUser);
+  return useApiMutation({
+    mutationFn: ({ id, stockRole }: { id: number; stockRole: StockRole }) =>
+      updateStockUserRole(id, stockRole),
+    invalidate: [['stock', 'users']],
+    successMessage: (u) => `U ndryshua çka mund të bëjë ${u.fullName}`,
+    onSuccess: (updated) => {
+      // Changing your own role changes what this page lets you do.
+      if (user && updated.id === user.id) {
+        setUser({ ...user, stockRole: updated.stockRole });
+      }
+    },
+  });
+}
+
+/**
+ * Damage reports, all or filtered (by status, product or project); idle
+ * while `params` is null.
+ */
+export const useDamageReports = (
+  params?: {
+    status?: DamageStatus;
+    productId?: number;
+    projectId?: number;
+  } | null,
+) =>
+  useQuery({
+    queryKey: ['stock', 'damage', params ?? 'all'],
+    queryFn: params === null ? skipToken : () => getDamageReports(params),
+  });
+
+/** "Raporto mall të dëmtuar", with the photos' upload progress. */
+export function useCreateDamageReport() {
+  const { progress, setProgress, reset } = useUploadProgress();
+  const mutation = useApiMutation({
+    mutationFn: (payload: DamageReportPayload) =>
+      createDamageReport(payload, setProgress),
+    onSettled: reset,
+    invalidate: DAMAGE,
+    successMessage: 'Raporti u dërgua. Menaxheri i stokut u njoftua.',
+  });
+  return { ...mutation, progress };
+}
+
+export const useDecideDamageReport = () =>
+  useApiMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: DamageDecisionPayload;
+    }) => decideDamageReport(id, payload),
+    invalidate: DAMAGE,
+    successMessage: (report) =>
+      `U vendos: ${DAMAGE_STATUS_LOOKS[report.status].label.toLowerCase()} (${formatQuantity(report.quantity, report.product.unit)} ${report.product.name})`,
+  });
+
+export const useDeleteDamageReport = () =>
+  useApiMutation({
+    mutationFn: deleteDamageReport,
+    invalidate: DAMAGE,
+    successMessage: 'Raporti u fshi',
+  });

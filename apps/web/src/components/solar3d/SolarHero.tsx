@@ -1,71 +1,172 @@
-import { Box, Skeleton, Text } from '@mantine/core';
+import { Box, RingProgress, Skeleton, Text } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import { IconBolt } from '@tabler/icons-react';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { IconSun } from '@tabler/icons-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { ENTITY_COLORS } from '@/config';
+import SceneBoundary from './SceneBoundary';
 
 // three.js is ~600 kB; load it in its own chunk so the rest of the app
 // doesn't wait for it.
 const SolarScene = lazy(() => import('./SolarScene'));
 
-type HeroStat = { label: string; value: ReactNode };
+const PARTNER_COLOR = ENTITY_COLORS.partners;
+const SUPPLIER_COLOR = ENTITY_COLORS.suppliers;
 
-type SolarHeroProps = {
-  title: string;
-  subtitle: string;
-  stats: HeroStat[];
+const kosovoTime = new Intl.DateTimeFormat('sq-AL', {
+  timeZone: 'Europe/Belgrade',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const kosovoDate = new Intl.DateTimeFormat('sq-AL', {
+  timeZone: 'Europe/Belgrade',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+/** Re-renders every 30 s so the clock card stays current. */
+const useNow = () => {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
 };
 
-const SolarHero = ({ title, subtitle, stats }: SolarHeroProps) => {
+const glass =
+  'rounded-2xl bg-white/70 ring-1 ring-white/80 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md';
+
+type SolarHeroProps = {
+  greeting: string;
+  firstName?: string;
+  partners: number;
+  suppliers: number;
+  loading: boolean;
+};
+
+// Daytime hero: sky gradient, the 3D farm in daylight, and glass cards on top.
+const SolarHero = ({
+  greeting,
+  firstName,
+  partners,
+  suppliers,
+  loading,
+}: SolarHeroProps) => {
   const reduceMotion = useReducedMotion();
+  const now = useNow();
+  const total = partners + suppliers;
+  const partnerShare = total ? (partners / total) * 100 : 0;
 
   return (
-    <Box className='relative overflow-hidden rounded-3xl bg-[radial-gradient(120%_120%_at_85%_10%,#3b2a12_0%,#14213a_38%,#0b1220_75%)] shadow-xl ring-1 ring-white/10'>
-      {/* Warm horizon glow behind the scene */}
-      <div className='pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/25 blur-3xl' />
+    <Box className='keep-colors relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#a9d1ff_0%,#d7eaff_45%,#f3f9ff_100%)] ring-1 ring-white shadow-[0_10px_40px_rgba(30,64,120,0.12)]'>
+      {/* Sun haze, top right */}
+      <div className='pointer-events-none absolute -right-16 -top-24 -z-10 h-80 w-80 rounded-full bg-blue-200/70 blur-3xl' />
 
-      <Box className='relative grid min-h-[340px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]'>
-        <Box className='relative z-10 flex flex-col justify-center gap-6 p-6 sm:p-8 lg:p-10'>
-          <Box>
-            <span className='inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-300 ring-1 ring-amber-300/30'>
-              <IconBolt size={14} />
-              ACSOLAR control center
-            </span>
-            <Text className='mt-4 text-3xl font-semibold leading-tight text-white sm:text-4xl'>
-              {title}
-            </Text>
-            <Text className='mt-2 max-w-md text-sm text-slate-300'>
-              {subtitle}
-            </Text>
-          </Box>
-
-          <Box className='grid max-w-md grid-cols-3 gap-3'>
-            {stats.map((stat) => (
-              <Box
-                key={stat.label}
-                className='rounded-2xl bg-white/[0.06] px-4 py-3 ring-1 ring-white/10 backdrop-blur'
-              >
-                <Text className='text-2xl font-semibold text-white'>
-                  {stat.value}
-                </Text>
-                <Text className='text-xs text-slate-400'>{stat.label}</Text>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-
-        <Box className='relative h-[280px] cursor-grab active:cursor-grabbing lg:h-auto'>
+      {/* The farm fills the right side on desktop and sits under the text on phones. */}
+      <Box className='absolute inset-x-0 bottom-0 top-[42%] cursor-grab active:cursor-grabbing md:left-[38%] md:top-0 [&>div]:![touch-action:pan-y]'>
+        <SceneBoundary>
           <Suspense
             fallback={
-              <Skeleton className='absolute inset-6 !bg-white/5' radius='xl' />
+              <Skeleton className='absolute inset-6 !bg-white/40' radius='xl' />
             }
           >
-            <SolarScene animate={!reduceMotion} />
+            <SolarScene
+              variant='day'
+              animate={!reduceMotion}
+              cameraPosition={[7, 4.6, 9]}
+            />
           </Suspense>
-          <Text className='pointer-events-none absolute bottom-3 right-4 text-[11px] text-slate-500'>
-            3D preview · drag to rotate
-          </Text>
+        </SceneBoundary>
+      </Box>
+
+      <Box className='pointer-events-none relative flex min-h-[520px] flex-col justify-between gap-6 p-5 sm:p-8 md:min-h-[380px]'>
+        <Box className='flex items-start justify-between gap-4'>
+          <Box className='max-w-xl'>
+            <Text className='flex items-center gap-1.5 text-sm font-medium text-slate-600'>
+              {greeting}
+              {firstName ? `, ${firstName}` : ''}
+              <IconSun size={16} className='text-amber-500' />
+            </Text>
+            <Text
+              component='h1'
+              className='mt-2 text-3xl font-semibold leading-tight text-slate-900 sm:text-4xl'
+            >
+              Rrjeti juaj solar{' '}
+              <span className='whitespace-nowrap bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent'>
+                me një shikim
+              </span>
+            </Text>
+          </Box>
+
+          <Box className={`${glass} hidden px-4 py-3 text-right sm:block`}>
+            <Text className='text-xs text-slate-500'>
+              {kosovoDate.format(now)}
+            </Text>
+            <Text className='text-2xl font-semibold tabular-nums text-slate-900'>
+              {kosovoTime.format(now)}
+            </Text>
+            <Text className='text-[11px] text-slate-400'>Ora e Kosovës</Text>
+          </Box>
+        </Box>
+
+        <Box
+          className={`${glass} pointer-events-auto flex w-full max-w-sm items-center gap-4 p-4`}
+        >
+          <Box className='min-w-0 flex-1'>
+            <Text className='text-xs font-medium text-slate-500'>
+              Rrjeti i biznesit
+            </Text>
+            <Text className='text-3xl font-semibold text-slate-900'>
+              {loading ? '–' : total}
+            </Text>
+            <Box className='mt-2 flex gap-4 text-xs text-slate-600'>
+              <span className='flex items-center gap-1.5'>
+                <span
+                  className='h-2 w-2 rounded-full'
+                  style={{ background: PARTNER_COLOR }}
+                />
+                Partnerë{' '}
+                <b className='text-slate-900'>{loading ? '–' : partners}</b>
+              </span>
+              <span className='flex items-center gap-1.5'>
+                <span
+                  className='h-2 w-2 rounded-full'
+                  style={{ background: SUPPLIER_COLOR }}
+                />
+                Furnitorë{' '}
+                <b className='text-slate-900'>{loading ? '–' : suppliers}</b>
+              </span>
+            </Box>
+          </Box>
+          <RingProgress
+            size={84}
+            thickness={8}
+            roundCaps
+            aria-label={`${Math.round(partnerShare)}% partnerë, ${Math.round(100 - partnerShare)}% furnitorë`}
+            sections={
+              total
+                ? [
+                    { value: partnerShare, color: PARTNER_COLOR },
+                    { value: 100 - partnerShare, color: SUPPLIER_COLOR },
+                  ]
+                : [{ value: 100, color: '#e2e8f0' }]
+            }
+            label={
+              <Text className='text-center text-[11px] leading-tight text-slate-500'>
+                {total ? `${Math.round(partnerShare)}%` : '—'}
+                <br />
+                partnerë
+              </Text>
+            }
+          />
         </Box>
       </Box>
+
+      <Text className='pointer-events-none absolute bottom-3 right-4 text-[11px] text-slate-500'>
+        Pamje 3D · tërhiqni për ta rrotulluar
+      </Text>
     </Box>
   );
 };

@@ -1,5 +1,8 @@
+@import '@fontsource-variable/inter';
 @import '@mantine/core/styles.css';
 @import '@mantine/notifications/styles.css';
+@import '@mantine/dates/styles.css';
+@import './theme.css';
 
 @tailwind base;
 @tailwind components;
@@ -7,7 +10,7 @@
 
 @layer base {
   body {
-    @apply bg-bodyBg text-default;
+    @apply bg-canvas text-default;
     font-family:
       'Inter Variable',
       system-ui,
@@ -16,7 +19,33 @@
   }
 }
 
+/* iPhone Safari zooms into any field under 16px when it gets focus;
+   on phones every field is at least 16px. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea,
+  .mantine-Input-input {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
 .mantine-Input-input:focus {
   @apply border-primary;
   transition: border-color 0.3s ease;
+}
+
+/* Moving dashes on the dashboard's supply-chain connector lines. */
+.flow-dash {
+  animation: flow-dash 1.2s linear infinite;
+}
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash {
+    animation: none;
+  }
 }

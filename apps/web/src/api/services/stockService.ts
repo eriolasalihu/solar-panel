@@ -1,0 +1,298 @@
+import { apiClient } from '@/api/client';
+import type {
+  DamageDecisionPayload,
+  DamageReportPayload,
+  DamageStatus,
+  IActivityItem,
+  IDamageReport,
+  IImportResult,
+  ImportRow,
+  IShipment,
+  IStockMovement,
+  IStockOverview,
+  IStockProduct,
+  IStockProductDetail,
+  IStockRequest,
+  IStockUser,
+  IWarehouse,
+  MovementFilters,
+  ShipmentPayload,
+  StockAdjustPayload,
+  StockInPayload,
+  StockProfilePayload,
+  StockRequestPayload,
+  StockRole,
+  UploadProgress,
+  WarehousePayload,
+} from '@/interfaces';
+import { toPercent } from './transfer';
+
+export async function getStockOverview(): Promise<IStockOverview> {
+  const { data } = await apiClient.get<IStockOverview>('/stock/overview');
+  return data;
+}
+
+export async function getStockProducts(): Promise<IStockProduct[]> {
+  const { data } = await apiClient.get<IStockProduct[]>('/stock/products');
+  return data;
+}
+
+export async function getStockProduct(
+  id: number,
+): Promise<IStockProductDetail> {
+  const { data } = await apiClient.get<IStockProductDetail>(
+    `/stock/products/${id}`,
+  );
+  return data;
+}
+
+export async function updateStockProfile(
+  id: number,
+  payload: StockProfilePayload,
+): Promise<IStockProduct> {
+  const { data } = await apiClient.patch<IStockProduct>(
+    `/stock/products/${id}/profile`,
+    payload,
+  );
+  return data;
+}
+
+/** Multipart: the product's photo (already resized), replacing any old one. */
+export async function uploadStockProductImage(
+  id: number,
+  image: File,
+  onProgress?: UploadProgress,
+): Promise<IStockProduct> {
+  const body = new FormData();
+  body.append('image', image, image.name);
+  const { data } = await apiClient.post<IStockProduct>(
+    `/stock/products/${id}/image`,
+    body,
+    { onUploadProgress: toPercent(onProgress) },
+  );
+  return data;
+}
+
+export async function deleteStockProductImage(
+  id: number,
+): Promise<IStockProduct> {
+  const { data } = await apiClient.delete<IStockProduct>(
+    `/stock/products/${id}/image`,
+  );
+  return data;
+}
+
+export async function getStockActivity(params: {
+  productId?: number;
+  limit?: number;
+}): Promise<IActivityItem[]> {
+  const { data } = await apiClient.get<IActivityItem[]>('/stock/activity', {
+    params,
+  });
+  return data;
+}
+
+export async function getStockMovements(
+  params: MovementFilters,
+): Promise<IStockMovement[]> {
+  const { data } = await apiClient.get<IStockMovement[]>('/stock/movements', {
+    params,
+  });
+  return data;
+}
+
+export async function recordStockIn(
+  payload: StockInPayload,
+): Promise<IStockMovement> {
+  const { data } = await apiClient.post<IStockMovement>(
+    '/stock/movements/in',
+    payload,
+  );
+  return data;
+}
+
+export async function adjustStock(
+  payload: StockAdjustPayload,
+): Promise<IStockMovement> {
+  const { data } = await apiClient.post<IStockMovement>(
+    '/stock/movements/adjust',
+    payload,
+  );
+  return data;
+}
+
+/**
+ * All of them (the page filters by status itself to show counts), or one
+ * project's.
+ */
+export async function getStockRequests(params?: {
+  projectId?: number;
+}): Promise<IStockRequest[]> {
+  const { data } = await apiClient.get<IStockRequest[]>('/stock/requests', {
+    params,
+  });
+  return data;
+}
+
+export async function createStockRequest(
+  payload: StockRequestPayload,
+): Promise<IStockRequest> {
+  const { data } = await apiClient.post<IStockRequest>(
+    '/stock/requests',
+    payload,
+  );
+  return data;
+}
+
+/** approve | issue | cancel: the state changes that take no body. */
+export async function decideStockRequest(
+  id: number,
+  action: 'approve' | 'issue' | 'cancel',
+): Promise<IStockRequest> {
+  const { data } = await apiClient.post<IStockRequest>(
+    `/stock/requests/${id}/${action}`,
+  );
+  return data;
+}
+
+export async function rejectStockRequest(
+  id: number,
+  reason: string,
+): Promise<IStockRequest> {
+  const { data } = await apiClient.post<IStockRequest>(
+    `/stock/requests/${id}/reject`,
+    { reason },
+  );
+  return data;
+}
+
+export async function getShipments(): Promise<IShipment[]> {
+  const { data } = await apiClient.get<IShipment[]>('/stock/shipments');
+  return data;
+}
+
+export async function createShipment(
+  payload: ShipmentPayload,
+): Promise<IShipment> {
+  const { data } = await apiClient.post<IShipment>('/stock/shipments', payload);
+  return data;
+}
+
+export async function updateShipment(
+  id: number,
+  payload: ShipmentPayload,
+): Promise<IShipment> {
+  const { data } = await apiClient.patch<IShipment>(
+    `/stock/shipments/${id}`,
+    payload,
+  );
+  return data;
+}
+
+export async function receiveShipment(
+  id: number,
+  receivedAt: string,
+): Promise<IShipment> {
+  const { data } = await apiClient.post<IShipment>(
+    `/stock/shipments/${id}/receive`,
+    { receivedAt },
+  );
+  return data;
+}
+
+export async function cancelShipment(id: number): Promise<IShipment> {
+  const { data } = await apiClient.post<IShipment>(
+    `/stock/shipments/${id}/cancel`,
+  );
+  return data;
+}
+
+export async function getWarehouses(): Promise<IWarehouse[]> {
+  const { data } = await apiClient.get<IWarehouse[]>('/stock/warehouses');
+  return data;
+}
+
+export async function createWarehouse(
+  payload: WarehousePayload,
+): Promise<IWarehouse> {
+  const { data } = await apiClient.post<IWarehouse>(
+    '/stock/warehouses',
+    payload,
+  );
+  return data;
+}
+
+export async function importStock(payload: {
+  dryRun: boolean;
+  rows: ImportRow[];
+}): Promise<IImportResult> {
+  const { data } = await apiClient.post<IImportResult>(
+    '/stock/import',
+    payload,
+  );
+  return data;
+}
+
+export async function getStockUsers(): Promise<IStockUser[]> {
+  const { data } = await apiClient.get<IStockUser[]>('/stock/users');
+  return data;
+}
+
+export async function updateStockUserRole(
+  id: number,
+  stockRole: StockRole,
+): Promise<IStockUser> {
+  const { data } = await apiClient.patch<IStockUser>(`/stock/users/${id}`, {
+    stockRole,
+  });
+  return data;
+}
+
+// ---------- Damaged goods ----------
+
+/** Waiting ones first (oldest first), then the decided ones, newest first. */
+export async function getDamageReports(params?: {
+  status?: DamageStatus;
+  productId?: number;
+  projectId?: number;
+}): Promise<IDamageReport[]> {
+  const { data } = await apiClient.get<IDamageReport[]>('/stock/damage', {
+    params,
+  });
+  return data;
+}
+
+/** Multipart: the report and up to six photos (already resized). */
+export async function createDamageReport(
+  { photos, projectId, shipmentId, ...fields }: DamageReportPayload,
+  onProgress?: UploadProgress,
+): Promise<IDamageReport> {
+  const body = new FormData();
+  body.append('productId', String(fields.productId));
+  body.append('quantity', String(fields.quantity));
+  body.append('location', fields.location);
+  body.append('description', fields.description);
+  if (projectId !== null) body.append('projectId', String(projectId));
+  if (shipmentId !== null) body.append('shipmentId', String(shipmentId));
+  photos.forEach((photo) => body.append('photos', photo, photo.name));
+  const { data } = await apiClient.post<IDamageReport>('/stock/damage', body, {
+    onUploadProgress: toPercent(onProgress),
+  });
+  return data;
+}
+
+export async function decideDamageReport(
+  id: number,
+  payload: DamageDecisionPayload,
+): Promise<IDamageReport> {
+  const { data } = await apiClient.post<IDamageReport>(
+    `/stock/damage/${id}/decide`,
+    payload,
+  );
+  return data;
+}
+
+export async function deleteDamageReport(id: number): Promise<IDamageReport> {
+  const { data } = await apiClient.delete<IDamageReport>(`/stock/damage/${id}`);
+  return data;
+}

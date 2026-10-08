@@ -1,7 +1,8 @@
-import { ActionIcon, Box, Table } from '@mantine/core';
-import { IconPencil, IconX } from '@tabler/icons-react';
-import type { ReactElement, ReactNode } from 'react';
+import { ActionIcon, Box, Table, Text } from '@mantine/core';
+import { IconChevronRight, IconPencil, IconX } from '@tabler/icons-react';
+import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import type { TableHeader } from '@/interfaces';
+import { cx } from './cx';
 
 type DpTableProps<T> = {
   headers: TableHeader<T>[];
@@ -11,107 +12,302 @@ type DpTableProps<T> = {
   emptyText?: string;
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
+  /** Extra per-row buttons shown before edit/delete, e.g. "Convert". */
+  rowActions?: (row: T) => ReactNode;
+  /** Below this width the desktop table scrolls sideways. */
+  minWidth?: number;
+  /** Makes rows open something on click (or Enter), e.g. a detail page. */
+  onRowClick?: (row: T) => void;
+  /** Screen-reader name of a clickable row, e.g. 'Hap JA Solar 550 W'. */
+  rowLabel?: (row: T) => string;
+  /**
+   * Phones: one compact line per row (photo, name, a short meta line,
+   * status) instead of the label/value card; with `onRowClick` a chevron
+   * says it opens. Row actions are left to what the row opens.
+   */
+  mobileRow?: (row: T) => ReactNode;
+  /**
+   * The header row stays under the app bar while the page scrolls. The
+   * table then doesn't scroll sideways: hide minor columns on narrower
+   * screens through their header `className`.
+   */
+  stickyHeader?: boolean;
 };
 
-// Same look as DP-Admin's DpTable, without pagination (the API returns full lists).
+type RowActionsProps<T> = Pick<
+  DpTableProps<T>,
+  'onEdit' | 'onDelete' | 'rowActions'
+> & {
+  row: T;
+};
+
+function RowActions<T>({
+  row,
+  onEdit,
+  onDelete,
+  rowActions,
+}: RowActionsProps<T>) {
+  return (
+    <Box className='flex items-center justify-end gap-3'>
+      {rowActions?.(row)}
+      {onDelete && (
+        <ActionIcon
+          aria-label='Fshi'
+          variant='transparent'
+          className='rounded-md border border-danger-line p-1'
+          onClick={() => onDelete(row)}
+        >
+          <IconX size={16} className='text-danger-fg' />
+        </ActionIcon>
+      )}
+      {onEdit && (
+        <ActionIcon
+          aria-label='Ndrysho'
+          variant='transparent'
+          className='rounded-md border border-primary/30 p-1'
+          onClick={() => onEdit(row)}
+        >
+          <IconPencil size={16} className='text-primary-fg' />
+        </ActionIcon>
+      )}
+    </Box>
+  );
+}
+
+/** Under the app bar (AdminLayout's header). */
+const STICKY_OFFSET = 'calc(66px + env(safe-area-inset-top))';
+
+/**
+ * Scrolls sideways under `minWidth`; a sticky header needs the page to
+ * scroll instead, so then it's a plain box.
+ */
+const TableFrame = ({
+  sticky,
+  minWidth,
+  children,
+}: {
+  sticky: boolean;
+  minWidth: number;
+  children: ReactNode;
+}) =>
+  sticky ? (
+    <Box className='mt-4 hidden md:block'>{children}</Box>
+  ) : (
+    <Table.ScrollContainer minWidth={minWidth} className='mt-4 hidden md:block'>
+      {children}
+    </Table.ScrollContainer>
+  );
+
+/**
+ * Every data table: a real table from `md` up, cards on phones (the first
+ * column is the card's title, the rest label/value lines, so nothing
+ * scrolls sideways); optional edit/delete/row actions and clickable rows.
+ * No pagination: the API returns full lists.
+ */
 function DpTable<T>({
   headers,
   data,
   getRowKey,
   loading = false,
-  emptyText = 'No results found',
+  emptyText = 'Nuk u gjet asnjë rezultat',
   onEdit,
   onDelete,
+  rowActions,
+  minWidth = 640,
+  onRowClick,
+  rowLabel,
+  mobileRow,
+  stickyHeader = false,
 }: DpTableProps<T>): ReactElement {
-  const hasActions = Boolean(onEdit || onDelete);
+  const hasActions = Boolean(onEdit || onDelete || rowActions);
   const colSpan = headers.length + (hasActions ? 1 : 0);
+  const [titleHeader, ...detailHeaders] = headers;
 
-  const renderMessageRow = (message: string) => (
-    <Table.Tr>
-      <Table.Td colSpan={colSpan} className='py-6 text-center text-secondary'>
-        {message}
-      </Table.Td>
-    </Table.Tr>
-  );
+  const renderCell = (row: T, header: TableHeader<T>): ReactNode =>
+    header.render
+      ? header.render(row)
+      : ((row[header.key as keyof T] as ReactNode) ?? '-');
+
+  // Clickable rows/cards are focusable and open on Enter or Space too.
+  // Clicks on a button or link inside the row do their own thing.
+  const clickProps = (row: T) =>
+    onRowClick && {
+      role: 'button',
+      tabIndex: 0,
+      'aria-label': rowLabel?.(row),
+      onClick: (e: MouseEvent) => {
+        const inner =
+          e.target instanceof Element &&
+          e.target.closest('button, a, input, textarea, [role="combobox"]');
+        if (!inner) onRowClick(row);
+      },
+      onKeyDown: (e: KeyboardEvent) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onRowClick(row);
+        }
+      },
+    };
+  const clickableClass =
+    onRowClick &&
+    'cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+
+  const message = loading
+    ? 'Duke u ngarkuar…'
+    : data.length === 0
+      ? emptyText
+      : null;
 
   return (
-    <Table.ScrollContainer minWidth={640} className='mt-4'>
-      <Table
-        withTableBorder
-        verticalSpacing='sm'
-        highlightOnHover
-        classNames={{ table: 'rounded-xl overflow-hidden' }}
-        className='w-full bg-light'
-      >
-        <Table.Thead className='bg-gray-50 text-sm font-semibold text-default'>
-          <Table.Tr>
-            {headers.map((header) => (
-              <Table.Th
-                key={String(header.key)}
-                className={`px-4 py-2 tracking-wide ${header.className ?? ''}`}
+    <>
+      {/* Phones: cards */}
+      <Box className='mt-4 flex flex-col gap-3 md:hidden'>
+        {message ? (
+          <Text className='rounded-xl bg-surface py-6 text-center text-sm text-secondary ring-1 ring-line'>
+            {message}
+          </Text>
+        ) : mobileRow ? (
+          <Box
+            component='ul'
+            className='divide-y divide-line overflow-hidden rounded-xl bg-surface ring-1 ring-line'
+          >
+            {data.map((row) => (
+              <Box
+                component='li'
+                key={getRowKey(row)}
+                {...clickProps(row)}
+                className={cx(
+                  'flex min-h-[64px] items-center gap-3 px-3 py-2.5 text-sm active:bg-surface-hover',
+                  clickableClass,
+                )}
               >
-                {header.label}
-              </Table.Th>
+                <Box className='min-w-0 flex-1'>{mobileRow(row)}</Box>
+                {onRowClick && (
+                  <IconChevronRight
+                    size={18}
+                    aria-hidden
+                    className='shrink-0 text-tertiary'
+                  />
+                )}
+              </Box>
             ))}
-            {hasActions && (
-              <Table.Th className='w-[100px] px-4 py-2 text-center'>
-                Actions
-              </Table.Th>
-            )}
-          </Table.Tr>
-        </Table.Thead>
+          </Box>
+        ) : (
+          data.map((row) => (
+            <Box
+              key={getRowKey(row)}
+              {...clickProps(row)}
+              className={cx(
+                'rounded-xl bg-surface p-4 text-sm ring-1 ring-line',
+                clickableClass,
+              )}
+            >
+              <Box className='flex items-start justify-between gap-3'>
+                <Box className='min-w-0 font-semibold text-default'>
+                  {titleHeader && renderCell(row, titleHeader)}
+                </Box>
+                {hasActions && (
+                  <RowActions
+                    row={row}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    rowActions={rowActions}
+                  />
+                )}
+              </Box>
+              {detailHeaders.length > 0 && (
+                <Box
+                  component='dl'
+                  className='mt-3 grid grid-cols-[auto_minmax(9rem,1fr)] gap-x-4 gap-y-2'
+                >
+                  {detailHeaders.map((header) => (
+                    <Box key={String(header.key)} className='contents'>
+                      <dt className='text-secondary'>{header.label}</dt>
+                      <dd className='min-w-0 break-words text-right text-default'>
+                        {renderCell(row, header)}
+                      </dd>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+          ))
+        )}
+      </Box>
 
-        <Table.Tbody className='text-sm text-default'>
-          {loading
-            ? renderMessageRow('Loading…')
-            : data.length === 0
-              ? renderMessageRow(emptyText)
-              : data.map((row) => (
-                  <Table.Tr key={getRowKey(row)}>
-                    {headers.map((header) => (
-                      <Table.Td
-                        key={String(header.key)}
-                        className={`px-4 py-2 ${header.className ?? ''}`}
-                      >
-                        {header.render
-                          ? header.render(row)
-                          : ((row[header.key as keyof T] as ReactNode) ?? '-')}
-                      </Table.Td>
-                    ))}
-                    {hasActions && (
-                      <Table.Td className='w-[100px] px-4 py-2'>
-                        <Box className='flex justify-end gap-3'>
-                          {onDelete && (
-                            <ActionIcon
-                              aria-label='Delete'
-                              variant='transparent'
-                              className='rounded-md border border-error-text p-1'
-                              onClick={() => onDelete(row)}
-                            >
-                              <IconX size={16} className='text-error-text' />
-                            </ActionIcon>
-                          )}
-                          {onEdit && (
-                            <ActionIcon
-                              aria-label='Edit'
-                              variant='transparent'
-                              className='rounded-md border border-info-text p-1'
-                              onClick={() => onEdit(row)}
-                            >
-                              <IconPencil
-                                size={16}
-                                className='text-info-text'
-                              />
-                            </ActionIcon>
-                          )}
-                        </Box>
-                      </Table.Td>
-                    )}
-                  </Table.Tr>
-                ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
+      {/* Tablet and up: table */}
+      <TableFrame sticky={stickyHeader} minWidth={minWidth}>
+        <Table
+          withTableBorder
+          borderColor='rgb(var(--c-line))'
+          verticalSpacing='sm'
+          highlightOnHover
+          stickyHeader={stickyHeader}
+          stickyHeaderOffset={STICKY_OFFSET}
+          classNames={{
+            table: stickyHeader ? undefined : 'rounded-xl overflow-hidden',
+          }}
+          className='w-full bg-surface'
+        >
+          <Table.Thead className='bg-surface-muted text-sm font-semibold text-default'>
+            <Table.Tr>
+              {headers.map((header) => (
+                <Table.Th
+                  key={String(header.key)}
+                  className={cx('px-4 py-2 tracking-wide', header.className)}
+                >
+                  {header.label}
+                </Table.Th>
+              ))}
+              {hasActions && (
+                <Table.Th className='px-4 py-2 text-right'>Veprimet</Table.Th>
+              )}
+            </Table.Tr>
+          </Table.Thead>
+
+          <Table.Tbody className='text-sm text-default'>
+            {message ? (
+              <Table.Tr>
+                <Table.Td
+                  colSpan={colSpan}
+                  className='py-6 text-center text-secondary'
+                >
+                  {message}
+                </Table.Td>
+              </Table.Tr>
+            ) : (
+              data.map((row) => (
+                <Table.Tr
+                  key={getRowKey(row)}
+                  {...clickProps(row)}
+                  className={clickableClass || undefined}
+                >
+                  {headers.map((header) => (
+                    <Table.Td
+                      key={String(header.key)}
+                      className={cx('px-4 py-2', header.className)}
+                    >
+                      {renderCell(row, header)}
+                    </Table.Td>
+                  ))}
+                  {hasActions && (
+                    <Table.Td className='whitespace-nowrap px-4 py-2'>
+                      <RowActions
+                        row={row}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        rowActions={rowActions}
+                      />
+                    </Table.Td>
+                  )}
+                </Table.Tr>
+              ))
+            )}
+          </Table.Tbody>
+        </Table>
+      </TableFrame>
+    </>
   );
 }
 

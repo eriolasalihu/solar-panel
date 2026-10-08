@@ -1,12 +1,19 @@
-/**
- * Single place where raw `import.meta.env` access is allowed. Everything else
- * reads from ENV_VARIABLES so a missing key fails here rather than at a call site.
- */
-export const ENV_VARIABLES = {
-  /** Base path for API calls. In dev this is proxied to nestjs-api (see vite.config.ts). */
-  API_BASE_URL: import.meta.env.VITE_API_BASE_URL ?? '/api',
-  APP_NAME: import.meta.env.VITE_APP_NAME ?? 'Solar Panel Company',
-} as const;
+// Foundation: environment, theme, tones (status → meaning → colour).
+export * from './env';
+export { cssVariablesResolver, theme } from './MantineTheme';
+export * from './tones';
+export * from './colors';
 
-export { theme } from './MantineTheme';
-export * from './constants';
+// Per-module words, statuses and options (alphabetical).
+export * from './company';
+export * from './deals';
+export * from './engineer';
+export * from './field';
+export * from './finance';
+export * from './leads';
+export * from './navigation';
+export * from './partners';
+export * from './products';
+export * from './projects';
+export * from './stock';
+export * from './work';

@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import { useCreateSupplier, useUpdateSupplier } from '@/api/queries';
 import type { ISupplier, SupplierPayload } from '@/interfaces';
 import { supplierSchema, type SupplierFormValues } from '@/schema';
+import { useIsMobile } from '@/hooks';
 import { emptyToNull } from '@/utils';
 
 type SupplierFormModalProps = {
@@ -44,6 +45,7 @@ const SupplierFormModal = ({
   supplier,
   onClose,
 }: SupplierFormModalProps) => {
+  const isMobile = useIsMobile();
   const isEdit = Boolean(supplier);
   const createSupplier = useCreateSupplier();
   const updateSupplier = useUpdateSupplier();
@@ -76,34 +78,36 @@ const SupplierFormModal = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={isEdit ? 'Edit supplier' : 'Add supplier'}
+      title={isEdit ? 'Ndrysho furnitorin' : 'Shto furnitor'}
       size='lg'
       centered
+      // Full screen on phones so the keyboard doesn't squeeze the form.
+      fullScreen={isMobile}
     >
       <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <TextInput
-            label='Name'
+            label='Emri'
             withAsterisk
             {...register('name')}
             error={errors.name?.message}
           />
           <TextInput
-            label='Country'
+            label='Shteti'
             withAsterisk
             {...register('country')}
             error={errors.country?.message}
           />
-          <TextInput label='Contact name' {...register('contactName')} />
+          <TextInput label='Personi kontaktues' {...register('contactName')} />
           <TextInput
-            label='Email'
+            label='Email-i'
             {...register('email')}
             error={errors.email?.message}
           />
-          <TextInput label='Phone' {...register('phone')} />
+          <TextInput label='Telefoni' {...register('phone')} />
         </SimpleGrid>
         <Textarea
-          label='Notes'
+          label='Shënime'
           mt='sm'
           autosize
           minRows={3}
@@ -112,13 +116,13 @@ const SupplierFormModal = ({
 
         <Group justify='flex-end' mt='lg'>
           <Button variant='default' onClick={onClose}>
-            Cancel
+            Anulo
           </Button>
           <Button
             type='submit'
             loading={createSupplier.isPending || updateSupplier.isPending}
           >
-            {isEdit ? 'Save changes' : 'Create supplier'}
+            {isEdit ? 'Ruaj ndryshimet' : 'Krijo furnitorin'}
           </Button>
         </Group>
       </form>

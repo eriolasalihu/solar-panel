@@ -2,6 +2,7 @@ import { ContactShadows, OrbitControls, Sparkles } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { usePanelTexture } from './textures';
 
 // A small solar farm: single-axis trackers that turn to follow a sun moving
 // east → west, plus a battery unit. Everything is procedural, so the scene
@@ -15,6 +16,35 @@ const PANEL_D = 1.05;
 const TILT = 0.42;
 const SUN_RADIUS = 6;
 
+/** Lighting per look: `night` for the dark login screen, `day` for the light dashboard. */
+const THEMES = {
+  night: {
+    sky: '#bcd4ff',
+    skyGround: '#1b2a40',
+    skyIntensity: 1.1,
+    fill: '#9ec5ff',
+    fillIntensity: 0.9,
+    sunLight: 3,
+    ground: '#24364f',
+    shadow: 0.55,
+    sparkles: '#fbbf24',
+  },
+  day: {
+    sky: '#ffffff',
+    skyGround: '#a9c49a',
+    skyIntensity: 1.6,
+    fill: '#fff4e0',
+    fillIntensity: 1.2,
+    sunLight: 2.2,
+    ground: '#b9d3a6',
+    shadow: 0.3,
+    sparkles: '#ffffff',
+  },
+} as const;
+
+export type SolarSceneVariant = keyof typeof THEMES;
+type Theme = (typeof THEMES)[SolarSceneVariant];
+
 /** Sun position for a given time; shared by the sun mesh, light and trackers. */
 const sunPosition = (t: number, target: THREE.Vector3) => {
   // Swing between morning (east) and evening (west) instead of setting.
@@ -22,57 +52,6 @@ const sunPosition = (t: number, target: THREE.Vector3) => {
   // Low and behind the array, so the whole arc stays inside the camera frame.
   return target.set(Math.cos(angle) * SUN_RADIUS, Math.sin(angle) * 1.6, -7);
 };
-
-/** Photovoltaic cell pattern drawn once on a canvas. */
-const usePanelTexture = () =>
-  useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 340;
-    canvas.height = 210;
-    const ctx = canvas.getContext('2d')!;
-
-    const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    bg.addColorStop(0, '#16335c');
-    bg.addColorStop(0.55, '#0c1f3d');
-    bg.addColorStop(1, '#1d4275');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const cols = 10;
-    const rows = 6;
-    const cw = canvas.width / cols;
-    const ch = canvas.height / rows;
-    ctx.strokeStyle = 'rgba(160, 196, 235, 0.55)';
-    ctx.lineWidth = 2;
-    for (let c = 0; c <= cols; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * cw, 0);
-      ctx.lineTo(c * cw, canvas.height);
-      ctx.stroke();
-    }
-    for (let r = 0; r <= rows; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * ch);
-      ctx.lineTo(canvas.width, r * ch);
-      ctx.stroke();
-    }
-    // Thin busbars across each cell.
-    ctx.strokeStyle = 'rgba(200, 220, 245, 0.18)';
-    ctx.lineWidth = 1;
-    for (let r = 0; r < rows; r++) {
-      for (const f of [0.33, 0.66]) {
-        ctx.beginPath();
-        ctx.moveTo(0, r * ch + ch * f);
-        ctx.lineTo(canvas.width, r * ch + ch * f);
-        ctx.stroke();
-      }
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-  }, []);
 
 /** Radial alpha so the ground fades into the background instead of ending in an edge. */
 const useGroundFade = () =>
@@ -122,7 +101,7 @@ const useGlowTexture = () =>
     return new THREE.CanvasTexture(canvas);
   }, []);
 
-const Sun = () => {
+const Sun = ({ intensity }: { intensity: number }) => {
   const group = useRef<THREE.Group>(null);
   const light = useRef<THREE.DirectionalLight>(null);
   const glow = useGlowTexture();
@@ -150,7 +129,7 @@ const Sun = () => {
       <directionalLight
         ref={light}
         position={start}
-        intensity={3}
+        intensity={intensity}
         color='#ffe2b0'
       />
     </>
@@ -245,7 +224,7 @@ const Battery = () => {
   );
 };
 
-const SolarFarm = () => {
+const SolarFarm = ({ theme }: { theme: Theme }) => {
   const texture = usePanelTexture();
   const groundFade = useGroundFade();
 
@@ -273,7 +252,7 @@ const SolarFarm = () => {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
         <circleGeometry args={[7.5, 64]} />
         <meshStandardMaterial
-          color='#24364f'
+          color={theme.ground}
           roughness={1}
           transparent
           alphaMap={groundFade}
@@ -284,7 +263,7 @@ const SolarFarm = () => {
         position={[0, 0.002, 0]}
         scale={20}
         blur={2.4}
-        opacity={0.55}
+        opacity={theme.shadow}
         far={4}
       />
     </>
@@ -294,39 +273,55 @@ const SolarFarm = () => {
 type SolarSceneProps = {
   /** False when the user prefers reduced motion: render one still frame. */
   animate?: boolean;
+  /** Pull back for narrower containers so the whole farm stays in frame. */
+  cameraPosition?: [number, number, number];
+  variant?: SolarSceneVariant;
 };
 
-const SolarScene = ({ animate = true }: SolarSceneProps) => (
-  <Canvas
-    frameloop={animate ? 'always' : 'demand'}
-    dpr={[1, 2]}
-    camera={{ position: [7.5, 5.2, 9.5], fov: 36 }}
-    gl={{ alpha: true, antialias: true }}
-  >
-    <hemisphereLight args={['#bcd4ff', '#1b2a40', 1.1]} />
-    {/* Cool sky fill from the viewer's side so the cell pattern reads. */}
-    <directionalLight position={[6, 8, 10]} intensity={0.9} color='#9ec5ff' />
-    <Sun />
-    <SolarFarm />
-    <Sparkles
-      count={60}
-      scale={[14, 4, 8]}
-      position={[0, 2.2, 0]}
-      size={2.2}
-      speed={animate ? 0.35 : 0}
-      color='#fbbf24'
-      opacity={0.7}
-    />
-    <OrbitControls
-      enableZoom={false}
-      enablePan={false}
-      autoRotate={animate}
-      autoRotateSpeed={0.35}
-      minPolarAngle={0.7}
-      maxPolarAngle={1.25}
-      target={[0, 0.6, 0]}
-    />
-  </Canvas>
-);
+const SolarScene = ({
+  animate = true,
+  cameraPosition = [7.5, 5.2, 9.5],
+  variant = 'night',
+}: SolarSceneProps) => {
+  const theme = THEMES[variant];
+  return (
+    <Canvas
+      frameloop={animate ? 'always' : 'demand'}
+      dpr={[1, 2]}
+      camera={{ position: cameraPosition, fov: 36 }}
+      gl={{ alpha: true, antialias: true }}
+    >
+      <hemisphereLight
+        args={[theme.sky, theme.skyGround, theme.skyIntensity]}
+      />
+      {/* Cool sky fill from the viewer's side so the cell pattern reads. */}
+      <directionalLight
+        position={[6, 8, 10]}
+        intensity={theme.fillIntensity}
+        color={theme.fill}
+      />
+      <Sun intensity={theme.sunLight} />
+      <SolarFarm theme={theme} />
+      <Sparkles
+        count={60}
+        scale={[14, 4, 8]}
+        position={[0, 2.2, 0]}
+        size={2.2}
+        speed={animate ? 0.35 : 0}
+        color={theme.sparkles}
+        opacity={0.7}
+      />
+      <OrbitControls
+        enableZoom={false}
+        enablePan={false}
+        autoRotate={animate}
+        autoRotateSpeed={0.35}
+        minPolarAngle={0.7}
+        maxPolarAngle={1.25}
+        target={[0, 0.6, 0]}
+      />
+    </Canvas>
+  );
+};
 
 export default SolarScene;

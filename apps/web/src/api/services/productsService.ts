@@ -1,0 +1,24 @@
+import { apiClient } from '@/api/client';
+import type {
+  CreateProductPayload,
+  IProduct,
+  ProductPayload,
+} from '@/interfaces';
+
+// Listing, stock and profile fields live under /stock (stockService); these
+// keep the catalogue fields: name, SKU, category, prices, supplier.
+
+export async function createProduct(
+  payload: CreateProductPayload,
+): Promise<IProduct> {
+  const { data } = await apiClient.post<IProduct>('/products', payload);
+  return data;
+}
+
+export async function updateProduct(
+  id: number,
+  payload: ProductPayload,
+): Promise<IProduct> {
+  const { data } = await apiClient.patch<IProduct>(`/products/${id}`, payload);
+  return data;
+}

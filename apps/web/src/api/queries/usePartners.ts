@@ -1,56 +1,37 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   createPartner,
   deletePartner,
   getPartners,
   updatePartner,
 } from '@/api/services';
-import { useNotification } from '@/hooks';
 import type { PartnerPayload } from '@/interfaces';
-import { getApiErrorMessage } from '@/utils';
+import { useApiMutation } from './useApiMutation';
 
-const PARTNERS_KEY = ['partners'];
+// Partner names and contacts show up on deals too.
+const AFFECTED = [['partners'], ['contacts'], ['projects']] as const;
 
-export function usePartners() {
-  return useQuery({ queryKey: PARTNERS_KEY, queryFn: getPartners });
-}
+export const usePartners = () =>
+  useQuery({ queryKey: ['partners'], queryFn: getPartners });
 
-export function useCreatePartner() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useCreatePartner = () =>
+  useApiMutation({
     mutationFn: createPartner,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PARTNERS_KEY });
-      notify.success('Partner created');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Partneri u krijua',
   });
-}
 
-export function useUpdatePartner() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useUpdatePartner = () =>
+  useApiMutation({
     mutationFn: ({ id, payload }: { id: number; payload: PartnerPayload }) =>
       updatePartner(id, payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PARTNERS_KEY });
-      notify.success('Partner updated');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Partneri u ndryshua',
   });
-}
 
-export function useDeletePartner() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useDeletePartner = () =>
+  useApiMutation({
     mutationFn: deletePartner,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PARTNERS_KEY });
-      notify.success('Partner deleted');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Partneri u fshi',
   });
-}

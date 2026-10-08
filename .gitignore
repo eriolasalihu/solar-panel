@@ -1,0 +1,10 @@
+# Each app keeps its own .gitignore (apps/web, apps/api); these apply everywhere.
+node_modules
+.DS_Store
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.idea
+.claude

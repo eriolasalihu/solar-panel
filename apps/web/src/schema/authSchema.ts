@@ -1,0 +1,52 @@
+import { z } from 'zod';
+
+export const PASSWORD_MIN_LENGTH = 8;
+
+// Shared by register and change-password; mirrors nestjs-api's DTO rules.
+const newPassword = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Të paktën ${PASSWORD_MIN_LENGTH} karaktere`)
+  .regex(/[A-Za-z]/, 'Përfshini të paktën një shkronjë')
+  .regex(/\d/, 'Përfshini të paktën një numër');
+
+export const loginSchema = z.object({
+  email: z.string().trim().email('Shkruani një email të vlefshëm'),
+  password: z.string().min(1, 'Fjalëkalimi është i detyrueshëm'),
+});
+
+export const registerSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Shkruani emrin e plotë'),
+    email: z.string().trim().email('Shkruani një email të vlefshëm'),
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'Fjalëkalimet nuk përputhen',
+    path: ['confirmPassword'],
+  });
+
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2, 'Shkruani emrin e plotë'),
+  email: z.string().trim().email('Shkruani një email të vlefshëm'),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Shkruani fjalëkalimin aktual'),
+    newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: 'Fjalëkalimet nuk përputhen',
+    path: ['confirmPassword'],
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: 'Duhet të ndryshojë nga fjalëkalimi aktual',
+    path: ['newPassword'],
+  });
+
+export type LoginFormValues = z.infer<typeof loginSchema>;
+export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type ProfileFormValues = z.infer<typeof profileSchema>;
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

@@ -1,13 +1,16 @@
 import { AppShell, Burger, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { format } from 'date-fns';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { ApiStatus } from '@/components/common';
+import { ApiStatus, ColorSchemeToggle, UserMenu } from '@/components/common';
+import { NotificationsBell } from '@/components/notifications';
 import { AppSidebar } from '@/components/sidebar';
+import { formatDate } from '@/utils';
 
 // Same shell as DP-Admin's AdminLayout ('alt': the sidebar runs full height),
-// with the sidebar turning into a drawer below the `sm` breakpoint.
+// with the sidebar turning into a drawer below the `sm` breakpoint. On an
+// iPhone added to the home screen the page runs under the notch and the
+// home indicator, so header, drawer and content pad by the safe areas.
 const AdminLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname } = useLocation();
@@ -20,33 +23,44 @@ const AdminLayout = () => {
   return (
     <AppShell
       layout='alt'
-      header={{ height: 66 }}
+      header={{ height: 'calc(66px + env(safe-area-inset-top))' }}
       navbar={{ width: 248, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding={0}
     >
-      <AppShell.Header className='border-slate-200/70 bg-bodyBg/80 backdrop-blur'>
-        <Group h='100%' px='lg' justify='space-between'>
+      <AppShell.Header className='border-line bg-canvas/80 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur'>
+        <Group
+          h='100%'
+          px={{ base: 'md', sm: 'lg' }}
+          justify='space-between'
+          wrap='nowrap'
+        >
           <Group gap='sm'>
             <Burger
               opened={opened}
               onClick={toggle}
               hiddenFrom='sm'
+              aria-label='Hap menunë'
               size='sm'
             />
-            <Text className='text-sm text-secondary'>
-              {format(new Date(), 'EEEE, d MMMM yyyy')}
+            <Text className='hidden text-sm text-secondary sm:block'>
+              {formatDate(new Date(), 'EEEE, d MMMM yyyy')}
             </Text>
           </Group>
-          <ApiStatus />
+          <Group gap='sm' wrap='nowrap'>
+            <ApiStatus />
+            <ColorSchemeToggle />
+            <NotificationsBell />
+            <UserMenu />
+          </Group>
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar className='border-none'>
+      <AppShell.Navbar className='border-none pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)]'>
         <AppSidebar />
       </AppShell.Navbar>
 
-      <AppShell.Main className='bg-bodyBg'>
-        <div className='mx-auto max-w-[1440px] p-4 lg:p-8'>
+      <AppShell.Main className='bg-canvas'>
+        <div className='mx-auto max-w-[1440px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:p-8'>
           <Outlet />
         </div>
       </AppShell.Main>

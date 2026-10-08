@@ -1,0 +1,55 @@
+import {
+  createProduct,
+  updateProduct,
+  updateStockProfile,
+} from '@/api/services';
+import type {
+  CreateProductPayload,
+  ProductPayload,
+  StockProfilePayload,
+} from '@/interfaces';
+import { useApiMutation } from './useApiMutation';
+
+// A product's catalogue fields go to /products and its unit and minimum to
+// /stock/products/:id/profile, so saving the form is two requests.
+const AFFECTED = [['products'], ['stock']] as const;
+
+type ProfileFields = Pick<StockProfilePayload, 'unit' | 'minQuantity'>;
+
+export const useCreateProduct = () =>
+  useApiMutation({
+    mutationFn: async ({
+      product,
+      profile,
+    }: {
+      product: CreateProductPayload;
+      profile: ProfileFields;
+    }) => {
+      const created = await createProduct(product);
+      await updateStockProfile(created.id, profile);
+      return created;
+    },
+    invalidate: AFFECTED,
+    successMessage: (product) => `Produkti "${product.name}" u shtua`,
+  });
+
+export const useUpdateProduct = () =>
+  useApiMutation({
+    mutationFn: async ({
+      id,
+      product,
+      profile,
+    }: {
+      id: number;
+      product: ProductPayload;
+      profile: ProfileFields;
+    }) => {
+      const [updated] = await Promise.all([
+        updateProduct(id, product),
+        updateStockProfile(id, profile),
+      ]);
+      return updated;
+    },
+    invalidate: AFFECTED,
+    successMessage: (product) => `Produkti "${product.name}" u ndryshua`,
+  });

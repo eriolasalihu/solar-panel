@@ -1,0 +1,42 @@
+import { apiClient } from '@/api/client';
+import type {
+  AuthResponse,
+  ChangePasswordPayload,
+  IAuthUser,
+  LoginPayload,
+  RegisterPayload,
+  UpdateProfilePayload,
+} from '@/interfaces';
+
+export async function login(payload: LoginPayload): Promise<AuthResponse> {
+  const { data } = await apiClient.post<AuthResponse>('/auth/login', payload);
+  return data;
+}
+
+export async function register(
+  payload: RegisterPayload,
+): Promise<AuthResponse> {
+  const { data } = await apiClient.post<AuthResponse>(
+    '/auth/register',
+    payload,
+  );
+  return data;
+}
+
+export async function getMe(): Promise<IAuthUser> {
+  const { data } = await apiClient.get<IAuthUser>('/auth/me');
+  return data;
+}
+
+export async function updateProfile(
+  payload: UpdateProfilePayload,
+): Promise<IAuthUser> {
+  const { data } = await apiClient.patch<IAuthUser>('/auth/me', payload);
+  return data;
+}
+
+export async function changePassword(
+  payload: ChangePasswordPayload,
+): Promise<void> {
+  await apiClient.patch('/auth/me/password', payload);
+}

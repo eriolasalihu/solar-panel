@@ -1,0 +1,30 @@
+{
+  "name": "solar-panel",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "postinstall": "npm exec -w nestjs-api -- prisma generate",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run start:dev -w nestjs-api",
+    "dev:web": "npm run dev -w solar-panel-company",
+    "build": "npm run build -w nestjs-api && npm run build -w solar-panel-company",
+    "build:api": "npm run build -w nestjs-api",
+    "build:web": "npm run build -w solar-panel-company",
+    "start:api": "npm run start:prod -w nestjs-api",
+    "lint": "npm run lint --workspaces",
+    "format": "npm run format --workspaces",
+    "type-check": "npm run type-check -w solar-panel-company && npm exec -w nestjs-api -- tsc -p tsconfig.build.json --noEmit",
+    "test": "npm run test -w nestjs-api",
+    "db:migrate": "npm exec -w nestjs-api -- prisma migrate dev",
+    "db:studio": "npm exec -w nestjs-api -- prisma studio",
+    "db:seed": "npm exec -w nestjs-api -- prisma db seed",
+    "seed:demo": "npm run seed:demo -w nestjs-api",
+    "seed:demo:remove": "npm run seed:demo:remove -w nestjs-api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

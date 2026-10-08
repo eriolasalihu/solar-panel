@@ -1,0 +1,39 @@
+import { apiClient } from '@/api/client';
+import type { IWeeklyReport, MailStatus } from '@/interfaces';
+import { getFile } from './transfer';
+
+export async function getWeeklyReport(date?: string): Promise<IWeeklyReport> {
+  const { data } = await apiClient.get<IWeeklyReport>('/reports/weekly', {
+    params: date ? { date } : undefined,
+  });
+  return data;
+}
+
+/** Downloads the PDF and hands it to the browser as a file. */
+export async function downloadWeeklyReportPdf(date?: string) {
+  const { blob, fileName: filename } = await getFile(
+    '/reports/weekly/pdf',
+    'weekly-report.pdf',
+    date ? { date } : undefined,
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+  return filename;
+}
+
+export async function sendWeeklyReport(employeeIds: number[], date?: string) {
+  const { data } = await apiClient.post<{
+    sentTo: string[];
+    skipped: string[];
+  }>('/reports/weekly/send', { employeeIds, date });
+  return data;
+}
+
+export async function getMailStatus(): Promise<MailStatus> {
+  const { data } = await apiClient.get<MailStatus>('/reports/mail-status');
+  return data;
+}

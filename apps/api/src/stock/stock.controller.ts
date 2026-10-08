@@ -1,0 +1,220 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseFilters,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { StockMovementType } from '@prisma/client';
+import { Response } from 'express';
+import { CurrentUserId } from '../auth/current-user.decorator';
+import { Public } from '../auth/public.decorator';
+import { CleanupUploadsInterceptor } from '../projects/cleanup-uploads.interceptor';
+import { parseEnum, parseWholeNumber } from '../common/query';
+import {
+  CreateAdjustmentDto,
+  CreateInMovementDto,
+} from './dto/stock-movement.dto';
+import { UpdateStockProfileDto } from './dto/stock-product.dto';
+import { StockImportDto } from './dto/stock-import.dto';
+import { UpdateStockRoleDto } from './dto/stock-user.dto';
+import { ProductImageErrorsFilter } from './product-image-errors.filter';
+import { ProductImagesService } from './product-images.service';
+import { StockImportService } from './stock-import.service';
+import { StockRoles } from './stock-roles.decorator';
+import { StockUsersService } from './stock-users.service';
+import { StockService } from './stock.service';
+import { DAY, DAY_MESSAGE } from './stock.utils';
+
+const parseDay = (name: string, value?: string) => {
+  if (value === undefined || value === '') return undefined;
+  if (!DAY.test(value) || Number.isNaN(Date.parse(value))) {
+    throw new BadRequestException(`${name}: ${DAY_MESSAGE}`);
+  }
+  return value;
+};
+
+// The Stock module: everything starts with /stock. Each route names the
+// lowest stock role that may call it (VIEWER < REQUESTER < MANAGER < ADMIN).
+@Controller('stock')
+export class StockController {
+  constructor(
+    private readonly stock: StockService,
+    private readonly importer: StockImportService,
+    private readonly users: StockUsersService,
+    private readonly images: ProductImagesService,
+  ) {}
+
+  // Counts and alerts for the top of the stock page.
+  @Get('overview')
+  @StockRoles('VIEWER')
+  overview() {
+    return this.stock.overview();
+  }
+
+  // ---------- Products ----------
+
+  @Get('products')
+  @StockRoles('VIEWER')
+  products() {
+    return this.stock.stockProducts();
+  }
+
+  // One product with its latest 20 activity items.
+  @Get('products/:id')
+  @StockRoles('VIEWER')
+  product(@Param('id', ParseIntPipe) id: number) {
+    return this.stock.productDetail(id);
+  }
+
+  // Unit, minimum, warehouse, location, packaging, specs.
+  @Patch('products/:id/profile')
+  @StockRoles('MANAGER')
+  updateProfile(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateStockProfileDto,
+  ) {
+    return this.stock.updateProfile(id, dto);
+  }
+
+  // ---------- Product photo ----------
+
+  // multipart/form-data, field "image": JPG, PNG, WEBP or HEIC/HEIF (checked
+  // by content), up to 10 MB. Replaces the previous photo.
+  @Post('products/:id/image')
+  @StockRoles('MANAGER')
+  @HttpCode(200)
+  @UseFilters(ProductImageErrorsFilter)
+  @UseInterceptors(FileInterceptor('image'), CleanupUploadsInterceptor)
+  uploadImage(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ) {
+    if (!file) {
+      throw new BadRequestException('Zgjidhni një foto (fusha «image»)');
+    }
+    return this.stock.setImage(id, file);
+  }
+
+  @Delete('products/:id/image')
+  @StockRoles('MANAGER')
+  removeImage(@Param('id', ParseIntPipe) id: number) {
+    return this.stock.removeImage(id);
+  }
+
+  // The photo itself. Public, because <img src> can't send the login token;
+  // the link (imageUrl in every product response) carries a signature.
+  // A new photo gets a new link (&v=…), so browsers may keep it for long.
+  @Public()
+  @Get('products/:id/image/content')
+  async imageContent(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('exp') exp: string | undefined,
+    @Query('sig') sig: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!this.images.verify(id, exp, sig)) {
+      throw new ForbiddenException(
+        'Lidhja e fotos është e pavlefshme ose ka skaduar',
+      );
+    }
+    const image = await this.images.content(id);
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, max-age=604800, immutable',
+    });
+    return new StreamableFile(image.stream, {
+      type: image.mimeType,
+      disposition: 'inline',
+      length: image.size,
+    });
+  }
+
+  // ---------- Activity and movements ----------
+
+  // /stock/activity?productId=3&limit=50
+  @Get('activity')
+  @StockRoles('VIEWER')
+  activity(
+    @Query('productId') productId?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const n = parseWholeNumber('limit', limit) ?? 20;
+    if (n < 1 || n > 200) {
+      throw new BadRequestException('limit duhet të jetë nga 1 deri 200');
+    }
+    return this.stock.activity({
+      productId: parseWholeNumber('productId', productId),
+      limit: n,
+    });
+  }
+
+  // /stock/movements?productId=3&type=OUT&from=2026-10-01&to=2026-10-31
+  @Get('movements')
+  @StockRoles('VIEWER')
+  movements(
+    @Query('productId') productId?: string,
+    @Query('type') type?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.stock.movements({
+      productId: parseWholeNumber('productId', productId),
+      type: parseEnum('type', type, StockMovementType),
+      from: parseDay('from', from),
+      to: parseDay('to', to),
+    });
+  }
+
+  @Post('movements/in')
+  @StockRoles('MANAGER')
+  recordIn(@Body() dto: CreateInMovementDto, @CurrentUserId() userId: number) {
+    return this.stock.recordIn(dto, userId);
+  }
+
+  @Post('movements/adjust')
+  @StockRoles('MANAGER')
+  adjust(@Body() dto: CreateAdjustmentDto, @CurrentUserId() userId: number) {
+    return this.stock.adjust(dto, userId);
+  }
+
+  // ---------- Import ----------
+
+  // 200: a dry run creates nothing; a real import reports what it did.
+  @Post('import')
+  @StockRoles('MANAGER')
+  @HttpCode(200)
+  import(@Body() dto: StockImportDto, @CurrentUserId() userId: number) {
+    return this.importer.import(dto, userId);
+  }
+
+  // ---------- Stock roles ----------
+
+  @Get('users')
+  @StockRoles('ADMIN')
+  findUsers() {
+    return this.users.findAll();
+  }
+
+  @Patch('users/:id')
+  @StockRoles('ADMIN')
+  updateUser(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateStockRoleDto,
+  ) {
+    return this.users.updateRole(id, dto);
+  }
+}

@@ -1,9 +1,11 @@
 import { MantineProvider } from '@mantine/core';
+import { DatesProvider } from '@mantine/dates';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { theme } from '@/config';
+import { cssVariablesResolver, theme } from '@/config';
+import 'dayjs/locale/sq';
 
 const createQueryClient = () =>
   new QueryClient({
@@ -26,9 +28,15 @@ const AppProviders = ({ children }: AppProvidersProps) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MantineProvider theme={theme}>
-        <Notifications />
-        {children}
+      <MantineProvider
+        theme={theme}
+        cssVariablesResolver={cssVariablesResolver}
+        defaultColorScheme='light'
+      >
+        <DatesProvider settings={{ locale: 'sq', firstDayOfWeek: 1 }}>
+          <Notifications />
+          {children}
+        </DatesProvider>
       </MantineProvider>
     </QueryClientProvider>
   );

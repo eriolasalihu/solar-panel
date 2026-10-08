@@ -1,15 +1,18 @@
 import { notifications } from '@mantine/notifications';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { createElement } from 'react';
+import { toneToMantine } from '@/config';
+
+type ToastTone = 'success' | 'danger';
 
 // Trimmed-down version of DP-Admin's useNotification.
 const useNotification = () => {
-  const show = (color: 'green' | 'red', message: string, title?: string) => {
+  const show = (tone: ToastTone, message: string, title?: string) => {
     notifications.show({
       title,
       message,
-      color,
-      icon: createElement(color === 'green' ? IconCheck : IconX, {
+      color: toneToMantine(tone),
+      icon: createElement(tone === 'success' ? IconCheck : IconX, {
         size: 20,
       }),
       position: 'top-right',
@@ -19,8 +22,9 @@ const useNotification = () => {
   };
 
   return {
-    success: (message: string, title?: string) => show('green', message, title),
-    error: (message: string, title?: string) => show('red', message, title),
+    success: (message: string, title?: string) =>
+      show('success', message, title),
+    error: (message: string, title?: string) => show('danger', message, title),
   };
 };
 

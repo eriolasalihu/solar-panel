@@ -1,56 +1,37 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   createSupplier,
   deleteSupplier,
   getSuppliers,
   updateSupplier,
 } from '@/api/services';
-import { useNotification } from '@/hooks';
 import type { SupplierPayload } from '@/interfaces';
-import { getApiErrorMessage } from '@/utils';
+import { useApiMutation } from './useApiMutation';
 
-const SUPPLIERS_KEY = ['suppliers'];
+// Supplier names show up on products and their stock profiles.
+const AFFECTED = [['suppliers'], ['products'], ['stock']] as const;
 
-export function useSuppliers() {
-  return useQuery({ queryKey: SUPPLIERS_KEY, queryFn: getSuppliers });
-}
+export const useSuppliers = () =>
+  useQuery({ queryKey: ['suppliers'], queryFn: getSuppliers });
 
-export function useCreateSupplier() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useCreateSupplier = () =>
+  useApiMutation({
     mutationFn: createSupplier,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUPPLIERS_KEY });
-      notify.success('Supplier created');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Furnitori u krijua',
   });
-}
 
-export function useUpdateSupplier() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useUpdateSupplier = () =>
+  useApiMutation({
     mutationFn: ({ id, payload }: { id: number; payload: SupplierPayload }) =>
       updateSupplier(id, payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUPPLIERS_KEY });
-      notify.success('Supplier updated');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Furnitori u ndryshua',
   });
-}
 
-export function useDeleteSupplier() {
-  const queryClient = useQueryClient();
-  const notify = useNotification();
-  return useMutation({
+export const useDeleteSupplier = () =>
+  useApiMutation({
     mutationFn: deleteSupplier,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUPPLIERS_KEY });
-      notify.success('Supplier deleted');
-    },
-    onError: (error) => notify.error(getApiErrorMessage(error)),
+    invalidate: AFFECTED,
+    successMessage: 'Furnitori u fshi',
   });
-}

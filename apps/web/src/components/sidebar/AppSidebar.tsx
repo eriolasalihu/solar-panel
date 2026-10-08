@@ -1,38 +1,12 @@
 import { Box, NavLink, Text } from '@mantine/core';
-import {
-  IconBuildingFactory2,
-  IconLayoutDashboard,
-  IconSun,
-  IconUsers,
-} from '@tabler/icons-react';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
-import { ENV_VARIABLES } from '@/config';
-import { ROUTE_PATHS } from '@/routes/paths';
+import { BrandLogo } from '@/components/common';
+import { COMING_SOON_PATHS, NAV_SECTIONS } from '@/config';
 
-const NAV_SECTIONS = [
-  {
-    title: 'Overview',
-    items: [
-      {
-        label: 'Dashboard',
-        path: ROUTE_PATHS.DASHBOARD,
-        icon: IconLayoutDashboard,
-      },
-    ],
-  },
-  {
-    title: 'Network',
-    items: [
-      { label: 'Partners', path: ROUTE_PATHS.PARTNERS, icon: IconUsers },
-      {
-        label: 'Suppliers',
-        path: ROUTE_PATHS.SUPPLIERS,
-        icon: IconBuildingFactory2,
-      },
-    ],
-  },
-];
-
+/**
+ * The admin navigation: navy from the tokens (`keep-colors` pins it to the
+ * light values, so it stays the logo navy in dark mode too).
+ */
 const AppSidebar = () => {
   const { pathname } = useLocation();
 
@@ -42,23 +16,21 @@ const AppSidebar = () => {
       : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
-    <Box className='flex h-full flex-col bg-[#0b1220] text-slate-300'>
-      <Box className='flex h-[66px] items-center gap-3 px-5'>
-        <span className='flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 shadow-lg shadow-amber-500/30'>
-          <IconSun size={20} className='text-white' />
+    <Box className='keep-colors flex h-full flex-col bg-navy text-on-navy'>
+      <Box className='flex h-[66px] items-center gap-2.5 px-5'>
+        <BrandLogo on='dark' height={30} />
+        <span className='rounded-md bg-on-navy/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-navy-muted'>
+          Admin
         </span>
-        <Box>
-          <Text className='text-sm font-semibold leading-tight text-white'>
-            {ENV_VARIABLES.APP_NAME}
-          </Text>
-          <Text className='text-[11px] text-slate-500'>Admin</Text>
-        </Box>
       </Box>
 
-      <Box component='nav' className='flex flex-1 flex-col gap-5 px-3 py-4'>
+      <Box
+        component='nav'
+        className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-4'
+      >
         {NAV_SECTIONS.map((section) => (
           <Box key={section.title}>
-            <Text className='px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-slate-500'>
+            <Text className='px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-navy-muted'>
               {section.title}
             </Text>
             <Box className='flex flex-col gap-1'>
@@ -70,8 +42,15 @@ const AppSidebar = () => {
                   label={label}
                   active={isActive(path)}
                   leftSection={<Icon size={19} stroke={1.6} />}
+                  rightSection={
+                    COMING_SOON_PATHS.has(path) ? (
+                      <span className='rounded-md bg-on-navy/10 px-1.5 py-0.5 text-[10px] font-semibold text-navy-muted'>
+                        Së shpejti
+                      </span>
+                    ) : undefined
+                  }
                   classNames={{
-                    root: 'rounded-xl px-3 py-2.5 text-slate-300 transition-colors hover:bg-white/5 hover:text-white data-[active]:!bg-amber-400/15 data-[active]:!text-amber-300',
+                    root: 'rounded-xl px-3 py-2.5 text-on-navy/85 transition-colors hover:bg-navy-hover hover:text-on-navy data-[active]:!bg-primary data-[active]:!text-on-primary',
                     label: 'text-sm font-medium',
                   }}
                 />
@@ -81,10 +60,12 @@ const AppSidebar = () => {
         ))}
       </Box>
 
-      <Box className='m-3 rounded-2xl bg-gradient-to-br from-amber-400/20 to-orange-500/10 p-4 ring-1 ring-amber-300/20'>
-        <Text className='text-sm font-semibold text-white'>China → Kosovo</Text>
-        <Text className='mt-1 text-xs text-slate-400'>
-          Suppliers, partners and installs in one place.
+      <Box className='m-3 rounded-2xl bg-navy-hover p-4 ring-1 ring-on-navy/10 [@media(max-height:760px)]:hidden'>
+        <Text className='text-sm font-semibold text-on-navy'>
+          Kinë → Kosovë
+        </Text>
+        <Text className='mt-1 text-xs text-navy-muted'>
+          Furnitorët, partnerët dhe instalimet në një vend.
         </Text>
       </Box>
     </Box>

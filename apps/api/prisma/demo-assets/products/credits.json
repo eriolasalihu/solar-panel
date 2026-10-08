@@ -1,0 +1,80 @@
+{
+  "PNL-550": {
+    "file": "panel-mono-550.jpg",
+    "author": "Hayan Alhasan",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Residential_rooftop_photovoltaic_array_of_four_panels_in_Syria.jpg"
+  },
+  "PNL-580B": {
+    "file": "panel-bifacial-580.jpg",
+    "author": "Jana309",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Next2Sun_Anlagenkonzept.jpg"
+  },
+  "INV-G3": {
+    "file": "inverter-ongrid.jpg",
+    "author": "Pedalito",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solar_Wechselrichter_SMA_STP_8.0.jpg"
+  },
+  "INV-G5": {
+    "file": "inverter-ongrid.jpg",
+    "author": "Pedalito",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solar_Wechselrichter_SMA_STP_8.0.jpg"
+  },
+  "INV-G6": {
+    "file": "inverter-ongrid.jpg",
+    "author": "Pedalito",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solar_Wechselrichter_SMA_STP_8.0.jpg"
+  },
+  "INV-G8": {
+    "file": "inverter-ongrid.jpg",
+    "author": "Pedalito",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solar_Wechselrichter_SMA_STP_8.0.jpg"
+  },
+  "INV-G50": {
+    "file": "inverter-ongrid-50kw.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rankweil-Photovoltaic_power_plant_Kindergarten_Bredreis-Inverter_Fronius_Tauro-01ASD.jpg"
+  },
+  "INV-H10": {
+    "file": "inverter-hybrid-10kw.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Feldkirch-Huawei_photovoltaic_inverter-02ASD.jpg"
+  },
+  "BAT-10": {
+    "file": "battery-lifepo4-10kwh.jpg",
+    "author": "Be83084594",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Belinus_M2_Home_Energy_Storage_System.jpg"
+  },
+  "KON-PJ4": {
+    "file": "mounting-pitched-roof.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Maeder-Photovoltaic_system-Schletter_mounting_system-01ASD.jpg"
+  },
+  "KAB-6": {
+    "file": "cable-dc-6mm2.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dornbirn-Photovoltaic_cables-01ASD.jpg"
+  },
+  "MC4": {
+    "file": "connectors-mc4.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dornbirn-MC_4_connectors-01ASD.jpg"
+  },
+  "KUT-DCAC": {
+    "file": "protection-box-dcac.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%9Cberspannungsschutz-PV-Anlage.jpg"
+  }
+}

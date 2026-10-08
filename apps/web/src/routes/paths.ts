@@ -1,5 +1,69 @@
 export const ROUTE_PATHS = {
   DASHBOARD: '/',
+  PROJECTS: '/projects',
+  PROJECT: '/projects/:id',
+  FINANCE: '/finance',
+  PROCESS: '/process',
+  MEETINGS: '/meetings',
+  WAITING: '/waiting-on',
+  REPORT: '/weekly-report',
+  LEADS: '/leads',
+  COMPANY: '/company',
   PARTNERS: '/partners',
   SUPPLIERS: '/suppliers',
+  STOCK: '/stock',
+  STOCK_PRODUCT: '/stock/products/:id',
+  PROFILE: '/profile',
+  ENGINEER: '/engineer',
+  ENGINEER_PROJECTS: '/engineer/projects',
+  ENGINEER_PROJECT: '/engineer/projects/:id',
+  ENGINEER_CALC: '/engineer/calc',
+  ENGINEER_STOCK: '/engineer/stock',
+  ENGINEER_FIELD: '/engineer/field',
+  ENGINEER_FIELD_PROJECT: '/engineer/field/:projectId',
+  ENGINEER_FIELD_WORKERS: '/engineer/field/workers',
+  ENGINEER_FIELD_QUICK: '/engineer/field/raport',
+  // The field worker app (the contractor's phone + PIN login).
+  TERREN: '/terren',
+  TERREN_LOGIN: '/terren/hyr',
+  TERREN_REPORT: '/terren/raporto/:projectId',
+  TERREN_REPORTS: '/terren/raportet',
+  LOGIN: '/login',
+  REGISTER: '/register',
 } as const;
+
+/** A product's profile page in the stock workspace. */
+export const stockProductPath = (id: number) => `/stock/products/${id}`;
+
+/** A project's profile page. */
+export const projectPath = (id: number) => `/projects/${id}`;
+
+/** With `?project=`, so the screen opens on that project. */
+const withProject = (path: string, projectId?: number | null) =>
+  projectId == null ? path : `${path}?project=${projectId}`;
+
+/** A project in the engineer's workspace. */
+export const engineerProjectPath = (id: number) => `/engineer/projects/${id}`;
+
+/** "Projektet" with a filter on: 'late' or 'today'. */
+export const engineerProjectsPath = (filter: 'late' | 'today') =>
+  `/engineer/projects?filter=${filter}`;
+
+/** "Kalkulo", for a project's client when given. */
+export const engineerCalcPath = (projectId?: number | null) =>
+  withProject('/engineer/calc', projectId);
+
+/** "Raport i shpejtë" (photos, voice, note), on a project when given. */
+export const engineerFieldPath = (projectId?: number | null) =>
+  withProject('/engineer/field/raport', projectId);
+
+/** A project's field view in Inxhinieri > Terreni (phase rail, plan, reports). */
+export const engineerFieldProjectPath = (projectId: number) =>
+  `/engineer/field/${projectId}`;
+
+/**
+ * The field worker's report screen for a project; with `reportId`, it
+ * fixes and resends that (returned) report.
+ */
+export const terrenReportPath = (projectId: number, reportId?: number) =>
+  `/terren/raporto/${projectId}${reportId ? `?report=${reportId}` : ''}`;

@@ -1,83 +1,103 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every color reads a CSS variable from src/assets/styles/theme.css, so the
+// dark color scheme can swap them all at once.
+const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const scale = (family: string) =>
+  Object.fromEntries(STEPS.map((step) => [step, v(`${family}-${step}`)]));
+// A status colour's four roles: tinted background, text/icon, ring/edge, dots/bars.
+const status = (name: string) => ({
+  soft: v(`${name}-soft`),
+  fg: v(`${name}-fg`),
+  line: v(`${name}-line`),
+  solid: v(`${name}-solid`),
+});
+
+// The raw Tailwind palette: for charts, the 3D scene and illustrations only.
+// UI code uses the tokens below (`npm run lint:colors` checks it).
+const palette = {
+  transparent: 'transparent',
+  current: 'currentColor',
+  inherit: 'inherit',
+  white: v('white'),
+  black: v('black'),
+  blue: scale('blue'),
+  red: scale('red'),
+  amber: scale('amber'),
+  emerald: scale('emerald'),
+  violet: scale('violet'),
+  green: scale('green'),
+  teal: scale('teal'),
+  orange: scale('orange'),
+  indigo: scale('indigo'),
+  fuchsia: scale('fuchsia'),
+  gray: scale('gray'),
+  yellow: scale('yellow'),
+  sky: scale('sky'),
+  cyan: scale('cyan'),
+  rose: scale('rose'),
+  lime: scale('lime'),
+  purple: scale('purple'),
+  pink: scale('pink'),
+  slate: scale('slate'),
+};
+
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // Mantine puts the active scheme on <html>; `dark:` follows it too.
+  darkMode: ['selector', '[data-mantine-color-scheme="dark"]'],
   theme: {
+    colors: palette,
     extend: {
-      screens: {
-        'laptop-14': { min: '1280px', max: '1550px' },
-      },
-      spacing: {
-        'header-height': '4.063rem',
-        // Viewport-locked pages: everything below the header.
-        'page-full': 'calc(100dvh - 66px)',
-      },
       colors: {
-        bodyBg: '#F8FAFC',
-        // Solar amber replaces DP-Admin's magenta; the token names are identical
-        // so components port across the two apps unchanged.
-        primary: '#F59E0B',
-
-        // Success colors
-        success: {
-          DEFAULT: '#DCFCE7',
-          text: '#166534',
+        // ---- Design tokens (theme.css; guide: src/components/common/README.md)
+        primary: {
+          DEFAULT: v('primary'),
+          hover: v('primary-hover'),
+          soft: v('primary-soft'),
+          fg: v('primary-fg'),
         },
-
-        error: {
-          DEFAULT: '#FEE2E2',
-          text: '#FF3B30',
+        'on-primary': v('on-primary'),
+        navy: {
+          DEFAULT: v('navy'),
+          fg: v('navy-fg'),
+          muted: v('navy-muted'),
+          hover: v('navy-hover'),
         },
-
-        // Warning colors
-        warning: {
-          DEFAULT: '#FDF6EC',
-          text: '#AA630D',
-          dot: '#EF8C13',
+        'on-navy': v('on-navy'),
+        accent: {
+          DEFAULT: v('accent'),
+          soft: v('accent-soft'),
+          fg: v('accent-fg'),
         },
-
-        // Info colors
-        info: {
-          DEFAULT: '#DBEAFE',
-          text: '#1E40AF',
+        'on-accent': v('on-accent'),
+        canvas: v('canvas'),
+        surface: {
+          DEFAULT: v('surface'),
+          muted: v('surface-muted'),
+          hover: v('surface-hover'),
         },
-
-        // Muted/gray
-        muted: {
-          DEFAULT: '#F3F4F6',
-          text: '#374151',
+        line: {
+          DEFAULT: v('line'),
+          strong: v('line-strong'),
         },
-
-        // Brand (main accent)
-        brand: {
-          DEFAULT: '#F59E0B',
-          hover: '#D97706',
-          active: '#B45309',
-        },
-
-        // Border color set
-        borderDefault: '#D9D9D9',
-        borderFocus: '#757575',
-        borderActive: '#383838',
-
-        // Text color set
-        // Used for main titles/headings
-        default: '#1E1E1E',
-        // Used for secondary texts, descriptions, or less prominent text
-        secondary: '#757575',
-        // Used for subtle or tertiary text elements
-        tertiary: '#B3B3B3',
-        // default white text
-        light: '#FFFFFF',
+        // Text: headings/body, descriptions, non-essential hints only.
+        default: v('text-default'),
+        secondary: v('text-secondary'),
+        tertiary: v('text-tertiary'),
+        success: status('success'),
+        warning: status('warning'),
+        danger: status('danger'),
+        info: status('info'),
+        neutral: status('neutral'),
       },
       letterSpacing: {
         tightest: '-0.02em', // -2%
       },
-      borderRadius: {
-        '12': '12px',
-      },
       boxShadow: {
-        soft: 'rgb(0 0 0 / 8%) 0px 60px 40px -7px',
-        card: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        // Hover lift of an interactive Card.
+        raised: '0 8px 30px rgb(15 23 42 / 0.06)',
       },
     },
   },

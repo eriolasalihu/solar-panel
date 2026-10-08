@@ -1,4 +1,44 @@
-export { default as ConfirmDeleteModal } from './ConfirmDeleteModal';
+// The shared building blocks. Guide: ./README.md (tokens, tones, which
+// component for what).
+
+// Surfaces and structure
+export { default as Card } from './Card';
+export { default as Panel } from './Panel';
+export { default as SectionHeader } from './SectionHeader';
+export { default as SectionLabel } from './SectionLabel';
 export { default as DpPageHeader } from './DpPageHeader';
+export { default as ListRow } from './ListRow';
+export { default as DetailRows } from './DetailRows';
+export { default as NumberedSteps } from './NumberedSteps';
+
+// Status, numbers, messages
+export { default as StatusPill, TagPill } from './StatusPill';
+export { default as StatCard } from './StatCard';
+export { default as KpiStrip } from './KpiStrip';
+export { default as IconTile } from './IconTile';
+export { default as Callout } from './Callout';
+export { default as EmptyState } from './EmptyState';
+export { default as LoadState } from './LoadState';
+
+// Dialogs and forms
+export { default as ConfirmModal } from './ConfirmModal';
+export { default as FormModal } from './FormModal';
+export { Sheet, SheetFooter } from './Sheet';
+export { default as DayInput } from './DayInput';
+export { default as FilterPills } from './FilterPills';
+
+// Tables, people, media
 export { default as DpTable } from './DpTable';
+export { default as PersonAvatar } from './PersonAvatar';
+export { default as PhotoDrafts } from './PhotoDrafts';
+export { default as ReportPhotos } from './ReportPhotos';
+export { default as PhotoViewer } from './PhotoViewer';
+export { default as UploadProgress } from './UploadProgress';
+export { default as VoicePlayer } from './VoicePlayer';
+
+// App chrome
 export { default as ApiStatus } from './ApiStatus';
+export { default as UserMenu } from './UserMenu';
+export { default as BrandLogo } from './BrandLogo';
+export { default as ColorSchemeToggle } from './ColorSchemeToggle';
+export { default as PageLoader } from './PageLoader';
