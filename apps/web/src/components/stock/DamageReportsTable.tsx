@@ -2,6 +2,7 @@ import { Anchor, Box, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import {
   DpTable,
+  ItemCell,
   PersonAvatar,
   StatusPill,
   TagPill,
@@ -19,7 +20,7 @@ const C = DAMAGE_TEXT.columns;
 /** "KON-PJ4 · 3 foto". */
 const productMeta = (r: IDamageReport) =>
   [
-    r.product.sku,
+    `Kodi ${r.product.sku}`,
     r.photos.length > 0 && pluralize(r.photos.length, 'foto', 'foto'),
   ]
     .filter(Boolean)
@@ -51,26 +52,17 @@ const HEADERS: TableHeader<IDamageReport>[] = [
     key: 'product',
     label: C.product,
     render: (r) => (
-      <Box className='flex min-w-0 max-w-[15rem] items-center gap-3 2xl:max-w-[22rem]'>
-        <DamageThumb report={r} />
-        <Box className='min-w-0'>
-          <Text
-            className='truncate text-sm font-medium text-default'
-            title={r.product.name}
-          >
-            {r.product.name}
-          </Text>
-          <Text className='truncate text-[13px] text-secondary'>
-            {productMeta(r)}
-          </Text>
-        </Box>
-      </Box>
+      <ItemCell
+        media={<DamageThumb report={r} size='table' />}
+        title={r.product.name}
+        subtitle={productMeta(r)}
+      />
     ),
   },
   {
     key: 'quantity',
     label: C.quantity,
-    className: 'whitespace-nowrap tabular-nums font-medium',
+    className: 'whitespace-nowrap tabular-nums',
     render: (r) => formatQuantity(r.quantity, r.product.unit),
   },
   {
@@ -101,7 +93,7 @@ const HEADERS: TableHeader<IDamageReport>[] = [
           <Text className='truncate text-sm text-default'>
             {r.reportedBy.fullName}
           </Text>
-          <Text className='truncate text-[13px] text-secondary'>
+          <Text className='truncate text-xs text-secondary'>
             {timeAgo(r.createdAt)}
           </Text>
         </Box>
@@ -112,9 +104,7 @@ const HEADERS: TableHeader<IDamageReport>[] = [
     key: 'status',
     label: C.status,
     className: 'whitespace-nowrap',
-    render: (r) => (
-      <StatusPill look={DAMAGE_STATUS_LOOKS[r.status]} size='sm' />
-    ),
+    render: (r) => <StatusPill look={DAMAGE_STATUS_LOOKS[r.status]} />,
   },
 ];
 
@@ -143,6 +133,8 @@ type DamageReportsTableProps = {
   emptyText?: string;
   /** Inside a narrower panel (a product's page): without source and reporter. */
   compact?: boolean;
+  /** What a row click does; the detail drawer by default. */
+  onOpen?: (report: IDamageReport) => void;
 };
 
 const COMPACT_HIDDEN = new Set(['source', 'reporter']);
@@ -160,25 +152,25 @@ const DamageReportsTable = ({
   loading,
   emptyText,
   compact = false,
+  onOpen,
 }: DamageReportsTableProps) => {
   const open = useStockActions();
   return (
-    <Box className='-mt-4'>
-      <DpTable
-        headers={compact ? COMPACT_HEADERS : HEADERS}
-        data={reports}
-        getRowKey={(r) => r.id}
-        loading={loading}
-        emptyText={emptyText}
-        stickyHeader
-        mobileRow={mobileRow}
-        rowActions={(r) => <DamageRowActions report={r} />}
-        onRowClick={(report) => open({ kind: 'damageDetails', report })}
-        rowLabel={(r) =>
-          `${DAMAGE_TEXT.details}: ${formatQuantity(r.quantity, r.product.unit)} ${r.product.name}`
-        }
-      />
-    </Box>
+    <DpTable
+      headers={compact ? COMPACT_HEADERS : HEADERS}
+      data={reports}
+      getRowKey={(r) => r.id}
+      loading={loading}
+      emptyText={emptyText}
+      mobileRow={mobileRow}
+      rowActions={(r) => <DamageRowActions report={r} />}
+      onRowClick={(report) =>
+        onOpen ? onOpen(report) : open({ kind: 'damageDetails', report })
+      }
+      rowLabel={(r) =>
+        `${DAMAGE_TEXT.details}: ${formatQuantity(r.quantity, r.product.unit)} ${r.product.name}`
+      }
+    />
   );
 };
 

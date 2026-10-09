@@ -1,3 +1,5 @@
+import type { StockTab } from '@/interfaces';
+
 export const ROUTE_PATHS = {
   DASHBOARD: '/',
   PROJECTS: '/projects',
@@ -5,7 +7,6 @@ export const ROUTE_PATHS = {
   FINANCE: '/finance',
   PROCESS: '/process',
   MEETINGS: '/meetings',
-  WAITING: '/waiting-on',
   REPORT: '/weekly-report',
   LEADS: '/leads',
   COMPANY: '/company',
@@ -23,6 +24,7 @@ export const ROUTE_PATHS = {
   ENGINEER_FIELD_PROJECT: '/engineer/field/:projectId',
   ENGINEER_FIELD_WORKERS: '/engineer/field/workers',
   ENGINEER_FIELD_QUICK: '/engineer/field/raport',
+  ENGINEER_NOTES: '/engineer/notes',
   // The field worker app (the contractor's phone + PIN login).
   TERREN: '/terren',
   TERREN_LOGIN: '/terren/hyr',
@@ -34,6 +36,9 @@ export const ROUTE_PATHS = {
 
 /** A product's profile page in the stock workspace. */
 export const stockProductPath = (id: number) => `/stock/products/${id}`;
+
+/** The stock page on a tab: '/stock?tab=damaged'. */
+export const stockTabPath = (tab: StockTab) => `/stock?tab=${tab}`;
 
 /** A project's profile page. */
 export const projectPath = (id: number) => `/projects/${id}`;

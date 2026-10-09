@@ -75,7 +75,7 @@ const FinancePage = () => {
 
       <Box className='mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4'>
         <StatCard
-          layout='inline'
+          layout='tile'
           tone='primary'
           icon={IconFileInvoice}
           label='Faturuar'
@@ -83,7 +83,7 @@ const FinancePage = () => {
           note='Pa faturat e anuluara'
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           tone='success'
           icon={IconCash}
           label='Arkëtuar'
@@ -91,7 +91,7 @@ const FinancePage = () => {
           note='Pagesat e regjistruara'
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           tone='warning'
           icon={IconReceipt2}
           label='Për t’u arkëtuar'
@@ -107,7 +107,7 @@ const FinancePage = () => {
           }
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           tone='danger'
           icon={IconAlertTriangle}
           label='Me vonesë'

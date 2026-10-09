@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   downloadWeeklyReportPdf,
+  getCompanyReport,
   getMailStatus,
   getWeeklyReport,
   sendWeeklyReport,
@@ -11,6 +12,15 @@ export const useWeeklyReport = (date: string) =>
   useQuery({
     queryKey: ['reports', 'weekly', date],
     queryFn: () => getWeeklyReport(date),
+  });
+
+// Stepping weeks keeps the last week on screen until the next one arrives,
+// so the page doesn't flash back to skeletons.
+export const useCompanyReport = (date: string) =>
+  useQuery({
+    queryKey: ['reports', 'company', date],
+    queryFn: () => getCompanyReport(date),
+    placeholderData: keepPreviousData,
   });
 
 export const useMailStatus = () =>
@@ -31,7 +41,7 @@ export const useSendReport = () =>
       date: string;
       employeeIds: number[];
     }) => sendWeeklyReport(employeeIds, date),
-    successTitle: 'Raporti javor u dërgua',
+    successTitle: 'Raporti u dërgua',
     successMessage: ({ sentTo, skipped }) =>
       `U dërgua te ${sentTo.join(', ')}${skipped.length ? `. U anashkaluan (pa email): ${skipped.join(', ')}` : ''}`,
   });

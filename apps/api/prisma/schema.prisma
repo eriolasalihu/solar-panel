@@ -237,6 +237,8 @@ model Project {
   stockMovements        StockMovement[]
   damageReports         DamageReport[]
   solarCalculations     SolarCalculation[]
+  engineerNotes         EngineerNote[]
+  calendarEntries       CalendarEntry[]
   // Field execution ("Puna në terren")
   fieldPlan             FieldPlan?
   fieldAssignments      FieldAssignment[]
@@ -373,6 +375,8 @@ model User {
   // Engineer workspace
   solarCalculations SolarCalculation[]
   engineerSettings  EngineerSettings[]
+  engineerNotes     EngineerNote[]
+  calendarEntries   CalendarEntry[]
   // ---- Field execution ----
   // STAFF logs in with email + password. FIELD_WORKER (the subcontractor's
   // site foreman) logs in with phone + PIN and may only use /field/my/*
@@ -1064,6 +1068,114 @@ model SolarCalculation {
 
   @@index([projectId, createdAt])
   @@index([createdById])
+}
+
+/// The engineer's notebook ("Shënime"): everyday notes, private to whoever
+/// wrote them, optionally about one project. Pinned ones stay on top.
+model EngineerNote {
+  id        Int                 @id @default(autoincrement())
+  userId    Int
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  // Empty for a note that is only a photo.
+  body      String              @default("")
+  pinned    Boolean             @default(false)
+  projectId Int?
+  project   Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  photos    EngineerNotePhoto[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([userId, pinned, updatedAt])
+  @@index([projectId])
+}
+
+/// A photo in a note (taken with the camera or picked from the gallery),
+/// stored under engineer-notes/{noteId}/.
+model EngineerNotePhoto {
+  id          Int          @id @default(autoincrement())
+  noteId      Int
+  note        EngineerNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  storagePath String // relative to the uploads root
+  mime        String // from the file's content
+  size        Int
+  createdAt   DateTime     @default(now())
+
+  @@index([noteId])
+}
+
+// ---------- Calendar ("Takimet") ----------
+// The calendar shows the dated things that already live in their own tables
+// (meetings, project events, tasks, invoices, shipments, field plans). Only
+// what is added in the calendar itself is stored here.
+
+/// The calendar's colour groups.
+enum CalendarCategory {
+  MEETING // Takime: meetings and calls
+  SITE // Terren: visits, installation, field work
+  DEADLINE // Afate: tasks, stage deadlines, documents
+  MONEY // Para: invoices and payments
+  DELIVERY // Mall: deliveries and arrivals
+  OTHER
+}
+
+/// Something put on the company calendar by hand; everyone sees it.
+model CalendarEntry {
+  id          Int              @id @default(autoincrement())
+  title       String
+  date        DateTime         @db.Date
+  time        String? // "HH:mm"; null = all day
+  endTime     String? // "HH:mm"
+  category    CalendarCategory @default(MEETING)
+  note        String?
+  projectId   Int?
+  project     Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdById Int?
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([date])
+  @@index([projectId])
+  @@index([createdById])
+}
+
+// ---------- Undo ("Zhbëj") ----------
+// Every data-changing request of a logged-in user is one ChangeSet. A
+// database trigger on every table (see the migration "undo") writes each
+// row it inserted, updated or deleted into ChangeRow, with the row before
+// and after, so the action can be put back exactly. These two tables have
+// no trigger themselves.
+
+/// One user action (one request), or the undo of one (kind UNDO).
+model ChangeSet {
+  id         Int         @id @default(autoincrement())
+  userId     Int?
+  method     String
+  path       String
+  kind       String      @default("ACTION") // ACTION | UNDO
+  // For kind UNDO: the action it undid.
+  undoOfId   Int?
+  undoneAt   DateTime?
+  undoneById Int?
+  createdAt  DateTime    @default(now())
+  rows       ChangeRow[]
+
+  @@index([userId, createdAt])
+}
+
+/// One row an action touched: op I / U / D with the row before and after.
+model ChangeRow {
+  id          BigInt    @id @default(autoincrement())
+  changeSetId Int
+  changeSet   ChangeSet @relation(fields: [changeSetId], references: [id], onDelete: Cascade)
+  table       String
+  op          String
+  old         Json?
+  new         Json?
+
+  @@index([changeSetId])
+  @@index([table])
 }
 
 // ---------- Field execution ("Puna në terren") ----------

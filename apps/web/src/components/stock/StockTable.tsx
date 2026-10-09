@@ -7,19 +7,12 @@ type StockTableProps<T> = ComponentProps<typeof DpTable<T>> & {
   empty?: ReactNode;
 };
 
-/**
- * The shared DpTable with larger text (16px cells, also in the phone
- * cards), so the stock lists read like the rest of the workspace.
- */
+/** The shared DpTable, with an EmptyState in place of an empty table. */
 function StockTable<T>({ empty, ...props }: StockTableProps<T>) {
   if (empty && !props.loading && props.data.length === 0) {
-    return <Box mt='md'>{empty}</Box>;
+    return <Box className='mt-4'>{empty}</Box>;
   }
-  return (
-    <Box className='[&_dd]:text-base [&_dt]:text-base [&_dt]:text-secondary [&_td]:text-base [&_th]:text-base'>
-      <DpTable {...props} />
-    </Box>
-  );
+  return <DpTable {...props} />;
 }
 
 export default StockTable;

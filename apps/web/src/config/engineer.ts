@@ -10,6 +10,7 @@ import {
   IconHammer,
   IconListDetails,
   IconMapPin,
+  IconNotebook,
   IconSun,
   IconTruckDelivery,
   type Icon,
@@ -55,6 +56,7 @@ export const ENGINEER_NAV: {
     icon: IconBuildingWarehouse,
   },
   { label: 'Terreni', path: ROUTE_PATHS.ENGINEER_FIELD, icon: IconMapPin },
+  { label: 'Shënime', path: ROUTE_PATHS.ENGINEER_NOTES, icon: IconNotebook },
 ];
 
 /** The 7 phases, in order, each with its line from the PDF (p.6). */

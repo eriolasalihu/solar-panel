@@ -2,7 +2,6 @@ import {
   IconBriefcase,
   IconBuildingFactory2,
   IconCalendarEvent,
-  IconClock,
   IconHelmet,
   IconLayoutDashboard,
   IconPackages,
@@ -30,9 +29,6 @@ interface NavItem {
  */
 export const COMING_SOON_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.FINANCE,
-  ROUTE_PATHS.MEETINGS,
-  ROUTE_PATHS.WAITING,
-  ROUTE_PATHS.REPORT,
   ROUTE_PATHS.LEADS,
   ROUTE_PATHS.PARTNERS,
   ROUTE_PATHS.SUPPLIERS,
@@ -66,9 +62,8 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
         path: ROUTE_PATHS.MEETINGS,
         icon: IconCalendarEvent,
       },
-      { label: 'Në pritje', path: ROUTE_PATHS.WAITING, icon: IconClock },
       {
-        label: 'Raporti javor',
+        label: 'Raport',
         path: ROUTE_PATHS.REPORT,
         icon: IconReportAnalytics,
       },

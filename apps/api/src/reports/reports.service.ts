@@ -22,18 +22,21 @@ import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** A deal with no phase move for this long counts as stuck. */
-const IDLE_DAYS = 21;
+export const IDLE_DAYS = 21;
 
 const eur = (n: number) =>
   `€${n.toLocaleString('en', { maximumFractionDigits: 0 })}`;
 const kw = (n: number) =>
   `${n.toLocaleString('en', { maximumFractionDigits: 2 })} kW`;
 /** Albanian dates; month names are lowercase in Albanian ("6 tetor 2026"). */
-const sqDate = (d: Date, pattern: string) =>
+export const sqDate = (d: Date, pattern: string) =>
   format(d, pattern, { locale: sq }).toLowerCase();
 /** "1 projekt" / "3 projekte": Albanian plurals are irregular, so both forms are given. */
-const count = (n: number, one: string, many: string) =>
+export const count = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
+/** "Java 41, 6–12 tetor 2026"; "Java 40, 29 shtator – 5 tetor 2026" across months. */
+export const weekLabel = (start: Date, end: Date) =>
+  `Java ${getISOWeek(start)}, ${start.getMonth() === end.getMonth() ? `${sqDate(start, 'd')}–` : `${sqDate(start, start.getFullYear() === end.getFullYear() ? 'd MMMM' : 'd MMMM yyyy')} – `}${sqDate(end, 'd MMMM yyyy')}`;
 
 type WeeklyReport = Awaited<ReturnType<ReportsService['weekly']>>;
 
@@ -233,8 +236,7 @@ export class ReportsService {
         number: getISOWeek(start),
         start,
         end,
-        // "Java 41, 6–12 tetor 2026"; "Java 40, 29 shtator – 5 tetor 2026" across months.
-        label: `Java ${getISOWeek(start)}, ${start.getMonth() === end.getMonth() ? `${sqDate(start, 'd')}–` : `${sqDate(start, start.getFullYear() === end.getFullYear() ? 'd MMMM' : 'd MMMM yyyy')} – `}${sqDate(end, 'd MMMM yyyy')}`,
+        label: weekLabel(start, end),
       },
       generatedAt: now,
       summary: firstSentence,

@@ -118,7 +118,7 @@ export const router = createBrowserRouter([
         lazy: page(() => import('@/pages/projects/ProjectPage')),
       },
       {
-        // The engineer's phone-first workspace: its own shell (the five
+        // The engineer's phone-first workspace: its own shell (the six
         // buttons) around its screens ("Terreni" holds the field work).
         path: ROUTE_PATHS.ENGINEER,
         lazy: page(() => import('@/layouts/EngineerLayout')),
@@ -163,6 +163,10 @@ export const router = createBrowserRouter([
               () => import('@/pages/engineer/EngineerFieldProjectPage'),
             ),
           },
+          {
+            path: ROUTE_PATHS.ENGINEER_NOTES,
+            lazy: page(() => import('@/pages/engineer/EngineerNotesPage')),
+          },
         ],
       },
       released(
@@ -176,10 +180,6 @@ export const router = createBrowserRouter([
       released(
         ROUTE_PATHS.MEETINGS,
         () => import('@/pages/meetings/MeetingsPage'),
-      ),
-      released(
-        ROUTE_PATHS.WAITING,
-        () => import('@/pages/waiting-on/WaitingOnPage'),
       ),
       released(
         ROUTE_PATHS.REPORT,

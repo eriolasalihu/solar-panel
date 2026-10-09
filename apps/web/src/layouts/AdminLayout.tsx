@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { ApiStatus, ColorSchemeToggle, UserMenu } from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
 import { AppSidebar } from '@/components/sidebar';
+import { UndoButton } from '@/components/undo';
 import { formatDate } from '@/utils';
 
 // Same shell as DP-Admin's AdminLayout ('alt': the sidebar runs full height),
@@ -49,6 +50,7 @@ const AdminLayout = () => {
           <Group gap='sm' wrap='nowrap'>
             <ApiStatus />
             <ColorSchemeToggle />
+            <UndoButton />
             <NotificationsBell />
             <UserMenu />
           </Group>
@@ -60,7 +62,7 @@ const AdminLayout = () => {
       </AppShell.Navbar>
 
       <AppShell.Main className='bg-canvas'>
-        <div className='mx-auto max-w-[1440px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:p-8'>
+        <div className='mx-auto max-w-[1920px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:px-5 lg:py-6'>
           <Outlet />
         </div>
       </AppShell.Main>

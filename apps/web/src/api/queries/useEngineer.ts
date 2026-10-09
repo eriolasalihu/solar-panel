@@ -1,13 +1,18 @@
-import { skipToken, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import {
   advanceEngineerPhase,
   confirmMaterialPickup,
   createAgendaItem,
+  addEngineerNotePhotos,
+  createEngineerNote,
+  deleteEngineerNote,
+  deleteEngineerNotePhoto,
   createFieldReport,
   downloadOffer,
   getCalcSettings,
   getCalculations,
+  getEngineerNotes,
   getEngineerProject,
   getEngineerProjects,
   getEngineerStock,
@@ -17,6 +22,7 @@ import {
   reserveFromCalculation,
   saveCalcSettings,
   saveCalculation,
+  updateEngineerNote,
   updateEngineerTask,
 } from '@/api/services';
 import { ENGINEER_TEXT, PHASE_LABELS } from '@/config';
@@ -166,3 +172,50 @@ export function useCalculationActions() {
   });
   return { offer, reserve };
 }
+
+// ---------- Notebook ("Shënime") ----------
+
+const NOTES = [['engineer', 'notes']] as const;
+
+/** The writer's notes; the last list stays while a new search loads. */
+export const useEngineerNotes = (search: string) =>
+  useQuery({
+    queryKey: ['engineer', 'notes', search],
+    queryFn: () => getEngineerNotes(search),
+    placeholderData: keepPreviousData,
+  });
+
+export const useCreateEngineerNote = () =>
+  useApiMutation({
+    mutationFn: createEngineerNote,
+    invalidate: NOTES,
+    successMessage: (note) =>
+      note.body || note.title
+        ? 'Shënimi u ruajt.'
+        : 'Fotoja u ruajt si shënim. Shtypeni për t’i shtuar tekst.',
+  });
+
+export const useUpdateEngineerNote = () =>
+  useApiMutation({
+    mutationFn: updateEngineerNote,
+    invalidate: NOTES,
+  });
+
+export const useDeleteEngineerNote = () =>
+  useApiMutation({
+    mutationFn: deleteEngineerNote,
+    invalidate: NOTES,
+    successMessage: 'Shënimi u fshi.',
+  });
+
+export const useAddEngineerNotePhotos = () =>
+  useApiMutation({
+    mutationFn: addEngineerNotePhotos,
+    invalidate: NOTES,
+  });
+
+export const useDeleteEngineerNotePhoto = () =>
+  useApiMutation({
+    mutationFn: deleteEngineerNotePhoto,
+    invalidate: NOTES,
+  });

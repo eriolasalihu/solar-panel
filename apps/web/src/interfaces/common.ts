@@ -33,3 +33,17 @@ export interface IDownloadedFile {
   /** From Content-Disposition, e.g. "oferta-klienti-c-12.pdf". */
   fileName: string;
 }
+
+/** One page of a list shown client-side (usePagination → DpPagination). */
+export interface PaginationState<T> {
+  page: number;
+  pages: number;
+  pageSize: number;
+  total: number;
+  /** 1-based position of the first and last item shown. */
+  from: number;
+  to: number;
+  pageItems: T[];
+  setPage: (page: number) => void;
+  setPageSize: (size: number) => void;
+}

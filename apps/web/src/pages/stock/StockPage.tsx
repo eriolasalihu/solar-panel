@@ -1,6 +1,6 @@
-import { Tabs, Text } from '@mantine/core';
+import { Box, Tabs } from '@mantine/core';
 import type { ComponentType } from 'react';
-import { Callout, DpPageHeader } from '@/components/common';
+import { DpPageHeader } from '@/components/common';
 import {
   StockActionsProvider,
   StockDamagedTab,
@@ -33,44 +33,42 @@ const StockPage = () => {
   const { isAdmin } = useStockPermissions();
   const { tabs, tab, setTab } = useStockTab(isAdmin);
 
+  const current = tabs.find((t) => t.value === tab);
+
   return (
     <StockActionsProvider>
-      <DpPageHeader
-        title='Stoku'
-        description='Këtu shihni çka ka në depo, kush kërkon material dhe çka po vjen.'
-        action={<StockHeaderActions />}
-      />
-
       <Tabs
-        mt='lg'
         value={tab}
         onChange={(value) => value && setTab(value as StockTab)}
         classNames={{
           list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          tab: 'min-h-[52px] whitespace-nowrap px-4 text-base font-semibold',
+          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
         }}
       >
-        <Tabs.List>
-          {tabs.map(({ value, label, icon: TabIcon }) => (
-            <Tabs.Tab
-              key={value}
-              value={value}
-              leftSection={<TabIcon size={22} aria-hidden />}
-            >
-              {label}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-        {tabs.map(({ value, intro, introCallout, icon: TabIcon }) => {
+        {/* The page's band: title, what the open tab is for, the actions,
+            then the tabs, white from edge to edge above the content. */}
+        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+          <DpPageHeader
+            title='Stoku'
+            description={current?.intro}
+            action={<StockHeaderActions />}
+          />
+          <Tabs.List mt='md'>
+            {tabs.map(({ value, label, icon: TabIcon }) => (
+              <Tabs.Tab
+                key={value}
+                value={value}
+                leftSection={<TabIcon size={18} aria-hidden />}
+              >
+                {label}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Box>
+        {tabs.map(({ value }) => {
           const Content = TAB_CONTENT[value];
           return (
-            <Tabs.Panel key={value} value={value} pt='lg'>
-              {/* One sentence saying what this tab is for. */}
-              {introCallout !== false && (
-                <Callout tone='primary' icon={TabIcon} className='mb-5'>
-                  <Text className='text-lg'>{intro}</Text>
-                </Callout>
-              )}
+            <Tabs.Panel key={value} value={value}>
               <Content />
             </Tabs.Panel>
           );

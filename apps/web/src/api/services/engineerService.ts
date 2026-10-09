@@ -2,10 +2,12 @@ import { apiClient } from '@/api/client';
 import type {
   AgendaItemPayload,
   CalcSettingsPayload,
+  EngineerNotePayload,
   FieldReportPayload,
   IAgendaItem,
   ICalcSettings,
   IDownloadedFile,
+  IEngineerNote,
   IEngineerProject,
   IEngineerStock,
   IEngineerToday,
@@ -181,6 +183,80 @@ export async function reserveFromCalculation(
 ): Promise<IMaterialRequest[]> {
   const { data } = await apiClient.post<IMaterialRequest[]>(
     `/engineer/calculations/${calculationId}/reserve`,
+  );
+  return data;
+}
+
+// ---------- Notebook ("Shënime") ----------
+
+/** The writer's own notes, pinned first; `q` searches title, text, project. */
+export async function getEngineerNotes(q?: string): Promise<IEngineerNote[]> {
+  const { data } = await apiClient.get<IEngineerNote[]>('/engineer/notes', {
+    params: q ? { q } : undefined,
+  });
+  return data;
+}
+
+/** With photos the note goes as multipart/form-data, else as JSON. */
+export async function createEngineerNote({
+  photos = [],
+  ...fields
+}: EngineerNotePayload): Promise<IEngineerNote> {
+  let body: EngineerNotePayload | FormData = fields;
+  if (photos.length > 0) {
+    const form = new FormData();
+    Object.entries(fields).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        form.append(key, String(value));
+      }
+    });
+    photos.forEach((photo) => form.append('photos', photo, photo.name));
+    body = form;
+  }
+  const { data } = await apiClient.post<IEngineerNote>('/engineer/notes', body);
+  return data;
+}
+
+export async function updateEngineerNote({
+  id,
+  ...payload
+}: EngineerNotePayload & { id: number }): Promise<IEngineerNote> {
+  const { data } = await apiClient.patch<IEngineerNote>(
+    `/engineer/notes/${id}`,
+    payload,
+  );
+  return data;
+}
+
+export async function deleteEngineerNote(id: number): Promise<void> {
+  await apiClient.delete(`/engineer/notes/${id}`);
+}
+
+export async function addEngineerNotePhotos({
+  id,
+  photos,
+}: {
+  id: number;
+  photos: File[];
+}): Promise<IEngineerNote> {
+  const form = new FormData();
+  photos.forEach((photo) => form.append('photos', photo, photo.name));
+  const { data } = await apiClient.post<IEngineerNote>(
+    `/engineer/notes/${id}/photos`,
+    form,
+  );
+  return data;
+}
+
+export async function deleteEngineerNotePhoto({
+  id,
+  photoId,
+}: {
+  id: number;
+  photoId: number;
+}): Promise<IEngineerNote> {
+  const { data } = await apiClient.delete<IEngineerNote>(
+    `/engineer/notes/${id}/photos/${photoId}`,
   );
   return data;
 }

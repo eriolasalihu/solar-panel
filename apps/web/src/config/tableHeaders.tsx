@@ -1,5 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import { IconPhone } from '@tabler/icons-react';
+import IconTile from '@/components/common/IconTile';
+import ItemCell from '@/components/common/ItemCell';
 import StatusPill, { TagPill } from '@/components/common/StatusPill';
 import ProjectStatusBadge from '@/components/projects/ProjectStatusBadge';
 import StageProgress from '@/components/projects/StageProgress';
@@ -17,6 +19,8 @@ import {
   type IPartner,
   type IProjectListItem,
   type ILead,
+  ShipmentStatus,
+  type IShipment,
   type IStockMovement,
   type IStockProduct,
   type IStockRequest,
@@ -37,7 +41,7 @@ import { INVOICE_STATUS_LOOKS } from './finance';
 import { LEAD_SOURCE_LABELS, LEAD_STATUS_BY_STATUS } from './leads';
 import { PARTNER_TYPE_ICONS, PARTNER_TYPE_LABELS } from './partners';
 import { PRODUCT_CATEGORY_LABELS } from './products';
-import { STOCK_TERMS } from './stock';
+import { SHIPMENT_STATUS_LOOKS, STOCK_TERMS } from './stock';
 
 // Column definitions for the list pages' DpTables. They render components,
 // so import them from '@/config/tableHeaders' rather than the '@/config'
@@ -256,11 +260,11 @@ const requestDecision = (r: IStockRequest) => {
     default:
       return (
         <Box className='min-w-0'>
-          <Text className='text-base'>
+          <Text className='text-sm'>
             Vendosi {r.decidedBy?.fullName ?? '–'}, {when(r.decidedAt)}
           </Text>
           {r.rejectReason && (
-            <Text className='text-base text-danger-fg'>
+            <Text className='text-sm text-danger-fg'>
               Arsyeja: {r.rejectReason}
             </Text>
           )}
@@ -269,32 +273,37 @@ const requestDecision = (r: IStockRequest) => {
   }
 };
 
-/** Product name over its code: the first column of the stock tables. */
-const productCell = (p: { name: string; sku: string }, extra?: string) => (
-  <Box className='min-w-0'>
-    <Text className='text-base font-semibold text-default'>{p.name}</Text>
-    <Text className='text-sm text-secondary'>
-      Kodi <span className='font-mono'>{p.sku}</span>
-      {extra && ` · ${extra}`}
-    </Text>
-  </Box>
+/** Photo, name and code: the first column of every stock table. */
+const productCell = (
+  p: { name: string; sku: string; imageUrl: string | null },
+  extra?: string,
+  category?: IStockProduct['category'],
+) => (
+  <ItemCell
+    media={
+      <ProductImage
+        imageUrl={p.imageUrl}
+        name={p.name}
+        category={category}
+        size='md'
+      />
+    }
+    title={p.name}
+    subtitle={
+      <>
+        Kodi <span className='font-mono'>{p.sku}</span>
+        {extra && ` · ${extra}`}
+      </>
+    }
+  />
 );
 
 export const stockProductHeaders: TableHeader<IStockProduct>[] = [
   {
     key: 'name',
     label: 'Produkti',
-    render: (p) => (
-      <Box className='flex min-w-0 items-center gap-3'>
-        <ProductImage
-          imageUrl={p.imageUrl}
-          name={p.name}
-          category={p.category}
-          size='lg'
-        />
-        {productCell(p, PRODUCT_CATEGORY_LABELS[p.category])}
-      </Box>
-    ),
+    render: (p) =>
+      productCell(p, PRODUCT_CATEGORY_LABELS[p.category], p.category),
   },
   {
     key: 'free',
@@ -302,11 +311,9 @@ export const stockProductHeaders: TableHeader<IStockProduct>[] = [
     className: 'tabular-nums whitespace-nowrap',
     render: (p) => (
       <>
-        <span className='text-lg font-bold'>
-          {formatQuantity(p.free, p.unit)}
-        </span>
+        <span className='font-semibold'>{formatQuantity(p.free, p.unit)}</span>
         {p.damaged > 0 && (
-          <span className='block text-sm font-semibold text-warning-fg'>
+          <span className='block text-xs font-semibold text-warning-fg'>
             {STOCK_TERMS.damaged}: {formatQuantity(p.damaged, p.unit)}
           </span>
         )}
@@ -355,7 +362,7 @@ export const stockRequestHeaders: TableHeader<IStockRequest>[] = [
     label: 'Kush e kërkoi',
     render: (r) => (
       <Box className='min-w-0'>
-        <Text className='text-base'>{r.requestedBy.fullName}</Text>
+        <Text className='text-sm'>{r.requestedBy.fullName}</Text>
         <Text className='text-sm text-secondary'>
           {formatDayLabel(r.createdAt, { time: true })}
         </Text>
@@ -373,6 +380,67 @@ export const stockRequestHeaders: TableHeader<IStockRequest>[] = [
     render: (r) => <RequestStatusBadge status={r.status} />,
   },
   { key: 'decision', label: 'Përgjigjja', render: requestDecision },
+];
+
+/** Arrived or cancelled shipments: the history under "Malli që po vjen". */
+export const shipmentHistoryHeaders: TableHeader<IShipment>[] = [
+  {
+    key: 'name',
+    label: 'Ngarkesa',
+    render: (s) => {
+      const from = [s.origin, s.supplier?.name].filter(Boolean).join(' · ');
+      const look = SHIPMENT_STATUS_LOOKS[s.status];
+      return (
+        <ItemCell
+          media={<IconTile icon={look.icon} tone={look.tone} />}
+          title={s.name}
+          subtitle={from || undefined}
+        />
+      );
+    },
+  },
+  {
+    key: 'status',
+    label: 'Gjendja',
+    render: (s) => <StatusPill look={SHIPMENT_STATUS_LOOKS[s.status]} />,
+  },
+  {
+    key: 'date',
+    label: 'Data',
+    className: 'whitespace-nowrap',
+    render: (s) =>
+      s.status === ShipmentStatus.RECEIVED && s.receivedAt
+        ? formatDayLabel(s.receivedAt)
+        : `pritej ${formatDayLabel(s.expectedAt)}`,
+  },
+  {
+    key: 'lines',
+    label: 'Çka solli',
+    render: (s) => {
+      const [first, ...rest] = s.lines;
+      if (!first) return '—';
+      return (
+        <Text className='text-sm text-default'>
+          <span className='font-semibold tabular-nums'>
+            {formatQuantity(first.quantity, first.product.unit)}
+          </span>{' '}
+          {first.product.name}
+          {rest.length > 0 && (
+            <span className='text-secondary'> +{rest.length} të tjera</span>
+          )}
+        </Text>
+      );
+    },
+  },
+  {
+    key: 'notes',
+    label: 'Shënim',
+    render: (s) => (
+      <Text className='line-clamp-1 max-w-xs text-xs text-secondary'>
+        {s.notes ?? '—'}
+      </Text>
+    ),
+  },
 ];
 
 export const stockMovementHeaders: TableHeader<IStockMovement>[] = [
@@ -397,7 +465,7 @@ export const stockMovementHeaders: TableHeader<IStockMovement>[] = [
     label: 'Sa',
     className: 'tabular-nums whitespace-nowrap',
     render: (m) => (
-      <span className='text-lg font-bold'>
+      <span className='font-semibold'>
         {formatQuantity(m.quantity, m.product.unit, { signed: true })}
       </span>
     ),

@@ -20,6 +20,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { StockModule } from './stock/stock.module';
 import { EngineerModule } from './engineer/engineer.module';
 import { FieldModule } from './field/field.module';
+import { CalendarModule } from './calendar/calendar.module';
+import { UndoModule } from './undo/undo.module';
 
 @Module({
   imports: [
@@ -41,6 +43,8 @@ import { FieldModule } from './field/field.module';
     StockModule,
     EngineerModule,
     FieldModule,
+    CalendarModule,
+    UndoModule,
     AuthModule,
   ],
   controllers: [AppController],

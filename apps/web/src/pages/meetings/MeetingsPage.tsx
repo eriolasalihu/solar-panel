@@ -1,142 +1,84 @@
-import { Box, Button, Text, Textarea } from '@mantine/core';
-import { IconPlus, IconSparkles } from '@tabler/icons-react';
+import { Box, Button, Tabs } from '@mantine/core';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useDeleteMeeting, useMeetings } from '@/api/queries';
-import {
-  Card,
-  ConfirmModal,
-  DpPageHeader,
-  SectionLabel,
-} from '@/components/common';
-import {
-  MeetingDraftEditor,
-  MeetingList,
-  MeetingRecord,
-} from '@/components/meetings';
-import { MEETING_NOTES_PLACEHOLDER } from '@/config';
-import { useMeetingNotes } from '@/hooks';
-import type { IMeeting } from '@/interfaces';
+import { CalendarEntryModal, CalendarTab } from '@/components/calendar';
+import { DpPageHeader } from '@/components/common';
+import { MeetingNotesTab } from '@/components/meetings';
+import type { MeetingsTab } from '@/config';
+import { useCalendarView, useMeetingsTab } from '@/hooks';
+import type { ICalendarItem } from '@/interfaces';
 
+/** The entry form: a new one on `day`, or an existing ENTRY to edit. */
+type EntryForm = { day: string; item?: ICalendarItem };
+
+// "Takimet": the company calendar, and the meeting-notes tool beside it.
+// The calendar's state lives here so the header's "+" adds on the day
+// that is selected in the grid.
 const MeetingsPage = () => {
-  const { data: meetings = [], isLoading } = useMeetings();
-  const deleteMeeting = useDeleteMeeting();
-  const {
-    notes,
-    setNotes,
-    draft,
-    setDraft,
-    selected,
-    select,
-    startNew,
-    makeDraft,
-    save,
-    drafting,
-    saving,
-  } = useMeetingNotes(meetings);
-  const [deleting, setDeleting] = useState<IMeeting>();
+  const { tabs, tab, setTab } = useMeetingsTab();
+  const calendar = useCalendarView();
+  const [form, setForm] = useState<EntryForm | null>(null);
+
+  const current = tabs.find((t) => t.value === tab);
+  const add = (day: string) => setForm({ day });
 
   return (
     <>
-      <DpPageHeader
-        title='Takimet'
-        description='Pesë minuta shënime, një procesverbal i rregullt. Asgjë nuk ruhet pa e konfirmuar një person.'
-        action={
-          <Button leftSection={<IconPlus size={18} />} onClick={startNew}>
-            Shto shënime takimi
-          </Button>
-        }
-      />
-
-      <Box className='mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]'>
-        <Box className='min-w-0'>
-          <SectionLabel className='mb-1'>Të fundit</SectionLabel>
-          <MeetingList
-            meetings={meetings}
-            loading={isLoading}
-            selectedId={selected?.id}
-            onSelect={select}
+      <Tabs
+        value={tab}
+        onChange={(value) => value && setTab(value as MeetingsTab)}
+        classNames={{
+          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
+        }}
+      >
+        {/* The page's band, white from edge to edge above the content. */}
+        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+          <DpPageHeader
+            title='Takimet'
+            description={current?.intro}
+            action={
+              tab === 'calendar' ? (
+                <Button
+                  leftSection={<IconPlus size={18} aria-hidden />}
+                  onClick={() => add(calendar.selected)}
+                >
+                  Shto në kalendar
+                </Button>
+              ) : undefined
+            }
           />
-        </Box>
-
-        <Box className='min-w-0'>
-          <Box className='mb-1 flex items-center justify-between'>
-            <Text className='text-sm font-semibold text-default'>
-              {selected ? 'Shënimet origjinale' : 'Shënimet tuaja'}
-            </Text>
-            <Text className='text-xs text-secondary'>Shqip ose anglisht</Text>
-          </Box>
-          <Textarea
-            aria-label='Shënimet e takimit'
-            placeholder={MEETING_NOTES_PLACEHOLDER}
-            autosize
-            minRows={14}
-            maxRows={24}
-            value={selected ? selected.rawNotes : notes}
-            readOnly={Boolean(selected)}
-            onChange={(e) => setNotes(e.currentTarget.value)}
-          />
-          {!selected && (
-            <>
-              <Text className='mt-2 text-xs text-secondary'>
-                Këshilla: fillo një rresht me “Vendim:” / “Decision:” për një
-                vendim, me “TODO:” ose “@Emri” për një detyrë; datat si 10.10
-                ose “nesër” bëhen afate.
-              </Text>
-              <Button
-                mt='sm'
-                leftSection={<IconSparkles size={16} />}
-                disabled={!notes.trim()}
-                loading={drafting}
-                onClick={makeDraft}
+          <Tabs.List mt='md'>
+            {tabs.map(({ value, label, icon: TabIcon }) => (
+              <Tabs.Tab
+                key={value}
+                value={value}
+                leftSection={<TabIcon size={18} aria-hidden />}
               >
-                Krijo procesverbalin
-              </Button>
-            </>
-          )}
+                {label}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
         </Box>
+        <Tabs.Panel value='calendar'>
+          <CalendarTab
+            calendar={calendar}
+            onAdd={add}
+            onEdit={(item) => setForm({ day: item.date, item })}
+          />
+        </Tabs.Panel>
+        {/* Kept mounted (Tabs' default), so typed notes survive a look
+            at the calendar. */}
+        <Tabs.Panel value='notes'>
+          <MeetingNotesTab />
+        </Tabs.Panel>
+      </Tabs>
 
-        <Box className='min-w-0 lg:col-span-2 xl:col-span-1'>
-          <Card>
-            {selected ? (
-              <MeetingRecord
-                meeting={selected}
-                onDelete={() => setDeleting(selected)}
-              />
-            ) : draft ? (
-              <MeetingDraftEditor
-                draft={draft}
-                onChange={setDraft}
-                onDiscard={() => setDraft(null)}
-                onConfirm={save}
-                saving={saving}
-              />
-            ) : (
-              <Box className='flex flex-col items-center justify-center gap-2 py-16 text-center'>
-                <IconSparkles size={28} aria-hidden className='text-tertiary' />
-                <Text className='text-sm text-secondary'>
-                  Shto shënimet dhe kliko{' '}
-                  <b className='text-default'>Krijo procesverbalin</b>
-                </Text>
-              </Box>
-            )}
-          </Card>
-        </Box>
-      </Box>
-
-      <ConfirmModal
-        opened={Boolean(deleting)}
-        title='Fshi takimin'
-        confirmLabel='Fshi'
-        message={`Të fshihet "${deleting?.title}"? Detyrat e tij mbeten.`}
-        loading={deleteMeeting.isPending}
-        onClose={() => setDeleting(undefined)}
-        onConfirm={() =>
-          deleting &&
-          deleteMeeting.mutate(deleting.id, {
-            onSuccess: () => select(null),
-            onSettled: () => setDeleting(undefined),
-          })
-        }
+      <CalendarEntryModal
+        opened={form !== null}
+        onClose={() => setForm(null)}
+        day={form?.day ?? calendar.selected}
+        item={form?.item}
       />
     </>
   );

@@ -65,6 +65,8 @@ export function useDamagedTab() {
   }));
 
   return {
+    /** Every report, unfiltered: the open one stays open while filtering. */
+    reports,
     shown,
     /** The status alone has nothing (not the search or the place). */
     statusEmpty: byStatus.length === 0,

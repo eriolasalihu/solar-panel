@@ -1,10 +1,18 @@
 import { apiClient } from '@/api/client';
-import type { IWeeklyReport, MailStatus } from '@/interfaces';
+import type { ICompanyReport, IWeeklyReport, MailStatus } from '@/interfaces';
 import { getFile } from './transfer';
 
 export async function getWeeklyReport(date?: string): Promise<IWeeklyReport> {
   const { data } = await apiClient.get<IWeeklyReport>('/reports/weekly', {
     params: date ? { date } : undefined,
+  });
+  return data;
+}
+
+/** The "Raport" page: the ISO week that contains `date` (yyyy-MM-dd). */
+export async function getCompanyReport(date: string): Promise<ICompanyReport> {
+  const { data } = await apiClient.get<ICompanyReport>('/reports/company', {
+    params: { date },
   });
   return data;
 }

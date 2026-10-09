@@ -120,7 +120,7 @@ const PersonFormModal = ({ opened, person, onClose }: PersonFormModalProps) => {
           />
           <TextInput
             label='Email-i'
-            description='Nevojitet për të marrë raportin javor'
+            description='Nevojitet për të marrë raportin'
             value={values.email}
             onChange={(e) => set('email')(e.currentTarget.value)}
             error={errors.email}

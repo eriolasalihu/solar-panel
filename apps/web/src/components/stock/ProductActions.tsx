@@ -16,18 +16,34 @@ import MoreActionsMenu from './MoreActionsMenu';
  * The buttons under a product, by role: the two everyday actions large,
  * the occasional ones smaller below, every one labeled in plain words.
  */
-const ProductActions = ({ product }: { product: IStockProduct }) => {
+const ProductActions = ({
+  product,
+  compact = false,
+}: {
+  product: IStockProduct;
+  /** One row of small buttons, for the admin's product panel. */
+  compact?: boolean;
+}) => {
   const { canRequest, canManage } = useStockPermissions();
   const open = useStockActions();
   if (!canRequest && !canManage) return null;
+  const main = compact ? 'sm' : 'lg';
+  const other = compact ? 'sm' : 'md';
+  const icon = compact ? 16 : 22;
 
   return (
-    <Box className='flex flex-col gap-3'>
+    <Box
+      className={
+        compact
+          ? 'flex flex-wrap gap-2 [&>div]:contents'
+          : 'flex flex-col gap-3'
+      }
+    >
       <Box className='flex flex-col gap-3 sm:flex-row'>
         {canRequest && (
           <Button
-            size='lg'
-            leftSection={<IconHandFinger size={22} aria-hidden />}
+            size={main}
+            leftSection={<IconHandFinger size={icon} aria-hidden />}
             onClick={() => open({ kind: 'request', productId: product.id })}
           >
             {STOCK_ACTIONS.request}
@@ -35,9 +51,9 @@ const ProductActions = ({ product }: { product: IStockProduct }) => {
         )}
         {canManage && (
           <Button
-            size='lg'
+            size={main}
             variant='light'
-            leftSection={<IconPackageImport size={22} aria-hidden />}
+            leftSection={<IconPackageImport size={icon} aria-hidden />}
             onClick={() => open({ kind: 'in', productId: product.id })}
           >
             {STOCK_ACTIONS.stockIn}
@@ -48,9 +64,9 @@ const ProductActions = ({ product }: { product: IStockProduct }) => {
       <Box className='flex flex-col gap-2 sm:flex-row sm:flex-wrap'>
         {canRequest && (
           <Button
-            size='md'
+            size={other}
             variant='default'
-            leftSection={<IconAlertOctagon size={20} aria-hidden />}
+            leftSection={<IconAlertOctagon size={icon} aria-hidden />}
             onClick={() => open({ kind: 'damage', productId: product.id })}
           >
             {STOCK_ACTIONS.reportDamage}
@@ -58,9 +74,9 @@ const ProductActions = ({ product }: { product: IStockProduct }) => {
         )}
         {canManage && (
           <Button
-            size='md'
+            size={other}
             variant='default'
-            leftSection={<IconClipboardCheck size={20} aria-hidden />}
+            leftSection={<IconClipboardCheck size={icon} aria-hidden />}
             onClick={() => open({ kind: 'adjust', productId: product.id })}
           >
             {STOCK_ACTIONS.count}
@@ -70,6 +86,7 @@ const ProductActions = ({ product }: { product: IStockProduct }) => {
           <MoreActionsMenu
             label='Ndrysho produktin'
             icon={IconPencil}
+            size={other}
             items={[
               {
                 label: 'Emri, kategoria dhe çmimi',

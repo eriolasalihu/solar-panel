@@ -62,21 +62,21 @@ const LeadsPage = () => {
 
       <Box className='mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4'>
         <StatCard
-          layout='inline'
+          layout='tile'
           icon={IconInbox}
           label='Për t’u ndjekur'
           value={loadingValue(String(stats.openCount))}
           note='Të rinj, të kontaktuar ose të kualifikuar'
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           icon={IconSparkles}
           label='Të rinj këtë javë'
           value={loadingValue(String(stats.newThisWeek))}
           note='Të shtuar në 7 ditët e fundit'
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           icon={IconTrendingUp}
           label='Shkalla e konvertimit'
           value={
@@ -89,7 +89,7 @@ const LeadsPage = () => {
           }
         />
         <StatCard
-          layout='inline'
+          layout='tile'
           icon={IconBolt}
           label='Interesi i hapur'
           value={loadingValue(formatKw(stats.openKw))}

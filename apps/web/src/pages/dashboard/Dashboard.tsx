@@ -85,10 +85,7 @@ const Dashboard = () => {
         </Box>
 
         <Box className='flex min-w-0 flex-col gap-6'>
-          <DashboardSection
-            title='Pritjet më të gjata'
-            viewAllTo={ROUTE_PATHS.WAITING}
-          >
+          <DashboardSection title='Pritjet më të gjata'>
             <LongestWaitsList waits={work.waitsShown} />
           </DashboardSection>
           <DashboardSection

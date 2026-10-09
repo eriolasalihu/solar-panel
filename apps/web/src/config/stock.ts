@@ -534,10 +534,8 @@ export const STOCK_TABS: {
   value: StockTab;
   label: string;
   icon: Icon;
-  /** One sentence at the top of the tab: what this place is for. */
+  /** One sentence under the page title while the tab is open. */
   intro: string;
-  /** false: no intro Callout; the tab says it itself (in its empty state). */
-  introCallout?: false;
   admin?: true;
 }[] = [
   {
@@ -572,7 +570,6 @@ export const STOCK_TABS: {
     label: 'Malli i dëmtuar',
     icon: IconAlertOctagon,
     intro: DAMAGE_INTRO,
-    introCallout: false,
   },
   {
     value: 'movements',

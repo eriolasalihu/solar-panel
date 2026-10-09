@@ -24,24 +24,24 @@ const StockHeaderActions = () => {
   return (
     <Box className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
       <Button
-        size='lg'
-        leftSection={<IconHandFinger size={22} aria-hidden />}
+        size='sm'
+        leftSection={<IconHandFinger size={16} aria-hidden />}
         onClick={() => open({ kind: 'request' })}
       >
         {STOCK_ACTIONS.request}
       </Button>
       {canManage && (
         <Button
-          size='lg'
+          size='sm'
           variant='light'
-          leftSection={<IconPackageImport size={22} aria-hidden />}
+          leftSection={<IconPackageImport size={16} aria-hidden />}
           onClick={() => open({ kind: 'in' })}
         >
           {STOCK_ACTIONS.stockIn}
         </Button>
       )}
       <MoreActionsMenu
-        size='lg'
+        size='sm'
         items={[
           {
             label: STOCK_ACTIONS.reportDamage,

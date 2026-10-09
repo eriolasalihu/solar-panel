@@ -250,7 +250,7 @@ function DpTable<T>({
           }}
           className='w-full bg-surface'
         >
-          <Table.Thead className='bg-surface-muted text-sm font-semibold text-default'>
+          <Table.Thead className='!bg-surface-muted text-sm font-semibold text-default'>
             <Table.Tr>
               {headers.map((header) => (
                 <Table.Th

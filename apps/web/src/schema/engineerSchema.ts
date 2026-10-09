@@ -75,3 +75,14 @@ export const taskProgressSchema = z.object({
 });
 
 export type TaskProgressFormValues = z.infer<typeof taskProgressSchema>;
+
+export const noteSchema = z.object({
+  title: optionalText(200),
+  /** May be empty when the note has photos (checked in the form). */
+  body: z.string().max(20_000, 'Maksimumi 20 000 karaktere'),
+  /** A project's id, or '' for a general note. */
+  projectId: z.string(),
+  pinned: z.boolean(),
+});
+
+export type NoteFormValues = z.infer<typeof noteSchema>;

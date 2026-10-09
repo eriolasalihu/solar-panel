@@ -1,163 +1,150 @@
-import { Box, Button, Group, Skeleton, Text } from '@mantine/core';
-import {
-  IconAlertTriangle,
-  IconFileDownload,
-  IconRefresh,
-  IconSend,
-} from '@tabler/icons-react';
-import { useState } from 'react';
-import { useDownloadReportPdf, useWeeklyReport } from '@/api/queries';
+import { Box, Button, Group, Skeleton, Tabs } from '@mantine/core';
+import { IconFileDownload, IconRefresh, IconSend } from '@tabler/icons-react';
+import { useState, type ComponentType } from 'react';
+import { useCompanyReport, useDownloadReportPdf } from '@/api/queries';
 import { Callout, DpPageHeader } from '@/components/common';
 import {
-  PipelineByBlock,
-  ReportCard,
-  ReportSummary,
+  ReportBlockersTab,
+  ReportMoneyTab,
+  ReportOverviewTab,
+  ReportProjectsTab,
+  ReportSalesTab,
+  ReportStockTab,
   SendReportModal,
-  WeekAtAGlance,
   WeekPicker,
 } from '@/components/reports';
-import { useWeekPicker } from '@/hooks';
-import { formatDate } from '@/utils';
+import { REPORT_LOAD_ERROR, type ReportTab } from '@/config';
+import { useReportTab, useWeekPicker } from '@/hooks';
+import type { ICompanyReport } from '@/interfaces';
 
+const TAB_CONTENT: Record<
+  ReportTab,
+  ComponentType<{ report: ICompanyReport }>
+> = {
+  overview: ReportOverviewTab,
+  sales: ReportSalesTab,
+  projects: ReportProjectsTab,
+  money: ReportMoneyTab,
+  stock: ReportStockTab,
+  blockers: ReportBlockersTab,
+};
+
+/** The shape of a tab while the week loads: a row of tiles, then two cards. */
+const ReportSkeleton = () => (
+  <Box
+    aria-busy='true'
+    aria-label='Duke u ngarkuar'
+    className='flex flex-col gap-4'
+  >
+    <Box className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+      {Array.from({ length: 4 }, (_, i) => (
+        <Skeleton key={i} height={104} radius='lg' />
+      ))}
+    </Box>
+    <Box className='grid gap-4 lg:grid-cols-2'>
+      <Skeleton height={260} radius='lg' />
+      <Skeleton height={260} radius='lg' />
+    </Box>
+  </Box>
+);
+
+// "Raport": the company's week in six tabs, all from one request. The PDF
+// and the email still come from the weekly endpoint.
 const WeeklyReportPage = () => {
   const week = useWeekPicker();
+  const { tabs, tab, setTab } = useReportTab();
   const {
     data: report,
     isLoading,
     isFetching,
     refetch,
     isError,
-  } = useWeeklyReport(week.date);
+  } = useCompanyReport(week.date);
   const downloadPdf = useDownloadReportPdf();
   const [sending, setSending] = useState(false);
 
   return (
     <>
-      <DpPageHeader
-        title='Raporti javor'
-        description={
-          report
-            ? `${report.week.label}, përgatitur ${formatDate(report.generatedAt, 'EEEE d MMMM, HH:mm')} nga projektet, takimet dhe lista e pritjeve.`
-            : 'Përgatitur nga projektet, takimet dhe lista e pritjeve.'
-        }
-        action={
-          <Group gap='xs'>
-            <Button
-              variant='default'
-              leftSection={<IconFileDownload size={16} />}
-              loading={downloadPdf.isPending}
-              onClick={() => downloadPdf.mutate(week.date)}
-            >
-              Shkarko PDF
-            </Button>
-            <Button
-              variant='default'
-              leftSection={<IconSend size={16} />}
-              onClick={() => setSending(true)}
-            >
-              Dërgoje te ekipi
-            </Button>
-            <Button
-              leftSection={<IconRefresh size={16} />}
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Rigjenero
-            </Button>
-          </Group>
-        }
-      />
-
-      <WeekPicker
-        label={report?.week.label ?? null}
-        isThisWeek={week.isThisWeek}
-        onPrevious={week.previous}
-        onNext={week.next}
-        onThisWeek={week.goToThisWeek}
-      />
-
-      {isError && (
-        <Callout tone='danger' role='alert' className='mt-4'>
-          Raporti nuk u krijua. A po punon nestjs-api?
-        </Callout>
-      )}
-
-      {isLoading || !report ? (
-        <Skeleton mt='lg' height={360} />
-      ) : (
-        <>
-          <ReportSummary summary={report.summary} action={report.action} />
-
-          <Box className='mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3'>
-            <ReportCard title='Çfarë lëvizi' tone='success'>
-              {report.moved.length ? (
-                <Box
-                  component='ul'
-                  className='flex flex-col gap-3 text-sm text-default'
+      <Tabs
+        value={tab}
+        onChange={(value) => value && setTab(value as ReportTab)}
+        classNames={{
+          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
+        }}
+      >
+        {/* The page's band: title, the actions, the week, then the tabs,
+            white from edge to edge above the content (as on Stoku). */}
+        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+          <DpPageHeader
+            title='Raport'
+            description='Si shkoi java në kompani: shitja, projektet, paratë dhe stoku, nga të dhënat e aplikacionit.'
+            action={
+              <Group gap='xs'>
+                <Button
+                  variant='default'
+                  leftSection={<IconFileDownload size={16} />}
+                  loading={downloadPdf.isPending}
+                  onClick={() => downloadPdf.mutate(week.date)}
                 >
-                  {report.moved.map((m, i) => (
-                    <li key={i}>{m.text}</li>
-                  ))}
-                </Box>
-              ) : (
-                <Text className='text-sm text-secondary'>
-                  Asgjë nuk lëvizi këtë javë.
-                </Text>
-              )}
-            </ReportCard>
-
-            <ReportCard title='Çfarë ka ngecur' tone='danger'>
-              {report.stuck.length ? (
-                <Box className='flex flex-col divide-y divide-line'>
-                  {report.stuck.map((s, i) => (
-                    <Box key={i} className='py-2.5 first:pt-0'>
-                      <Text className='text-sm font-semibold text-default'>
-                        {s.title}
-                      </Text>
-                      <Text className='text-xs text-secondary'>{s.detail}</Text>
-                    </Box>
-                  ))}
-                </Box>
-              ) : (
-                <Text className='text-sm text-secondary'>
-                  Asgjë nuk ka ngecur.
-                </Text>
-              )}
-
-              <Text className='mt-5 flex items-center gap-2 text-sm font-semibold text-default'>
-                <IconAlertTriangle
-                  size={16}
-                  aria-hidden
-                  className='text-warning-fg'
-                />{' '}
-                Rreziqet përpara
-              </Text>
-              {report.risks.length ? (
-                <Box
-                  component='ul'
-                  className='mt-2 flex flex-col gap-2 text-sm text-default'
+                  Shkarko PDF
+                </Button>
+                <Button
+                  variant='default'
+                  leftSection={<IconSend size={16} />}
+                  onClick={() => setSending(true)}
                 >
-                  {report.risks.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </Box>
-              ) : (
-                <Text className='mt-2 text-sm text-secondary'>
-                  Nuk u gjetën rreziqe.
-                </Text>
-              )}
-            </ReportCard>
+                  Dërgoje te ekipi
+                </Button>
+                <Button
+                  leftSection={<IconRefresh size={16} />}
+                  loading={isFetching}
+                  onClick={() => void refetch()}
+                >
+                  Rigjenero
+                </Button>
+              </Group>
+            }
+          />
+          <WeekPicker
+            label={report?.week.label ?? null}
+            isThisWeek={week.isThisWeek}
+            onPrevious={week.previous}
+            onNext={week.next}
+            onThisWeek={week.goToThisWeek}
+          />
+          <Tabs.List mt='md'>
+            {tabs.map(({ value, label, icon: TabIcon }) => (
+              <Tabs.Tab
+                key={value}
+                value={value}
+                leftSection={<TabIcon size={18} aria-hidden />}
+              >
+                {label}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Box>
 
-            <ReportCard title='Projektet sipas bllokut'>
-              <PipelineByBlock blocks={report.pipelineByBlock} />
-              <Text className='mt-6 border-t border-line pt-4 font-semibold text-default'>
-                Java me një shikim
-              </Text>
-              <WeekAtAGlance glance={report.glance} />
-            </ReportCard>
-          </Box>
-        </>
-      )}
+        {isError && (
+          <Callout tone='danger' role='alert' className='mb-4'>
+            {REPORT_LOAD_ERROR}
+          </Callout>
+        )}
+
+        {tabs.map(({ value }) => {
+          const Content = TAB_CONTENT[value];
+          return (
+            <Tabs.Panel key={value} value={value}>
+              {report ? (
+                <Content report={report} />
+              ) : (
+                isLoading && <ReportSkeleton />
+              )}
+            </Tabs.Panel>
+          );
+        })}
+      </Tabs>
 
       <SendReportModal
         opened={sending}

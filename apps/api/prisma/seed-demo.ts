@@ -109,8 +109,11 @@ import { WorkService } from '../src/work/work.service';
 
 const DEMO_DOMAIN = '@demo.acesolar.local';
 const MANIFEST_NAME = '.demo-seed-manifest.json';
-/** Eriola: the existing admin login. Read only; never changed. */
-const ADMIN_USER_ID = 3;
+/**
+ * Eriola: the existing admin login. Read only; never changed. Another login
+ * can play her: DEMO_ADMIN_EMAIL=diti@diti.com npm run seed:demo (main()).
+ */
+let ADMIN_USER_ID = 3;
 
 const SUPPLIERS = [
   { key: 'panel', name: 'Prodhues paneli', country: 'Kinë' },
@@ -4024,6 +4027,15 @@ async function main() {
   });
   const c = new Ctx(app);
   try {
+    const adminEmail = process.env.DEMO_ADMIN_EMAIL?.trim().toLowerCase();
+    if (adminEmail) {
+      const admin = await c.prisma.user.findUnique({
+        where: { email: adminEmail },
+        select: { id: true },
+      });
+      if (!admin) throw new Error(`Përdoruesi ${adminEmail} nuk u gjet`);
+      ADMIN_USER_ID = admin.id;
+    }
     const before = await nonDemoFieldSnapshot(c, await findDemo(c));
     const verify = async () => {
       const after = await nonDemoFieldSnapshot(c, await findDemo(c));

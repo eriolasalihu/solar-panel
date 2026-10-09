@@ -6,13 +6,16 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { createReadStream, mkdirSync } from 'fs';
-import { mkdir, open, rename, rm, stat, unlink } from 'fs/promises';
+import { mkdir, open, readdir, rename, rm, stat, unlink } from 'fs/promises';
 import { basename, extname, join, relative, resolve, sep } from 'path';
 import { UrlSigner } from '../uploads/url-signer';
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per file
 export const MAX_REPORT_PHOTOS = 10;
 const URL_TTL_SECONDS = 12 * 60 * 60; // signed links are valid 12 h
+/** Removed files stay in the trash this long, so an undo can bring them back. */
+export const TRASH_KEEP_DAYS = 8;
+const TRASH_DIR = '.trash';
 const URL_PURPOSE = 'project-file';
 
 /** What a stored upload turned out to be (from its content, not its name). */
@@ -171,6 +174,7 @@ export interface StoredFile {
 //   tmp/{uuid}                       multer writes here first
 //   projects/{projectId}/{uuid}.ext  after the content check
 //   products/{productId}/{uuid}.ext  product photos (see ProductImagesService)
+//   .trash/{time}-{uuid}/{path}      removed files, kept TRASH_KEEP_DAYS for undo
 // The database keeps the relative path; links to a file are signed
 // (UrlSigner: HMAC of id + expiry), so <img src> works without the login token.
 @Injectable()
@@ -292,18 +296,85 @@ export class ProjectFilesStorage {
     };
   }
 
-  /** Deletes a stored file; a file that is already gone is fine. */
+  /**
+   * Removes a stored file: it goes to the trash (kept TRASH_KEEP_DAYS) so an
+   * undo can put it back. A file that is already gone is fine.
+   */
   async remove(storagePath: string) {
-    await this.discard(this.absolute(storagePath));
+    await this.toTrash(storagePath);
   }
 
   async removeProjectDir(projectId: number) {
     await this.removeDir(projectDir(projectId));
   }
 
-  /** Deletes a folder under the uploads root (e.g. "products/12") and all in it. */
+  /** Removes a folder under the uploads root (e.g. "products/12"), to the trash. */
   async removeDir(dir: string) {
-    await rm(this.absolute(dir), { recursive: true, force: true });
+    await this.toTrash(dir);
+  }
+
+  // ---------- Trash (for undo) ----------
+
+  /** Moves a file or folder into a new trash folder, keeping its path. */
+  async toTrash(path: string) {
+    const from = this.absolute(path);
+    try {
+      await stat(from);
+    } catch {
+      return; // already gone
+    }
+    const to = join(
+      this.root,
+      TRASH_DIR,
+      `${Date.now()}-${randomUUID()}`,
+      path,
+    );
+    this.inside(to);
+    await mkdir(join(to, '..'), { recursive: true });
+    await rename(from, to);
+  }
+
+  /**
+   * Puts a removed file back from the newest trash folder that has it.
+   * Returns false when it is not in the trash (and not in place either).
+   */
+  async restoreFromTrash(storagePath: string): Promise<boolean> {
+    const target = this.absolute(storagePath);
+    if (await this.exists(target)) return true;
+    const trash = join(this.root, TRASH_DIR);
+    const folders = (await readdir(trash).catch(() => [] as string[]))
+      .sort()
+      .reverse();
+    for (const folder of folders) {
+      const from = this.inside(join(trash, folder, storagePath));
+      if (await this.exists(from)) {
+        await mkdir(join(target, '..'), { recursive: true });
+        await rename(from, target);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Deletes trash folders older than TRASH_KEEP_DAYS for good. */
+  async emptyOldTrash() {
+    const trash = join(this.root, TRASH_DIR);
+    const limit = Date.now() - TRASH_KEEP_DAYS * 24 * 60 * 60 * 1000;
+    for (const folder of await readdir(trash).catch(() => [] as string[])) {
+      const time = Number(folder.split('-')[0]);
+      if (Number.isFinite(time) && time < limit) {
+        await rm(join(trash, folder), { recursive: true, force: true });
+      }
+    }
+  }
+
+  private async exists(path: string) {
+    try {
+      await stat(path);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Deletes multer's temporary files (after an error, or files not used). */

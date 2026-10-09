@@ -6,16 +6,16 @@ import {
   IconTruckDelivery,
 } from '@tabler/icons-react';
 import { useStockOverview } from '@/api/queries';
-import { STOCK_LOAD_ERRORS, STOCK_TABS } from '@/config';
+import { STOCK_LOAD_ERRORS } from '@/config';
 import { useStockPermissions } from '@/hooks';
 import type { StockTab } from '@/interfaces';
 import { formatDayLabel, pluralize } from '@/utils';
 import { LoadState, StatCard } from '@/components/common';
 
-/** A tile's link to a tab: '?tab=products', "Hap «Produktet»". */
+/** A tile's link to a tab: '?tab=products', as a compact one-line tile. */
 const tabLink = (tab: StockTab) => ({
   to: `?tab=${tab}`,
-  linkLabel: `Hap «${STOCK_TABS.find((t) => t.value === tab)?.label ?? ''}»`,
+  layout: 'tile' as const,
 });
 
 /** The four headline numbers of "Fillimi", each opening its tab. */
@@ -31,7 +31,7 @@ const StockOverviewKpis = () => {
       empty={null}
     >
       {overview && (
-        <Box className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+        <Box className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
           <StatCard
             icon={IconPackages}
             label='Produkte'

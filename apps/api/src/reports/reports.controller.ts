@@ -9,16 +9,26 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { SendReportDto } from './dto/send-report.dto';
+import { CompanyReportService } from './company-report.service';
 import { ReportsService } from './reports.service';
 
 // The weekly report: /reports/weekly?date=2026-10-02 (any day in the week).
 @Controller('reports')
 export class ReportsController {
-  constructor(private readonly reports: ReportsService) {}
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly companyReport: CompanyReportService,
+  ) {}
 
   @Get('weekly')
   weekly(@Query('date') date?: string) {
     return this.reports.weekly(date);
+  }
+
+  // The company report ("Raport"): /reports/company?date=2026-10-06, same week rule.
+  @Get('company')
+  company(@Query('date') date?: string) {
+    return this.companyReport.report(date);
   }
 
   // Download as PDF.

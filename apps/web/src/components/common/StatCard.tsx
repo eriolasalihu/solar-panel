@@ -5,12 +5,12 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactElement, ReactNode } from 'react';
-import { TONE_TEXT_CLASSES, type Tone } from '@/config';
+import { TONE_SURFACE_CLASSES, TONE_TEXT_CLASSES, type Tone } from '@/config';
 import ActionCard from './ActionCard';
 import { cx } from './cx';
 import IconTile from './IconTile';
 
-type StatCardLayout = 'stack' | 'inline' | 'compact';
+type StatCardLayout = 'stack' | 'inline' | 'compact' | 'tile';
 
 type StatCardProps = {
   /** What the number counts, e.g. "Duhen porositur". */
@@ -29,7 +29,9 @@ type StatCardProps = {
   /**
    * 'stack' (default): label row, big number, note. 'inline': icon left,
    * small label over the number. 'compact': the number over a short label,
-   * for narrow rows of three tiles on a phone.
+   * for narrow rows of three tiles on a phone. 'tile': the admin KPI card —
+   * label top-left, icon square top-right, the number under them, a note
+   * and a soft circle of the tone in the corner.
    */
   layout?: StatCardLayout;
   /** A route, or '#id' to jump to a block on the same screen. */
@@ -68,10 +70,46 @@ const StatCard = ({
   className,
 }: StatCardProps) => {
   const interactive = Boolean(to ?? onClick);
-  const valueClass = colorValue ? TONE_TEXT_CLASSES[tone] : 'text-default';
+  const isTile = layout === 'tile';
+  // A tile doesn't tint the card; a highlighted one colours its number.
+  const valueClass =
+    colorValue || (isTile && highlight)
+      ? TONE_TEXT_CLASSES[tone]
+      : 'text-default';
 
   let content: ReactNode;
-  if (layout === 'compact') {
+  if (isTile) {
+    content = (
+      <Box className='relative flex min-h-[80px] flex-col'>
+        <Box
+          aria-hidden
+          className={cx(
+            'pointer-events-none absolute -bottom-10 -right-9 aspect-square h-24 rounded-full opacity-70',
+            TONE_SURFACE_CLASSES[tone],
+          )}
+        />
+        <Box className='relative z-[1] flex items-start justify-between gap-3'>
+          <Text className='min-w-0 text-sm font-semibold text-secondary'>
+            {label}
+          </Text>
+          {icon && <IconTile icon={icon} tone={tone} size='sm' />}
+        </Box>
+        <Text
+          className={cx(
+            'relative z-[1] mt-2 text-2xl font-bold leading-tight tabular-nums',
+            valueClass,
+          )}
+        >
+          {value}
+        </Text>
+        {note && (
+          <Text className='relative z-[1] mt-1 truncate text-xs text-tertiary'>
+            {note}
+          </Text>
+        )}
+      </Box>
+    );
+  } else if (layout === 'compact') {
     content = (
       <Box className='min-w-0'>
         <Text
@@ -146,9 +184,14 @@ const StatCard = ({
       to={to}
       onClick={onClick}
       padding='sm'
-      tone={highlight ? tone : undefined}
-      tinted={highlight}
-      className={cx('h-full', className)}
+      tone={highlight && !isTile ? tone : undefined}
+      tinted={highlight && !isTile}
+      className={cx(
+        'h-full',
+        isTile &&
+          'relative overflow-hidden transition-transform duration-150 hover:-translate-y-0.5',
+        className,
+      )}
     >
       {content}
     </ActionCard>

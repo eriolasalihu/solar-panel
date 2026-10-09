@@ -1,0 +1,52 @@
+# Render blueprint for the API half of the monorepo.
+# The web half is deployed separately on Vercel (apps/web/vercel.json).
+#
+# Commands run from the repo root so npm workspaces resolve; `-w nestjs-api`
+# switches into apps/api for the steps that belong to it.
+services:
+  - type: web
+    name: solar-panel-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: main
+    buildCommand: >-
+      npm ci &&
+      npm exec -w nestjs-api -- prisma generate &&
+      npm exec -w nestjs-api -- prisma migrate deploy &&
+      npm run build:api
+    startCommand: npm run start:api
+    # AppController's public GET / returns "Hello World!" — same route the
+    # frontend's "API online" pill uses.
+    healthCheckPath: /
+    # No `disk:` — persistent disks need a paid instance. Uploaded project
+    # documents and field/engineer photos therefore land on the container's
+    # own filesystem: they work while the service is up, and are lost on every
+    # restart, redeploy or spin-down. Fine for testing, not for real data.
+    # Adding a paid plan + a disk mounted at UPLOADS_DIR is the fix later.
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      # Dates are computed in Kosovo time; main.ts sets this too, but the
+      # container should agree from the start.
+      - key: TZ
+        value: Europe/Belgrade
+      # Set in the Render dashboard — never committed.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: COMPANY_NAME
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

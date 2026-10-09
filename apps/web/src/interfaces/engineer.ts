@@ -392,3 +392,26 @@ export interface AgendaItemPayload {
 
 /** "Projektet": all, late ones, today's. */
 export type EngineerProjectsFilter = 'ALL' | 'LATE' | 'TODAY';
+
+/** A note in the engineer's notebook ("Shënime"); only its writer sees it. */
+export interface IEngineerNote {
+  id: number;
+  title: string | null;
+  body: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  project: { id: number; title: string } | null;
+  /** Signed links (relative to the API). */
+  photos: { id: number; url: string }[];
+}
+
+export interface EngineerNotePayload {
+  title?: string | null;
+  /** May be empty when the note has photos. */
+  body?: string;
+  pinned?: boolean;
+  projectId?: number | null;
+  /** Only when writing a new note: its photos, sent with it. */
+  photos?: File[];
+}

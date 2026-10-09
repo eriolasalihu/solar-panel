@@ -6,7 +6,7 @@ import { ShipmentStatus, type IShipment } from '@/interfaces';
 import MoreActionsMenu from './MoreActionsMenu';
 
 /**
- * Managers mark a shipment still on its way as arrived (the big button);
+ * Managers mark a shipment still on its way as arrived (the main button);
  * editing or cancelling it waits in "Më shumë veprime".
  */
 const ShipmentActions = ({ shipment }: { shipment: IShipment }) => {
@@ -15,18 +15,18 @@ const ShipmentActions = ({ shipment }: { shipment: IShipment }) => {
   if (!canManage || shipment.status !== ShipmentStatus.IN_TRANSIT) return null;
 
   return (
-    <Box className='flex flex-col gap-2 sm:flex-row'>
+    <Box className='flex flex-wrap gap-2'>
       <Button
-        size='lg'
+        size='sm'
         color='success'
-        leftSection={<IconTruckDelivery size={22} aria-hidden />}
+        leftSection={<IconTruckDelivery size={16} aria-hidden />}
         aria-label={`${STOCK_ACTIONS.receive}: ${shipment.name}`}
         onClick={() => open({ kind: 'receive', shipment })}
       >
         {STOCK_ACTIONS.receive}
       </Button>
       <MoreActionsMenu
-        size='lg'
+        size='sm'
         items={[
           {
             label: STOCK_ACTIONS.editShipment,

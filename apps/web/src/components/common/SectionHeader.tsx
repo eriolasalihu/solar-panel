@@ -54,7 +54,14 @@ const SectionHeader = ({
         {title}
       </Text>
       {description && (
-        <Text className='mt-1 text-base text-secondary'>{description}</Text>
+        <Text
+          className={cx(
+            'mt-1 text-secondary',
+            size === 'sm' ? 'text-sm' : 'text-base',
+          )}
+        >
+          {description}
+        </Text>
       )}
     </Box>
     {action && <Box className='shrink-0'>{action}</Box>}

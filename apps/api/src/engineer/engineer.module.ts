@@ -11,6 +11,7 @@ import {
 import { ProjectsModule } from '../projects/projects.module';
 import { StockModule } from '../stock/stock.module';
 import { CalculationsService } from './calculations.service';
+import { EngineerNotesService } from './engineer-notes.service';
 import { EngineerStockService } from './engineer-stock.service';
 import { EngineerController } from './engineer.controller';
 import { EngineerService } from './engineer.service';
@@ -41,6 +42,11 @@ import { EngineerService } from './engineer.service';
     }),
   ],
   controllers: [EngineerController],
-  providers: [EngineerService, EngineerStockService, CalculationsService],
+  providers: [
+    EngineerService,
+    EngineerStockService,
+    CalculationsService,
+    EngineerNotesService,
+  ],
 })
 export class EngineerModule {}

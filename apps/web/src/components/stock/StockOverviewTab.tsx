@@ -1,18 +1,17 @@
 import { Box } from '@mantine/core';
 import RecentActivityPanel from './RecentActivityPanel';
 import StockOverviewKpis from './StockOverviewKpis';
-import StockProductsPanel from './StockProductsPanel';
 import StockTodoPanel from './StockTodoPanel';
 
 /**
- * "Fillimi": what to do today first, then the four headline numbers, the
- * product list and what happened lately.
+ * "Fillimi": the four headline numbers, what to do today, then what
+ * happened lately. The products have their own tab, so they aren't
+ * repeated here.
  */
 const StockOverviewTab = () => (
-  <Box className='flex flex-col gap-6'>
-    <StockTodoPanel />
+  <Box className='flex flex-col gap-4'>
     <StockOverviewKpis />
-    <StockProductsPanel />
+    <StockTodoPanel />
     <RecentActivityPanel />
   </Box>
 );

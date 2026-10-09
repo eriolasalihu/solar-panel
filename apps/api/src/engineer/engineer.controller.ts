@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Param,
@@ -10,14 +12,17 @@ import {
   Put,
   Query,
   Res,
+  StreamableFile,
   UploadedFiles,
   UseFilters,
   UseInterceptors,
+  ValidationPipe,
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { StockRole } from '@prisma/client';
 import { Response } from 'express';
 import { CurrentUserId } from '../auth/current-user.decorator';
+import { Public } from '../auth/public.decorator';
 import { parseWholeNumber } from '../common/query';
 import { CleanupUploadsInterceptor } from '../projects/cleanup-uploads.interceptor';
 import { MAX_REPORT_PHOTOS } from '../projects/project-files.storage';
@@ -27,23 +32,48 @@ import { CalculationsService } from './calculations.service';
 import { CreateAgendaItemDto } from './dto/agenda.dto';
 import { CreateCalculationDto } from './dto/calculation.dto';
 import { CreateMaterialRequestDto } from './dto/material-request.dto';
+import { CreateEngineerNoteDto, UpdateEngineerNoteDto } from './dto/note.dto';
 import { CreateFieldReportDto } from './dto/report.dto';
 import { UpdateCalcSettingsDto } from './dto/settings.dto';
 import { UpdateEngineerTaskDto } from './dto/task.dto';
+import {
+  EngineerNotesService,
+  MAX_NOTE_PHOTOS,
+} from './engineer-notes.service';
 import { EngineerStockService } from './engineer-stock.service';
 import { EngineerService } from './engineer.service';
 
 type UploadedReportFiles = Record<string, Express.Multer.File[] | undefined>;
 
+// A note's photos arrive as "photos" or "photos[]".
+const notePhotosInterceptor = FileFieldsInterceptor([
+  { name: 'photos', maxCount: MAX_NOTE_PHOTOS },
+  { name: 'photos[]', maxCount: MAX_NOTE_PHOTOS },
+]);
+const notePhotos = (files: UploadedReportFiles | undefined) => [
+  ...(files?.photos ?? []),
+  ...(files?.['photos[]'] ?? []),
+];
+
+// Multipart text arrives as strings: this pipe turns "12" / "true" into a
+// number / boolean (the global pipe only validates).
+const formPipe = new ValidationPipe({
+  whitelist: true,
+  forbidNonWhitelisted: true,
+  transform: true,
+});
+
 // The engineer's workspace ("Inxhinieri"): /engineer/today, projects as 7
 // phases, field reports, the agenda, the stock screen, the calculator's
-// catalog/settings and saved calculations (offer PDF, reservation).
+// catalog/settings and saved calculations (offer PDF, reservation), and
+// the notebook (/engineer/notes).
 @Controller('engineer')
 export class EngineerController {
   constructor(
     private readonly engineer: EngineerService,
     private readonly stock: EngineerStockService,
     private readonly calculations: CalculationsService,
+    private readonly notes: EngineerNotesService,
   ) {}
 
   // ---------- Today and projects ----------
@@ -112,6 +142,94 @@ export class EngineerController {
     @CurrentUserId() userId: number,
   ) {
     return this.engineer.addAgendaItem(dto, userId);
+  }
+
+  // ---------- Notebook ("Shënime") ----------
+
+  // ?q= searches the title, the text and the project's name.
+  @Get('notes')
+  findNotes(@CurrentUserId() userId: number, @Query('q') q?: string) {
+    return this.notes.findAll(userId, q);
+  }
+
+  // JSON, or multipart/form-data with the fields and photos (0..10 images,
+  // "photos" or "photos[]"; JPG, PNG, WEBP or HEIC by content). A note can
+  // be only photos (taken with the camera straight as a note).
+  @Post('notes')
+  @UseFilters(UploadErrorsFilter)
+  @UseInterceptors(notePhotosInterceptor, CleanupUploadsInterceptor)
+  createNote(
+    @Body(formPipe) dto: CreateEngineerNoteDto,
+    @UploadedFiles() files: UploadedReportFiles | undefined,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.notes.create(dto, notePhotos(files), userId);
+  }
+
+  @Patch('notes/:id')
+  updateNote(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateEngineerNoteDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.notes.update(id, dto, userId);
+  }
+
+  @Delete('notes/:id')
+  @HttpCode(204)
+  removeNote(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.notes.remove(id, userId);
+  }
+
+  // multipart/form-data: more photos for a note (10 at most in all).
+  @Post('notes/:id/photos')
+  @UseFilters(UploadErrorsFilter)
+  @UseInterceptors(notePhotosInterceptor, CleanupUploadsInterceptor)
+  addNotePhotos(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFiles() files: UploadedReportFiles | undefined,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.notes.addPhotos(id, notePhotos(files), userId);
+  }
+
+  @Delete('notes/:id/photos/:photoId')
+  removeNotePhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('photoId', ParseIntPipe) photoId: number,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.notes.removePhoto(id, photoId, userId);
+  }
+
+  // The photo itself. Public, because <img src> can't send the login token;
+  // the link (photos[].url in every note) carries a signature.
+  @Public()
+  @Get('notes/photos/:photoId/content')
+  async notePhotoContent(
+    @Param('photoId', ParseIntPipe) photoId: number,
+    @Query('exp') exp: string | undefined,
+    @Query('sig') sig: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!this.notes.verifyPhoto(photoId, exp, sig)) {
+      throw new ForbiddenException(
+        'Lidhja e fotos është e pavlefshme ose ka skaduar',
+      );
+    }
+    const photo = await this.notes.photoContent(photoId);
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, max-age=3600',
+    });
+    return new StreamableFile(photo.stream, {
+      type: photo.mimeType,
+      disposition: 'inline',
+      length: photo.size,
+    });
   }
 
   // ---------- Stock ----------

@@ -46,14 +46,14 @@ const DpPageHeader = ({
       <Box className='flex items-start justify-between gap-3'>
         <Title
           order={1}
-          className='min-w-0 text-2xl font-bold leading-tight text-navy-fg sm:text-[1.75rem]'
+          className='min-w-0 text-2xl font-semibold leading-tight text-navy-fg'
         >
           {title}
         </Title>
         {aside && <Box className='shrink-0'>{aside}</Box>}
       </Box>
       {description && (
-        <Text component='div' className='mt-1 text-base text-secondary'>
+        <Text component='div' className='mt-1 text-sm text-secondary'>
           {description}
         </Text>
       )}

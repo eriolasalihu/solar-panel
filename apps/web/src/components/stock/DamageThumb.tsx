@@ -6,11 +6,11 @@ import { apiFileUrl, damageCover } from '@/utils';
 
 type DamageThumbProps = {
   report: IDamageReport;
-  /** sm 36px (table rows) · md 44px (phone rows). */
-  size?: 'sm' | 'md';
+  /** sm 36px (lists) · table 40px (table rows, like ProductImage md) · md 44px (phone rows). */
+  size?: 'sm' | 'table' | 'md';
 };
 
-const BOX = { sm: 'h-9 w-9', md: 'h-11 w-11' } as const;
+const BOX = { sm: 'h-9 w-9', table: 'h-10 w-10', md: 'h-11 w-11' } as const;
 
 /**
  * A report's small picture in a list: its first damage photo, else the

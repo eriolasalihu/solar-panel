@@ -9,7 +9,7 @@ import { requestWhat } from '@/utils';
 type RequestActionsProps = {
   request: IStockRequest;
   /** 'lg' on the overview's to-do list, 'md' in tables. */
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
 };
 
 /**
@@ -27,7 +27,7 @@ const RequestActions = ({ request, size = 'md' }: RequestActionsProps) => {
     decide.variables.id === request.id &&
     decide.variables.action === action;
   const what = requestWhat(request);
-  const icon = size === 'lg' ? 22 : 18;
+  const icon = size === 'lg' ? 22 : size === 'sm' ? 16 : 18;
 
   const pending = request.status === StockRequestStatus.PENDING;
   const approved = request.status === StockRequestStatus.APPROVED;

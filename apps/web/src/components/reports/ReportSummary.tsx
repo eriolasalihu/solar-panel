@@ -1,7 +1,8 @@
-import { IconBulb } from '@tabler/icons-react';
-import { Callout } from '@/components/common';
+import { Box, Text } from '@mantine/core';
+import { Callout, SectionLabel } from '@/components/common';
 
-// The two-sentence summary and the one action, above the report cards.
+// The week in two sentences, with the one step that matters most set
+// apart, so it is the first thing read on the page.
 const ReportSummary = ({
   summary,
   action,
@@ -9,16 +10,13 @@ const ReportSummary = ({
   summary: string;
   action: string;
 }) => (
-  <Callout tone='primary' icon={IconBulb} className='mt-5'>
-    <p className='text-sm leading-relaxed'>
-      <span className='mr-1 text-xs font-semibold uppercase tracking-wider text-secondary'>
-        Me dy fjali:
-      </span>
-      {summary}{' '}
-      <span className='font-medium text-primary-fg'>
-        Veprimi më i vlefshëm i javës: {action}
-      </span>
-    </p>
+  <Callout tone='primary' icon={null}>
+    <SectionLabel>Si shkoi java</SectionLabel>
+    <Text className='text-sm leading-relaxed text-default'>{summary}</Text>
+    <Box className='mt-3 rounded-xl bg-surface p-3 ring-1 ring-primary/30'>
+      <SectionLabel className='mb-1'>Hapi më i rëndësishëm</SectionLabel>
+      <Text className='text-sm font-medium text-primary-fg'>{action}</Text>
+    </Box>
   </Callout>
 );
 

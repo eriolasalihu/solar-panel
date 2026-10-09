@@ -9,6 +9,12 @@ export { default as SectionLabel } from './SectionLabel';
 export { default as DpPageHeader } from './DpPageHeader';
 export { default as ListRow } from './ListRow';
 export { default as DetailRows } from './DetailRows';
+export {
+  default as InfoCard,
+  InfoGrid,
+  InfoSection,
+  type InfoRow,
+} from './InfoCard';
 export { default as NumberedSteps } from './NumberedSteps';
 
 // Status, numbers, messages
@@ -29,6 +35,12 @@ export { default as FilterPills } from './FilterPills';
 
 // Tables, people, media
 export { default as DpTable } from './DpTable';
+export { default as DpPagination } from './DpPagination';
+export { default as ItemCell } from './ItemCell';
+export { default as MasterDetail } from './MasterDetail';
+export { default as SelectList, type SelectListRow } from './SelectList';
+export { default as DetailPanel } from './DetailPanel';
+export { default as CardTabs, type CardTab } from './CardTabs';
 export { default as PersonAvatar } from './PersonAvatar';
 export { default as PhotoDrafts } from './PhotoDrafts';
 export { default as ReportPhotos } from './ReportPhotos';

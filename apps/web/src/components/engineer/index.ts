@@ -28,3 +28,6 @@ export { default as StepLabel } from './StepLabel';
 export { default as StockItemList } from './StockItemList';
 export { default as VoicePanel } from './VoicePanel';
 export { default as WaitingCard } from './WaitingCard';
+export { default as NoteCard } from './NoteCard';
+export { default as NoteFormModal } from './NoteFormModal';
+export { default as NotePhotoButtons } from './NotePhotoButtons';

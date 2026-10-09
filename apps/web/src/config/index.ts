@@ -5,6 +5,7 @@ export * from './tones';
 export * from './colors';
 
 // Per-module words, statuses and options (alphabetical).
+export * from './calendar';
 export * from './company';
 export * from './deals';
 export * from './engineer';
@@ -15,5 +16,6 @@ export * from './navigation';
 export * from './partners';
 export * from './products';
 export * from './projects';
+export * from './reports';
 export * from './stock';
 export * from './work';

@@ -12,6 +12,8 @@ type PanelProps = {
   /** A note under the content. */
   footer?: ReactNode;
   children: ReactNode;
+  /** The admin's denser size: a 16px title, 14px sentence, less padding. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -25,19 +27,25 @@ const Panel = ({
   action,
   footer,
   children,
+  compact = false,
   className,
 }: PanelProps) => {
   const headingId = useId();
   return (
-    <Card component='section' aria-labelledby={headingId} className={className}>
+    <Card
+      component='section'
+      aria-labelledby={headingId}
+      padding={compact ? 'sm' : 'md'}
+      className={className}
+    >
       <SectionHeader
         id={headingId}
         title={title}
         description={description}
         action={action}
         order={3}
-        size='lg'
-        className='mb-4'
+        size={compact ? 'sm' : 'lg'}
+        className={compact ? 'mb-2' : 'mb-4'}
       />
       {children}
       {footer && (

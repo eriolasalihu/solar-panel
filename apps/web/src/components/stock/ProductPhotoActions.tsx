@@ -45,20 +45,20 @@ const ProductPhotoActions = ({ product }: { product: IStockProduct }) => {
   };
 
   return (
-    <Box className='flex flex-col gap-3'>
+    <Box className='flex flex-col gap-2'>
       <Box className='flex items-center gap-2'>
         <FileButton onChange={(f) => void onPick(f)} accept='image/*'>
           {(props) => (
             <Button
               {...props}
-              size='md'
+              size='xs'
               variant='default'
               loading={busy}
               leftSection={
                 hasPhoto ? (
-                  <IconCamera size={20} aria-hidden />
+                  <IconCamera size={14} aria-hidden />
                 ) : (
-                  <IconCameraPlus size={20} aria-hidden />
+                  <IconCameraPlus size={14} aria-hidden />
                 )
               }
             >
@@ -69,14 +69,14 @@ const ProductPhotoActions = ({ product }: { product: IStockProduct }) => {
         {hasPhoto && (
           <Tooltip label='Hiq foton'>
             <ActionIcon
-              size={42}
+              size={30}
               variant='subtle'
               color='danger'
               disabled={busy}
               aria-label='Hiq foton'
               onClick={() => setConfirming(true)}
             >
-              <IconTrash size={22} aria-hidden />
+              <IconTrash size={16} aria-hidden />
             </ActionIcon>
           </Tooltip>
         )}

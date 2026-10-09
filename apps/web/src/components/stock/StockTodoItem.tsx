@@ -51,17 +51,19 @@ const TodoRow = ({
 }: RowProps) => (
   <Box
     component='li'
-    className='flex flex-col gap-4 py-5 first:pt-0 last:pb-0 lg:flex-row lg:items-center'
+    className='flex flex-col gap-3 py-3 first:pt-0 last:pb-0 lg:flex-row lg:items-center'
   >
-    <Box className='flex min-w-0 flex-1 items-start gap-4'>
-      <IconTile icon={RowIcon} tone={tone} size='lg' round ringed />
+    <Box className='flex min-w-0 flex-1 items-start gap-3'>
+      <IconTile icon={RowIcon} tone={tone} size='sm' round />
       <Box className='min-w-0'>
-        <Text className='text-lg font-semibold text-default'>{title}</Text>
-        {details.filter(Boolean).map((line) => (
-          <Text key={String(line)} className='text-base text-secondary'>
-            {line}
-          </Text>
-        ))}
+        <Text className='text-sm font-medium text-default'>{title}</Text>
+        {/* The details on one line, so each to-do stays two lines tall. */}
+        <Text className='text-xs text-secondary'>
+          {details
+            .filter(Boolean)
+            .map((line) => String(line).replace(/\.$/, ''))
+            .join(' · ')}
+        </Text>
       </Box>
     </Box>
     {actions && <Box className='lg:shrink-0'>{actions}</Box>}
@@ -75,7 +77,7 @@ const incoming = (p: IStockProduct) =>
     p.nextArrival ? `, pritet ${formatDayLabel(p.nextArrival)}` : ''
   }.`;
 
-/** One to-do as a plain sentence with the one big button that settles it. */
+/** One to-do as a plain sentence with the one button that settles it. */
 const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
   const open = useStockActions();
 
@@ -96,7 +98,7 @@ const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
               product.free < request.quantity &&
               'Kujdes: nuk mjaftojnë për këtë kërkesë.',
           ]}
-          actions={<RequestActions request={request} size='lg' />}
+          actions={<RequestActions request={request} size='sm' />}
         />
       );
     }
@@ -120,9 +122,8 @@ const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
           ]}
           actions={
             <Button
-              size='lg'
-              fullWidth
-              leftSection={<IconGavel size={22} aria-hidden />}
+              size='sm'
+              leftSection={<IconGavel size={16} aria-hidden />}
               onClick={() => open({ kind: 'damageDetails', report })}
             >
               {STOCK_ACTIONS.decideDamage}
@@ -151,10 +152,9 @@ const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
           ]}
           actions={
             <Button
-              size='lg'
+              size='sm'
               variant='light'
-              fullWidth
-              leftSection={<IconPackageImport size={22} aria-hidden />}
+              leftSection={<IconPackageImport size={16} aria-hidden />}
               onClick={() => open({ kind: 'in', productId: product.id })}
             >
               {STOCK_ACTIONS.stockIn}
@@ -187,10 +187,9 @@ const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
           ]}
           actions={
             <Button
-              size='lg'
+              size='sm'
               color='success'
-              fullWidth
-              leftSection={<IconTruckDelivery size={22} aria-hidden />}
+              leftSection={<IconTruckDelivery size={16} aria-hidden />}
               onClick={() => open({ kind: 'receive', shipment })}
             >
               {STOCK_ACTIONS.receive}
@@ -212,7 +211,7 @@ const StockTodoItem = ({ todo }: { todo: StockTodo }) => {
             `Dërguar ${formatDayLabel(request.createdAt, { time: true })}.`,
             request.rejectReason && `Arsyeja: “${request.rejectReason}”`,
           ]}
-          actions={<RequestActions request={request} size='lg' />}
+          actions={<RequestActions request={request} size='sm' />}
         />
       );
     }
