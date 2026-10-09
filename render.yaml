@@ -10,10 +10,17 @@ services:
     region: frankfurt
     plan: free
     branch: main
+    # --include=dev is required: Render sets NODE_ENV=production, which makes
+    # npm skip devDependencies — and @nestjs/cli (`nest`) and `prisma` both
+    # live there, so the build would fail without them.
+    #
+    # `npm run -w`, never `npm exec -w`: npm run resolves binaries from
+    # node_modules/.bin, while npm exec silently downloads a package when it
+    # cannot find one — which fetched prisma@8.0.0-rc.22 and broke the build.
     buildCommand: >-
-      npm ci &&
-      npm exec -w nestjs-api -- prisma generate &&
-      npm exec -w nestjs-api -- prisma migrate deploy &&
+      npm ci --include=dev &&
+      npm run -w nestjs-api prisma:generate &&
+      npm run -w nestjs-api prisma:deploy &&
       npm run build:api
     startCommand: npm run start:api
     # AppController's public GET / returns "Hello World!" — same route the

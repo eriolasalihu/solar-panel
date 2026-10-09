@@ -6,7 +6,7 @@
     "apps/api"
   ],
   "scripts": {
-    "postinstall": "npm exec -w nestjs-api -- prisma generate",
+    "postinstall": "npm run -w nestjs-api prisma:generate",
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm run start:dev -w nestjs-api",
     "dev:web": "npm run dev -w solar-panel-company",
