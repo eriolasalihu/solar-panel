@@ -31,22 +31,21 @@ services:
       # container should agree from the start.
       - key: TZ
         value: Europe/Belgrade
-      # Set in the Render dashboard — never committed.
+      - key: COMPANY_NAME
+        value: ACE Solar Energy
+      # Asked for once when the blueprint is created, then stored by Render.
+      # Use Neon's UNPOOLED connection string: this is one long-lived process,
+      # so Prisma pools its own connections, and pgBouncer in transaction mode
+      # would break `prisma migrate deploy` in the build above.
       - key: DATABASE_URL
         sync: false
+      # Signs login tokens and the signed upload URLs.
       - key: JWT_SECRET
         sync: false
+      # The Vercel URL of apps/web. CORS rejects every other origin.
       - key: FRONTEND_URL
         sync: false
-      - key: COMPANY_NAME
-        sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        sync: false
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: MAIL_FROM
-        sync: false
+      # SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / MAIL_FROM are
+      # deliberately absent: mail is only touched when the weekly report is
+      # sent, so the service boots fine without them. Add them in the Render
+      # dashboard when "Send to the team" is needed.
