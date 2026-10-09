@@ -13,6 +13,7 @@ import { ShipmentStatus } from '@prisma/client';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { parseEnum } from '../common/query';
 import {
+  CancelShipmentDto,
   CreateShipmentDto,
   ReceiveShipmentDto,
   UpdateShipmentDto,
@@ -63,7 +64,10 @@ export class ShipmentsController {
   @Post(':id/cancel')
   @StockRoles('MANAGER')
   @HttpCode(200)
-  cancel(@Param('id', ParseIntPipe) id: number) {
-    return this.shipments.cancel(id);
+  cancel(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CancelShipmentDto,
+  ) {
+    return this.shipments.cancel(id, dto.confirm);
   }
 }

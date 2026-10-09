@@ -12,13 +12,13 @@ const ProjectIssuesSection = () => {
   return (
     <Panel
       title='Problemet'
+      compact
       action={
         <Button
-          size='md'
+          size='sm'
           variant='light'
           color='danger'
-          fullWidth
-          leftSection={<IconAlertTriangle size={20} aria-hidden />}
+          leftSection={<IconAlertTriangle size={16} aria-hidden />}
           onClick={() => open({ kind: 'issue' })}
         >
           {PROJECT_ACTIONS.addIssue}
@@ -26,7 +26,7 @@ const ProjectIssuesSection = () => {
       }
     >
       <LoadState empty={project.issues.length === 0 && 'Nuk ka probleme. ✓'}>
-        <Box component='ul' className='flex flex-col gap-3'>
+        <Box component='ul' className='flex flex-col gap-2'>
           {project.issues.map((issue) => (
             <Box component='li' key={issue.id}>
               <IssueRow
@@ -34,11 +34,11 @@ const ProjectIssuesSection = () => {
                 action={
                   issue.status === IssueStatus.OPEN && (
                     <Button
-                      size='md'
+                      size='sm'
                       color='success'
                       variant='light'
                       fullWidth
-                      leftSection={<IconCheck size={20} aria-hidden />}
+                      leftSection={<IconCheck size={16} aria-hidden />}
                       onClick={() => open({ kind: 'resolveIssue', issue })}
                     >
                       {PROJECT_ACTIONS.resolveIssue}

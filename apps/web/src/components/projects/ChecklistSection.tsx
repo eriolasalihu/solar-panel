@@ -18,6 +18,7 @@ const ChecklistSection = () => {
     <Panel
       title={`Lista e kontrollit: ${STAGE_BY_KEY[project.stage].label}`}
       description={`${move.done} nga ${move.total} të shënuara.`}
+      compact
       footer={
         move.next &&
         `Projekti kalon te "${move.next.label}" vetëm kur të gjitha pikat janë të shënuara.`
@@ -28,13 +29,13 @@ const ChecklistSection = () => {
         stage={project.stage}
         items={project.checklist[project.stage]}
       />
-      <Accordion variant='separated' radius='md' mt='lg' chevronSize={24}>
+      <Accordion variant='separated' radius='md' mt='md' chevronSize={18}>
         <Accordion.Item value='others'>
-          <Accordion.Control className='min-h-[52px] text-base font-semibold'>
+          <Accordion.Control className='min-h-[40px] text-sm font-semibold'>
             Fazat e tjera
           </Accordion.Control>
           <Accordion.Panel>
-            <Accordion variant='contained' radius='md' chevronSize={22}>
+            <Accordion variant='contained' radius='md' chevronSize={16}>
               {others.map((s) => {
                 const items = project.checklist[s.stage];
                 const done = items.filter(
@@ -42,11 +43,11 @@ const ChecklistSection = () => {
                 ).length;
                 return (
                   <Accordion.Item key={s.stage} value={s.stage}>
-                    <Accordion.Control className='min-h-[52px]'>
-                      <Text className='text-base font-medium text-default'>
+                    <Accordion.Control className='min-h-[40px]'>
+                      <Text className='text-sm font-medium text-default'>
                         {s.number}. {s.label}
                       </Text>
-                      <Text className='text-sm text-secondary'>
+                      <Text className='text-xs text-secondary'>
                         {done} nga {items.length}
                       </Text>
                     </Accordion.Control>

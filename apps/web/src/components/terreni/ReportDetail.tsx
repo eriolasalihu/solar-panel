@@ -27,12 +27,15 @@ import { engineerFieldProjectPath } from '@/routes/paths';
 import {
   apiFileUrl,
   fieldAuthorText,
+  fieldReopenedBy,
   fieldValueText,
   fieldZoneText,
   formatDayLabel,
   formatDuration,
   formatNumber,
 } from '@/utils';
+import FieldReportHistory from './FieldReportHistory';
+import ReopenReportButton from './ReopenReportButton';
 import ReviewActions from './ReviewActions';
 
 const Section = ({
@@ -59,17 +62,11 @@ const Paragraph = ({ children }: { children: ReactNode }) => (
   </Text>
 );
 
-const HISTORY_WORDS: Record<FieldReportStatus, string> = {
-  [FieldReportStatus.SUBMITTED]: 'U dërgua',
-  [FieldReportStatus.APPROVED]: 'U pranua',
-  [FieldReportStatus.RETURNED]: 'U kthye',
-};
-
 type ReportDetailProps = {
   report: FieldReport;
   /** The phase's target, for "86 (nga 640)". */
   total?: number | null;
-  /** After an approval or a return. */
+  /** After an approval, a return or a reopen. */
   onReviewed?: () => void;
   /** Hide the link to the project (already on it). */
   inProject?: boolean;
@@ -108,6 +105,7 @@ const ReportDetail = ({
   }));
   const zone = fieldZoneText(report.zone);
   const staff = report.submittedBy.kind === UserKind.STAFF;
+  const reopenedBy = fieldReopenedBy(report);
 
   const facts = [
     ...(inProject
@@ -162,7 +160,10 @@ const ReportDetail = ({
       </Box>
 
       {report.status === FieldReportStatus.RETURNED && report.reviewNote && (
-        <Callout tone='danger' title='Shënimi i Rronit'>
+        <Callout
+          tone='danger'
+          title={reopenedBy ? `U rihap nga ${reopenedBy}` : 'Shënimi i Rronit'}
+        >
           {report.reviewNote}
         </Callout>
       )}
@@ -273,24 +274,13 @@ const ReportDetail = ({
       <DetailRows title='Të dhënat e raportit' rows={facts} />
 
       {report.history.length > 0 && (
-        <Section title='Historia'>
-          <Box component='ol' className='flex flex-col gap-2'>
-            {report.history.map((h, i) => (
-              <Text
-                component='li'
-                key={`${h.at}-${i}`}
-                className='text-sm text-secondary'
-              >
-                <span className='font-semibold text-default'>
-                  {HISTORY_WORDS[h.status]}
-                </span>{' '}
-                {formatDayLabel(h.at, { time: true })}
-                {h.by ? ` · ${h.by.fullName}` : ''}
-                {h.note ? ` — ${h.note}` : ''}
-              </Text>
-            ))}
-          </Box>
+        <Section title='Historiku i ndryshimeve'>
+          <FieldReportHistory history={report.history} />
         </Section>
+      )}
+
+      {report.status === FieldReportStatus.APPROVED && (
+        <ReopenReportButton report={report} onDone={onReviewed} />
       )}
 
       {report.status === FieldReportStatus.SUBMITTED && (

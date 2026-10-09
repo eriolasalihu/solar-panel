@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { assertConfirmed } from '../common/confirm';
 import { Prisma, ShipmentStatus, StockMovementType } from '@prisma/client';
 import { trimToNull } from '../common/normalize';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -197,7 +198,8 @@ export class ShipmentsService {
     return this.view(shipment);
   }
 
-  async cancel(id: number) {
+  async cancel(id: number, confirm?: boolean) {
+    assertConfirmed(confirm);
     await this.getInTransit(id, 'Vetëm dërgesat në rrugë mund të anulohen');
     const { count } = await this.prisma.shipment.updateMany({
       where: { id, status: ShipmentStatus.IN_TRANSIT },

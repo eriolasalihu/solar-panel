@@ -21,6 +21,7 @@ import {
   getMyFieldProjects,
   getMyFieldReports,
   pinLogin,
+  reopenFieldReport,
   resetFieldWorkerPin,
   returnFieldReport,
   saveFieldPlan,
@@ -157,6 +158,14 @@ export const useReturnFieldReport = () =>
     mutationFn: returnFieldReport,
     invalidate: FIELD,
     successMessage: 'Raporti u kthye te ekipi me shënimin.',
+  });
+
+/** Staff only: an approved report back to its author, with the reason. */
+export const useReopenFieldReport = () =>
+  useApiMutation({
+    mutationFn: reopenFieldReport,
+    invalidate: FIELD,
+    successMessage: 'Raporti u rihap. Raportuesi mund ta rregullojë.',
   });
 
 /** Rroni reporting himself, with the upload's progress (0–100, null when idle). */

@@ -67,6 +67,9 @@ const PhaseDetail = ({
   const tickSub = useUpdateFieldSubphase();
   const tickCheck = useUpdateFieldCheck();
   const [forcing, setForcing] = useState(false);
+  // Closing a phase can't be taken back by the team: always asked first
+  // (the server refuses it without confirm: true).
+  const [closing, setClosing] = useState(false);
   const [reason, setReason] = useState('');
 
   const checksDone = phase.checks.filter((c) => c.done).length;
@@ -100,11 +103,13 @@ const PhaseDetail = ({
         projectId,
         phase: phase.phase,
         done: true,
+        confirm: true,
         ...(force ? { force: true, reason: reason.trim() } : {}),
       },
       {
         onSuccess: () => {
           setForcing(false);
+          setClosing(false);
           setReason('');
         },
       },
@@ -206,7 +211,7 @@ const PhaseDetail = ({
             loading={
               updatePhase.isPending && Boolean(updatePhase.variables?.done)
             }
-            onClick={() => (allSubs ? markDone() : setForcing(true))}
+            onClick={() => (allSubs ? setClosing(true) : setForcing(true))}
             aria-describedby={allChecks ? undefined : `checks-${phase.phase}`}
             {...ENGINEER_BUTTON.ink}
           >
@@ -297,6 +302,16 @@ const PhaseDetail = ({
         </Callout>
       )}
 
+      <ConfirmModal
+        opened={closing}
+        onClose={() => setClosing(false)}
+        onConfirm={() => markDone()}
+        title='Mbyll fazën'
+        confirmLabel='Po, mbyll fazën'
+        confirmColor={ENGINEER_BUTTON.ink.color}
+        loading={updatePhase.isPending}
+        message={`Faza ${fieldPhaseNumber(phase.phase)} · ${FIELD_PHASE_TITLES[phase.phase]} shënohet e kryer. Ekipi nuk raporton më për të. Nëse ndryshon mendje, shtyp «Zhbëj» te njoftimi.`}
+      />
       <ConfirmModal
         opened={forcing}
         onClose={() => setForcing(false)}

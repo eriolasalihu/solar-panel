@@ -52,17 +52,12 @@ export const projectHeaders: TableHeader<IProjectListItem>[] = [
   {
     key: 'title',
     label: 'Projekti',
-    render: (p) => (
-      <Box className='min-w-0'>
-        <Text className='text-base font-semibold text-default'>{p.title}</Text>
-        <Text className='text-sm text-secondary'>{projectSubtitle(p)}</Text>
-      </Box>
-    ),
+    render: (p) => <ItemCell title={p.title} subtitle={projectSubtitle(p)} />,
   },
   {
     key: 'stage',
     label: 'Faza',
-    className: 'w-56',
+    className: 'w-48',
     render: (p) => <StageProgress project={p} />,
   },
   {
@@ -79,7 +74,7 @@ export const projectHeaders: TableHeader<IProjectListItem>[] = [
   {
     key: 'status',
     label: 'Statusi',
-    render: (p) => <ProjectStatusBadge status={p.status} />,
+    render: (p) => <ProjectStatusBadge status={p.status} size='sm' />,
   },
 ];
 

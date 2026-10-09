@@ -31,10 +31,10 @@ const ProjectPage = () => {
       <Button
         component={Link}
         to={ROUTE_PATHS.PROJECTS}
-        size='md'
+        size='xs'
         variant='subtle'
-        className='-ml-3 mb-4'
-        leftSection={<IconArrowLeft size={20} aria-hidden />}
+        className='-ml-2 mb-3'
+        leftSection={<IconArrowLeft size={14} aria-hidden />}
       >
         {PROJECT_ACTIONS.back}
       </Button>

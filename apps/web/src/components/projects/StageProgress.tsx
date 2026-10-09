@@ -23,11 +23,11 @@ const StageProgress = ({ project }: { project: { stage: ProjectStage } }) => {
         {PROJECT_STAGES.map((s) => (
           <span
             key={s.stage}
-            className={`h-2 flex-1 rounded-full ${segmentClass(s.number, current)}`}
+            className={`h-1.5 flex-1 rounded-full ${segmentClass(s.number, current)}`}
           />
         ))}
       </Box>
-      <Text aria-hidden className='mt-1 text-sm text-secondary'>
+      <Text aria-hidden className='mt-1 text-xs text-secondary'>
         {stageShort(project)}
       </Text>
     </Box>

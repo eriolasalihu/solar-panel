@@ -2,13 +2,19 @@ import {
   IconAlertTriangle,
   IconBan,
   IconCalendarCheck,
+  IconCash,
   IconCircleCheck,
   IconCircleX,
   IconClock,
+  IconFileText,
   IconHelpCircle,
+  IconHistory,
   IconInfoCircle,
   IconLayoutKanban,
+  IconListCheck,
   IconLock,
+  IconMapPin,
+  IconPackage,
   IconSparkles,
   IconSquare,
   IconSquareCheckFilled,
@@ -28,6 +34,7 @@ import {
   ProjectStatus,
   SiteType,
   type AlertLevel,
+  type ProjectProfileTab,
   type ProjectsTab,
   type TodayTone,
 } from '@/interfaces';
@@ -353,11 +360,51 @@ export const PROJECTS_TABS: {
   value: ProjectsTab;
   label: string;
   icon: Icon;
+  /** One sentence under the page title while the tab is open. */
+  intro: string;
 }[] = [
-  { value: 'today', label: 'Sot', icon: IconSun },
-  { value: 'board', label: 'Tabela', icon: IconLayoutKanban },
+  {
+    value: 'today',
+    label: 'Sot',
+    icon: IconSun,
+    intro: 'Këtu shihni çka duhet bërë sot dhe si ecin projektet.',
+  },
+  {
+    value: 'board',
+    label: 'Tabela',
+    icon: IconLayoutKanban,
+    intro: 'Çdo projekt në kolonën e vet, nga kërkesa deri te garancia.',
+  },
+  {
+    value: 'issues',
+    label: 'Problemet',
+    icon: IconTool,
+    intro: 'Problemet e të gjitha projekteve; rreshti hap projektin.',
+  },
+  {
+    value: 'how',
+    label: 'Si punon',
+    icon: IconHelpCircle,
+    intro: 'Fazat, rregullat dhe si krijohet një projekt i ri.',
+  },
+];
+
+/**
+ * The tabs of a project's profile, in the order they are used: the day's
+ * work first (checklist and plan), the history last.
+ */
+export const PROJECT_PROFILE_TABS: {
+  value: ProjectProfileTab;
+  label: string;
+  icon: Icon;
+}[] = [
+  { value: 'work', label: 'Puna', icon: IconListCheck },
+  { value: 'field', label: 'Terreni', icon: IconMapPin },
+  { value: 'material', label: 'Materiali', icon: IconPackage },
+  { value: 'documents', label: 'Dokumentet', icon: IconFileText },
+  { value: 'money', label: 'Paratë', icon: IconCash },
   { value: 'issues', label: 'Problemet', icon: IconTool },
-  { value: 'how', label: 'Si punon', icon: IconHelpCircle },
+  { value: 'history', label: 'Historiku', icon: IconHistory },
 ];
 
 /** The "Asistenti" card shows at most this many sentences. */

@@ -1,8 +1,12 @@
-import { Box, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Box } from '@mantine/core';
 import { useState } from 'react';
 import { useStockMovements } from '@/api/queries';
-import { Card, EmptyState, FilterPills } from '@/components/common';
+import {
+  Card,
+  EmptyState,
+  FilterPills,
+  SearchInput,
+} from '@/components/common';
 import { MOVEMENT_TYPE_FILTERS, STOCK_LOAD_ERRORS } from '@/config';
 import { stockMovementHeaders } from '@/config/tableHeaders';
 import { useListFilter } from '@/hooks';
@@ -37,7 +41,7 @@ const StockMovementsTab = () => {
   return (
     <Box>
       <Card padding='none' className='flex flex-col gap-4 p-4 sm:p-5'>
-        <Box className='grid gap-4 sm:grid-cols-2'>
+        <Box className='grid items-end gap-4 sm:grid-cols-2'>
           <ProductSelect
             label='Vetëm një produkt'
             description='Lëreni bosh për t’i parë të gjitha produktet.'
@@ -46,13 +50,12 @@ const StockMovementsTab = () => {
             value={productId}
             onChange={setProductId}
           />
-          <TextInput
-            size='md'
-            label='Kërko'
-            description='Shkruani projektin, personin ose shënimin.'
-            leftSection={<IconSearch size={20} aria-hidden />}
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)}
+            onChange={setSearch}
+            placeholder='Kërko: projekti, personi, shënimi…'
+            label='Kërko lëvizjen'
+            className='w-full'
           />
         </Box>
         <FilterPills

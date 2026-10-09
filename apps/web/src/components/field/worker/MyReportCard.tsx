@@ -10,7 +10,12 @@ import {
 } from '@/config';
 import { FieldReportStatus, type FieldReport } from '@/interfaces';
 import { terrenReportPath } from '@/routes/paths';
-import { apiFileUrl, fieldZoneText, formatDayLabel } from '@/utils';
+import {
+  apiFileUrl,
+  fieldReopenedBy,
+  fieldZoneText,
+  formatDayLabel,
+} from '@/utils';
 import PhaseSketch from '../PhaseSketch';
 
 /**
@@ -20,6 +25,7 @@ import PhaseSketch from '../PhaseSketch';
  */
 const MyReportCard = ({ report }: { report: FieldReport }) => {
   const returned = report.status === FieldReportStatus.RETURNED;
+  const reopenedBy = returned ? fieldReopenedBy(report) : null;
   const zone = fieldZoneText(report.zone);
   const photos = [...report.photos, ...report.problemPhotos];
 
@@ -78,7 +84,13 @@ const MyReportCard = ({ report }: { report: FieldReport }) => {
       {report.reviewNote && (
         <Callout
           tone={returned ? 'danger' : 'info'}
-          title={returned ? 'Rroni shkruan:' : 'Shënimi i Rronit:'}
+          title={
+            reopenedBy
+              ? `U rihap nga ${reopenedBy}:`
+              : returned
+                ? 'Rroni shkruan:'
+                : 'Shënimi i Rronit:'
+          }
         >
           <span className='text-base'>{report.reviewNote}</span>
         </Callout>

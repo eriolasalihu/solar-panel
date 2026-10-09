@@ -74,8 +74,9 @@ export async function changeProjectStage(
   return data;
 }
 
+/** Called only from the ConfirmModal: the server wants `?confirm=true`. */
 export async function deleteProject(id: number): Promise<void> {
-  await apiClient.delete(`/projects/${id}`);
+  await apiClient.delete(`/projects/${id}`, { params: { confirm: true } });
 }
 
 export async function getProjectHistory(

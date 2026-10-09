@@ -1,11 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UploadedFiles,
@@ -14,7 +17,9 @@ import { AuthedRequest } from '../auth/auth.guard';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { FieldWorkerAllowed } from '../auth/field-worker.decorator';
 import { parseWholeNumber } from '../common/query';
+import { SaveDraftDto } from './dto/draft.dto';
 import { ReportFormDto } from './dto/report-form.dto';
+import { FieldDraftsService } from './field-drafts.service';
 import { processView } from './field-process';
 import { FieldReportsService } from './field-reports.service';
 import { ReportUploadsInterceptor, toUploads } from './field-uploads';
@@ -33,7 +38,30 @@ export class FieldMyController {
   constructor(
     private readonly field: FieldService,
     private readonly reports: FieldReportsService,
+    private readonly drafts: FieldDraftsService,
   ) {}
+
+  // ---------- Server drafts (the form's text, saved every few seconds) ----------
+
+  @Get('drafts')
+  myDrafts(@CurrentUserId() userId: number) {
+    return this.drafts.list(userId);
+  }
+
+  // Upsert by key ("{projectId}:{phase}:{yyyy-MM-dd}" or "report:{id}").
+  @Put('drafts')
+  saveDraft(@CurrentUserId() userId: number, @Body() dto: SaveDraftDto) {
+    return this.drafts.save(userId, dto);
+  }
+
+  @Delete('drafts/:key')
+  @HttpCode(204)
+  async deleteDraft(
+    @CurrentUserId() userId: number,
+    @Param('key') key: string,
+  ) {
+    await this.drafts.remove(userId, key);
+  }
 
   @Get('projects')
   projects(@CurrentUserId() userId: number) {

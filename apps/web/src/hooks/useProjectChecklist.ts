@@ -34,7 +34,10 @@ export function useProjectChecklist(projectId: number) {
         id: item.id,
         payload: { state: ChecklistState.PARTIAL, note: note || null },
       }),
-    remove: (item: IChecklistItem) => remove.mutate(item.id),
+    /** Called from the row's ConfirmModal; `onSettled` closes it. */
+    remove: (item: IChecklistItem, onSettled?: () => void) =>
+      remove.mutate(item.id, { onSettled }),
+    removing: remove.isPending,
     add: (stage: ProjectStage, label: string, onSuccess: () => void) =>
       add.mutate({ projectId, stage, label }, { onSuccess }),
     adding: add.isPending,

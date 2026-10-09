@@ -18,7 +18,7 @@ const ProjectHistorySection = () => {
   const shown = all ? entries : entries.slice(0, HISTORY_SHOWN);
 
   return (
-    <Panel title='Historiku'>
+    <Panel title='Historiku' compact>
       <LoadState
         loading={isLoading}
         error={isError ? PROJECT_LOAD_ERRORS.history : null}
@@ -29,20 +29,20 @@ const ProjectHistorySection = () => {
             <Box
               component='li'
               key={`${entry.date}-${i}`}
-              className='border-l-2 border-line py-2 pl-4'
+              className='border-l-2 border-line py-1.5 pl-3'
             >
-              <Text className='text-sm text-secondary'>
+              <Text className='text-xs text-secondary'>
                 {formatDayLabel(entry.date, { time: true })}
                 {entry.person && ` · ${entry.person.fullName}`}
               </Text>
-              <Text className='text-base text-default'>{entry.text}</Text>
+              <Text className='text-sm text-default'>{entry.text}</Text>
             </Box>
           ))}
         </Box>
         {entries.length > HISTORY_SHOWN && (
           <Button
             mt='sm'
-            size='md'
+            size='sm'
             variant='subtle'
             onClick={() => setAll((v) => !v)}
           >

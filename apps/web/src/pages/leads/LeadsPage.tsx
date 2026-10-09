@@ -1,9 +1,8 @@
-import { Box, Button, TextInput } from '@mantine/core';
+import { Box, Button } from '@mantine/core';
 import {
   IconBolt,
   IconInbox,
   IconPlus,
-  IconSearch,
   IconSparkles,
   IconTrendingUp,
 } from '@tabler/icons-react';
@@ -14,6 +13,7 @@ import {
   DpPageHeader,
   DpTable,
   FilterPills,
+  SearchInput,
   StatCard,
 } from '@/components/common';
 import {
@@ -103,12 +103,12 @@ const LeadsPage = () => {
           onChange={setFilter}
           options={LEAD_FILTERS.map((f) => ({ ...f, count: countOf(f.value) }))}
         />
-        <TextInput
-          className='w-full lg:max-w-[320px]'
-          placeholder='Kërko emër, kompani, telefon, qytet'
-          leftSection={<IconSearch size={16} />}
+        <SearchInput
           value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
+          onChange={setSearch}
+          placeholder='Kërko emër, kompani, telefon, qytet'
+          label='Kërko emër, kompani, telefon, qytet'
+          className='w-full lg:max-w-[320px]'
         />
       </Box>
 
@@ -147,8 +147,8 @@ const LeadsPage = () => {
         confirmLabel='Fshi'
         message={
           deleting?.status === LeadStatus.CONVERTED
-            ? `Të fshihet klienti "${deleting.fullName}"? Partneri që u krijua prej tij mbetet.`
-            : `Të fshihet "${deleting?.fullName}"? Ky veprim nuk mund të zhbëhet.`
+            ? `Të fshihet klienti "${deleting.fullName}"? Partneri që u krijua prej tij mbetet. Mund ta rikthesh nga Koshi brenda 30 ditëve.`
+            : `Të fshihet "${deleting?.fullName}"? Mund ta rikthesh nga Koshi brenda 30 ditëve.`
         }
         loading={deleteLead.isPending}
         onClose={() => setDeleting(undefined)}

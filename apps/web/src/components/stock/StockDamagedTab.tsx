@@ -1,11 +1,4 @@
-import {
-  Box,
-  Button,
-  SegmentedControl,
-  Select,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { Box, Button, SegmentedControl, Select, Text } from '@mantine/core';
 import {
   IconCircleCheck,
   IconClock,
@@ -13,13 +6,13 @@ import {
   IconMapPin,
   IconPackageOff,
   IconPlus,
-  IconSearch,
 } from '@tabler/icons-react';
 import {
   DpPagination,
   EmptyState,
   LoadState,
   MasterDetail,
+  SearchInput,
   SelectList,
   StatCard,
 } from '@/components/common';
@@ -88,15 +81,12 @@ const StockDamagedTab = () => {
           : 'flex flex-col gap-2 sm:flex-row sm:items-center'
       }
     >
-      <TextInput
-        size='sm'
-        classNames={FIELD}
-        className='sm:w-80'
-        aria-label={DAMAGE_TEXT.searchLabel}
-        placeholder={DAMAGE_TEXT.search}
-        leftSection={<IconSearch size={16} aria-hidden />}
+      <SearchInput
         value={tab.search}
-        onChange={(e) => tab.setSearch(e.currentTarget.value)}
+        onChange={tab.setSearch}
+        placeholder={DAMAGE_TEXT.search}
+        label={DAMAGE_TEXT.searchLabel}
+        className='sm:w-80'
       />
       <Select
         size='sm'

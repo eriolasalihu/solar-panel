@@ -54,3 +54,5 @@ export { default as UserMenu } from './UserMenu';
 export { default as BrandLogo } from './BrandLogo';
 export { default as ColorSchemeToggle } from './ColorSchemeToggle';
 export { default as PageLoader } from './PageLoader';
+export { PAGE_INPUT } from './pageInput';
+export { default as SearchInput } from './SearchInput';

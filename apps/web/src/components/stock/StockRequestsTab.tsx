@@ -1,7 +1,12 @@
-import { Box, Button, TextInput } from '@mantine/core';
-import { IconHandFinger, IconSearch } from '@tabler/icons-react';
+import { Box, Button } from '@mantine/core';
+import { IconHandFinger } from '@tabler/icons-react';
 import { useStockRequests } from '@/api/queries';
-import { Card, EmptyState, FilterPills } from '@/components/common';
+import {
+  Card,
+  EmptyState,
+  FilterPills,
+  SearchInput,
+} from '@/components/common';
 import {
   STOCK_ACTIONS,
   STOCK_LOAD_ERRORS,
@@ -45,14 +50,11 @@ const StockRequestsTab = () => {
   return (
     <Box>
       <Card padding='none' className='flex flex-col gap-4 p-4 sm:p-5'>
-        <TextInput
-          size='md'
-          className='sm:max-w-md'
-          label='Kërko kërkesën'
-          description='Shkruani produktin, personin ose projektin.'
-          leftSection={<IconSearch size={20} aria-hidden />}
+        <SearchInput
           value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
+          onChange={setSearch}
+          placeholder='Kërko: produkti, personi, projekti…'
+          label='Kërko kërkesën'
         />
         <FilterPills
           value={filter}

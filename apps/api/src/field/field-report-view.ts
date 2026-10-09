@@ -7,6 +7,7 @@ import {
 } from '../stock/product-images.service';
 import { UrlSigner } from '../uploads/url-signer';
 import { FIELD_PHASE_BY_KEY } from './field-process';
+import { ReportChange } from './field-report-changes';
 
 export const FIELD_FILE_PURPOSE = 'field-file';
 const URL_TTL_SECONDS = 12 * 60 * 60; // like the project files
@@ -43,9 +44,17 @@ export interface HistoryEntry {
   at: string;
   by: { id: number; fullName: string };
   status: string;
-  action: 'SUBMITTED' | 'EDITED' | 'RESUBMITTED' | 'APPROVED' | 'RETURNED';
+  action:
+    | 'SUBMITTED'
+    | 'EDITED'
+    | 'RESUBMITTED'
+    | 'APPROVED'
+    | 'RETURNED'
+    | 'REOPENED';
   note: string | null;
   revision: number;
+  /** EDITED / RESUBMITTED: each field that changed, before → after. */
+  changes?: ReportChange[];
 }
 
 const dec = (d: Prisma.Decimal | null) => (d === null ? null : d.toNumber());

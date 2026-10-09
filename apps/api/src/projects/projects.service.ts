@@ -4,10 +4,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { assertConfirmed } from '../common/confirm';
 import {
   ChecklistState,
   DealOutcome,
   DealPhase,
+  GridConnection,
   IssueStatus,
   PartnerType,
   Prisma,
@@ -177,6 +179,11 @@ export interface NewProjectInput {
   notes?: string | null;
   startDate?: string | null;
   endDate?: string | null;
+  roofDescription?: string | null;
+  panels?: string | null;
+  inverter?: string | null;
+  connection?: GridConnection;
+  installer?: string | null;
   outcome?: DealOutcome;
   phase?: DealPhase; // older pages only
 }
@@ -302,6 +309,11 @@ export class ProjectsService {
         notes: trimToNull(input.notes),
         startDate: toDate(input.startDate),
         endDate: toDate(input.endDate),
+        roofDescription: trimToNull(input.roofDescription),
+        panels: trimToNull(input.panels),
+        inverter: trimToNull(input.inverter),
+        ...(input.connection && { connection: input.connection }),
+        installer: trimToNull(input.installer),
         ...this.outcomeFields(outcome),
         checklistItems: {
           create: STAGES.flatMap((s) =>
@@ -833,7 +845,8 @@ export class ProjectsService {
 
   // ---------- Delete ----------
 
-  async remove(id: number) {
+  async remove(id: number, confirm?: boolean) {
+    assertConfirmed(confirm);
     const row = await this.findRow(id);
     // Invoices are money records: they block the delete (onDelete: Restrict).
     if (await this.prisma.invoice.count({ where: { projectId: id } })) {

@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { assertConfirmed } from '../common/confirm';
 import {
   FieldFileKind,
   FieldPhaseKey,
@@ -731,6 +732,7 @@ export class FieldService {
     userId: number,
   ) {
     const t = FIELD_PHASE_BY_KEY[phase];
+    if (dto.done === true) assertConfirmed(dto.confirm);
     if (dto.done && dto.status) {
       throw new BadRequestException(
         'Zgjidhni ose fillimin ose përfundimin e fazës',

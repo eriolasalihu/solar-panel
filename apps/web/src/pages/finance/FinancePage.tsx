@@ -1,11 +1,10 @@
-import { Box, Button, Text, TextInput } from '@mantine/core';
+import { Box, Button, Text } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconCash,
   IconFileInvoice,
   IconPlus,
   IconReceipt2,
-  IconSearch,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
@@ -18,6 +17,7 @@ import {
   DpPageHeader,
   DpTable,
   FilterPills,
+  SearchInput,
   StatCard,
 } from '@/components/common';
 import {
@@ -143,12 +143,12 @@ const FinancePage = () => {
             count: countOf(f.value),
           }))}
         />
-        <TextInput
-          className='w-full lg:max-w-[320px]'
-          placeholder='Kërko numrin, projektin, klientin'
-          leftSection={<IconSearch size={16} />}
+        <SearchInput
           value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
+          onChange={setSearch}
+          placeholder='Kërko numrin, projektin, klientin'
+          label='Kërko numrin, projektin, klientin'
+          className='w-full lg:max-w-[320px]'
         />
       </Box>
 
@@ -194,7 +194,7 @@ const FinancePage = () => {
         opened={Boolean(deleting)}
         title='Fshi faturën'
         confirmLabel='Fshi'
-        message={`Të fshihet fatura ${deleting?.number ?? ''}? Kjo nuk mund të kthehet.`}
+        message={`Të fshihet fatura ${deleting?.number ?? ''}? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deleteInvoice.isPending}
         onClose={() => setDeleting(undefined)}
         onConfirm={() =>

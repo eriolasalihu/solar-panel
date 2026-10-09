@@ -67,9 +67,12 @@ export class ProjectsController {
     return this.projectsService.update(id, dto, userId);
   }
 
-  // 409 when the project has invoices.
+  // 409 when the project has invoices; 400 without ?confirm=true.
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.projectsService.remove(id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('confirm') confirm?: string,
+  ) {
+    return this.projectsService.remove(id, confirm === 'true');
   }
 }

@@ -58,7 +58,7 @@ const Fact = ({
   danger?: boolean;
 }) => (
   <Box className='bg-surface px-3 py-2'>
-    <Text className='text-[13px] text-secondary'>{label}</Text>
+    <Text className='text-xs text-secondary'>{label}</Text>
     <Text
       className={`text-base font-semibold tabular-nums ${danger ? 'text-danger-fg' : 'text-default'}`}
     >
@@ -108,14 +108,14 @@ const Body = ({ project: p }: { project: FieldProjectSummary }) => {
                 className='flex flex-col gap-3 rounded-xl bg-warning-soft p-3 ring-1 ring-warning-line'
               >
                 <Box>
-                  <Text className='text-sm text-secondary'>
+                  <Text className='text-xs text-secondary'>
                     {FIELD_PHASE_SHORT[r.phase]}
                     {fieldZoneText(r.zone)
                       ? ` · ${fieldZoneText(r.zone)}`
                       : ''}{' '}
                     · {fieldAuthorText(r)} · {timeAgo(r.createdAt)}
                   </Text>
-                  <Text className='whitespace-pre-line text-base font-semibold text-default'>
+                  <Text className='whitespace-pre-line text-sm font-semibold text-default'>
                     {r.workDone}
                   </Text>
                   {r.problems && (
@@ -170,7 +170,7 @@ const Body = ({ project: p }: { project: FieldProjectSummary }) => {
                       size='sm'
                     />
                     {counted && (
-                      <Text className='truncate text-[13px] tabular-nums text-secondary'>
+                      <Text className='truncate text-xs tabular-nums text-secondary'>
                         {counted}
                       </Text>
                     )}
@@ -193,9 +193,9 @@ const Body = ({ project: p }: { project: FieldProjectSummary }) => {
       <Button
         component={Link}
         to={engineerFieldProjectPath(p.projectId)}
-        size='md'
+        size='sm'
         variant='light'
-        rightSection={<IconArrowRight size={18} aria-hidden />}
+        rightSection={<IconArrowRight size={16} aria-hidden />}
       >
         Hap pamjen e plotë të terrenit
       </Button>
@@ -226,10 +226,10 @@ const FieldProjectDrawer = ({
       title={
         project && (
           <Box className='min-w-0'>
-            <Text className='truncate text-lg font-semibold text-default'>
+            <Text className='truncate text-base font-semibold text-default'>
               {project.title}
             </Text>
-            <Text className='truncate text-[13px] text-secondary'>
+            <Text className='truncate text-xs text-secondary'>
               {[project.location, project.contractor?.name]
                 .filter(Boolean)
                 .join(' · ')}

@@ -20,6 +20,19 @@ const matches: Record<
   TODAY: (p) => p.today,
 };
 
+/**
+ * Urgency, lowest first: late, then something on today's agenda, then the
+ * rest, with finished ones last. Ties keep the server's order (stable sort).
+ */
+const urgency = (p: IEngineerProject) => {
+  if (p.status === EngineerProjectStatus.LATE) return 0;
+  if (p.today) return 1;
+  return p.finished ? 3 : 2;
+};
+
+const byUrgency = (a: IEngineerProject, b: IEngineerProject) =>
+  urgency(a) - urgency(b);
+
 const fields: SearchFields<IEngineerProject> = (p) => [
   p.name,
   p.client,
@@ -27,7 +40,7 @@ const fields: SearchFields<IEngineerProject> = (p) => [
 ];
 
 /**
- * "Projektet": search plus Të gjitha · Vonohen · Sot. The filter lives in
+ * "Projektet": search plus Të gjitha · Vonohen · Sot, most urgent first. The filter lives in
  * `?filter=` so the tiles on "Sot" open the list already filtered.
  */
 export function useEngineerProjectsList(projects: IEngineerProject[]) {
@@ -40,7 +53,16 @@ export function useEngineerProjectsList(projects: IEngineerProject[]) {
     const param = Object.keys(FILTER_PARAMS).find(
       (key) => FILTER_PARAMS[key] === next,
     );
-    setParams(param ? { filter: param } : {}, { replace: true });
+    // Other params (the open `?project=` of the wide view) are kept.
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (param) next.set('filter', param);
+        else next.delete('filter');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const countOf = (f: EngineerProjectsFilter) =>
@@ -51,7 +73,7 @@ export function useEngineerProjectsList(projects: IEngineerProject[]) {
     setFilter,
     search,
     setSearch,
-    results: results.filter(matches[filter]),
+    results: results.filter(matches[filter]).sort(byUrgency),
     countOf,
   };
 }

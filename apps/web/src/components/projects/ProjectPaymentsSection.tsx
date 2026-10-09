@@ -14,6 +14,7 @@ const ProjectPaymentsSection = () => {
   return (
     <Panel
       title='Pagesat'
+      compact
       footer={
         <>
           Faturat menaxhohen te{' '}
@@ -30,7 +31,7 @@ const ProjectPaymentsSection = () => {
         empty={rows.length === 0 && 'Ende nuk ka fatura për këtë projekt.'}
       >
         {totals && (
-          <Text className='mb-2 text-base text-secondary'>
+          <Text className='mb-1 text-sm text-secondary'>
             Paguar <strong>{formatEur(totals.paidEur)}</strong> nga{' '}
             {formatEur(totals.invoicedEur)} të faturuara.
           </Text>
@@ -40,18 +41,18 @@ const ProjectPaymentsSection = () => {
             <Box
               component='li'
               key={invoice.id}
-              className='flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between'
+              className='flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between'
             >
               <Box className='min-w-0'>
-                <Text className='text-base font-semibold text-default'>
+                <Text className='text-sm font-semibold text-default'>
                   {invoice.description ?? `Fatura ${invoice.number}`}
                 </Text>
-                <Text className='text-base text-secondary'>
+                <Text className='text-xs text-secondary'>
                   {formatEur(invoice.amountEur)} · afati{' '}
                   {formatDate(invoice.dueDate, 'dd.MM.yyyy')}
                 </Text>
               </Box>
-              <StatusPill look={PAYMENT_LOOKS[state]} />
+              <StatusPill look={PAYMENT_LOOKS[state]} size='sm' />
             </Box>
           ))}
         </Box>

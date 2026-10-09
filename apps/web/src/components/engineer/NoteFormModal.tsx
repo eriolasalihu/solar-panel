@@ -63,6 +63,10 @@ const NoteFormModal = ({ opened, onClose, note }: NoteFormModalProps) => {
   const { data: projects = [] } = useEngineerProjects();
   const drafts = useProjectPhotoUpload(MAX_PHOTOS);
   const [confirming, setConfirming] = useState(false);
+  const [removingPhoto, setRemovingPhoto] = useState<{
+    id: number;
+    n: number;
+  } | null>(null);
   // The note's saved photos; follows a removal right away.
   const [saved, setSaved] = useState(note?.photos ?? []);
   const {
@@ -157,17 +161,7 @@ const NoteFormModal = ({ opened, onClose, note }: NoteFormModalProps) => {
                     variant='subtle'
                     color='danger'
                     leftSection={<IconTrash size={14} aria-hidden />}
-                    loading={
-                      removePhoto.isPending &&
-                      removePhoto.variables?.photoId === photo.id
-                    }
-                    onClick={() =>
-                      note &&
-                      removePhoto.mutate(
-                        { id: note.id, photoId: photo.id },
-                        { onSuccess: (fresh) => setSaved(fresh.photos) },
-                      )
-                    }
+                    onClick={() => setRemovingPhoto({ id: photo.id, n: i + 1 })}
                   >
                     Hiq foton {i + 1}
                   </Button>
@@ -252,9 +246,28 @@ const NoteFormModal = ({ opened, onClose, note }: NoteFormModalProps) => {
           })
         }
         title='Të fshihet shënimi?'
-        message='Shënimi fshihet përgjithmonë dhe nuk mund të kthehet.'
+        message='Shënimi fshihet bashkë me fotot. Mund ta rikthesh nga Koshi brenda 30 ditëve.'
         confirmLabel='Po, fshije'
         loading={remove.isPending}
+      />
+      <ConfirmModal
+        opened={removingPhoto !== null}
+        onClose={() => setRemovingPhoto(null)}
+        onConfirm={() =>
+          note &&
+          removingPhoto &&
+          removePhoto.mutate(
+            { id: note.id, photoId: removingPhoto.id },
+            {
+              onSuccess: (fresh) => setSaved(fresh.photos),
+              onSettled: () => setRemovingPhoto(null),
+            },
+          )
+        }
+        title='Të hiqet fotoja?'
+        message={`Fotoja ${removingPhoto?.n ?? ''} hiqet nga shënimi. Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
+        confirmLabel='Po, hiqe'
+        loading={removePhoto.isPending}
       />
     </>
   );

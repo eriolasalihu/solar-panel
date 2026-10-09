@@ -200,9 +200,11 @@ export async function receiveShipment(
   return data;
 }
 
+/** Irreversible: called only from the ConfirmModal, hence `confirm: true`. */
 export async function cancelShipment(id: number): Promise<IShipment> {
   const { data } = await apiClient.post<IShipment>(
     `/stock/shipments/${id}/cancel`,
+    { confirm: true },
   );
   return data;
 }

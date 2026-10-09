@@ -377,6 +377,7 @@ model User {
   engineerSettings  EngineerSettings[]
   engineerNotes     EngineerNote[]
   calendarEntries   CalendarEntry[]
+  fieldReportDrafts FieldReportDraft[]
   // ---- Field execution ----
   // STAFF logs in with email + password. FIELD_WORKER (the subcontractor's
   // site foreman) logs in with phone + PIN and may only use /field/my/*
@@ -1140,6 +1141,26 @@ model CalendarEntry {
   @@index([createdById])
 }
 
+// ---------- Field report drafts ----------
+
+/// A report being written (text only), saved every few seconds from the
+/// phone, so nothing is lost if the phone dies or the app closes. The key
+/// is the same one the app uses ("12:PILES:2026-10-09" or "report:45").
+/// Removed when the report is sent.
+model FieldReportDraft {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  projectId Int?
+  reportId  Int?
+  data      Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
 // ---------- Undo ("Zhbëj") ----------
 // Every data-changing request of a logged-in user is one ChangeSet. A
 // database trigger on every table (see the migration "undo") writes each
@@ -1149,17 +1170,20 @@ model CalendarEntry {
 
 /// One user action (one request), or the undo of one (kind UNDO).
 model ChangeSet {
-  id         Int         @id @default(autoincrement())
-  userId     Int?
-  method     String
-  path       String
-  kind       String      @default("ACTION") // ACTION | UNDO
+  id           Int         @id @default(autoincrement())
+  userId       Int?
+  method       String
+  path         String
+  kind         String      @default("ACTION") // ACTION | UNDO
   // For kind UNDO: the action it undid.
-  undoOfId   Int?
-  undoneAt   DateTime?
-  undoneById Int?
-  createdAt  DateTime    @default(now())
-  rows       ChangeRow[]
+  undoOfId     Int?
+  undoneAt     DateTime?
+  undoneById   Int?
+  // Trash ("Koshi"): the deleted rows of this action were put back.
+  restoredAt   DateTime?
+  restoredById Int?
+  createdAt    DateTime    @default(now())
+  rows         ChangeRow[]
 
   @@index([userId, createdAt])
 }

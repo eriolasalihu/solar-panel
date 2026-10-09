@@ -32,8 +32,8 @@ const MeetingsPage = () => {
           tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
         }}
       >
-        {/* The page's band, white from edge to edge above the content. */}
-        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+        {/* The page's band above the content. */}
+        <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Takimet'
             description={current?.intro}

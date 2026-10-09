@@ -15,6 +15,7 @@ export const ROUTE_PATHS = {
   STOCK: '/stock',
   STOCK_PRODUCT: '/stock/products/:id',
   PROFILE: '/profile',
+  TRASH: '/trash',
   ENGINEER: '/engineer',
   ENGINEER_PROJECTS: '/engineer/projects',
   ENGINEER_PROJECT: '/engineer/projects/:id',

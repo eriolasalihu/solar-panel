@@ -1,13 +1,13 @@
-import { Box, Select, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Box, Select } from '@mantine/core';
 import { useStockProducts } from '@/api/queries';
 import {
-  Card,
   DpPagination,
   EmptyState,
   FilterPills,
   LoadState,
   MasterDetail,
+  PAGE_INPUT,
+  SearchInput,
   SelectList,
 } from '@/components/common';
 import {
@@ -47,40 +47,48 @@ const StockProductsTab = () => {
     </EmptyState>
   );
 
-  // Wide: search and status side by side. Narrow (beside a product): stacked.
+  const searchField = (wide: boolean) => (
+    <SearchInput
+      value={filters.search}
+      onChange={filters.setSearch}
+      placeholder='Emri, kodi, furnitori ose depoja'
+      label='Kërko produktin'
+      className={wide ? 'flex-1 sm:w-72 sm:flex-none' : 'w-full'}
+    />
+  );
+  const statusField = (wide: boolean) => (
+    <Select
+      size='sm'
+      radius={wide ? 'xl' : undefined}
+      className={wide ? 'w-40 shrink-0' : undefined}
+      classNames={wide ? { input: PAGE_INPUT } : undefined}
+      aria-label='Gjendja'
+      allowDeselect={false}
+      data={STOCK_STATUS_FILTERS.map((f) => ({
+        value: f.value,
+        label: f.value === 'ALL' ? 'Çdo gjendje' : f.label,
+      }))}
+      value={filters.status}
+      onChange={(v) => v && filters.setStatus(v as ListFilter<StockStatus>)}
+    />
+  );
+  const categoryPills = (
+    <FilterPills
+      value={filters.filter}
+      onChange={filters.setFilter}
+      options={PRODUCT_FILTERS.map((f) => ({
+        ...f,
+        count: filters.countOf(f.value),
+      }))}
+    />
+  );
+
+  // Beside an open product: search, status and categories stacked.
   const filterFields = (
-    <Box className='flex flex-col gap-3'>
-      <Box
-        className={open ? 'flex flex-col gap-2' : 'grid gap-3 sm:grid-cols-2'}
-      >
-        <TextInput
-          size='sm'
-          aria-label='Kërko produktin'
-          placeholder='Emri, kodi, furnitori ose depoja'
-          leftSection={<IconSearch size={16} aria-hidden />}
-          value={filters.search}
-          onChange={(e) => filters.setSearch(e.currentTarget.value)}
-        />
-        <Select
-          size='sm'
-          aria-label='Gjendja'
-          allowDeselect={false}
-          data={STOCK_STATUS_FILTERS.map((f) => ({
-            value: f.value,
-            label: f.value === 'ALL' ? 'Çdo gjendje' : f.label,
-          }))}
-          value={filters.status}
-          onChange={(v) => v && filters.setStatus(v as ListFilter<StockStatus>)}
-        />
-      </Box>
-      <FilterPills
-        value={filters.filter}
-        onChange={filters.setFilter}
-        options={PRODUCT_FILTERS.map((f) => ({
-          ...f,
-          count: filters.countOf(f.value),
-        }))}
-      />
+    <Box className='flex flex-col gap-2'>
+      {searchField(false)}
+      {statusField(false)}
+      {categoryPills}
     </Box>
   );
 
@@ -124,7 +132,14 @@ const StockProductsTab = () => {
         }
       >
         <Box className='flex flex-col gap-4'>
-          <Card padding='sm'>{filterFields}</Card>
+          {/* Straight on the page, no card: categories left, search right. */}
+          <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+            <Box className='min-w-0'>{categoryPills}</Box>
+            <Box className='flex items-center gap-2'>
+              {searchField(true)}
+              {statusField(true)}
+            </Box>
+          </Box>
           <StockTable
             headers={stockProductHeaders}
             data={page.pageItems}

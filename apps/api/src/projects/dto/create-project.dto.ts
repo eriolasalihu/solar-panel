@@ -1,4 +1,10 @@
-import { DealOutcome, DealPhase, PartnerType, SiteType } from '@prisma/client';
+import {
+  DealOutcome,
+  DealPhase,
+  GridConnection,
+  PartnerType,
+  SiteType,
+} from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
@@ -135,6 +141,36 @@ export class CreateProjectDto {
   @IsString()
   @MaxLength(5000)
   notes?: string | null;
+
+  // ---------- Technical details (also on "Projekt i ri") ----------
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  roofDescription?: string | null;
+
+  // e.g. "96 × 550 W"
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  panels?: string | null;
+
+  // e.g. "On-grid, trefazor"
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  inverter?: string | null;
+
+  // Default ON_GRID.
+  @IsOptionalNotNull()
+  @IsEnum(GridConnection)
+  connection?: GridConnection;
+
+  // e.g. "Ekipi i kontraktorit"
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  installer?: string | null;
 
   // "Fillimi" / "Dorëzimi".
   @IsOptional()

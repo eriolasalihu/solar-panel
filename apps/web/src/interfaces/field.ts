@@ -354,12 +354,78 @@ export interface FieldNeedLine {
   quantity: number;
 }
 
+/** One line of a report's change history ("Historiku i ndryshimeve"). */
 export interface FieldReportHistoryEntry {
   at: string;
   by: PersonRef | null;
   status: FieldReportStatus;
+  /** What happened: sent, edited, resent after a return, approved, returned, reopened by staff. */
+  action?:
+    | 'SUBMITTED'
+    | 'EDITED'
+    | 'RESUBMITTED'
+    | 'APPROVED'
+    | 'RETURNED'
+    | 'REOPENED';
   note: string | null;
+  revision?: number;
+  /** For EDITED / RESUBMITTED: each field that changed, before → after. */
+  changes?: FieldReportChange[];
 }
+
+/** One changed field: «Puna e kryer: "86 shtylla" → "90 shtylla"». */
+export interface FieldReportChange {
+  /** Stable key, e.g. 'workDone', 'problems', 'photos'. */
+  field: string;
+  /** Albanian label, e.g. "Puna e kryer". */
+  label: string;
+  /** Short text of the value before / after (null = empty). Long text is cut. */
+  from: string | null;
+  to: string | null;
+}
+
+// ---------- Reopen (staff only) ----------
+// POST /field/reports/:id/reopen  { reason: string (required, ≤ 1000) }
+//   → FieldReport. Only STAFF users ("Rroni"); field workers get 403. Only an
+//   APPROVED report can be reopened: it becomes RETURNED with reviewNote =
+//   reason, history gets action REOPENED, and the author is notified, so the
+//   reporter can fix it and send it again. Effects of the approval that
+//   already happened (stock requests, phase start) stay as they are.
+
+// ---------- Server drafts ----------
+// The phone keeps its draft locally AND saves the text to the server every
+// few seconds, so nothing is lost if the phone dies or the app is closed.
+//   GET    /field/my/drafts            → IFieldReportDraft[] (the caller's own)
+//   PUT    /field/my/drafts            FieldReportDraftPayload → IFieldReportDraft
+//   DELETE /field/my/drafts/:key       → 204 (key URL-encoded)
+// Sending or editing the report deletes the matching draft on the server
+// (same key). Drafts older than 30 days are removed. Photos and voice stay
+// on the phone (IndexedDB) until sent.
+export interface IFieldReportDraft {
+  /** The app's draft key: "{projectId}:{phase}:{date}" or "report:{id}". */
+  key: string;
+  projectId: number | null;
+  reportId: number | null;
+  /** The form's text values, as the app saved them. */
+  data: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface FieldReportDraftPayload {
+  key: string;
+  projectId?: number | null;
+  reportId?: number | null;
+  data: Record<string, unknown>;
+}
+
+// ---------- Confirmation for irreversible actions ----------
+// These requests are refused (400, message "Kërkohet konfirmimi …") unless
+// the body has confirm: true — the app sends it only from a ConfirmModal:
+//   PATCH /field/projects/:projectId/phases/:phase   with done: true
+//   PATCH /field/workers/:id                         with active: false
+//   POST  /stock/shipments/:id/cancel
+//   POST  /field/reports/:id/reopen                  (reason is the confirmation)
+// DELETE /projects/:id needs ?confirm=true.
 
 export interface FieldReportAuthor {
   id: number;
@@ -570,6 +636,8 @@ export interface FieldPhasePatch {
   done?: true;
   force?: boolean;
   reason?: string;
+  /** Required with done: true; sent only from the ConfirmModal. */
+  confirm?: boolean;
 }
 
 /** A sub-phase or a check ticked/unticked. */
@@ -586,6 +654,8 @@ export interface FieldWorkerPayload {
   pin?: string;
   active?: boolean;
   projectIds?: number[];
+  /** Required with active: false; sent only from the ConfirmModal. */
+  confirm?: boolean;
 }
 
 export interface FieldContractorPayload {

@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -65,6 +66,13 @@ export class CreateShipmentDto {
 export class UpdateShipmentDto extends PartialType(CreateShipmentDto, {
   skipNullProperties: false,
 }) {}
+
+// POST /stock/shipments/:id/cancel — needs confirm: true.
+export class CancelShipmentDto {
+  @IsOptional()
+  @IsBoolean()
+  confirm?: boolean;
+}
 
 // POST /stock/shipments/:id/receive
 export class ReceiveShipmentDto {

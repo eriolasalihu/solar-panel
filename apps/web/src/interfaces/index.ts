@@ -16,3 +16,4 @@ export * from './engineer';
 export * from './field';
 export * from './calendar';
 export * from './undo';
+export * from './trash';

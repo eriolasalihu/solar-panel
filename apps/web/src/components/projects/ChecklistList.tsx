@@ -1,5 +1,6 @@
 import { Box } from '@mantine/core';
 import { useState } from 'react';
+import { ConfirmModal } from '@/components/common';
 import { STAGE_BY_KEY } from '@/config';
 import { useProjectChecklist } from '@/hooks';
 import type { IChecklistItem, ProjectStage } from '@/interfaces';
@@ -17,9 +18,10 @@ type ChecklistListProps = {
 const ChecklistList = ({ projectId, stage, items }: ChecklistListProps) => {
   const checklist = useProjectChecklist(projectId);
   const [partial, setPartial] = useState<IChecklistItem | null>(null);
+  const [removing, setRemoving] = useState<IChecklistItem | null>(null);
 
   return (
-    <Box className='flex flex-col gap-3'>
+    <Box className='flex flex-col gap-2'>
       <Box component='ul' className='-mx-2 flex flex-col'>
         {items.map((item) => (
           <ChecklistRow
@@ -27,7 +29,7 @@ const ChecklistList = ({ projectId, stage, items }: ChecklistListProps) => {
             item={item}
             onToggle={() => checklist.toggle(item)}
             onPartial={() => setPartial(item)}
-            onRemove={() => checklist.remove(item)}
+            onRemove={() => setRemoving(item)}
           />
         ))}
       </Box>
@@ -43,6 +45,17 @@ const ChecklistList = ({ projectId, stage, items }: ChecklistListProps) => {
           if (partial) checklist.setPartial(partial, note);
           setPartial(null);
         }}
+      />
+      <ConfirmModal
+        opened={removing !== null}
+        title='Hiq pikën'
+        message={`Të hiqet «${removing?.label ?? ''}» nga lista? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
+        confirmLabel='Po, hiqe'
+        loading={checklist.removing}
+        onClose={() => setRemoving(null)}
+        onConfirm={() =>
+          removing && checklist.remove(removing, () => setRemoving(null))
+        }
       />
     </Box>
   );

@@ -20,12 +20,12 @@ const ProjectDocumentsSection = () => {
   return (
     <Panel
       title='Dokumentet'
+      compact
       action={
         <Button
-          size='md'
+          size='sm'
           variant='light'
-          fullWidth
-          leftSection={<IconFileUpload size={20} aria-hidden />}
+          leftSection={<IconFileUpload size={16} aria-hidden />}
           onClick={() => open({ kind: 'document' })}
         >
           {PROJECT_ACTIONS.uploadDocument}
@@ -52,18 +52,18 @@ const ProjectDocumentsSection = () => {
                 href={apiFileUrl(file.url)}
                 target='_blank'
                 rel='noopener noreferrer'
-                className='flex min-h-[56px] min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+                className='flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
               >
                 <IconFileText
-                  size={30}
+                  size={22}
                   className='shrink-0 text-primary-fg'
                   aria-hidden
                 />
                 <Box className='min-w-0'>
-                  <Text className='truncate text-base font-medium text-default'>
+                  <Text className='truncate text-sm font-medium text-default'>
                     {file.name}
                   </Text>
-                  <Text className='text-sm text-secondary'>
+                  <Text className='text-xs text-secondary'>
                     {[
                       file.category,
                       fileTypeLabel(file.name),
@@ -75,13 +75,13 @@ const ProjectDocumentsSection = () => {
                 </Box>
               </UnstyledButton>
               <ActionIcon
-                size={44}
+                size={32}
                 variant='subtle'
                 color='danger'
                 aria-label={`Fshi «${file.name}»`}
                 onClick={() => setDeleting(file)}
               >
-                <IconTrash size={20} />
+                <IconTrash size={16} />
               </ActionIcon>
             </Box>
           ))}
@@ -91,7 +91,7 @@ const ProjectDocumentsSection = () => {
         opened={Boolean(deleting)}
         title='Fshi dokumentin'
         confirmLabel='Fshi'
-        message={`Të fshihet «${deleting?.name ?? ''}»? Kjo nuk kthehet mbrapsht.`}
+        message={`Të fshihet «${deleting?.name ?? ''}»? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={remove.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

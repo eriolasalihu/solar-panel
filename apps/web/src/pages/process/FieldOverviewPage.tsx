@@ -1,13 +1,19 @@
-import { Box, SegmentedControl, Text, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Box, SegmentedControl, Text } from '@mantine/core';
+import {
+  IconClipboardX,
+  IconClockExclamation,
+  IconInbox,
+  IconMapPin,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFieldOverview } from '@/api/queries';
 import {
   DpPageHeader,
   EmptyState,
-  KpiStrip,
   LoadState,
+  SearchInput,
+  StatCard,
 } from '@/components/common';
 import {
   FieldOverviewTable,
@@ -22,13 +28,17 @@ import { pluralize } from '@/utils';
 
 type Show = 'ALL' | 'LATE' | 'MISSING' | 'PROBLEMS';
 
-/** Phones: 16px inputs (no zoom on focus) and 44px tall. */
-const FIELD = { input: 'max-sm:h-11 max-sm:text-base' };
+const SHOWS: { value: Show; label: string }[] = [
+  { value: 'ALL', label: 'Të gjitha' },
+  { value: 'LATE', label: 'Vonohen' },
+  { value: 'MISSING', label: 'Pa raport sot' },
+  { value: 'PROBLEMS', label: 'Me probleme' },
+];
 
 // "Fazat e Projektit" (/process): Edon and Vigan see every project's field
-// work without a phone call — the numbers, today's photos, then one row
-// per project (current phase, the 10 phases, %, last report, forecast
-// against the plan, problems). Live; a row opens the project's drawer.
+// work without a phone call. The band (title, live badge, search), four
+// tiles (a click filters), today's photos, the filters with counts, then
+// one row per project. Live; a row opens its drawer.
 const FieldOverviewPage = () => {
   const { live } = useFieldEvents();
   const navigate = useNavigate();
@@ -54,6 +64,7 @@ const FieldOverviewPage = () => {
     MISSING: rows.filter((r) => r.missingToday).length,
     PROBLEMS: rows.filter((r) => r.openProblems > 0).length,
   };
+  const pending = data?.pendingReviewCount ?? 0;
   const q = search.trim().toLowerCase();
   const shown = rows.filter(
     (r) =>
@@ -70,21 +81,28 @@ const FieldOverviewPage = () => {
   const toggle = (next: Show) =>
     setShow((cur) => (cur === next ? 'ALL' : next));
 
-  const SHOWS: { value: Show; label: string }[] = [
-    { value: 'ALL', label: 'Të gjitha' },
-    { value: 'LATE', label: 'Vonohen' },
-    { value: 'MISSING', label: 'Pa raport sot' },
-    { value: 'PROBLEMS', label: 'Me probleme' },
-  ];
-
   return (
     <>
-      <DpPageHeader
-        title={FIELD_TEXT.overviewTitle}
-        description='Puna në terren e çdo projekti: faza, përqindja, fotot e ditës dhe parashikimi.'
-        aside={<LiveBadge live={live} />}
-        className='mb-6'
-      />
+      {/* The page's band: title, what it is for, the live badge, search. */}
+      <Box className='-mx-4 -mt-4 mb-4 px-4 py-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:py-5'>
+        <DpPageHeader
+          title={FIELD_TEXT.overviewTitle}
+          description='Puna në terren e çdo projekti: faza, përqindja, fotot e ditës dhe parashikimi.'
+          action={
+            <Box className='flex items-center gap-3'>
+              <LiveBadge live={live} />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder='Kërko projektin, vendin…'
+                label='Kërko projektin'
+                className='min-w-0 flex-1 sm:w-80 sm:flex-none'
+              />
+            </Box>
+          }
+        />
+      </Box>
+
       <LoadState
         loading={isLoading}
         error={isError ? FIELD_TEXT.loadError : null}
@@ -99,74 +117,72 @@ const FieldOverviewPage = () => {
         rows={4}
       >
         <Box className='flex flex-col gap-4'>
-          <KpiStrip
-            items={[
-              {
-                label: 'Projekte në terren',
-                value: rows.length,
-                tone: 'primary',
-              },
-              {
-                label: 'Për shqyrtim',
-                value: data?.pendingReviewCount ?? 0,
-                tone: 'warning',
-                onClick: () => void navigate(ROUTE_PATHS.ENGINEER_FIELD),
-              },
-              {
-                label: 'Raporte që mungojnë sot',
-                value: counts.MISSING,
-                tone: 'danger',
-                onClick: () => toggle('MISSING'),
-                active: show === 'MISSING',
-              },
-              {
-                label: 'Vonohen',
-                value: counts.LATE,
-                tone: 'danger',
-                onClick: () => toggle('LATE'),
-                active: show === 'LATE',
-              },
-            ]}
-          />
+          {/* Grey at 0, coloured only when something waits: the colour is news. */}
+          <Box className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
+            <StatCard
+              layout='tile'
+              icon={IconMapPin}
+              label='Projekte në terren'
+              value={rows.length}
+              note='me plan terreni'
+              tone='primary'
+              onClick={() => setShow('ALL')}
+            />
+            <StatCard
+              layout='tile'
+              icon={IconInbox}
+              label='Për shqyrtim'
+              value={pending}
+              note='raporte që presin'
+              tone={pending > 0 ? 'warning' : 'neutral'}
+              highlight={pending > 0}
+              onClick={() => void navigate(ROUTE_PATHS.ENGINEER_FIELD)}
+            />
+            <StatCard
+              layout='tile'
+              icon={IconClipboardX}
+              label='Raporte që mungojnë sot'
+              value={counts.MISSING}
+              note={`afati ${data?.reportDeadline ?? '17:00'}`}
+              tone={counts.MISSING > 0 ? 'danger' : 'neutral'}
+              highlight={counts.MISSING > 0}
+              onClick={() => toggle('MISSING')}
+            />
+            <StatCard
+              layout='tile'
+              icon={IconClockExclamation}
+              label='Vonohen'
+              value={counts.LATE}
+              note='pas planit'
+              tone={counts.LATE > 0 ? 'danger' : 'neutral'}
+              highlight={counts.LATE > 0}
+              onClick={() => toggle('LATE')}
+            />
+          </Box>
 
           <TodayPhotosStrip projects={rows} />
 
-          <Box className='flex flex-col gap-2 lg:flex-row lg:items-center'>
-            <Box className='-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden'>
+          {/* Above the table: how many are shown, and the filters. */}
+          <Box className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+            <Text
+              aria-live='polite'
+              className='text-sm font-medium text-secondary'
+            >
+              {pluralize(shown.length, 'projekt', 'projekte')}
+            </Text>
+            <Box className='-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden'>
               <SegmentedControl
+                size='sm'
                 aria-label='Shfaq'
                 value={show}
                 onChange={(v) => setShow(v as Show)}
                 data={SHOWS.map((s) => ({
                   value: s.value,
-                  label: (
-                    <span>
-                      {s.label}
-                      <span className='ml-1.5 tabular-nums text-tertiary'>
-                        {counts[s.value]}
-                      </span>
-                    </span>
-                  ),
+                  label: `${s.label} ${counts[s.value]}`,
                 }))}
-                classNames={{
-                  root: 'bg-surface-muted ring-1 ring-line',
-                  label: 'whitespace-nowrap px-3 text-sm max-sm:py-2',
-                }}
+                classNames={{ label: 'whitespace-nowrap' }}
               />
             </Box>
-            <TextInput
-              size='sm'
-              classNames={FIELD}
-              className='lg:ml-auto lg:w-72'
-              aria-label='Kërko projektin'
-              placeholder='Kërko projektin, vendin, kontraktorin'
-              leftSection={<IconSearch size={16} aria-hidden />}
-              value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
-            />
-            <Text aria-live='polite' className='text-[13px] text-secondary'>
-              {pluralize(shown.length, 'projekt', 'projekte')}
-            </Text>
           </Box>
 
           <FieldOverviewTable

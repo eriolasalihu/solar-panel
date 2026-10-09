@@ -11,12 +11,12 @@ const ProjectWaitsSection = () => {
   return (
     <Panel
       title='Çka presim nga të tjerët'
+      compact
       action={
         <Button
-          size='md'
+          size='sm'
           variant='light'
-          fullWidth
-          leftSection={<IconClock size={20} aria-hidden />}
+          leftSection={<IconClock size={16} aria-hidden />}
           onClick={() => open({ kind: 'wait' })}
         >
           {PROJECT_ACTIONS.addWait}

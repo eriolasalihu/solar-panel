@@ -74,8 +74,8 @@ const WeeklyReportPage = () => {
         }}
       >
         {/* The page's band: title, the actions, the week, then the tabs,
-            white from edge to edge above the content (as on Stoku). */}
-        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+            above the content (as on Stoku). */}
+        <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Raport'
             description='Si shkoi java në kompani: shitja, projektet, paratë dhe stoku, nga të dhënat e aplikacionit.'

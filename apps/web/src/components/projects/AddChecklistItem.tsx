@@ -38,7 +38,7 @@ const AddChecklistItem = ({
       className='flex flex-col gap-2 sm:flex-row sm:items-start'
     >
       <TextInput
-        size='md'
+        size='sm'
         className='flex-1'
         aria-label={`Pikë e re për «${stageLabel}»`}
         placeholder='Pikë e re në listë'
@@ -48,10 +48,10 @@ const AddChecklistItem = ({
       />
       <Button
         type='submit'
-        size='md'
+        size='sm'
         variant='light'
         loading={adding}
-        leftSection={<IconPlus size={20} aria-hidden />}
+        leftSection={<IconPlus size={16} aria-hidden />}
       >
         {PROJECT_ACTIONS.addItem}
       </Button>

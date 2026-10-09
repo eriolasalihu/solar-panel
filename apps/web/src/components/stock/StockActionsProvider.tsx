@@ -141,7 +141,7 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
                 deletingDamage.affectsStock
                   ? 'Copat mund të merren përsëri nga depoja. '
                   : ''
-              }Kjo nuk kthehet mbrapsht.`
+              }Mund ta rikthesh nga Koshi brenda 30 ditëve.`
             : ''
         }
         confirmLabel='Po, fshije raportin'

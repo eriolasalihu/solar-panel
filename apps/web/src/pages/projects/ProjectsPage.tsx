@@ -1,4 +1,4 @@
-import { Button, Tabs } from '@mantine/core';
+import { Box, Button, Tabs } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
 import { DpPageHeader } from '@/components/common';
@@ -20,55 +20,53 @@ const TAB_CONTENT: Record<ProjectsTab, ComponentType> = {
   how: ProjectsHowTab,
 };
 
-// The projects workspace. The tab bar sticks under the header so it stays
-// reachable on a phone; each tab loads its own data when opened.
 const ProjectsPage = () => {
   const { tabs, tab, setTab } = useProjectsTab();
   const [creating, setCreating] = useState(false);
 
+  const current = tabs.find((t) => t.value === tab);
+
   return (
     <>
-      <DpPageHeader
-        title='Projektet'
-        description='Çdo projekt, nga kërkesa deri te garancia.'
-        action={
-          <Button
-            size='lg'
-            leftSection={<IconPlus size={22} aria-hidden />}
-            onClick={() => setCreating(true)}
-          >
-            {PROJECT_ACTIONS.newProject}
-          </Button>
-        }
-      />
-
       <Tabs
-        mt='lg'
         value={tab}
         onChange={(value) => value && setTab(value as ProjectsTab)}
         keepMounted={false}
         classNames={{
-          list: 'sticky top-[var(--app-shell-header-height)] z-20 -mx-4 !flex-nowrap bg-canvas px-4 lg:mx-0 lg:px-0',
-          tab: 'min-h-[52px] flex-1 whitespace-nowrap px-2 text-base font-semibold sm:flex-none sm:px-4',
+          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
         }}
       >
-        <Tabs.List>
-          {tabs.map(({ value, label, icon: TabIcon }) => (
-            <Tabs.Tab
-              key={value}
-              value={value}
-              leftSection={
-                <TabIcon size={22} className='hidden sm:block' aria-hidden />
-              }
-            >
-              {label}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
+        <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+          <DpPageHeader
+            title='Projektet'
+            description={current?.intro}
+            action={
+              <Button
+                size='sm'
+                leftSection={<IconPlus size={16} aria-hidden />}
+                onClick={() => setCreating(true)}
+              >
+                {PROJECT_ACTIONS.newProject}
+              </Button>
+            }
+          />
+          <Tabs.List mt='md'>
+            {tabs.map(({ value, label, icon: TabIcon }) => (
+              <Tabs.Tab
+                key={value}
+                value={value}
+                leftSection={<TabIcon size={18} aria-hidden />}
+              >
+                {label}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Box>
         {tabs.map(({ value }) => {
           const Content = TAB_CONTENT[value];
           return (
-            <Tabs.Panel key={value} value={value} pt='lg'>
+            <Tabs.Panel key={value} value={value} className='tab-fade-in'>
               <Content />
             </Tabs.Panel>
           );

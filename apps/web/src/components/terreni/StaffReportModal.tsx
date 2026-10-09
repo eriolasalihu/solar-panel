@@ -1,11 +1,17 @@
 import { Box, Button, FileButton, Select, Text, Textarea } from '@mantine/core';
-import { IconCamera } from '@tabler/icons-react';
+import { IconCamera, IconCloudDownload } from '@tabler/icons-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   useCreateStaffFieldReport,
   useFieldProjectDetail,
 } from '@/api/queries';
-import { FormModal, PhotoDrafts, UploadProgress } from '@/components/common';
+import {
+  Callout,
+  FormModal,
+  PhotoDrafts,
+  UploadProgress,
+} from '@/components/common';
+import { DraftSaveStatus } from '@/components/field';
 import {
   ENGINEER_BUTTON,
   FIELD_MAX_PHOTOS,
@@ -13,16 +19,20 @@ import {
   PHOTO_MAX_SIDE,
   fieldWorkDoneSentence,
 } from '@/config';
-import { useFieldTemplate, useIsMobile, useProjectPhotoUpload } from '@/hooks';
+import {
+  fieldDraftKey,
+  useFieldReportDraft,
+  useFieldTemplate,
+  useIsMobile,
+  useProjectPhotoUpload,
+} from '@/hooks';
 import {
   FieldPhaseStatus,
   ReportFieldType,
   type FieldPhaseKey,
   type FieldProjectSummary,
-  type FieldValue,
-  type FieldZone,
 } from '@/interfaces';
-import { resizeImage, toApiDate } from '@/utils';
+import { formatSavedAt, resizeImage, toApiDate } from '@/utils';
 import ReportFieldInput from './ReportFieldInput';
 import ZonePicker from './ZonePicker';
 
@@ -44,6 +54,10 @@ const shrink = (files: File[]) =>
  * project, phase, block and rows, the phase's own fields (the progress
  * field fills "Çka u krye sot"), photos, problems, needs and tomorrow's
  * plan. His own report is approved by him.
+ *
+ * The text is a draft like the team's (useFieldReportDraft, per project
+ * + phase + today): kept in this browser and on the server as he types,
+ * so closing the form or the laptop loses nothing. Photos stay in memory.
  */
 const StaffReportModal = ({
   opened,
@@ -55,14 +69,7 @@ const StaffReportModal = ({
   const isMobile = useIsMobile();
   const [projectId, setProjectId] = useState<number | null>(initialProject);
   const [phase, setPhase] = useState<FieldPhaseKey | null>(initialPhase);
-  const [zone, setZone] = useState<FieldZone | null>(null);
-  const [values, setValues] = useState<Record<string, FieldValue>>({});
   const [fieldFiles, setFieldFiles] = useState<Record<string, File[]>>({});
-  const [workDone, setWorkDone] = useState('');
-  const [workEdited, setWorkEdited] = useState(false);
-  const [problems, setProblems] = useState('');
-  const [needs, setNeeds] = useState('');
-  const [planTomorrow, setPlanTomorrow] = useState('');
   const photos = useProjectPhotoUpload(FIELD_MAX_PHOTOS);
   const problemPhotos = useProjectPhotoUpload(FIELD_MAX_PHOTOS);
   const create = useCreateStaffFieldReport();
@@ -74,40 +81,35 @@ const StaffReportModal = ({
   const progressKey = template?.progress.fieldKey ?? null;
   const unit = template?.progress.unit ?? null;
 
-  // Opening again starts clean, on the project/phase it was opened for.
+  const today = toApiDate(new Date());
+  const draft = useFieldReportDraft(
+    opened && projectId !== null && phase !== null
+      ? fieldDraftKey(projectId, phase, today)
+      : null,
+    { projectId },
+  );
+  const { text } = draft;
+  const { zone, values, problems, needs, planTomorrow } = text;
+  // "Çka u krye sot" fills itself from the progress number until typed in.
+  const qty = progressKey ? values[progressKey] : undefined;
+  const autoWorkDone =
+    typeof qty === 'number' && qty > 0 && unit
+      ? fieldWorkDoneSentence(qty, unit, phaseDetail?.total)
+      : '';
+  const workDone = text.workDoneTouched ? text.workDone : autoWorkDone;
+
+  // Opening again starts on the project/phase it was opened for; the text
+  // comes back from that draft, the photos start clean.
   const { clear: clearPhotos } = photos;
   const { clear: clearProblemPhotos } = problemPhotos;
   useEffect(() => {
     if (!opened) return;
     setProjectId(initialProject);
     setPhase(initialPhase);
-    setZone(null);
-    setValues({});
     setFieldFiles({});
-    setWorkDone('');
-    setWorkEdited(false);
-    setProblems('');
-    setNeeds('');
-    setPlanTomorrow('');
     clearPhotos();
     clearProblemPhotos();
   }, [opened, initialProject, initialPhase, clearPhotos, clearProblemPhotos]);
-
-  const setValue = (key: string, value: FieldValue | undefined) => {
-    setValues((prev) => {
-      const next = { ...prev };
-      if (value === undefined) delete next[key];
-      else next[key] = value;
-      return next;
-    });
-    if (key === progressKey && unit && !workEdited) {
-      setWorkDone(
-        typeof value === 'number' && value > 0
-          ? fieldWorkDoneSentence(value, unit, phaseDetail?.total)
-          : '',
-      );
-    }
-  };
 
   const phaseOptions = FIELD_PHASE_OPTIONS.map((o) => {
     const status = detail?.phases.find((p) => p.phase === o.value)?.status;
@@ -168,7 +170,12 @@ const StaffReportModal = ({
             k.files.map((file) => ({ file, fieldKey: k.fieldKey })),
           ),
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: () => {
+          void draft.clear();
+          onClose();
+        },
+      },
     );
   };
 
@@ -200,10 +207,7 @@ const StaffReportModal = ({
           label: p.title,
         }))}
         value={projectId === null ? null : String(projectId)}
-        onChange={(v) => {
-          setProjectId(v ? Number(v) : null);
-          setZone(null);
-        }}
+        onChange={(v) => setProjectId(v ? Number(v) : null)}
         comboboxProps={{ withinPortal: true }}
         searchable={!isMobile}
         required
@@ -215,122 +219,148 @@ const StaffReportModal = ({
         value={phase}
         onChange={(v) => {
           setPhase(v as FieldPhaseKey | null);
-          setValues({});
           setFieldFiles({});
-          if (!workEdited) setWorkDone('');
         }}
         required
       />
-      {projectId !== null && (
-        <ZonePicker blocks={blocks} value={zone} onChange={setZone} />
-      )}
 
-      {phase !== null &&
-        fields.map((field) => (
-          <ReportFieldInput
-            key={field.key}
-            field={field}
-            value={values[field.key]}
-            onChange={(v) => setValue(field.key, v)}
-            total={field.key === progressKey ? phaseDetail?.total : null}
-            files={fieldFiles[field.key] ?? []}
-            onFiles={(files) =>
-              setFieldFiles((prev) => ({ ...prev, [field.key]: files }))
+      {!draft.ready ? (
+        <Text className='text-sm text-secondary'>
+          Zgjidh projektin dhe fazën, pastaj shkruaj raportin.
+        </Text>
+      ) : (
+        <>
+          {draft.restoredAt && (
+            <Callout tone='info' icon={IconCloudDownload} role='status'>
+              U rikthye drafti i ruajtur më {formatSavedAt(draft.restoredAt)}.
+            </Callout>
+          )}
+          <ZonePicker
+            blocks={blocks}
+            value={zone}
+            onChange={(next) => draft.update({ zone: next })}
+          />
+
+          {fields.map((field) => (
+            <ReportFieldInput
+              key={field.key}
+              field={field}
+              value={values[field.key]}
+              onChange={(v) => draft.setValue(field.key, v)}
+              total={field.key === progressKey ? phaseDetail?.total : null}
+              files={fieldFiles[field.key] ?? []}
+              onFiles={(files) =>
+                setFieldFiles((prev) => ({ ...prev, [field.key]: files }))
+              }
+            />
+          ))}
+
+          <Textarea
+            label='Çka u krye sot'
+            required
+            autosize
+            minRows={2}
+            placeholder='p.sh. 86 shtylla të ngulura (nga 640)'
+            value={workDone}
+            onChange={(e) => {
+              const value = e.currentTarget.value;
+              draft.update({
+                workDone: value,
+                workDoneTouched: value.trim() !== '',
+              });
+            }}
+          />
+
+          <Box>
+            <Text className='mb-1 text-base font-medium text-default'>
+              Foto
+            </Text>
+            <PhotoDrafts
+              photos={photos.photos}
+              onRemove={photos.remove}
+              trailing={
+                !photos.full && (
+                  <FileButton
+                    multiple
+                    accept='image/*'
+                    onChange={(f) => void photos.add(f)}
+                  >
+                    {(props) => (
+                      <Button
+                        {...props}
+                        variant='default'
+                        className='aspect-square h-auto w-full'
+                        aria-label='Shto foto'
+                      >
+                        <IconCamera size={28} aria-hidden />
+                      </Button>
+                    )}
+                  </FileButton>
+                )
+              }
+            />
+          </Box>
+
+          <Textarea
+            label='Probleme'
+            autosize
+            minRows={2}
+            placeholder='p.sh. 2 shtylla me gur në rreshtin 12'
+            value={problems}
+            onChange={(e) => draft.update({ problems: e.currentTarget.value })}
+          />
+          {problems.trim() !== '' && (
+            <PhotoDrafts
+              photos={problemPhotos.photos}
+              onRemove={problemPhotos.remove}
+              trailing={
+                !problemPhotos.full && (
+                  <FileButton
+                    multiple
+                    accept='image/*'
+                    onChange={(f) => void problemPhotos.add(f)}
+                  >
+                    {(props) => (
+                      <Button
+                        {...props}
+                        variant='default'
+                        className='aspect-square h-auto w-full'
+                        aria-label='Shto foto të problemit'
+                      >
+                        <IconCamera size={28} aria-hidden />
+                      </Button>
+                    )}
+                  </FileButton>
+                )
+              }
+            />
+          )}
+          <Textarea
+            label='Çka nevojitet'
+            autosize
+            minRows={1}
+            placeholder='p.sh. Makinë shpimi nesër'
+            value={needs}
+            onChange={(e) => draft.update({ needs: e.currentTarget.value })}
+          />
+          <Textarea
+            label='Plani për nesër'
+            autosize
+            minRows={1}
+            placeholder='p.sh. Rreshtat 15–20'
+            value={planTomorrow}
+            onChange={(e) =>
+              draft.update({ planTomorrow: e.currentTarget.value })
             }
           />
-        ))}
-
-      <Textarea
-        label='Çka u krye sot'
-        required
-        autosize
-        minRows={2}
-        placeholder='p.sh. 86 shtylla të ngulura (nga 640)'
-        value={workDone}
-        onChange={(e) => {
-          setWorkDone(e.currentTarget.value);
-          setWorkEdited(true);
-        }}
-      />
-
-      <Box>
-        <Text className='mb-1 text-base font-medium text-default'>Foto</Text>
-        <PhotoDrafts
-          photos={photos.photos}
-          onRemove={photos.remove}
-          trailing={
-            !photos.full && (
-              <FileButton
-                multiple
-                accept='image/*'
-                onChange={(f) => void photos.add(f)}
-              >
-                {(props) => (
-                  <Button
-                    {...props}
-                    variant='default'
-                    className='aspect-square h-auto w-full'
-                    aria-label='Shto foto'
-                  >
-                    <IconCamera size={28} aria-hidden />
-                  </Button>
-                )}
-              </FileButton>
-            )
-          }
-        />
-      </Box>
-
-      <Textarea
-        label='Probleme'
-        autosize
-        minRows={2}
-        placeholder='p.sh. 2 shtylla me gur në rreshtin 12'
-        value={problems}
-        onChange={(e) => setProblems(e.currentTarget.value)}
-      />
-      {problems.trim() !== '' && (
-        <PhotoDrafts
-          photos={problemPhotos.photos}
-          onRemove={problemPhotos.remove}
-          trailing={
-            !problemPhotos.full && (
-              <FileButton
-                multiple
-                accept='image/*'
-                onChange={(f) => void problemPhotos.add(f)}
-              >
-                {(props) => (
-                  <Button
-                    {...props}
-                    variant='default'
-                    className='aspect-square h-auto w-full'
-                    aria-label='Shto foto të problemit'
-                  >
-                    <IconCamera size={28} aria-hidden />
-                  </Button>
-                )}
-              </FileButton>
-            )
-          }
-        />
+          <DraftSaveStatus
+            compact
+            server={draft.server}
+            serverAt={draft.serverAt}
+            savedAt={text.savedAt}
+          />
+        </>
       )}
-      <Textarea
-        label='Çka nevojitet'
-        autosize
-        minRows={1}
-        placeholder='p.sh. Makinë shpimi nesër'
-        value={needs}
-        onChange={(e) => setNeeds(e.currentTarget.value)}
-      />
-      <Textarea
-        label='Plani për nesër'
-        autosize
-        minRows={1}
-        placeholder='p.sh. Rreshtat 15–20'
-        value={planTomorrow}
-        onChange={(e) => setPlanTomorrow(e.currentTarget.value)}
-      />
     </FormModal>
   );
 };

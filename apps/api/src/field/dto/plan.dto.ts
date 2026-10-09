@@ -135,6 +135,11 @@ export class UpdatePhaseDto {
   @IsString()
   @MaxLength(500)
   reason?: string | null;
+
+  // Required with done: true (from the app's confirmation dialog).
+  @IsOptional()
+  @IsBoolean()
+  confirm?: boolean;
 }
 
 // PATCH …/subphases/:code and …/checks/:phase/:index

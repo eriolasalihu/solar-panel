@@ -1,8 +1,14 @@
-import { Box, Button, TextInput } from '@mantine/core';
-import { IconAlertOctagon, IconPlus, IconSearch } from '@tabler/icons-react';
+import { Box, Button } from '@mantine/core';
+import { IconAlertOctagon, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useEngineerProjects, useEngineerStock } from '@/api/queries';
-import { Card, DpPageHeader, EmptyState, LoadState } from '@/components/common';
+import {
+  Card,
+  DpPageHeader,
+  EmptyState,
+  LoadState,
+  SearchInput,
+} from '@/components/common';
 import {
   ConfirmPickupModal,
   EngineerDamageModal,
@@ -80,15 +86,13 @@ const EngineerStockPage = () => {
         </EngineerSection>
 
         <EngineerSection title='Artikujt'>
-          <TextInput
-            size='md'
-            type='search'
-            className='mb-3'
-            aria-label='Kërko artikullin'
-            placeholder='Kërko artikullin…'
-            leftSection={<IconSearch size={20} aria-hidden />}
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)}
+            onChange={setSearch}
+            placeholder='Kërko artikullin…'
+            label='Kërko artikullin'
+            size='lg'
+            className='mb-3'
           />
           {results.length === 0 ? (
             <EmptyState>{ENGINEER_TEXT.stockSearchEmpty}</EmptyState>

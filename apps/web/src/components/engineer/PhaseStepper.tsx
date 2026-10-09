@@ -1,5 +1,6 @@
 import { Box, Text } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
+import { cx } from '@/components/common/cx';
 import { ENGINEER_PHASES } from '@/config';
 import type { IEngineerProject } from '@/interfaces';
 import { phasesDone } from '@/utils';
@@ -16,8 +17,11 @@ const CIRCLE = {
  */
 const PhaseStepper = ({
   project,
+  compact = false,
 }: {
   project: Pick<IEngineerProject, 'phase' | 'finished'>;
+  /** The split view on a computer: 28px circles, 14px/12px text. */
+  compact?: boolean;
 }) => {
   const done = phasesDone(project);
   return (
@@ -33,29 +37,49 @@ const PhaseStepper = ({
             component='li'
             key={p.phase}
             aria-current={state === 'current' ? 'step' : undefined}
-            className='relative flex gap-3 pb-4 last:pb-0'
+            className={cx(
+              'relative flex last:pb-0',
+              compact ? 'gap-2.5 pb-3' : 'gap-3 pb-4',
+            )}
           >
+            {/* The line joins the circles' centres: 19px/13px is half the
+                circle less half the line, top is the circle's height. */}
             {i < ENGINEER_PHASES.length - 1 && (
               <span
                 aria-hidden
-                className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 ${
-                  state === 'done' ? 'bg-success-solid' : 'bg-line'
-                }`}
+                className={cx(
+                  'absolute w-0.5',
+                  compact
+                    ? 'left-[13px] top-7 h-[calc(100%-1.75rem)]'
+                    : 'left-[19px] top-10 h-[calc(100%-2.5rem)]',
+                  state === 'done' ? 'bg-success-solid' : 'bg-line',
+                )}
               />
             )}
             <span
               aria-hidden
-              className={`z-[1] flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold ${CIRCLE[state]}`}
+              className={cx(
+                'z-[1] flex shrink-0 items-center justify-center rounded-full font-bold',
+                compact ? 'h-7 w-7 text-xs' : 'h-10 w-10 text-base',
+                compact && state === 'current'
+                  ? 'bg-accent text-on-accent ring-2 ring-accent/40'
+                  : CIRCLE[state],
+              )}
             >
-              {state === 'done' ? <IconCheck size={22} /> : i + 1}
+              {state === 'done' ? (
+                <IconCheck size={compact ? 16 : 22} />
+              ) : (
+                i + 1
+              )}
             </span>
-            <Box className='min-w-0 pt-1.5'>
+            <Box className={cx('min-w-0', compact ? 'pt-0.5' : 'pt-1.5')}>
               <Text
-                className={`text-base ${
+                className={cx(
+                  compact ? 'text-sm' : 'text-base',
                   state === 'current'
                     ? 'font-bold text-default'
-                    : 'font-medium text-secondary'
-                }`}
+                    : 'font-medium text-secondary',
+                )}
               >
                 <span className='sr-only'>
                   Faza {i + 1}
@@ -63,12 +87,22 @@ const PhaseStepper = ({
                 </span>
                 {p.label}
                 {state === 'current' && (
-                  <span className='ml-2 rounded-full bg-accent px-2 py-0.5 text-sm font-semibold text-on-accent'>
+                  <span
+                    className={cx(
+                      'ml-2 rounded-full bg-accent font-semibold text-on-accent',
+                      compact ? 'px-1.5 py-px text-xs' : 'px-2 py-0.5 text-sm',
+                    )}
+                  >
                     në punë
                   </span>
                 )}
               </Text>
-              <Text className='text-sm text-secondary'>
+              <Text
+                className={cx(
+                  'text-secondary',
+                  compact ? 'text-xs' : 'text-sm',
+                )}
+              >
                 {p.short} · {p.screen}
               </Text>
             </Box>

@@ -13,11 +13,13 @@ import type {
   FieldProcess,
   FieldProjectDetail,
   FieldReport,
+  FieldReportDraftPayload,
   FieldReportFilters,
   FieldReportSubmission,
   FieldTickPatch,
   FieldWorker,
   FieldWorkerPayload,
+  IFieldReportDraft,
   PinLoginPayload,
   PinLoginResponse,
   UploadProgress,
@@ -167,6 +169,24 @@ export async function returnFieldReport({
   const { data } = await apiClient.post<FieldReport>(
     `/field/reports/${id}/return`,
     { note },
+  );
+  return data;
+}
+
+/**
+ * Staff only: an APPROVED report goes back to RETURNED with `reason` as
+ * the note, so its author can fix it and send it again.
+ */
+export async function reopenFieldReport({
+  id,
+  reason,
+}: {
+  id: number;
+  reason: string;
+}): Promise<FieldReport> {
+  const { data } = await apiClient.post<FieldReport>(
+    `/field/reports/${id}/reopen`,
+    { reason },
   );
   return data;
 }
@@ -350,6 +370,29 @@ export async function updateMyFieldReport(
     { onUploadProgress: toPercent(onProgress) },
   );
   return data;
+}
+
+// ---------- Server drafts (/field/my/drafts) ----------
+// The text of a report being written, mirrored from the phone every few
+// seconds (useFieldReportDraft). Staff may call these too (their own).
+
+export async function getMyFieldDrafts(): Promise<IFieldReportDraft[]> {
+  const { data } = await apiClient.get<IFieldReportDraft[]>('/field/my/drafts');
+  return data;
+}
+
+export async function saveMyFieldDraft(
+  payload: FieldReportDraftPayload,
+): Promise<IFieldReportDraft> {
+  const { data } = await apiClient.put<IFieldReportDraft>(
+    '/field/my/drafts',
+    payload,
+  );
+  return data;
+}
+
+export async function deleteMyFieldDraft(key: string): Promise<void> {
+  await apiClient.delete(`/field/my/drafts/${encodeURIComponent(key)}`);
 }
 
 // ---------- Login and live events ----------

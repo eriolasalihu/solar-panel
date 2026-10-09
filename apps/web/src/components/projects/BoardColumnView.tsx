@@ -1,5 +1,6 @@
 import { Box, Text } from '@mantine/core';
 import { Card } from '@/components/common';
+import { formatKw } from '@/utils';
 import type { IProjectListItem } from '@/interfaces';
 import ProjectCard from './ProjectCard';
 
@@ -10,7 +11,10 @@ type BoardColumnViewProps = {
   showHeader?: boolean;
 };
 
-/** One column of the board: its name and count, then the cards. */
+/**
+ * One column of the board: a muted lane with its name, a count chip and
+ * the column's total power, then the cards.
+ */
 const BoardColumnView = ({
   label,
   projects,
@@ -21,20 +25,27 @@ const BoardColumnView = ({
     muted
     padding='none'
     aria-label={`${label}: ${projects.length}`}
-    className='flex flex-col gap-3 p-3'
+    className='flex flex-col gap-2 rounded-2xl p-2'
   >
     {showHeader && (
-      <Box className='flex items-center justify-between gap-2 px-1'>
-        <Text component='h3' className='text-base font-bold text-default'>
+      <Box className='flex items-center gap-2 px-1.5 pb-1 pt-1'>
+        <Text component='h3' className='text-sm font-semibold text-default'>
           {label}
         </Text>
-        <span className='rounded-full bg-surface px-2.5 py-0.5 text-sm font-semibold text-default ring-1 ring-line'>
+        <span className='rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold tabular-nums text-secondary ring-1 ring-line'>
           {projects.length}
         </span>
+        {projects.some((p) => p.capacityKw != null) && (
+          <Text className='ml-auto text-[11px] tabular-nums text-tertiary'>
+            {formatKw(
+              projects.reduce((sum, p) => sum + (p.capacityKw ?? 0), 0),
+            )}
+          </Text>
+        )}
       </Box>
     )}
     {projects.length === 0 ? (
-      <Text className='px-1 py-4 text-base text-secondary'>
+      <Text className='rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-tertiary'>
         Asnjë projekt këtu.
       </Text>
     ) : (

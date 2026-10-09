@@ -18,7 +18,7 @@ import {
   useEmployees,
   useUpdateTask,
 } from '@/api/queries';
-import { PersonAvatar } from '@/components/common';
+import { ConfirmModal, PersonAvatar } from '@/components/common';
 import type { ITask } from '@/interfaces';
 import { formatDate, isOverdue } from '@/utils';
 
@@ -49,6 +49,7 @@ const TaskList = ({
   const [title, setTitle] = useState('');
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<Date | null>(null);
+  const [deleting, setDeleting] = useState<ITask | null>(null);
 
   const add = () => {
     if (!title.trim()) return;
@@ -122,7 +123,7 @@ const TaskList = ({
                       size='sm'
                       className='opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100'
                       aria-label={`Fshi ${task.title}`}
-                      onClick={() => deleteTask.mutate(task.id)}
+                      onClick={() => setDeleting(task)}
                     >
                       <IconTrash size={14} />
                     </ActionIcon>
@@ -183,6 +184,19 @@ const TaskList = ({
           </Button>
         </Box>
       )}
+
+      <ConfirmModal
+        opened={deleting !== null}
+        title='Fshi detyrën'
+        message={`Të fshihet detyra «${deleting?.title ?? ''}»? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
+        confirmLabel='Po, fshije'
+        loading={deleteTask.isPending}
+        onClose={() => setDeleting(null)}
+        onConfirm={() =>
+          deleting &&
+          deleteTask.mutate(deleting.id, { onSettled: () => setDeleting(null) })
+        }
+      />
     </Box>
   );
 };

@@ -16,11 +16,11 @@ const ProjectMaterialSection = () => {
   return (
     <Panel
       title='Materiali nga stoku'
+      compact
       action={
         <Button
-          size='md'
-          fullWidth
-          leftSection={<IconHandFinger size={20} aria-hidden />}
+          size='sm'
+          leftSection={<IconHandFinger size={16} aria-hidden />}
           onClick={() => open({ kind: 'material' })}
         >
           {PROJECT_ACTIONS.material}
@@ -37,7 +37,7 @@ const ProjectMaterialSection = () => {
         }
       >
         {missing.length > 0 && (
-          <Callout tone='danger' role='alert' className='mb-4'>
+          <Callout tone='danger' role='alert' className='mb-3'>
             Mungon në stok:{' '}
             {missing.map((r) => r.request.product.name).join(', ')}. Pa to
             projekti nuk mund të vazhdojë.
@@ -48,21 +48,23 @@ const ProjectMaterialSection = () => {
             <Box
               component='li'
               key={request.id}
-              className='flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between'
+              className='flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between'
             >
               <Box className='min-w-0'>
-                <Text className='text-base font-semibold text-default'>
+                <Text className='text-sm font-semibold text-default'>
                   {request.product.name}
                 </Text>
-                <Text className='text-base text-secondary'>
+                <Text className='text-xs text-secondary'>
                   {formatQuantity(request.quantity, request.product.unit)}
                   {request.requestedBy &&
                     ` · kërkoi ${request.requestedBy.fullName}`}
                 </Text>
               </Box>
               <Box className='flex flex-wrap gap-2'>
-                <StatusPill look={look} />
-                {isMissing && <StatusPill look={MATERIAL_LOOKS.missing} />}
+                <StatusPill look={look} size='sm' />
+                {isMissing && (
+                  <StatusPill look={MATERIAL_LOOKS.missing} size='sm' />
+                )}
               </Box>
             </Box>
           ))}

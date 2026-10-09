@@ -49,3 +49,20 @@
     animation: none;
   }
 }
+
+/* A tab's content fades in when it opens (the projects page mounts only
+   the open tab, so without it the switch is an abrupt jump). */
+.tab-fade-in {
+  animation: tab-fade-in 0.18s ease-out;
+}
+@keyframes tab-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-fade-in {
+    animation: none;
+  }
+}

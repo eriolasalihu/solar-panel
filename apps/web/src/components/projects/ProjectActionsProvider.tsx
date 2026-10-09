@@ -85,7 +85,7 @@ const ProjectActionsProvider = ({
         opened={is('delete')}
         title={PROJECT_ACTIONS.delete}
         confirmLabel='Fshi'
-        message={`Të fshihet "${project.title}" me listat, planin, raportet dhe dokumentet e tij? Kjo nuk kthehet mbrapsht. Nëse projekti ka fatura, nuk mund të fshihet.`}
+        message={`Të fshihet "${project.title}" me listat, planin, raportet dhe dokumentet e tij? Nëse projekti ka fatura, nuk mund të fshihet. Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deleteProject.isPending}
         onClose={close}
         onConfirm={() =>

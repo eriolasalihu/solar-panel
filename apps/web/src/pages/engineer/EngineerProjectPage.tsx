@@ -1,21 +1,11 @@
-import { Box, Button } from '@mantine/core';
-import { IconArrowLeft, IconPlus } from '@tabler/icons-react';
+import { Button } from '@mantine/core';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import { useEngineerProject } from '@/api/queries';
 import { DpPageHeader, LoadState, StatusPill } from '@/components/common';
-import {
-  EngineerSection,
-  NextPhaseSection,
-  PhaseProgress,
-  PhasesAccordion,
-  ProjectFacts,
-  ProjectOffers,
-  ProjectTasks,
-  ReportHistory,
-} from '@/components/engineer';
+import { EngineerProjectBody } from '@/components/engineer';
 import { ENGINEER_BUTTON, ENGINEER_LOAD_ERRORS } from '@/config';
-import { EngineerProjectStatus } from '@/interfaces';
-import { ROUTE_PATHS, engineerFieldPath } from '@/routes/paths';
+import { ROUTE_PATHS } from '@/routes/paths';
 import { engineerProjectLine, engineerStatusLook } from '@/utils';
 
 // One project at '/engineer/projects/:id': where it stands, what is left
@@ -66,42 +56,7 @@ const EngineerProjectPage = () => {
               className='mb-6'
             />
 
-            <Box className='flex flex-col gap-4'>
-              <PhaseProgress
-                project={project}
-                late={project.status === EngineerProjectStatus.LATE}
-              />
-              {!project.finished && (
-                <ProjectTasks project={project} variant='remaining' />
-              )}
-              <NextPhaseSection project={project} />
-              {!project.finished && (
-                <Button
-                  component={Link}
-                  to={engineerFieldPath(project.id)}
-                  size='lg'
-                  fullWidth
-                  leftSection={<IconPlus size={22} aria-hidden />}
-                  {...ENGINEER_BUTTON.ink}
-                >
-                  Raport nga terreni
-                </Button>
-              )}
-            </Box>
-
-            <PhasesAccordion project={project} />
-
-            <EngineerSection title='Klienti dhe sistemi'>
-              <ProjectFacts project={project} />
-            </EngineerSection>
-
-            <EngineerSection title='Ofertat'>
-              <ProjectOffers projectId={project.id} />
-            </EngineerSection>
-
-            <EngineerSection title='Raportet nga terreni'>
-              <ReportHistory projectId={project.id} reports={project.reports} />
-            </EngineerSection>
+            <EngineerProjectBody project={project} />
           </>
         )}
       </LoadState>

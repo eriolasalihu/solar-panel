@@ -1,28 +1,23 @@
-import { IconSparkles } from '@tabler/icons-react';
-import { Callout } from '@/components/common';
+import { Panel } from '@/components/common';
 import { ASSISTANT_ALERTS_SHOWN } from '@/config';
 import type { IProjectAlert } from '@/interfaces';
 import AlertList from './AlertList';
 
 /**
  * "Kujdes sot": the few things that need Edon's attention, worked out
- * from deadlines, stock and waits. Hidden when all is well.
+ * from deadlines, stock and waits, as the profile's compact tinted rows;
+ * each row opens its project. Hidden when all is well.
  */
 const AssistantCard = ({ alerts }: { alerts: IProjectAlert[] }) => {
   if (alerts.length === 0) return null;
   return (
-    <section aria-labelledby='assistant-title'>
-      <Callout
-        tone='warning'
-        icon={IconSparkles}
-        title='Kujdes sot'
-        titleComponent='h3'
-        id='assistant-title'
-        className='sm:p-6'
-      >
-        <AlertList alerts={alerts.slice(0, ASSISTANT_ALERTS_SHOWN)} linked />
-      </Callout>
-    </section>
+    <Panel title='Kujdes sot' compact>
+      <AlertList
+        alerts={alerts.slice(0, ASSISTANT_ALERTS_SHOWN)}
+        linked
+        compact
+      />
+    </Panel>
   );
 };
 

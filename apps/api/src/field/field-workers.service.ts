@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { assertConfirmed } from '../common/confirm';
 import { Prisma, StockRole, UserKind } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'crypto';
@@ -108,6 +109,8 @@ export class FieldWorkersService {
 
   async update(id: number, dto: UpdateWorkerDto) {
     const before = await this.get(id);
+    // Deactivating logs the worker out of the app: needs the confirmation.
+    if (dto.active === false && before.active) assertConfirmed(dto.confirm);
     const name = dto.fullName ?? dto.name;
     const fullName = name === undefined ? undefined : name.trim();
     if (fullName !== undefined && fullName.length < 2) {

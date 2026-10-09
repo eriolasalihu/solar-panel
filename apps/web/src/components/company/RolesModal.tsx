@@ -17,6 +17,7 @@ import {
   useRoles,
   useUpdateRole,
 } from '@/api/queries';
+import { ConfirmModal } from '@/components/common';
 import { useIsMobile } from '@/hooks';
 
 // Every role and who holds it. Reassigning here updates the Process map and
@@ -36,6 +37,9 @@ const RolesModal = ({
   const deleteRole = useDeleteRole();
   const [name, setName] = useState('');
   const [holder, setHolder] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{ id: number; name: string } | null>(
+    null,
+  );
 
   const people = employees.map((e) => ({
     value: String(e.id),
@@ -76,7 +80,7 @@ const RolesModal = ({
               variant='subtle'
               color='danger'
               aria-label={`Fshi rolin ${role.name}`}
-              onClick={() => deleteRole.mutate(role.id)}
+              onClick={() => setDeleting({ id: role.id, name: role.name })}
             >
               <IconTrash size={16} />
             </ActionIcon>
@@ -140,6 +144,19 @@ const RolesModal = ({
       <Group justify='flex-end' mt='lg'>
         <Button onClick={onClose}>U krye</Button>
       </Group>
+
+      <ConfirmModal
+        opened={deleting !== null}
+        title='Fshi rolin'
+        message={`Të fshihet roli «${deleting?.name ?? ''}»? Hiqet edhe nga fazat ku ishte caktuar. Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
+        confirmLabel='Po, fshije'
+        loading={deleteRole.isPending}
+        onClose={() => setDeleting(null)}
+        onConfirm={() =>
+          deleting &&
+          deleteRole.mutate(deleting.id, { onSettled: () => setDeleting(null) })
+        }
+      />
     </Modal>
   );
 };

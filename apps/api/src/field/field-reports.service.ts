@@ -24,10 +24,21 @@ import {
 import { logActivity } from '../projects/projects.service';
 import { StockRequestsService } from '../stock/stock-requests.service';
 import { ReportFormDto } from './dto/report-form.dto';
-import { ApproveReportDto, ReturnReportDto } from './dto/review.dto';
+import {
+  ApproveReportDto,
+  ReopenReportDto,
+  ReturnReportDto,
+} from './dto/review.dto';
 import { FieldEventsService } from './field-events.service';
+import { FieldDraftsService } from './field-drafts.service';
 import { FIELD_PHASE_BY_KEY, FieldPhaseTemplate } from './field-process';
 import { addDays } from './field-progress';
+import {
+  fileCounts,
+  needLineTexts,
+  reportChanges,
+  ReportSnapshot,
+} from './field-report-changes';
 import {
   defaultWorkDone,
   parseFileMeta,
@@ -106,6 +117,7 @@ export class FieldReportsService {
     private readonly notifications: NotificationsService,
     private readonly events: FieldEventsService,
     private readonly stockRequests: StockRequestsService,
+    private readonly drafts: FieldDraftsService,
   ) {}
 
   // ---------- Reading ----------
@@ -456,17 +468,42 @@ export class FieldReportsService {
             const resubmit = existing.status === FieldReportStatus.RETURNED;
             outcome = resubmit ? 'RESUBMITTED' : 'EDITED';
             const revision = existing.revision + (resubmit ? 1 : 0);
+            const changes = await this.changesOf(tx, t, existing, {
+              workDone,
+              problems:
+                fields.problems === undefined
+                  ? existing.problems
+                  : fields.problems,
+              needs: fields.needs === undefined ? existing.needs : fields.needs,
+              planTomorrow:
+                fields.planTomorrow === undefined
+                  ? existing.planTomorrow
+                  : fields.planTomorrow,
+              progressQty,
+              zone,
+              values,
+              needLines:
+                parsed.needLines === undefined
+                  ? ((existing.needLines as unknown as NeedLine[] | null) ?? [])
+                  : (parsed.needLines ?? []),
+              removed,
+              uploads,
+            });
             const history = [
               ...((existing.history as unknown as HistoryEntry[]) ?? []),
-              {
+            ];
+            // An edit that changes nothing leaves no line in the history.
+            if (resubmit || autoApprove || changes.length > 0) {
+              history.push({
                 at: now,
                 by: author,
                 status: 'SUBMITTED',
                 action: outcome,
                 note: null,
                 revision,
-              } satisfies HistoryEntry,
-            ];
+                ...(changes.length ? { changes } : {}),
+              } satisfies HistoryEntry);
+            }
             if (autoApprove) {
               history.push({
                 at: now,
@@ -582,6 +619,11 @@ export class FieldReportsService {
       for (const path of removedPaths) {
         await this.storage.remove(path).catch(() => undefined);
       }
+      // The phone's server draft of this report is no longer needed.
+      await this.drafts.removeKeys(actor.id, [
+        `${report.projectId}:${report.phase}:${day(report.date)}`,
+        `report:${report.id}`,
+      ]);
       if (started)
         await this.field.syncCommercialStage(report.projectId, actor.id);
       this.events.emit({
@@ -781,6 +823,94 @@ export class FieldReportsService {
     return this.views.one(report);
   }
 
+  /**
+   * POST /field/reports/:id/reopen (staff only): an APPROVED report goes back
+   * to RETURNED with the reason, so the author can fix and resend it. What
+   * the approval already did (stock requests, phase start) stays.
+   */
+  async reopen(id: number, dto: ReopenReportDto, userId: number) {
+    const reason = dto.reason.trim();
+    if (!reason) throw new BadRequestException('Shkruani arsyen e rihapjes.');
+    const staff = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { kind: true },
+    });
+    if (staff?.kind !== UserKind.STAFF) {
+      throw new ForbiddenException('Vetëm stafi mund ta rihapë një raport.');
+    }
+    const before = await this.get(this.prisma, id);
+    const report = await this.prisma.$transaction(async (tx) => {
+      await lockProject(tx, before.projectId);
+      const current = await this.get(tx, id);
+      if (current.status !== FieldReportStatus.APPROVED) {
+        throw new ConflictException(
+          'Vetëm një raport i pranuar mund të rihapet.',
+        );
+      }
+      const phase = await tx.fieldPhase.findUnique({
+        where: {
+          projectId_phase: {
+            projectId: current.projectId,
+            phase: current.phase,
+          },
+        },
+        select: { status: true },
+      });
+      if (phase?.status === FieldPhaseStatus.DONE) {
+        throw new ConflictException(
+          'Faza është mbyllur: rihapeni fazën më parë.',
+        );
+      }
+      const reviewer = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { id: true, fullName: true },
+      });
+      const t = FIELD_PHASE_BY_KEY[current.phase];
+      await tx.fieldReport.update({
+        where: { id },
+        data: {
+          status: FieldReportStatus.RETURNED,
+          reviewNote: reason,
+          reviewedById: userId,
+          reviewedAt: new Date(),
+          history: [
+            ...((current.history as unknown as HistoryEntry[]) ?? []),
+            {
+              at: new Date().toISOString(),
+              by: reviewer,
+              status: 'RETURNED',
+              action: 'REOPENED',
+              note: reason,
+              revision: current.revision,
+            } satisfies HistoryEntry,
+          ] as unknown as Prisma.InputJsonValue,
+        },
+      });
+      await logActivity(
+        tx,
+        current.projectId,
+        userId,
+        `U rihap raporti i pranuar nga terreni (${t.short}, ${dmy(day(current.date))}): ${reason}`,
+      );
+      if (current.submittedById !== userId) {
+        await this.notifications.notify(tx, [current.submittedById], {
+          type: 'FIELD_REPORT_RETURNED',
+          title: `Raporti u rihap: ${reason}`.slice(0, 200),
+          body: `${current.project.title} · Faza ${t.number} · ${t.short} · ${dmy(day(current.date))}`,
+          link: WORKER_LINK,
+        });
+      }
+      return this.get(tx, id);
+    });
+    this.events.emit({
+      type: 'report.reviewed',
+      projectId: report.projectId,
+      reportId: id,
+      phase: report.phase,
+    });
+    return this.views.one(report);
+  }
+
   // ---------- Files ----------
 
   verifyFile(fileId: number, exp?: string, sig?: string) {
@@ -811,6 +941,77 @@ export class FieldReportsService {
   }
 
   // ---------- Helpers ----------
+
+  /** The fields an edit changes (for the history), before → after. */
+  private async changesOf(
+    tx: Tx,
+    t: FieldPhaseTemplate,
+    existing: ReportRow,
+    next: Omit<ReportSnapshot, 'files' | 'needLines'> & {
+      needLines: NeedLine[];
+      removed: { kind: FieldFileKind }[];
+      uploads: ReportUploads;
+    },
+  ) {
+    const oldLines = (existing.needLines as unknown as NeedLine[] | null) ?? [];
+    const ids = [
+      ...new Set([...oldLines, ...next.needLines].map((l) => l.productId)),
+    ];
+    const names = new Map(
+      (ids.length
+        ? await tx.product.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, name: true },
+          })
+        : []
+      ).map((p) => [p.id, p.name]),
+    );
+    const removed = fileCounts(next.removed);
+    const added = {
+      PHOTO: next.uploads.photos.length,
+      PROBLEM_PHOTO: next.uploads.problemPhotos.length,
+      FILE: next.uploads.files.length,
+      VOICE: next.uploads.voice ? 1 : 0,
+    };
+    const before = fileCounts(existing.files);
+    const after = { ...before };
+    for (const kind of Object.keys(after) as FieldFileKind[])
+      after[kind] += added[kind] - removed[kind];
+    return reportChanges(
+      t,
+      {
+        workDone: existing.workDone,
+        problems: existing.problems,
+        needs: existing.needs,
+        planTomorrow: existing.planTomorrow,
+        progressQty: existing.progressQty?.toNumber() ?? null,
+        zone: existing.zone,
+        values: (existing.values as Record<string, unknown> | null) ?? {},
+        needLines: needLineTexts(oldLines, names),
+        files: before,
+      },
+      {
+        workDone: next.workDone,
+        problems: next.problems,
+        needs: next.needs,
+        planTomorrow: next.planTomorrow,
+        progressQty: next.progressQty,
+        zone: next.zone,
+        values: next.values,
+        needLines: needLineTexts(next.needLines, names),
+        files: after,
+      },
+      {
+        PHOTO: { added: added.PHOTO, removed: removed.PHOTO },
+        PROBLEM_PHOTO: {
+          added: added.PROBLEM_PHOTO,
+          removed: removed.PROBLEM_PHOTO,
+        },
+        FILE: { added: added.FILE, removed: removed.FILE },
+        VOICE: { added: added.VOICE, removed: removed.VOICE },
+      },
+    );
+  }
 
   private parseForm(dto: ReportFormDto): Parsed {
     return {

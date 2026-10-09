@@ -1,6 +1,7 @@
 import { Box, Loader, Text, UnstyledButton } from '@mantine/core';
 import { CHECKLIST_STATE_LOOKS } from '@/config';
 import { ChecklistState, type IEngineerTask } from '@/interfaces';
+import { cx } from '@/components/common/cx';
 import { taskProgress } from '@/utils';
 
 type TaskListProps = {
@@ -8,6 +9,8 @@ type TaskListProps = {
   onToggle: (task: IEngineerTask) => void;
   /** The item being saved. */
   pendingId: number | null;
+  /** The split view on a computer: 20px boxes, 14px text, 36px rows. */
+  compact?: boolean;
 };
 
 const stateOf = (task: IEngineerTask) =>
@@ -21,8 +24,13 @@ const stateOf = (task: IEngineerTask) =>
  * A phase's checklist: each row is one big checkbox. Measured work shows
  * how far it is ("40 m nga 60 m") and opens a sheet to update it.
  */
-const TaskList = ({ tasks, onToggle, pendingId }: TaskListProps) => (
-  <Box component='ul' className='flex flex-col gap-1'>
+const TaskList = ({
+  tasks,
+  onToggle,
+  pendingId,
+  compact = false,
+}: TaskListProps) => (
+  <Box component='ul' className={cx('flex flex-col', !compact && 'gap-1')}>
     {tasks.map((task) => {
       const state = stateOf(task);
       const look = CHECKLIST_STATE_LOOKS[state];
@@ -40,29 +48,46 @@ const TaskList = ({ tasks, onToggle, pendingId }: TaskListProps) => (
             }
             aria-busy={pendingId === task.id}
             onClick={() => onToggle(task)}
-            className='flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+            className={cx(
+              'flex w-full items-center text-left hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+              compact
+                ? 'min-h-[36px] gap-2 rounded-lg px-1.5 py-1'
+                : 'min-h-[56px] gap-3 rounded-xl px-2 py-2',
+            )}
           >
             {pendingId === task.id ? (
-              <Loader size={30} className='shrink-0' aria-hidden />
+              <Loader
+                size={compact ? 18 : 30}
+                className='shrink-0'
+                aria-hidden
+              />
             ) : (
               <look.icon
-                size={32}
+                size={compact ? 20 : 32}
                 className={`shrink-0 ${look.className}`}
                 aria-hidden
               />
             )}
             <Box className='min-w-0'>
               <Text
-                className={`text-base ${
+                className={cx(
+                  compact ? 'text-sm' : 'text-base',
                   task.done
                     ? 'text-secondary line-through'
-                    : 'font-medium text-default'
-                }`}
+                    : 'font-medium text-default',
+                )}
               >
                 {task.label}
               </Text>
               {progress && (
-                <Text className='text-sm text-secondary'>{progress}</Text>
+                <Text
+                  className={cx(
+                    'text-secondary',
+                    compact ? 'text-xs' : 'text-sm',
+                  )}
+                >
+                  {progress}
+                </Text>
               )}
             </Box>
           </UnstyledButton>

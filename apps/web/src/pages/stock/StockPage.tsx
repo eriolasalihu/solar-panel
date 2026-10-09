@@ -46,8 +46,8 @@ const StockPage = () => {
         }}
       >
         {/* The page's band: title, what the open tab is for, the actions,
-            then the tabs, white from edge to edge above the content. */}
-        <Box className='-mx-4 -mt-4 mb-4 bg-surface px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
+            then the tabs, above the content. */}
+        <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Stoku'
             description={current?.intro}

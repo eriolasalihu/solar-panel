@@ -1,18 +1,41 @@
 import { Box, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
+import { cx } from './cx';
 
-/** Steps to follow in order (how-to pages, onboarding), each with a big numbered circle. */
-const NumberedSteps = ({ steps }: { steps: ReactNode[] }) => (
-  <Box component='ol' className='flex flex-col gap-4'>
+type NumberedStepsProps = {
+  steps: ReactNode[];
+  /** The admin's denser size: 28px circles and 14px text. */
+  compact?: boolean;
+};
+
+/** Steps to follow in order (how-to pages, onboarding), each with a numbered circle (big by default). */
+const NumberedSteps = ({ steps, compact = false }: NumberedStepsProps) => (
+  <Box
+    component='ol'
+    className={cx('flex flex-col', compact ? 'gap-3' : 'gap-4')}
+  >
     {steps.map((step, i) => (
-      <Box component='li' key={i} className='flex items-start gap-4'>
+      <Box
+        component='li'
+        key={i}
+        className={cx('flex items-start', compact ? 'gap-3' : 'gap-4')}
+      >
         <span
           aria-hidden
-          className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-on-primary'
+          className={cx(
+            'flex shrink-0 items-center justify-center rounded-full bg-primary font-bold text-on-primary',
+            compact ? 'h-7 w-7 text-sm' : 'h-11 w-11 text-xl',
+          )}
         >
           {i + 1}
         </span>
-        <Text component='div' className='pt-2 text-lg text-default'>
+        <Text
+          component='div'
+          className={cx(
+            'text-default',
+            compact ? 'pt-1 text-sm' : 'pt-2 text-lg',
+          )}
+        >
           <span className='sr-only'>Hapi {i + 1}: </span>
           {step}
         </Text>

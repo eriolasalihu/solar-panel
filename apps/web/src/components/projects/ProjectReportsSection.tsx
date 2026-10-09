@@ -23,11 +23,11 @@ const ProjectReportsSection = () => {
   return (
     <Panel
       title='Raportet nga terreni'
+      compact
       action={
         <Button
-          size='md'
-          fullWidth
-          leftSection={<IconMessageReport size={20} aria-hidden />}
+          size='sm'
+          leftSection={<IconMessageReport size={16} aria-hidden />}
           onClick={() => open({ kind: 'report' })}
         >
           {PROJECT_ACTIONS.report}
@@ -42,7 +42,7 @@ const ProjectReportsSection = () => {
           'Ende nuk ka raporte. Pas çdo dite pune shkruani çka u bë dhe shtoni foto.'
         }
       >
-        <Box className='-my-4 divide-y divide-line'>
+        <Box className='-my-3 divide-y divide-line'>
           {reports.map((report) => (
             <ReportItem
               key={report.id}
@@ -60,7 +60,7 @@ const ProjectReportsSection = () => {
         opened={Boolean(deleting)}
         title='Fshi raportin'
         confirmLabel='Fshi'
-        message='Të fshihet ky raport bashkë me fotot e tij? Kjo nuk kthehet mbrapsht.'
+        message='Të fshihet ky raport bashkë me fotot e tij? Mund ta rikthesh nga Koshi brenda 30 ditëve.'
         loading={remove.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

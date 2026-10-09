@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, User, UserKind } from '@prisma/client';
+import { Prisma, StockRole, User, UserKind } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
@@ -51,11 +51,15 @@ export class AuthService {
       throw new ConflictException('Ekziston tashmë një llogari me këtë email');
     }
 
+    // Everyone who signs up is a Stock admin: the company asked that each
+    // new account can add, change and delete from the start. Roles can still
+    // be lowered per person in Stoku → «Kush çka mund të bëjë».
     const user = await this.prisma.user.create({
       data: {
         fullName: dto.fullName.trim(),
         email,
         passwordHash: await bcrypt.hash(dto.password, SALT_ROUNDS),
+        stockRole: StockRole.ADMIN,
       },
     });
     return this.createSession(user);

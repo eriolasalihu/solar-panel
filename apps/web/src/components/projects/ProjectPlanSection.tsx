@@ -11,12 +11,12 @@ const ProjectPlanSection = () => {
   return (
     <Panel
       title='Plani'
+      compact
       action={
         <Button
-          size='md'
+          size='sm'
           variant='light'
-          fullWidth
-          leftSection={<IconCalendarPlus size={20} aria-hidden />}
+          leftSection={<IconCalendarPlus size={16} aria-hidden />}
           onClick={() => open({ kind: 'event' })}
         >
           {PROJECT_ACTIONS.addPlanDay}
@@ -29,7 +29,7 @@ const ProjectPlanSection = () => {
           'Ende nuk ka ditë në plan. Shtoni vizitën ose ditët e instalimit.'
         }
       >
-        <Box className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
+        <Box className='grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4'>
           {project.events.map((event) => (
             <EventTile
               key={event.id}

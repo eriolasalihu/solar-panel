@@ -210,6 +210,10 @@ export const router = createBrowserRouter([
         path: ROUTE_PATHS.PROFILE,
         lazy: page(() => import('@/pages/profile/ProfilePage')),
       },
+      {
+        path: ROUTE_PATHS.TRASH,
+        lazy: page(() => import('@/pages/trash/TrashPage')),
+      },
       // Old addresses: the deals board (now the projects workspace), and
       // the products list that became the stock workspace.
       {

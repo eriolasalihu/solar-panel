@@ -14,7 +14,10 @@ const filled = (rows: (Row | false | null)[]) =>
 
 const day = (date: string | null) => (date ? formatDayLabel(date) : null);
 
-/** "Klienti", "Sistemi", "Ekipi dhe afatet": label/value rows. */
+/**
+ * "Klienti", "Sistemi", "Ekipi dhe afatet": label/value rows, stacked
+ * in the profile's side column.
+ */
 const ProjectDetailsSection = () => {
   const { project: p, open } = useProjectActions();
 
@@ -25,9 +28,9 @@ const ProjectDetailsSection = () => {
   const contact = p.contactPhone && (
     <Anchor
       href={telHref(p.contactPhone)}
-      className='inline-flex min-h-[44px] items-center gap-1 font-semibold'
+      className='inline-flex items-center gap-1 text-sm font-semibold'
     >
-      <IconPhone size={18} aria-hidden />
+      <IconPhone size={14} aria-hidden />
       {p.contactName ? `${p.contactName}, ${p.contactPhone}` : p.contactPhone}
     </Anchor>
   );
@@ -35,20 +38,21 @@ const ProjectDetailsSection = () => {
   return (
     <Panel
       title='Të dhënat'
+      compact
       action={
         <Button
-          size='md'
+          size='sm'
           variant='default'
-          fullWidth
-          leftSection={<IconPencil size={20} aria-hidden />}
+          leftSection={<IconPencil size={16} aria-hidden />}
           onClick={() => open({ kind: 'edit' })}
         >
           Ndrysho
         </Button>
       }
     >
-      <Box className='grid gap-6 lg:grid-cols-3'>
+      <Box className='flex flex-col gap-4'>
         <DetailRows
+          size='sm'
           title='Klienti'
           empty='Nuk ka të dhëna.'
           rows={filled([
@@ -75,6 +79,7 @@ const ProjectDetailsSection = () => {
           ])}
         />
         <DetailRows
+          size='sm'
           title='Sistemi'
           empty='Ende pa të dhëna për sistemin.'
           rows={filled([
@@ -89,6 +94,7 @@ const ProjectDetailsSection = () => {
           ])}
         />
         <DetailRows
+          size='sm'
           title='Ekipi dhe afatet'
           rows={filled([
             { label: 'Përgjegjës', value: p.manager?.fullName ?? '–' },
@@ -103,7 +109,7 @@ const ProjectDetailsSection = () => {
         <Card
           muted
           padding='sm'
-          className='mt-4 whitespace-pre-line text-base text-default'
+          className='mt-3 whitespace-pre-line text-sm text-default'
         >
           {p.notes}
         </Card>

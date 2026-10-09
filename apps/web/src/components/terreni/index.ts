@@ -2,6 +2,8 @@
 // view, workers) and "Fazat e Projektit" (/process). The phase sketches
 // live in @/components/field.
 export { default as FieldCalculator } from './FieldCalculator';
+export { default as FieldHubStat } from './FieldHubStat';
+export { default as FieldHubWide } from './FieldHubWide';
 export { default as FieldOverviewTable } from './FieldOverviewTable';
 export { default as FieldProjectCard } from './FieldProjectCard';
 export { default as FieldProjectDrawer } from './FieldProjectDrawer';

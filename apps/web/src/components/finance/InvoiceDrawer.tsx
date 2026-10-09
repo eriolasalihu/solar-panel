@@ -15,9 +15,14 @@ import {
   IconRotate,
   IconTrash,
 } from '@tabler/icons-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useDeletePayment, useSetInvoiceCancelled } from '@/api/queries';
-import { Card, SectionLabel, StatusPill } from '@/components/common';
+import {
+  Card,
+  ConfirmModal,
+  SectionLabel,
+  StatusPill,
+} from '@/components/common';
 import { INVOICE_STATUS_LOOKS, PAYMENT_METHOD_LABELS } from '@/config';
 import { useIsMobile } from '@/hooks';
 import { InvoiceStatus, type IInvoice } from '@/interfaces';
@@ -31,6 +36,11 @@ type InvoiceDrawerProps = {
   onAddPayment: (invoice: IInvoice) => void;
   onDelete: (invoice: IInvoice) => void;
 };
+
+type Payment = IInvoice['payments'][number];
+
+/** What waits for a "yes": deleting a payment, or cancelling the invoice. */
+type Confirming = { kind: 'payment'; payment: Payment } | { kind: 'cancel' };
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
   <Box className='min-w-0'>
@@ -52,6 +62,8 @@ const InvoiceDrawer = ({
   const isMobile = useIsMobile();
   const setCancelled = useSetInvoiceCancelled();
   const deletePayment = useDeletePayment();
+  const [confirming, setConfirming] = useState<Confirming | null>(null);
+  const closeConfirm = () => setConfirming(null);
 
   const cancelled = invoice?.status === InvoiceStatus.CANCELLED;
   const canPay = invoice && !cancelled && invoice.balanceEur > 0;
@@ -135,8 +147,11 @@ const InvoiceDrawer = ({
                 cancelled ? <IconRotate size={16} /> : <IconBan size={16} />
               }
               loading={setCancelled.isPending}
+              // Reopening is harmless; cancelling asks first.
               onClick={() =>
-                setCancelled.mutate({ id: invoice.id, cancelled: !cancelled })
+                cancelled
+                  ? setCancelled.mutate({ id: invoice.id, cancelled: false })
+                  : setConfirming({ kind: 'cancel' })
               }
             >
               {cancelled ? 'Rihape' : 'Anulo faturën'}
@@ -186,7 +201,9 @@ const InvoiceDrawer = ({
                           deletePayment.isPending &&
                           deletePayment.variables === p.id
                         }
-                        onClick={() => deletePayment.mutate(p.id)}
+                        onClick={() =>
+                          setConfirming({ kind: 'payment', payment: p })
+                        }
                       >
                         <IconTrash size={16} />
                       </ActionIcon>
@@ -198,6 +215,41 @@ const InvoiceDrawer = ({
           </Box>
         </Box>
       )}
+
+      <ConfirmModal
+        opened={confirming?.kind === 'cancel'}
+        title='Anulo faturën'
+        message={`Të anulohet fatura ${invoice?.number ?? ''}? Ajo nuk llogaritet më në shumat e projektit. Mund ta rihapësh më vonë me «Rihape».`}
+        confirmLabel='Po, anuloje faturën'
+        cancelLabel='Jo, kthehu'
+        loading={setCancelled.isPending}
+        onClose={closeConfirm}
+        onConfirm={() =>
+          invoice &&
+          setCancelled.mutate(
+            { id: invoice.id, cancelled: true },
+            { onSettled: closeConfirm },
+          )
+        }
+      />
+      <ConfirmModal
+        opened={confirming?.kind === 'payment'}
+        title='Fshi pagesën'
+        message={
+          confirming?.kind === 'payment'
+            ? `Të fshihet pagesa prej ${formatEur(confirming.payment.amountEur)} më ${formatDate(confirming.payment.paidAt, 'd MMM yyyy')}? Mund ta rikthesh nga Koshi brenda 30 ditëve.`
+            : ''
+        }
+        confirmLabel='Po, fshije'
+        loading={deletePayment.isPending}
+        onClose={closeConfirm}
+        onConfirm={() =>
+          confirming?.kind === 'payment' &&
+          deletePayment.mutate(confirming.payment.id, {
+            onSettled: closeConfirm,
+          })
+        }
+      />
     </Drawer>
   );
 };

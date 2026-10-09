@@ -17,13 +17,17 @@ export interface UndoRequest {
 export const undoContext = new AsyncLocalStorage<UndoRequest>();
 
 /**
- * Requests that are not undoable user actions: logins, the undo itself, and
- * reading notifications (marking one read is not a change to the data).
+ * Requests that are not undoable user actions: logins, the undo itself,
+ * reading notifications (marking one read is not a change to the data), the
+ * phone's report drafts (scratch copies saved every few seconds) and the
+ * trash, whose restore records itself (kind RESTORE, like the undo).
  */
 export const UNDO_SKIPPED_PATHS = [
   /^\/auth(\/|$)/,
   /^\/undo(\/|$)/,
   /^\/notifications(\/|$)/,
+  /^\/field\/my\/drafts(\/|$)/,
+  /^\/trash(\/|$)/,
 ];
 
 /** The SQL that tags the current transaction (read by undo_record_row()). */

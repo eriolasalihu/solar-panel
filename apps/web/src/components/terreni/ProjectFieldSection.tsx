@@ -38,6 +38,7 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
   return (
     <Panel
       title={FIELD_TEXT.workspace}
+      compact
       action={
         <Button
           component={Link}
@@ -54,18 +55,18 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
         <Box className='flex items-center gap-3'>
           {p.currentPhase && <PhaseSketch phase={p.currentPhase} size='sm' />}
           <Box className='min-w-0 flex-1'>
-            <Text className='text-base font-semibold text-default'>
+            <Text className='text-sm font-semibold text-default'>
               {p.currentPhase
                 ? `Faza ${fieldPhaseNumber(p.currentPhase)} · ${FIELD_PHASE_SHORT[p.currentPhase]}`
                 : 'Të gjitha fazat të kryera'}
             </Text>
             {counted && (
-              <Text className='text-sm tabular-nums text-secondary'>
+              <Text className='text-xs tabular-nums text-secondary'>
                 {counted}
               </Text>
             )}
           </Box>
-          <Text className='shrink-0 text-2xl font-bold tabular-nums text-navy-fg'>
+          <Text className='shrink-0 text-xl font-bold tabular-nums text-navy-fg'>
             {fieldPct(p.fieldPct)}%
           </Text>
         </Box>
@@ -74,7 +75,7 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
           current={p.currentPhase}
           late={p.late}
         />
-        <Box className='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary'>
+        <Box className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary'>
           <span>
             {last
               ? `Raporti i fundit ${timeAgo(last.createdAt)}`

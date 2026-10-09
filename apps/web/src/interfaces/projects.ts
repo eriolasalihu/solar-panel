@@ -406,6 +406,10 @@ export type UploadProgress = (percent: number) => void;
 /** The tabs of the projects page, kept in `?tab=` so links can open one. */
 export type ProjectsTab = 'today' | 'board' | 'issues' | 'how';
 
+/** The tabs of a project's profile, kept in `?tab=` like the page's. */
+export type ProjectProfileTab =
+  'work' | 'field' | 'material' | 'documents' | 'money' | 'issues' | 'history';
+
 /**
  * Every dialog of a project's profile. One is open at a time; some carry
  * the item they edit.

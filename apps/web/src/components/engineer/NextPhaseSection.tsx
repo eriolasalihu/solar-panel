@@ -10,16 +10,24 @@ import NextPhaseModal from './NextPhaseModal';
  * as the screen's main (yellow) button. Until then the "Çka mbetet" card
  * says where ticking leads.
  */
-const NextPhaseSection = ({ project }: { project: IEngineerProject }) => {
+const NextPhaseSection = ({
+  project,
+  compact = false,
+}: {
+  project: IEngineerProject;
+  /** The split view on a computer: a small button, as wide as its words. */
+  compact?: boolean;
+}) => {
   const move = usePhaseAdvance(project);
   if (!move.canAdvance) return null;
 
   return (
     <>
       <Button
-        size='xl'
-        fullWidth
-        rightSection={<IconArrowRight size={24} aria-hidden />}
+        size={compact ? 'sm' : 'xl'}
+        fullWidth={!compact}
+        className={compact ? 'self-start' : undefined}
+        rightSection={<IconArrowRight size={compact ? 16 : 24} aria-hidden />}
         onClick={move.ask}
         {...ENGINEER_BUTTON.accent}
       >

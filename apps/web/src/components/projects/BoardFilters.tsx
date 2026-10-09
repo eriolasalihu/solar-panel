@@ -1,6 +1,7 @@
-import { Box, TextInput } from '@mantine/core';
-import { IconCheck, IconSearch } from '@tabler/icons-react';
+import { Box } from '@mantine/core';
+import { IconCheck } from '@tabler/icons-react';
 import type { BoardShow } from '@/hooks';
+import { SearchInput } from '@/components/common';
 
 type BoardFiltersProps = {
   query: string;
@@ -14,23 +15,23 @@ const CHIPS: { value: Exclude<BoardShow, 'all'>; label: string }[] = [
   { value: 'waiting', label: 'Vetëm në pritje' },
 ];
 
-/** The search box and the "Vetëm me vonesë / në pritje" chips. */
+/**
+ * The board's toolbar, on the left: the search box and the "Vetëm me
+ * vonesë / në pritje" toggle chips, in the admin's small size.
+ */
 const BoardFilters = ({
   query,
   onQueryChange,
   show,
   onToggleShow,
 }: BoardFiltersProps) => (
-  <Box className='flex flex-col gap-3 md:flex-row md:items-center'>
-    <TextInput
-      size='md'
-      type='search'
-      className='md:w-96'
-      aria-label='Kërko projektin'
-      placeholder='Kërko: emri, klienti, qyteti…'
-      leftSection={<IconSearch size={20} aria-hidden />}
+  <Box className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+    <SearchInput
       value={query}
-      onChange={(e) => onQueryChange(e.currentTarget.value)}
+      onChange={onQueryChange}
+      placeholder='Kërko: emri, klienti, qyteti…'
+      label='Kërko projektin'
+      className='sm:w-80'
     />
     <Box className='flex flex-wrap gap-2'>
       {CHIPS.map((chip) => {
@@ -41,13 +42,13 @@ const BoardFilters = ({
             type='button'
             aria-pressed={active}
             onClick={() => onToggleShow(chip.value)}
-            className={`flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+            className={`flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
               active
                 ? 'border-primary bg-primary text-on-primary'
-                : 'border-line-strong bg-surface text-default hover:border-secondary'
+                : 'border-line bg-surface text-secondary hover:border-line-strong hover:text-default'
             }`}
           >
-            {active && <IconCheck size={18} aria-hidden />}
+            {active && <IconCheck size={16} aria-hidden />}
             {chip.label}
           </button>
         );

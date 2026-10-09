@@ -1,7 +1,9 @@
 import {
   IconAlertTriangle,
+  IconArrowRight,
   IconBuildingWarehouse,
   IconCalculator,
+  IconCamera,
   IconCircleCheck,
   IconCircleX,
   IconClock,
@@ -16,7 +18,6 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import {
-  AgendaKind,
   EngineerPhase,
   EngineerProjectStatus,
   MaterialRequestStatus,
@@ -27,7 +28,12 @@ import {
   type ICalcParams,
   type ICityYield,
 } from '@/interfaces';
-import { ROUTE_PATHS } from '@/routes/paths';
+import {
+  ROUTE_PATHS,
+  engineerCalcPath,
+  engineerFieldPath,
+  engineerProjectPath,
+} from '@/routes/paths';
 import { optionsOf } from './options';
 import type { StatusLook, Tone } from './tones';
 
@@ -167,13 +173,70 @@ export const ENGINEER_PROJECT_FILTERS: {
   { value: 'TODAY', label: 'Sot' },
 ];
 
-/** An agenda row's left bar: navy for visits and work, sun yellow for offers and deadlines. */
-export const AGENDA_ACCENT_CLASSES: Record<AgendaKind, string> = {
-  [AgendaKind.VISIT]: 'bg-navy',
-  [AgendaKind.WORK]: 'bg-navy',
-  [AgendaKind.OFFER]: 'bg-accent',
-  [AgendaKind.DEADLINE]: 'bg-accent',
+/** A project card's one button: where the work of now gets done. */
+export type ProjectCardAction = {
+  label: string;
+  icon: Icon;
+  to: (projectId: number) => string;
 };
+
+const OPEN_PROJECT: ProjectCardAction = {
+  label: 'Hap projektin',
+  icon: IconArrowRight,
+  to: engineerProjectPath,
+};
+
+/**
+ * The card's button by phase, after each phase's `screen` above: the field
+ * phases go straight to the quick report, design and offer to Kalkulo
+ * (both open on the project via `?project=`). Stoku has no project view,
+ * so it opens as is; KEDS papers live on the project page.
+ */
+export const PROJECT_CARD_ACTIONS: Record<EngineerPhase, ProjectCardAction> = {
+  [EngineerPhase.VISIT]: {
+    label: 'Shkruaj raport',
+    icon: IconCamera,
+    to: engineerFieldPath,
+  },
+  [EngineerPhase.DESIGN]: {
+    label: 'Hap Kalkulo',
+    icon: IconCalculator,
+    to: engineerCalcPath,
+  },
+  [EngineerPhase.OFFER]: {
+    label: 'Hap Kalkulo',
+    icon: IconCalculator,
+    to: engineerCalcPath,
+  },
+  [EngineerPhase.STOCK]: {
+    label: 'Hap stokun',
+    icon: IconBuildingWarehouse,
+    to: () => ROUTE_PATHS.ENGINEER_STOCK,
+  },
+  [EngineerPhase.INSTALL]: {
+    label: 'Shkruaj raport',
+    icon: IconCamera,
+    to: engineerFieldPath,
+  },
+  [EngineerPhase.GRID]: OPEN_PROJECT,
+  [EngineerPhase.HANDOVER]: {
+    label: 'Shkruaj raport',
+    icon: IconCamera,
+    to: engineerFieldPath,
+  },
+};
+
+/** A finished project has nothing left to do but look. */
+export const PROJECT_CARD_DONE_ACTION = OPEN_PROJECT;
+
+/** The card's "what now" line. */
+export const PROJECT_CARD_TEXT = {
+  nextStep: 'Hapi i radhës',
+  /** Design closes by itself when a calculation is saved for the project. */
+  designNext: 'Ruaj një kalkulim te «Kalkulo»',
+  closeHandover: 'Mbyll dorëzimin',
+  late: 'faza aktuale vonohet',
+} as const;
 
 export const MATERIAL_REQUEST_LOOKS: Record<MaterialRequestStatus, StatusLook> =
   {

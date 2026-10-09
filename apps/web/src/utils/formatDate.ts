@@ -73,3 +73,12 @@ export const formatLongDate = (date: string | Date) => {
   const d = toDate(date);
   return `${WEEKDAYS[getDay(d)]}, ${format(d, 'd MMMM yyyy', { locale: sq }).toLowerCase()}`;
 };
+
+/** When a draft was saved: "14:32" today, else "6 tetor, 14:32". */
+export const formatSavedAt = (date: string | Date) => {
+  const d = toDate(date);
+  const hour = format(d, 'HH:mm');
+  return isToday(d)
+    ? hour
+    : `${format(d, 'd MMMM', { locale: sq }).toLowerCase()}, ${hour}`;
+};

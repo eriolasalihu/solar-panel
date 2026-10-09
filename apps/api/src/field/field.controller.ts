@@ -32,7 +32,11 @@ import { parseEnum, parseWholeNumber } from '../common/query';
 import { DAY } from '../stock/stock.utils';
 import { SavePlanDto, TickDto, UpdatePhaseDto } from './dto/plan.dto';
 import { StaffReportFormDto } from './dto/report-form.dto';
-import { ApproveReportDto, ReturnReportDto } from './dto/review.dto';
+import {
+  ApproveReportDto,
+  ReopenReportDto,
+  ReturnReportDto,
+} from './dto/review.dto';
 import { FieldEventsService } from './field-events.service';
 import { processView } from './field-process';
 import { FieldReportsService } from './field-reports.service';
@@ -195,6 +199,18 @@ export class FieldController {
     @CurrentUserId() userId: number,
   ) {
     return this.reports.returnReport(id, dto, userId);
+  }
+
+  // Staff only (field workers are refused by the AuthGuard): an APPROVED
+  // report back to RETURNED with the reason, so it can be fixed and resent.
+  @Post('reports/:id/reopen')
+  @HttpCode(200)
+  reopen(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ReopenReportDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.reports.reopen(id, dto, userId);
   }
 
   // ---------- Live events (Server-Sent Events) ----------

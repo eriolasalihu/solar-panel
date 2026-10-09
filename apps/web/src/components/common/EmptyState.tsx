@@ -12,6 +12,8 @@ type EmptyStateProps = {
   children: ReactNode;
   /** The button(s) that do that next step. */
   action?: ReactNode;
+  /** The admin's denser size: small icon, 14px text, less padding. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -24,18 +26,32 @@ const EmptyState = ({
   title,
   children,
   action,
+  compact = false,
   className,
 }: EmptyStateProps) => (
-  <Card muted padding='md' className={className}>
-    <Box className='flex items-start gap-3'>
-      {icon && <IconTile icon={icon} tone='neutral' />}
+  <Card muted padding={compact ? 'sm' : 'md'} className={className}>
+    <Box className={cx('flex gap-3', compact ? 'items-center' : 'items-start')}>
+      {icon && (
+        <IconTile icon={icon} tone='neutral' size={compact ? 'sm' : 'md'} />
+      )}
       <Box className='min-w-0 flex-1'>
         {title && (
-          <Text className='text-lg font-semibold text-default'>{title}</Text>
+          <Text
+            className={cx(
+              'font-semibold text-default',
+              compact ? 'text-sm' : 'text-lg',
+            )}
+          >
+            {title}
+          </Text>
         )}
         <Text
           component='div'
-          className={cx('text-base text-secondary', Boolean(title) && 'mt-1')}
+          className={cx(
+            'text-secondary',
+            compact ? 'text-sm' : 'text-base',
+            Boolean(title) && (compact ? 'mt-0.5' : 'mt-1'),
+          )}
         >
           {children}
         </Text>

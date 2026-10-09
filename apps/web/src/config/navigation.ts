@@ -9,6 +9,7 @@ import {
   IconReportAnalytics,
   IconRoute,
   IconSitemap,
+  IconTrash,
   IconUserCircle,
   IconUserPlus,
   IconUsers,
@@ -93,6 +94,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Llogaria',
     items: [
       { label: 'Profili', path: ROUTE_PATHS.PROFILE, icon: IconUserCircle },
+      { label: 'Koshi', path: ROUTE_PATHS.TRASH, icon: IconTrash },
     ],
   },
 ];
