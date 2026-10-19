@@ -2,12 +2,11 @@ import { Box, SegmentedControl, Tabs, Text } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconChevronRight,
-  IconClipboardX,
   IconClockExclamation,
   IconInbox,
   IconMapPin,
 } from '@tabler/icons-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Callout,
@@ -18,7 +17,6 @@ import {
   LoadState,
   MasterDetail,
   SelectList,
-  StatCard,
   StatusPill,
   TagPill,
 } from '@/components/common';
@@ -27,9 +25,14 @@ import {
   FIELD_PHASE_SHORT,
   FIELD_TEXT,
   fieldPct,
-  type Tone,
 } from '@/config';
-import { useOpenParam, usePagination } from '@/hooks';
+import {
+  useFieldHubView,
+  useOpenParam,
+  usePagination,
+  type FieldHubFilter,
+  type FieldHubTab,
+} from '@/hooks';
 import type {
   FieldOverview,
   FieldProjectSummary,
@@ -47,9 +50,6 @@ import {
   reportAuthor,
   reportStatusWord,
 } from './hubText';
-
-type HubTab = 'review' | 'projects';
-type ProjectFilter = 'all' | 'missing' | 'late';
 
 type FieldHubWideProps = {
   /** Reports waiting for review. */
@@ -132,6 +132,9 @@ const projectHeaders = (
     label: 'Progresi',
     className: 'w-[180px]',
     render: (p) => {
+      if (p.hasPlan === false) {
+        return <Text className='text-sm text-tertiary'>—</Text>;
+      }
       const pct = fieldPct(p.fieldPct);
       return (
         <Box className='flex items-center gap-2'>
@@ -157,7 +160,9 @@ const projectHeaders = (
     key: 'phase',
     label: 'Faza',
     render: (p) => (
-      <Text className='text-sm tabular-nums text-default'>
+      <Text
+        className={`text-sm tabular-nums ${p.hasPlan === false ? 'text-secondary' : 'text-default'}`}
+      >
         {fieldProjectPhaseLine(p)}
       </Text>
     ),
@@ -202,7 +207,11 @@ const projectHeaders = (
     className: 'w-[150px]',
     render: (p) => (
       <Text className='whitespace-nowrap text-sm text-secondary'>
-        {p.lastReportAt ? timeAgo(p.lastReportAt) : 'Ende pa raporte'}
+        {p.lastReportAt
+          ? timeAgo(p.lastReportAt)
+          : p.hasPlan === false
+            ? '—'
+            : 'Ende pa raporte'}
       </Text>
     ),
   },
@@ -235,15 +244,13 @@ const FieldHubWide = ({
   onOpenFull,
 }: FieldHubWideProps) => {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<HubTab>('review');
-  const [filter, setFilter] = useState<ProjectFilter>('all');
+  const { tab, setTab, filter, setFilter } = useFieldHubView();
   const [openId, setOpen] = useOpenParam('report');
 
   const projects = overview?.projects ?? [];
   const missing = overview?.missingReportsToday ?? [];
   const pastDeadline = overview?.deadlinePassed ?? true;
   const lateCount = projects.filter((p) => p.late).length;
-  const pendingCount = overview?.pendingReviewCount ?? reports.length;
 
   // The open report stays on screen after it is answered and leaves the
   // list (the refetch can land first), until the next one opens; its
@@ -269,29 +276,6 @@ const FieldHubWide = ({
     return true;
   });
   const projectPage = usePagination(shownProjects);
-
-  const showProjects = (f: ProjectFilter) => {
-    setFilter(f);
-    setTab('projects');
-  };
-
-  const stat = (
-    value: number,
-    label: string,
-    icon: typeof IconInbox,
-    tone: Extract<Tone, 'warning' | 'danger'>,
-    onClick: () => void,
-  ) => (
-    <StatCard
-      layout='tile'
-      label={label}
-      value={value}
-      icon={icon}
-      tone={value > 0 ? tone : 'neutral'}
-      highlight={value > 0}
-      onClick={onClick}
-    />
-  );
 
   const noReports = (
     <EmptyState compact icon={IconInbox}>
@@ -350,7 +334,7 @@ const FieldHubWide = ({
     </LoadState>
   );
 
-  const filters: { value: ProjectFilter; label: string }[] = [
+  const filters: { value: FieldHubFilter; label: string }[] = [
     { value: 'all', label: `Të gjitha ${projects.length}` },
     { value: 'missing', label: `Pa raport ${missingIds.size}` },
     { value: 'late', label: `Vonohen ${lateCount}` },
@@ -374,13 +358,11 @@ const FieldHubWide = ({
         </Callout>
       )}
       <SegmentedControl
-        size='sm'
-        radius='xl'
         className='self-start'
         aria-label='Filtro projektet'
         data={filters}
         value={filter}
-        onChange={(v) => setFilter(v as ProjectFilter)}
+        onChange={(v) => setFilter(v as FieldHubFilter)}
       />
       <LoadState
         loading={overviewLoading}
@@ -413,25 +395,11 @@ const FieldHubWide = ({
 
   return (
     <Box className='flex flex-col gap-5'>
-      {/* Grey at 0, coloured only when something waits: the colour is news. */}
-      <Box className='grid grid-cols-3 gap-3'>
-        {stat(pendingCount, 'Për shqyrtim', IconInbox, 'warning', () =>
-          setTab('review'),
-        )}
-        {stat(missingIds.size, 'Pa raport sot', IconClipboardX, 'danger', () =>
-          showProjects('missing'),
-        )}
-        {stat(lateCount, 'Vonohen', IconClockExclamation, 'danger', () =>
-          showProjects('late'),
-        )}
-      </Box>
-
       <Tabs
         value={tab}
-        onChange={(v) => v && setTab(v as HubTab)}
+        onChange={(v) => v && setTab(v as FieldHubTab)}
         keepMounted={false}
         classNames={{
-          tab: 'min-h-[40px] text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
           panel: 'pt-4 [&>*]:mt-0',
         }}
       >

@@ -1,6 +1,8 @@
 import { apiClient } from '@/api/client';
 import type {
   FieldApprovePayload,
+  FieldReportPage,
+  FieldReportPageQuery,
   FieldContractor,
   FieldContractorPayload,
   FieldMyProject,
@@ -9,14 +11,15 @@ import type {
   FieldPhasePatch,
   FieldPhaseTemplate,
   FieldPlanPayload,
-  FieldProduct,
   FieldProcess,
+  FieldProduct,
   FieldProjectDetail,
   FieldReport,
   FieldReportDraftPayload,
   FieldReportFilters,
   FieldReportSubmission,
   FieldTickPatch,
+  FieldWeather,
   FieldWorker,
   FieldWorkerPayload,
   IFieldReportDraft,
@@ -72,7 +75,37 @@ export async function getFieldProject(
   return toDetail(data);
 }
 
+/** The site's next 3 days; `mine` for the field worker's copy. */
+export async function getFieldWeather(
+  projectId: number,
+  mine = false,
+): Promise<FieldWeather> {
+  const base = mine ? '/field/my/projects' : '/field/projects';
+  const { data } = await apiClient.get<FieldWeather>(
+    `${base}/${projectId}/weather`,
+  );
+  return data;
+}
+
 // ---------- Plan, phases, sub-phases, checks ----------
+
+/**
+ * A late project's first plan (it is at "Kyçja" or "Testimi"): `closeDone`
+ * marks the field phases behind its stage done; false starts from phase 0.
+ */
+export async function startFieldPlan({
+  projectId,
+  closeDone,
+}: {
+  projectId: number;
+  closeDone: boolean;
+}): Promise<FieldProjectDetail> {
+  const { data } = await apiClient.post<FieldProjectDetailWire>(
+    `/field/projects/${projectId}/start`,
+    { closeDone },
+  );
+  return toDetail(data);
+}
 
 export async function saveFieldPlan({
   projectId,
@@ -140,6 +173,27 @@ export async function getFieldReports(
   const { data } = await apiClient.get<FieldReport[]>('/field/reports', {
     params: filters,
   });
+  return data;
+}
+
+/** One project's reports, a page at a time, with a search. */
+export async function getProjectFieldReports(
+  projectId: number,
+  query: FieldReportPageQuery,
+  cursor: number | null,
+): Promise<FieldReportPage> {
+  const { data } = await apiClient.get<FieldReportPage>(
+    `/field/projects/${projectId}/reports`,
+    {
+      params: {
+        phase: query.phase,
+        status: query.status,
+        q: query.q || undefined,
+        cursor: cursor ?? undefined,
+        limit: 20,
+      },
+    },
+  );
   return data;
 }
 

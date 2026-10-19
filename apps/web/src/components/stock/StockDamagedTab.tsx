@@ -74,13 +74,7 @@ const StockDamagedTab = () => {
 
   // Wide: in a row with the count. Beside an open report: stacked.
   const filterFields = (
-    <Box
-      className={
-        openReport
-          ? 'flex flex-col gap-2 [&>*]:!w-full'
-          : 'flex flex-col gap-2 sm:flex-row sm:items-center'
-      }
-    >
+    <Box className='flex flex-col gap-2 sm:flex-row sm:items-center'>
       <SearchInput
         value={tab.search}
         onChange={tab.setSearch}
@@ -169,7 +163,6 @@ const StockDamagedTab = () => {
                 ),
               }))}
               classNames={{
-                root: 'bg-surface-muted ring-1 ring-line',
                 label: 'whitespace-nowrap px-3 text-sm max-sm:py-2',
               }}
             />
@@ -189,7 +182,7 @@ const StockDamagedTab = () => {
         }
         listTitle='Raportet'
         listFooter={<DpPagination pagination={page} compact />}
-        filters={filterFields}
+        toolbar={filterFields}
         list={
           <SelectList
             items={page.pageItems}
@@ -211,7 +204,6 @@ const StockDamagedTab = () => {
           />
         }
       >
-        {filterFields}
         <LoadState
           loading={tab.loading}
           error={tab.failed ? STOCK_LOAD_ERRORS.damage : null}

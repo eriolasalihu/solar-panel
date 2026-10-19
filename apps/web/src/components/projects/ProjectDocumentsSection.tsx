@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useDeleteProjectFile, useProjectFiles } from '@/api/queries';
 import { ConfirmModal, LoadState, Panel } from '@/components/common';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
-import { useProjectActions } from '@/hooks';
+import { useProjectActions, useStageFilter } from '@/hooks';
 import type { IProjectFile } from '@/interfaces';
 import { apiFileUrl, fileTypeLabel, formatDate } from '@/utils';
 
@@ -13,7 +13,10 @@ const ProjectDocumentsSection = () => {
   const { project, open } = useProjectActions();
   const { data = [], isLoading, isError } = useProjectFiles(project.id);
   // Report photos are shown with their report.
-  const files = data.filter((file) => file.reportId === null);
+  const stage = useStageFilter();
+  const files = data.filter(
+    (file) => file.reportId === null && stage.inStage(file.createdAt),
+  );
   const remove = useDeleteProjectFile();
   const [deleting, setDeleting] = useState<IProjectFile | null>(null);
 
@@ -33,11 +36,13 @@ const ProjectDocumentsSection = () => {
       }
     >
       <LoadState
-        loading={isLoading}
+        loading={isLoading || stage.loading}
         error={isError ? PROJECT_LOAD_ERRORS.files : null}
         empty={
           files.length === 0 &&
-          'Ende nuk ka dokumente. Ngarkoni ofertën, kontratën ose skemën.'
+          (stage.active
+            ? stage.emptyText
+            : 'Ende nuk ka dokumente. Ngarkoni ofertën, kontratën ose skemën.')
         }
       >
         <Box component='ul' className='-mx-2 flex flex-col'>

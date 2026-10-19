@@ -1,8 +1,8 @@
-import { Box, Button, Checkbox, Code, Group, Modal, Text } from '@mantine/core';
+import { Box, Button, Checkbox, Code, Modal, Text } from '@mantine/core';
 import { IconSend } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useEmployees, useMailStatus, useSendReport } from '@/api/queries';
-import { Callout } from '@/components/common';
+import { Callout, SheetFooter } from '@/components/common';
 import { useIsMobile } from '@/hooks';
 
 const SendReportModal = ({
@@ -73,7 +73,7 @@ const SendReportModal = ({
           </Checkbox.Group>
         </>
       )}
-      <Group justify='flex-end' mt='lg'>
+      <SheetFooter>
         <Button variant='default' onClick={onClose}>
           Anulo
         </Button>
@@ -90,7 +90,7 @@ const SendReportModal = ({
         >
           Dërgo
         </Button>
-      </Group>
+      </SheetFooter>
     </Modal>
   );
 };

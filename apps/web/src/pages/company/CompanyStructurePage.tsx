@@ -1,6 +1,6 @@
 import { Box, Button, Group, Skeleton } from '@mantine/core';
 import { IconPlus, IconUserPlus, IconUsersGroup } from '@tabler/icons-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   useCompanyStructure,
   useDeleteEmployee,
@@ -21,7 +21,7 @@ import {
   PersonPanel,
   RolesModal,
 } from '@/components/company';
-import { useOrgChart } from '@/hooks';
+import { useOpenParam, useOrgChart } from '@/hooks';
 import type {
   IExternalParty,
   IStructurePerson,
@@ -29,6 +29,8 @@ import type {
   PersonFormState,
 } from '@/interfaces';
 import { pluralize } from '@/utils';
+
+const PERSON_PANEL_ID = 'personi';
 
 const CompanyStructurePage = () => {
   const { data, isLoading, isError } = useCompanyStructure();
@@ -46,6 +48,17 @@ const CompanyStructurePage = () => {
   });
   const [removingPerson, setRemovingPerson] = useState<IStructurePerson>();
   const [removingParty, setRemovingParty] = useState<IExternalParty>();
+
+  // `?person=` (from the search) opens that person's panel.
+  const [linkedId, setLinkedId] = useOpenParam('person');
+  useEffect(() => {
+    if (!linkedId || isLoading) return;
+    select(linkedId);
+    setLinkedId(null);
+    document
+      .getElementById(PERSON_PANEL_ID)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [linkedId, isLoading, select, setLinkedId]);
 
   const partiesHeadingId = useId();
   const onSelect = (person: IStructurePerson) => select(person.id);
@@ -152,7 +165,10 @@ const CompanyStructurePage = () => {
 
         <Box className='min-w-0'>
           {selected && (
-            <Box className='xl:sticky xl:top-[90px]'>
+            <Box
+              id={PERSON_PANEL_ID}
+              className='scroll-mt-24 xl:sticky xl:top-[90px]'
+            >
               <PersonPanel
                 person={selected}
                 onEdit={() => setPersonForm({ opened: true, person: selected })}

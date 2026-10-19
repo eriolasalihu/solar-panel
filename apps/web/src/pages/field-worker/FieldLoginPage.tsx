@@ -33,7 +33,9 @@ const loginError = (error: unknown) => {
       ? server
       : 'Shumë përpjekje. Provoni pas 15 minutash.';
   }
-  if (status === 403) return 'Llogaria jote nuk është aktive. Fol me Rronin.';
+  if (status === 403) {
+    return 'Llogaria jote nuk është aktive. Fol me inxhinierin.';
+  }
   return 'Hyrja nuk funksionoi. Provo përsëri.';
 };
 

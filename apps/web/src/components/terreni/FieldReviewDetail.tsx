@@ -197,7 +197,7 @@ const FieldReviewDetail = ({
           )}
         </Box>
 
-        <Box className='sticky bottom-0 border-t border-line bg-surface px-4 py-3'>
+        <Box className='sticky bottom-0 z-10 border-t border-line bg-surface px-4 py-3'>
           {report.status === FieldReportStatus.SUBMITTED ? (
             <ReviewActions report={report} onDone={onReviewed} inline />
           ) : (

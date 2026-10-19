@@ -4,6 +4,7 @@ import {
   FIELD_TEXT,
   fieldPhaseNumber,
   fieldProgressText,
+  STAGE_BY_KEY,
   type Tone,
 } from '@/config';
 import {
@@ -35,8 +36,15 @@ export const reportStatusWord = (
   return { label: 'Pret', tone: 'warning' };
 };
 
-/** "Faza 3 nga 10 · Shtyllat · 310 / 576 shtylla", or all phases done. */
+/**
+ * "Faza 3 nga 10 · Shtyllat · 310 / 576 shtylla", or all phases done; for
+ * a project with no field plan yet, where it stands: "Pa plan · Oferta".
+ */
 export const fieldProjectPhaseLine = (p: FieldProjectSummary) => {
+  if (p.hasPlan === false) {
+    const stage = STAGE_BY_KEY[p.stage as keyof typeof STAGE_BY_KEY];
+    return stage ? `Pa plan terreni · ${stage.label}` : 'Pa plan terreni';
+  }
   if (!p.currentPhase) return `Të ${FIELD_PHASE_ORDER.length} fazat të kryera`;
   const current = p.phases.find((ph) => ph.phase === p.currentPhase);
   const progress =

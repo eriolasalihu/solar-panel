@@ -15,6 +15,7 @@ import {
   FIELD_REPORT_STATUS_LOOKS,
   FIELD_TEXT,
   fieldPhaseName,
+  STOCK_REQUEST_STATUS_LOOKS,
 } from '@/config';
 import { useFieldTemplate } from '@/hooks';
 import {
@@ -33,6 +34,7 @@ import {
   formatDayLabel,
   formatDuration,
   formatNumber,
+  formatQuantity,
 } from '@/utils';
 import FieldReportHistory from './FieldReportHistory';
 import ReopenReportButton from './ReopenReportButton';
@@ -73,9 +75,11 @@ type ReportDetailProps = {
 };
 
 /**
- * A daily report in full: what was done, the photos, the phase's own
- * fields, problems, needs, tomorrow's plan, the voice message and files,
- * Rroni's notes and the history; "Prano" / "Kthe me shënim" while it waits.
+ * A daily report in full, each fact said once: the phase with the zone
+ * and who reported under it (the day is in the drawer's title), what was
+ * done, the photos, the phase's own numbers, problems, needs, tomorrow's
+ * plan, the voice message and files, the reviewer's note and the history;
+ * "Prano" / "Kthe me shënim" while it waits.
  */
 const ReportDetail = ({
   report,
@@ -88,9 +92,12 @@ const ReportDetail = ({
   const labelOf = new Map(fields.map((f) => [f.key, f.label]));
 
   const valueRows = fields
+    // The zone is said once, under the title; photos and files below.
     .filter(
       (f) =>
-        f.type !== ReportFieldType.PHOTO && f.type !== ReportFieldType.FILE,
+        f.type !== ReportFieldType.PHOTO &&
+        f.type !== ReportFieldType.FILE &&
+        f.type !== ReportFieldType.ZONE,
     )
     .map((f) => ({
       label: f.label,
@@ -124,9 +131,6 @@ const ReportDetail = ({
             ),
           },
         ]),
-    { label: 'Dita', value: formatDayLabel(report.date) },
-    ...(zone ? [{ label: 'Zona', value: zone }] : []),
-    { label: 'Raportoi', value: fieldAuthorText(report) },
     {
       label: 'Dërguar',
       value: formatDayLabel(report.createdAt, { time: true }),
@@ -143,6 +147,9 @@ const ReportDetail = ({
         <Box className='min-w-0'>
           <Text className='text-base font-semibold leading-snug text-default'>
             {fieldPhaseName(report.phase)}
+          </Text>
+          <Text className='text-sm text-secondary'>
+            {[zone, fieldAuthorText(report)].filter(Boolean).join(' · ')}
           </Text>
           <Box className='mt-1 flex flex-wrap gap-1.5'>
             <StatusPill
@@ -162,7 +169,9 @@ const ReportDetail = ({
       {report.status === FieldReportStatus.RETURNED && report.reviewNote && (
         <Callout
           tone='danger'
-          title={reopenedBy ? `U rihap nga ${reopenedBy}` : 'Shënimi i Rronit'}
+          title={
+            reopenedBy ? `U rihap nga ${reopenedBy}` : 'Shënimi i inxhinierit'
+          }
         >
           {report.reviewNote}
         </Callout>
@@ -220,6 +229,38 @@ const ReportDetail = ({
         </Section>
       )}
 
+      {report.stockRequests && report.stockRequests.length > 0 && (
+        <Section title='Kërkesat për stok'>
+          <Box component='ul' className='flex flex-col gap-2'>
+            {report.stockRequests.map((q) => (
+              <Box
+                component='li'
+                key={q.id}
+                className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'
+              >
+                <Box className='min-w-0'>
+                  <Text className='text-base text-default'>
+                    <span className='font-semibold tabular-nums'>
+                      {formatQuantity(q.quantity, q.product.unit)}
+                    </span>{' '}
+                    {q.product.name}
+                  </Text>
+                  {q.rejectReason && (
+                    <Text className='text-sm text-danger-fg'>
+                      {q.rejectReason}
+                    </Text>
+                  )}
+                </Box>
+                <StatusPill
+                  look={STOCK_REQUEST_STATUS_LOOKS[q.status]}
+                  size='sm'
+                />
+              </Box>
+            ))}
+          </Box>
+        </Section>
+      )}
+
       {report.planTomorrow && (
         <Section title='Plani për nesër'>
           <Paragraph>{report.planTomorrow}</Paragraph>
@@ -271,7 +312,7 @@ const ReportDetail = ({
         </Section>
       )}
 
-      <DetailRows title='Të dhënat e raportit' rows={facts} />
+      <DetailRows title='Dërgimi' rows={facts} />
 
       {report.history.length > 0 && (
         <Section title='Historiku i ndryshimeve'>
@@ -284,7 +325,7 @@ const ReportDetail = ({
       )}
 
       {report.status === FieldReportStatus.SUBMITTED && (
-        <Box className='sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3'>
+        <Box className='sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3'>
           <ReviewActions report={report} onDone={onReviewed} />
         </Box>
       )}

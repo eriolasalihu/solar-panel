@@ -7,8 +7,10 @@ import {
 } from '@tabler/icons-react';
 import { StatCard } from '@/components/common';
 import { BoardColumn, type IProjectsOverview } from '@/interfaces';
+import { ROUTE_PATHS } from '@/routes/paths';
 
-const BOARD = '?tab=board';
+// The tiles live on "Sot" and open the projects board, filtered.
+const BOARD = `${ROUTE_PATHS.PROJECTS}?tab=board`;
 
 /** "a, b dhe 2 të tjerë": the first names of a list, kept short. */
 const firstFew = (items: string[], fallback: string) => {

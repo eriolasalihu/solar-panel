@@ -118,7 +118,8 @@ const FieldReportPage = () => {
             </EmptyState>
           ) : form.phases.length === 0 ? (
             <EmptyState title='Asnjë fazë në punë'>
-              Asnjë fazë e këtij projekti nuk është në punë sot. Fol me Rronin.
+              Asnjë fazë e këtij projekti nuk është në punë sot. Fol me
+              inxhinierin.
             </EmptyState>
           ) : null
         }
@@ -133,7 +134,7 @@ const FieldReportPage = () => {
                 title={
                   fieldReopenedBy(form.editing)
                     ? `U rihap nga ${fieldReopenedBy(form.editing)}:`
-                    : 'Rroni shkruan:'
+                    : 'Inxhinieri shkruan:'
                 }
               >
                 <span className='text-lg'>{form.editing.reviewNote}</span>

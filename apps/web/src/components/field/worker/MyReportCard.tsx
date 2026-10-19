@@ -88,8 +88,8 @@ const MyReportCard = ({ report }: { report: FieldReport }) => {
             reopenedBy
               ? `U rihap nga ${reopenedBy}:`
               : returned
-                ? 'Rroni shkruan:'
-                : 'Shënimi i Rronit:'
+                ? 'Inxhinieri shkruan:'
+                : 'Shënimi i inxhinierit:'
           }
         >
           <span className='text-base'>{report.reviewNote}</span>

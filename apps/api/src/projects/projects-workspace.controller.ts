@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -21,13 +22,14 @@ import {
   FileFieldsInterceptor,
   FileInterceptor,
 } from '@nestjs/platform-express';
-import { IssueStatus, ProjectFileKind } from '@prisma/client';
+import { IssueStatus, ProjectFileKind, ProjectStage } from '@prisma/client';
 import { Response } from 'express';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { Public } from '../auth/public.decorator';
 import { parseEnum } from '../common/query';
 import {
   CreateChecklistItemDto,
+  CreateStageNoteDto,
   UpdateChecklistItemDto,
 } from './dto/checklist.dto';
 import { CreateProjectEventDto, UpdateProjectEventDto } from './dto/event.dto';
@@ -86,6 +88,36 @@ export class ProjectsWorkspaceController {
     return this.projects.changeStage(id, dto, userId);
   }
 
+  // Everything that happened while the project was in one stage:
+  // /projects/3/stage-summary?stage=VISIT
+  @Get(':id/stage-summary')
+  stageSummary(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('stage') stage: string | undefined,
+  ) {
+    const parsed = parseEnum('stage', stage, ProjectStage);
+    if (!parsed) throw new BadRequestException('Zgjidhni fazën');
+    return this.work.stageSummary(id, parsed);
+  }
+
+  // The same stage as a PDF to download: /projects/3/stage-summary/pdf?stage=VISIT
+  @Get(':id/stage-summary/pdf')
+  async stagePdf(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('stage') stage: string | undefined,
+    @Res() res: Response,
+  ) {
+    const parsed = parseEnum('stage', stage, ProjectStage);
+    if (!parsed) throw new BadRequestException('Zgjidhni fazën');
+    const { buffer, filename } = await this.work.stagePdf(id, parsed);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': buffer.length,
+    });
+    res.end(buffer);
+  }
+
   // ---------- Checklist ----------
 
   @Post(':id/checklist')
@@ -109,6 +141,26 @@ export class ProjectsWorkspaceController {
   @Delete('checklist/:itemId')
   removeChecklistItem(@Param('itemId', ParseIntPipe) itemId: number) {
     return this.work.removeChecklistItem(itemId);
+  }
+
+  // ---------- Stage notes ----------
+
+  @Post(':id/stage-notes')
+  addStageNote(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateStageNoteDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.work.addStageNote(id, dto, userId);
+  }
+
+  // Only its author or a stock ADMIN.
+  @Delete('stage-notes/:noteId')
+  removeStageNote(
+    @Param('noteId', ParseIntPipe) noteId: number,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.work.removeStageNote(noteId, userId);
   }
 
   // ---------- Events (the plan) ----------

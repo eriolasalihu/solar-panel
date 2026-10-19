@@ -50,8 +50,10 @@ import { useUploadProgress } from './useUploadProgress';
 // also notify someone (low stock, a decided request), so the bell refreshes
 // too; changes to product fields refresh the catalogue as well. Requests
 // and stock levels decide a project's "Në pritje" status and its alerts
-// ("… mungon në stok"), so projects refresh with them.
-const STOCK = [['stock'], ['notifications'], ['projects']] as const;
+// ("… mungon në stok"), so projects refresh with them; they tick the
+// project's "Materiali" list too, and a daily report shows where the
+// requests made from it stand, so the field screens refresh as well.
+const STOCK = [['stock'], ['notifications'], ['projects'], ['field']] as const;
 const STOCK_AND_PRODUCTS = [...STOCK, ['products']] as const;
 // Damaged units change what is free on every stock screen, the
 // Inxhinieri's included, and a site report lands in the project's history.

@@ -23,6 +23,10 @@ import {
   ProductImagesService,
   productRefSelect,
 } from './product-images.service';
+import {
+  projectManagerUserId,
+  syncMaterialChecklist,
+} from './project-material-sync';
 import { StockLedgerService } from './stock-ledger.service';
 import { hasStockRole } from './stock-roles.guard';
 import { pastOrToday, qty } from './stock.utils';
@@ -170,6 +174,9 @@ export class StockRequestsService {
         );
         created.push(row);
       }
+      for (const projectId of projectIds) {
+        await syncMaterialChecklist(tx, projectId, userId);
+      }
       return created;
     });
     return requests.map(this.view);
@@ -199,11 +206,13 @@ export class StockRequestsService {
         },
         include,
       });
-      await this.notifyRequester(tx, updated, userId, {
+      const approved = {
         type: 'STOCK_REQUEST_APPROVED',
         title: `Kërkesa u miratua: ${what(updated)}`,
         body: updated.project?.title ?? null,
-      });
+      };
+      await this.notifyRequester(tx, updated, userId, approved);
+      await this.afterProjectChange(tx, updated, userId, approved);
       return updated;
     });
     return this.view(request);
@@ -228,11 +237,13 @@ export class StockRequestsService {
         throw new BadRequestException('Kërkesa nuk është më në pritje');
       }
       const updated = await this.get(tx, id);
-      await this.notifyRequester(tx, updated, userId, {
+      const rejected = {
         type: 'STOCK_REQUEST_REJECTED',
         title: `Kërkesa u refuzua: ${what(updated)}`,
         body: reason,
-      });
+      };
+      await this.notifyRequester(tx, updated, userId, rejected);
+      await this.afterProjectChange(tx, updated, userId, rejected);
       return updated;
     });
     return this.view(request);
@@ -283,11 +294,13 @@ export class StockRequestsService {
         userId,
       });
       await this.ledger.notifyIfDropped(tx, before, userId);
-      await this.notifyRequester(tx, updated, userId, {
+      const issued = {
         type: 'STOCK_REQUEST_ISSUED',
         title: `Materiali u dorëzua: ${what(updated)}`,
         body: updated.project?.title ?? null,
-      });
+      };
+      await this.notifyRequester(tx, updated, userId, issued);
+      await this.afterProjectChange(tx, updated, userId, issued);
       // The requester took it themselves: the managers learn it left.
       if (!isManager) {
         await this.notifications.notifyStockManagers(
@@ -326,11 +339,16 @@ export class StockRequestsService {
             : 'Kërkesa nuk mund të anulohet në këtë gjendje',
         );
       }
-      return tx.stockRequest.update({
+      const cancelled = await tx.stockRequest.update({
         where: { id },
         data: { status: StockRequestStatus.CANCELLED, cancelledAt: new Date() },
         include,
       });
+      // The rest may now all be approved or out of the warehouse.
+      if (cancelled.projectId) {
+        await syncMaterialChecklist(tx, cancelled.projectId, userId);
+      }
+      return cancelled;
     });
     return this.view(request);
   }
@@ -344,6 +362,38 @@ export class StockRequestsService {
     });
     if (!request) throw new NotFoundException('Kërkesa nuk u gjet');
     return request;
+  }
+
+  /**
+   * A project's request was decided or left the warehouse: tick the
+   * project's "Materiali" list, and tell the project's manager (unless
+   * they are the requester, already told, or did it themselves).
+   */
+  private async afterProjectChange(
+    tx: Tx,
+    request: RequestRow,
+    actorId: number,
+    input: { type: string; title: string; body: string | null },
+  ) {
+    if (!request.projectId) return;
+    await syncMaterialChecklist(tx, request.projectId, actorId);
+    const managerId = await projectManagerUserId(tx, request.projectId);
+    if (
+      managerId === null ||
+      managerId === actorId ||
+      managerId === request.requestedBy.id
+    ) {
+      return;
+    }
+    await this.notifications.notify(tx, [managerId], {
+      ...input,
+      // The project's name first, then e.g. the reason of a refusal.
+      body:
+        [request.project?.title, input.body]
+          .filter((v, i, all) => v && all.indexOf(v) === i)
+          .join(' · ') || null,
+      link: `/projects/${request.projectId}?tab=material`,
+    });
   }
 
   // Nobody is told about their own action (a manager deciding their own request).

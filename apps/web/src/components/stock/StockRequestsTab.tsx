@@ -1,12 +1,7 @@
 import { Box, Button } from '@mantine/core';
 import { IconHandFinger } from '@tabler/icons-react';
 import { useStockRequests } from '@/api/queries';
-import {
-  Card,
-  EmptyState,
-  FilterPills,
-  SearchInput,
-} from '@/components/common';
+import { EmptyState, FilterPills, SearchInput } from '@/components/common';
 import {
   STOCK_ACTIONS,
   STOCK_LOAD_ERRORS,
@@ -49,7 +44,7 @@ const StockRequestsTab = () => {
 
   return (
     <Box>
-      <Card padding='none' className='flex flex-col gap-4 p-4 sm:p-5'>
+      <Box className='flex flex-col gap-3'>
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -64,7 +59,7 @@ const StockRequestsTab = () => {
             count: countOf(f.value),
           }))}
         />
-      </Card>
+      </Box>
       <StockTable
         headers={stockRequestHeaders}
         data={results}

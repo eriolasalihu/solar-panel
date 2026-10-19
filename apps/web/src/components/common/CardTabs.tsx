@@ -17,16 +17,8 @@ export type CardTab = {
 const CardTabs = ({ tabs }: { tabs: CardTab[] }) => {
   const [tab, setTab] = useState(tabs[0]?.value ?? '');
   return (
-    <Tabs
-      value={tab}
-      onChange={(v) => v && setTab(v)}
-      keepMounted={false}
-      classNames={{
-        list: '!flex-nowrap overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        tab: 'min-h-[40px] whitespace-nowrap text-xs font-medium text-secondary data-[active=true]:text-primary-fg',
-      }}
-    >
-      <Tabs.List>
+    <Tabs value={tab} onChange={(v) => v && setTab(v)} keepMounted={false}>
+      <Tabs.List className='mx-4 mt-3'>
         {tabs.map(({ value, label, icon: TabIcon }) => (
           <Tabs.Tab
             key={value}

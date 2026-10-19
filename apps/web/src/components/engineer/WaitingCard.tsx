@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Card } from '@/components/common';
 import { ENGINEER_BUTTON, WAITING_ACTION_LABELS } from '@/config';
 import { WaitingAction, type IWaitingItem } from '@/interfaces';
-import { engineerCalcPath, engineerProjectPath } from '@/routes/paths';
+import { engineerCalcPath, projectPath } from '@/routes/paths';
 
 type WaitingCardProps = {
   item: IWaitingItem;
@@ -24,7 +24,7 @@ const linkOf = ({ action, projectId }: IWaitingItem) =>
   action === WaitingAction.OPEN_OFFER
     ? engineerCalcPath(projectId)
     : action === WaitingAction.OPEN_PROJECT
-      ? engineerProjectPath(projectId)
+      ? projectPath(projectId)
       : null;
 
 /**

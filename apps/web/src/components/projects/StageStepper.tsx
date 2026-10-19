@@ -1,4 +1,4 @@
-import { Box, Text } from '@mantine/core';
+import { Box, Text, UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useEffect, useRef } from 'react';
 import { PROJECT_STAGES, STAGE_BY_KEY } from '@/config';
@@ -16,10 +16,19 @@ const CIRCLE = {
  * (never through them): done ones solid green with a tick, the current one
  * sun yellow with a halo and "tani" under its name, the rest outlined. On a
  * phone it scrolls sideways, with the current stage brought into view.
+ * Each stage is a button: it opens that stage's checklist and notes in
+ * "Puna", so a finished stage can be read back; the open one is ringed.
  * `relative` keeps the sr-only labels inside the scroller; without it they
  * widen the page on a phone.
  */
-const StageStepper = ({ stage }: { stage: ProjectStage }) => {
+type StageStepperProps = {
+  stage: ProjectStage;
+  /** The stage open in "Puna". */
+  selected: ProjectStage;
+  onSelect: (stage: ProjectStage) => void;
+};
+
+const StageStepper = ({ stage, selected, onSelect }: StageStepperProps) => {
   const current = STAGE_BY_KEY[stage].number;
   const currentRef = useRef<HTMLLIElement>(null);
 
@@ -49,8 +58,7 @@ const StageStepper = ({ stage }: { stage: ProjectStage }) => {
             key={s.stage}
             ref={state === 'current' ? currentRef : undefined}
             aria-current={state === 'current' ? 'step' : undefined}
-            title={s.description}
-            className='relative flex w-[84px] shrink-0 snap-center flex-col items-center gap-1.5 text-center lg:w-auto lg:flex-1'
+            className='relative flex w-[84px] shrink-0 snap-center lg:w-auto lg:flex-1'
           >
             {/* The line from the previous circle's edge to this one's: green
                 once we reached this stage. 20px = half a circle + a gap. */}
@@ -62,35 +70,52 @@ const StageStepper = ({ stage }: { stage: ProjectStage }) => {
                 }`}
               />
             )}
-            <span
-              aria-hidden
-              className={`relative flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-colors ${CIRCLE[state]}`}
+            <UnstyledButton
+              onClick={() => onSelect(s.stage)}
+              aria-pressed={s.stage === selected}
+              title={s.description}
+              className='group flex w-full flex-col items-center gap-1.5 rounded-lg pb-1 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
             >
-              {state === 'done' ? <IconCheck size={16} stroke={3} /> : s.number}
-            </span>
-            <Text
-              className={`px-0.5 text-xs leading-tight ${
-                state === 'current'
-                  ? 'font-bold text-default'
-                  : state === 'done'
-                    ? 'font-medium text-default'
-                    : 'text-tertiary'
-              }`}
-            >
-              <span className='sr-only'>
-                Faza {s.number}
-                {state === 'done' ? ', u krye' : ''}:{' '}
-              </span>
-              {s.label}
-            </Text>
-            {state === 'current' && (
-              <Text
+              <span
                 aria-hidden
-                className='-mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning-fg'
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${CIRCLE[state]} ${
+                  s.stage === selected && state !== 'current'
+                    ? 'outline outline-2 outline-offset-2 outline-primary'
+                    : 'group-hover:scale-110'
+                }`}
               >
-                tani
+                {state === 'done' ? (
+                  <IconCheck size={16} stroke={3} />
+                ) : (
+                  s.number
+                )}
+              </span>
+              <Text
+                className={`px-0.5 text-xs leading-tight ${
+                  s.stage === selected && state !== 'current'
+                    ? 'font-bold text-primary-fg'
+                    : state === 'current'
+                      ? 'font-bold text-default'
+                      : state === 'done'
+                        ? 'font-medium text-default'
+                        : 'text-tertiary'
+                }`}
+              >
+                <span className='sr-only'>
+                  Faza {s.number}
+                  {state === 'done' ? ', u krye' : ''}:{' '}
+                </span>
+                {s.label}
               </Text>
-            )}
+              {state === 'current' && (
+                <Text
+                  aria-hidden
+                  className='-mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning-fg'
+                >
+                  tani
+                </Text>
+              )}
+            </UnstyledButton>
           </Box>
         );
       })}

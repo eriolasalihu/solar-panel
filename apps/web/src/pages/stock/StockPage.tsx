@@ -40,10 +40,6 @@ const StockPage = () => {
       <Tabs
         value={tab}
         onChange={(value) => value && setTab(value as StockTab)}
-        classNames={{
-          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
-        }}
       >
         {/* The page's band: title, what the open tab is for, the actions,
             then the tabs, above the content. */}

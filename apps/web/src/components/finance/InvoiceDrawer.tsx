@@ -20,6 +20,7 @@ import { useDeletePayment, useSetInvoiceCancelled } from '@/api/queries';
 import {
   Card,
   ConfirmModal,
+  EmptyState,
   SectionLabel,
   StatusPill,
 } from '@/components/common';
@@ -171,7 +172,7 @@ const InvoiceDrawer = ({
           <Box>
             <SectionLabel>Pagesat</SectionLabel>
             {invoice.payments.length === 0 ? (
-              <Text className='text-sm text-secondary'>Asnjë pagesë ende.</Text>
+              <EmptyState compact>Asnjë pagesë ende.</EmptyState>
             ) : (
               <Card
                 padding='none'

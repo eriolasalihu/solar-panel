@@ -9,6 +9,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* A grid's items may shrink below their text: without this, one long
+     truncated line (a product name) makes a phone-width grid wider than
+     the screen and the whole page slides sideways. */
+  .grid > * {
+    min-width: 0;
+  }
+
   body {
     @apply bg-canvas text-default;
     font-family:
@@ -17,6 +24,23 @@
       -apple-system,
       sans-serif;
   }
+}
+
+/* The page ground: warm paper with a soft glow at the top, so white
+   cards float on it (light only; dark stays flat). */
+.app-canvas {
+  background-color: rgb(var(--c-canvas));
+  background-image:
+    radial-gradient(
+      120% 60% at 15% -10%,
+      rgb(255 236 204 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(90% 50% at 100% 0%, rgb(222 232 255 / 0.5), transparent 55%);
+  background-attachment: fixed;
+}
+[data-mantine-color-scheme='dark'] .app-canvas {
+  background-image: none;
 }
 
 /* iPhone Safari zooms into any field under 16px when it gets focus;
@@ -64,5 +88,49 @@
 @media (prefers-reduced-motion: reduce) {
   .tab-fade-in {
     animation: none;
+  }
+}
+
+/*
+ * Full-screen modals on phones (forms, sheets) sit between the app's
+ * header and its bottom buttons, which stay in sight: their heights come
+ * from useAppBar. Photo viewers (`.modal-cover`) keep the whole screen.
+ */
+@media (max-width: 47.99em) {
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover)
+    :is(.mantine-Modal-inner, .mantine-Modal-overlay) {
+    top: var(--app-bar-top, 0px);
+    bottom: var(--app-bar-bottom, 0px);
+    height: auto;
+  }
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover)
+    .mantine-Modal-content {
+    --modal-content-height: 100%;
+    max-height: 100%;
+  }
+  /* The header now shows above: no room for the notch needed. */
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover)
+    .mantine-Modal-header {
+    padding-top: 1rem;
+  }
+}
+@media (max-width: 47.99em) {
+  /* The sticky footer (SheetFooter) ends the sheet: no gap under it. */
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover) .mantine-Modal-body {
+    padding-bottom: 0;
+  }
+  /* Short forms too: the buttons sit at the bottom, like a page's. */
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover)
+    :is(
+      .mantine-Modal-content,
+      .mantine-Modal-body,
+      .mantine-Modal-body > form
+    ) {
+    display: flex;
+    flex-direction: column;
+  }
+  .mantine-Modal-root[data-full-screen]:not(.modal-cover)
+    :is(.mantine-Modal-body, .mantine-Modal-body > form) {
+    flex: 1 0 auto;
   }
 }

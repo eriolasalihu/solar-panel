@@ -7,5 +7,5 @@ export const MEETING_NOTES_PLACEHOLDER = `Thirrje me klientin, parku solar Gjako
 - kërkon 3% zbritje
 - pranon afatin e pagesës 30/40/30
 - Vendim: dërgojmë ofertën e re
-- @Dren dërgon diagramin deri 10.10
-- TODO: Vesa përgatit faturën nesër`;
+- @Rroni dërgon diagramin deri 10.10
+- TODO: Besi përgatit faturën nesër`;

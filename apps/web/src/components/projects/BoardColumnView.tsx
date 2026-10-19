@@ -25,7 +25,7 @@ const BoardColumnView = ({
     muted
     padding='none'
     aria-label={`${label}: ${projects.length}`}
-    className='flex flex-col gap-2 rounded-2xl p-2'
+    className='flex flex-col gap-2 rounded-3xl p-2.5'
   >
     {showHeader && (
       <Box className='flex items-center gap-2 px-1.5 pb-1 pt-1'>

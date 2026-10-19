@@ -9,13 +9,19 @@ type StockProductDetailProps = {
   product: IStockProduct;
   /** Closes the panel (phones: back to the list). */
   onClose: () => void;
+  /** Inxhinieri's view (see ProductTabs). */
+  engineer?: boolean;
 };
 
 /**
  * The right side of the products tab: the shared DetailPanel with the
  * product's header and its tabs. Only the open tab loads its data.
  */
-const StockProductDetail = ({ product, onClose }: StockProductDetailProps) => (
+const StockProductDetail = ({
+  product,
+  onClose,
+  engineer,
+}: StockProductDetailProps) => (
   <DetailPanel
     media={
       <ProductImage
@@ -41,7 +47,7 @@ const StockProductDetail = ({ product, onClose }: StockProductDetailProps) => (
     }
     onClose={onClose}
   >
-    <ProductTabs product={product} inPanel />
+    <ProductTabs product={product} inPanel engineer={engineer} />
   </DetailPanel>
 );
 

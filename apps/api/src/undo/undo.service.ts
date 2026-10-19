@@ -9,7 +9,10 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProjectFilesStorage } from '../projects/project-files.storage';
+import {
+  ProjectFilesStorage,
+  TRASH_KEEP_DAYS,
+} from '../projects/project-files.storage';
 import { TAG_SQL } from './undo-context';
 import { actionLabel, countLabel, recordName, tableLabel } from './undo-labels';
 import { Db, SOFT_TABLES, Touched, UndoRows } from './undo-rows';
@@ -37,8 +40,9 @@ export class UndoService implements OnModuleInit, OnModuleDestroy {
     private readonly rows: UndoRows,
   ) {}
 
-  // Tables added after the migration get their trigger here; the old trash
-  // is emptied every 6 hours.
+  // Tables added after the migration get their trigger here; every 6 hours
+  // the old trash is emptied and the history older than the trash's 30 days
+  // is deleted (nothing can be undone or restored from it any more).
   async onModuleInit() {
     try {
       await this.prisma.$queryRawUnsafe('SELECT undo_attach_triggers()');
@@ -48,10 +52,14 @@ export class UndoService implements OnModuleInit, OnModuleDestroy {
         error instanceof Error ? error.message : error,
       );
     }
-    const clean = () =>
-      this.files
+    const clean = async () => {
+      await this.files
         .emptyOldTrash()
         .catch((e) => this.logger.warn(`Trash: ${String(e)}`));
+      await this.forgetOldHistory().catch((e) =>
+        this.logger.warn(`History: ${String(e)}`),
+      );
+    };
     void clean();
     this.timer = setInterval(() => void clean(), 6 * 60 * 60 * 1000);
     this.timer.unref();
@@ -59,6 +67,15 @@ export class UndoService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
+  }
+
+  /** Deletes actions (and their rows) older than the trash keeps them. */
+  private async forgetOldHistory() {
+    const before = new Date(Date.now() - TRASH_KEEP_DAYS * 24 * 60 * 60 * 1000);
+    const { count } = await this.prisma.changeSet.deleteMany({
+      where: { createdAt: { lt: before } },
+    });
+    if (count) this.logger.log(`History: forgot ${count} old actions`);
   }
 
   // ---------- The list ----------

@@ -2,7 +2,7 @@ import { IconAlertTriangle } from '@tabler/icons-react';
 import { Department, DependencyType } from '@/interfaces';
 import type { StatusLook, Tone } from './tones';
 
-const DEPARTMENT_LABELS: Record<Department, string> = {
+export const DEPARTMENT_LABELS: Record<Department, string> = {
   [Department.MANAGEMENT]: 'Menaxhimi',
   [Department.SALES]: 'Shitja',
   [Department.PROCUREMENT]: 'Prokurimi',

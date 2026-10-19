@@ -24,7 +24,8 @@ const ProjectsOverviewList = ({
           <ProjectCard key={project.id} project={project} />
         ))}
       </Box>
-      <Box className='-mt-2 hidden md:block'>
+      {/* The table is its own surface: no card around it. */}
+      <Box className='hidden overflow-hidden rounded-xl bg-surface ring-1 ring-line md:block [&>*]:mt-0'>
         <DpTable
           headers={projectHeaders}
           data={projects}

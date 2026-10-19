@@ -2,7 +2,6 @@ import {
   ActionIcon,
   Box,
   Button,
-  Group,
   Modal,
   Select,
   Text,
@@ -17,7 +16,7 @@ import {
   useRoles,
   useUpdateRole,
 } from '@/api/queries';
-import { ConfirmModal } from '@/components/common';
+import { ConfirmModal, SheetFooter } from '@/components/common';
 import { useIsMobile } from '@/hooks';
 
 // Every role and who holds it. Reassigning here updates the Process map and
@@ -141,9 +140,9 @@ const RolesModal = ({
           Shto rol
         </Button>
       </Box>
-      <Group justify='flex-end' mt='lg'>
+      <SheetFooter>
         <Button onClick={onClose}>U krye</Button>
-      </Group>
+      </SheetFooter>
 
       <ConfirmModal
         opened={deleting !== null}

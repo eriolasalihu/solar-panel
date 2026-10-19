@@ -1,5 +1,10 @@
 import { ActionIcon, Box, Menu, Text, UnstyledButton } from '@mantine/core';
-import { IconDots, IconSquareHalf, IconTrash } from '@tabler/icons-react';
+import {
+  IconDots,
+  IconMapPin,
+  IconSquareHalf,
+  IconTrash,
+} from '@tabler/icons-react';
 import { CHECKLIST_STATE_LOOKS } from '@/config';
 import { ChecklistState, type IChecklistItem } from '@/interfaces';
 import { formatDayLabel } from '@/utils';
@@ -13,7 +18,8 @@ type ChecklistRowProps = {
 
 /**
  * One checklist item: the whole row is a checkbox. "…" holds
- * "Pjesërisht" (with a note) and removing the item.
+ * "Pjesërisht" (with a note) and removing the item. A line that field
+ * work ticks says which ("Shënohet vetë nga Terreni 4.5 · …").
  */
 const ChecklistRow = ({
   item,
@@ -52,6 +58,14 @@ const ChecklistRow = ({
             <Text className='text-xs text-warning-fg'>
               {look.label}
               {item.note ? `: ${item.note}` : ''}
+            </Text>
+          )}
+          {item.fieldSource && (
+            <Text className='flex items-center gap-1 text-xs text-tertiary'>
+              <IconMapPin size={12} aria-hidden className='shrink-0' />
+              {done
+                ? item.fieldSource
+                : `Shënohet vetë nga ${item.fieldSource}`}
             </Text>
           )}
           {done && item.doneAt && (

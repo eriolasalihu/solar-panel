@@ -1,6 +1,5 @@
 import { Box, Drawer, Text } from '@mantine/core';
 import { useFieldReportById } from '@/api/queries';
-import { FIELD_PHASE_SHORT } from '@/config';
 import { useIsMobile } from '@/hooks';
 import type { FieldReport } from '@/interfaces';
 import { formatDayLabel } from '@/utils';
@@ -42,7 +41,7 @@ const ReportDrawer = ({
               {fresh.project.title}
             </Text>
             <Text className='text-[13px] text-secondary'>
-              {FIELD_PHASE_SHORT[fresh.phase]} · {formatDayLabel(fresh.date)}
+              {formatDayLabel(fresh.date)}
             </Text>
           </Box>
         )

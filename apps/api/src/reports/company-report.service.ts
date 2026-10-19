@@ -25,7 +25,7 @@ import {
   subDays,
   subWeeks,
 } from 'date-fns';
-import { STAGE_BY_KEY, STAGES } from '../common/phases';
+import { parseStageMove, STAGE_BY_KEY, STAGES } from '../common/phases';
 import { CompanyService } from '../company/company.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { daysBetween } from '../projects/project-insights';
@@ -107,17 +107,6 @@ const stageLabel = (s: ProjectStage) => STAGE_BY_KEY[s].label;
 const progress = (s: ProjectStage) =>
   Math.round(((stageNumber(s) - 1) / (STAGES.length - 1)) * 100);
 
-// Stage moves are only kept as history lines, written by ProjectsService
-// (changeStage and the phase board) as "Faza u ndryshua: Oferta → Kontrata".
-const STAGE_MOVE = /^Faza u ndryshua: (.+) → (.+)$/;
-const STAGE_BY_LABEL = new Map(STAGES.map((s) => [s.label, s.key]));
-const parseStageMove = (text: string) => {
-  const m = STAGE_MOVE.exec(text);
-  const from = m && STAGE_BY_LABEL.get(m[1]);
-  const to = m && STAGE_BY_LABEL.get(m[2]);
-  return from && to ? { from, to } : null;
-};
-
 // ---------- Time ranges ----------
 
 interface Range {
@@ -192,9 +181,9 @@ export class CompanyReportService {
 
     const blockers = {
       waits: [
+        // Money is not part of the week's report: no overdue invoices here.
         ...waitsAndTasks.waits,
         ...stock.incomingWaits,
-        ...money.overdueWaits,
       ].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]),
       idleProjects: projects.idle,
       overdueTasks: waitsAndTasks.overdueTasks.map(({ title, who, days }) => ({
@@ -208,7 +197,6 @@ export class CompanyReportService {
     const action = this.action({
       outNeeded: stock.outNeeded,
       oldestWait: waitsAndTasks.oldestWait,
-      overdueInvoice: money.section.toFollow.find((i) => i.daysOverdue > 0),
       overdueTask: waitsAndTasks.overdueTasks[0],
     });
 
@@ -223,12 +211,11 @@ export class CompanyReportService {
       generatedAt: now,
       overview: {
         summary: [
-          this.goodSentence(sales.section, money.section),
+          this.goodSentence(projects.section),
           this.attentionSentence({
             outOfStock: stock.outCount,
             longWaits: waitsAndTasks.waits.filter((w) => w.tone === 'bad')
               .length,
-            overdueEur: money.section.overdueEur,
             overdueTasks: blockers.overdueTasks.length,
             idleProjects: blockers.idleProjects.length,
           }),
@@ -975,25 +962,20 @@ export class CompanyReportService {
   }
 
   /** First sentence: what went well this week. */
-  private goodSentence(
-    sales: CompanyReport['sales'],
-    money: CompanyReport['money'],
-  ) {
-    const requests = sales.funnel[0].count;
-    const offers = sales.offers.count;
-    const contracts = sales.contracts.count;
+  /** First sentence: the week's work (stage moves, field reports). */
+  private goodSentence(projects: CompanyReport['projects']) {
+    const moved = projects.moved.length;
+    const { submitted, approved } = projects.field;
     const parts = [
-      requests &&
-        (requests === 1
-          ? 'erdhi 1 kërkesë e re'
-          : `erdhën ${requests} kërkesa të reja`),
-      offers && (offers === 1 ? 'u bë 1 ofertë' : `u bënë ${offers} oferta`),
-      contracts &&
-        `${contracts === 1 ? 'u nënshkrua 1 kontratë' : `u nënshkruan ${contracts} kontrata`}${sales.contracts.valueEur ? ` (${eur(sales.contracts.valueEur)})` : ''}`,
-      money.collectedEur > 0 && `u arkëtuan ${eur(money.collectedEur)}`,
+      moved &&
+        (moved === 1
+          ? 'pati 1 lëvizje në projekte'
+          : `pati ${moved} lëvizje në projekte`),
+      submitted &&
+        `${submitted === 1 ? 'erdhi 1 raport nga terreni' : `erdhën ${submitted} raporte nga terreni`}${approved ? ` (${approved} u pranuan)` : ''}`,
     ].filter((p): p is string => Boolean(p));
     if (!parts.length) {
-      return 'Këtë javë nuk pati kërkesa, oferta, kontrata apo pagesa të reja.';
+      return 'Këtë javë nuk pati lëvizje në projekte as raporte nga terreni.';
     }
     return `Këtë javë ${joinAnd(parts)}.`;
   }
@@ -1002,7 +984,6 @@ export class CompanyReportService {
   private attentionSentence(n: {
     outOfStock: number;
     longWaits: number;
-    overdueEur: number;
     overdueTasks: number;
     idleProjects: number;
   }) {
@@ -1015,7 +996,6 @@ export class CompanyReportService {
         (n.longWaits === 1
           ? '1 pritje zgjat mbi një javë'
           : `${n.longWaits} pritje zgjasin mbi një javë`),
-      n.overdueEur > 0 && `${eur(n.overdueEur)} në fatura janë me vonesë`,
       n.overdueTasks &&
         (n.overdueTasks === 1
           ? '1 detyrë është me vonesë'
@@ -1032,8 +1012,7 @@ export class CompanyReportService {
 
   /**
    * The single most important step: a product we ran out of while someone
-   * waits for it, then the oldest wait, then the longest-overdue bill, then
-   * the oldest overdue task.
+   * waits for it, then the oldest wait, then the oldest overdue task.
    */
   private action(x: {
     outNeeded: StockProduct | undefined;
@@ -1044,18 +1023,14 @@ export class CompanyReportService {
           project: { title: string } | null;
         }
       | undefined;
-    overdueInvoice: CompanyReport['money']['toFollow'][number] | undefined;
     overdueTask: { title: string; who: string | null } | undefined;
   }) {
-    const { outNeeded: p, oldestWait: w, overdueInvoice: i } = x;
+    const { outNeeded: p, oldestWait: w } = x;
     if (p) {
       return `Porosit ${shortName(p.name)}: ka mbaruar dhe kërkesat në pritje kanë nevojë për ${qty(p.requested, p.unit)}.`;
     }
     if (w) {
       return `Dërgo rikujtim te: ${w.waitingFor}${w.detail ? ` (${w.detail})` : ''}${w.project ? `, që ${w.project.title} të ecë përpara` : ''}.`;
-    }
-    if (i) {
-      return `Kërko pagesën e faturës ${i.number} (${i.project}): ${eur(i.openEur)}, ${count(i.daysOverdue, 'ditë', 'ditë')} me vonesë.`;
     }
     if (x.overdueTask) {
       return `Përfundo detyrën me vonesë "${x.overdueTask.title}"${x.overdueTask.who ? ` (${x.overdueTask.who})` : ''}.`;

@@ -1,18 +1,20 @@
 import { Accordion, Box, Button, Text, Textarea } from '@mantine/core';
 import {
+  IconAlertTriangle,
   IconAlertTriangleFilled,
+  IconArrowRight,
   IconCircleCheck,
+  IconClipboardText,
   IconPlayerPlay,
-  IconPlus,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
+  useProjectFieldReports,
   useUpdateFieldCheck,
   useUpdateFieldPhase,
   useUpdateFieldSubphase,
 } from '@/api/queries';
 import {
-  Callout,
   Card,
   ConfirmModal,
   EmptyState,
@@ -37,29 +39,35 @@ import {
   type FieldPhaseDetail,
   type FieldReport,
 } from '@/interfaces';
-import { fieldZoneText, formatDayLabel } from '@/utils';
+import { fieldAuthorText, formatDayLabel } from '@/utils';
 import PhaseProgressCard from './PhaseProgressCard';
 import TickList, { type TickItem } from './TickList';
+
+/** How many of the phase's reports the Faza tab lists. */
+const LATEST = 5;
 
 type PhaseDetailProps = {
   projectId: number;
   phase: FieldPhaseDetail;
-  /** The project's recent reports; this phase's are shown. */
-  reports: FieldReport[];
   onOpenReport: (report: FieldReport) => void;
+  /** "Shiko të gjitha": the Raportet tab, filtered to this phase. */
+  onShowAllReports: () => void;
   onReport: () => void;
 };
 
 /**
- * One phase of a project in the field: its sketch and title, what it is
- * for (folded), the progress and forecast, start / done, the sub-phases
- * to tick, Rroni's checks, the phase's reports and the risks.
+ * One phase of a project in the field. One card: the sketch and title,
+ * the progress and forecast, the actions ("Raporto" first; "Shëno të
+ * kryer" says how many checks are left), and what the phase is for
+ * (folded). Then the sub-phases and Rroni's checks (side by side on a wide
+ * screen) and the phase's latest reports with "Shiko të gjitha". The
+ * risks sit in the card, by what the phase is for.
  */
 const PhaseDetail = ({
   projectId,
   phase,
-  reports,
   onOpenReport,
+  onShowAllReports,
   onReport,
 }: PhaseDetailProps) => {
   const template = useFieldTemplate().phase(phase.phase);
@@ -77,8 +85,19 @@ const PhaseDetail = ({
   const allChecks = checksDone === phase.checks.length;
   const allSubs = subsDone === phase.subphases.length;
   const critical = FIELD_CRITICAL_PHASES.has(phase.phase);
-  const phaseReports = reports.filter((r) => r.phase === phase.phase);
+  // The phase's own reports from the server (not only the project's
+  // latest 20): the newest few here, all of them on "Raportet".
+  const phaseReports = useProjectFieldReports(projectId, {
+    phase: phase.phase,
+  });
+  const latest = phaseReports.data?.pages[0]?.items.slice(0, LATEST) ?? [];
+  const phaseTotal = phaseReports.data?.pages[0]?.counts.all ?? 0;
   const isDone = phase.status === FieldPhaseStatus.DONE;
+  // "Shëno të kryer" only near the end: a measured phase (piles, panels,
+  // metres) at 90% or more of its total; any other phase with every
+  // sub-phase ticked. Before that, "Raporto" is the only action.
+  const measured = phase.unit != null && (phase.total ?? 0) > 0;
+  const nearEnd = measured ? phase.pct >= 90 : allSubs;
 
   const subItems: TickItem[] = phase.subphases.map((s) => ({
     key: s.code,
@@ -150,6 +169,93 @@ const PhaseDetail = ({
             </Box>
           </Box>
         </Box>
+        <Box className='border-t border-line p-4'>
+          <PhaseProgressCard phase={phase} bare />
+        </Box>
+        {!isDone && (
+          <Box className='flex flex-col gap-2 border-t border-line p-4'>
+            <Box className='flex flex-col gap-2 sm:flex-row'>
+              {phase.status === FieldPhaseStatus.NOT_STARTED && (
+                <Button
+                  size='md'
+                  variant='default'
+                  className='sm:flex-1'
+                  leftSection={<IconPlayerPlay size={18} aria-hidden />}
+                  loading={
+                    updatePhase.isPending && !updatePhase.variables?.done
+                  }
+                  onClick={() =>
+                    updatePhase.mutate({
+                      projectId,
+                      phase: phase.phase,
+                      status: FieldPhaseStatus.IN_PROGRESS,
+                    })
+                  }
+                >
+                  {FIELD_TEXT.startPhase}
+                </Button>
+              )}
+              <Button
+                size='md'
+                className='sm:flex-1'
+                leftSection={<IconClipboardText size={18} aria-hidden />}
+                onClick={onReport}
+                {...ENGINEER_BUTTON.ink}
+              >
+                Raporto për këtë fazë
+              </Button>
+              {nearEnd && (
+                <Button
+                  size='md'
+                  variant='default'
+                  className='sm:flex-1'
+                  leftSection={<IconCircleCheck size={18} aria-hidden />}
+                  disabled={!allChecks}
+                  loading={
+                    updatePhase.isPending &&
+                    Boolean(updatePhase.variables?.done)
+                  }
+                  onClick={() =>
+                    allSubs ? setClosing(true) : setForcing(true)
+                  }
+                  aria-describedby={
+                    allChecks ? undefined : `checks-${phase.phase}`
+                  }
+                >
+                  {FIELD_TEXT.markPhaseDone}
+                </Button>
+              )}
+            </Box>
+            {nearEnd && !allChecks && (
+              <Text
+                id={`checks-${phase.phase}`}
+                className='text-center text-xs text-secondary sm:text-right'
+              >
+                Për ta mbyllur fazën: shëno kontrollet e inxhinierit (
+                <a
+                  href={`#kontrollet-${phase.phase}`}
+                  className='font-semibold text-primary-fg underline-offset-2 hover:underline'
+                >
+                  {checksDone} nga {phase.checks.length}
+                </a>
+                ).
+              </Text>
+            )}
+          </Box>
+        )}
+        {template?.risks && (
+          <Box className='flex items-start gap-2 border-t border-line bg-warning-soft/50 px-4 py-3'>
+            <IconAlertTriangle
+              size={18}
+              aria-hidden
+              className='mt-0.5 shrink-0 text-warning-fg'
+            />
+            <Text className='text-sm text-default'>
+              <span className='font-semibold'>Rreziqet: </span>
+              {template.risks}
+            </Text>
+          </Box>
+        )}
         {template && (
           <Accordion
             chevronSize={20}
@@ -181,126 +287,78 @@ const PhaseDetail = ({
         )}
       </Card>
 
-      <PhaseProgressCard phase={phase} />
-
-      {!isDone && (
-        <Box className='flex flex-col gap-2'>
-          {phase.status === FieldPhaseStatus.NOT_STARTED && (
-            <Button
-              size='lg'
-              fullWidth
-              variant='default'
-              leftSection={<IconPlayerPlay size={20} aria-hidden />}
-              loading={updatePhase.isPending && !updatePhase.variables?.done}
-              onClick={() =>
-                updatePhase.mutate({
-                  projectId,
-                  phase: phase.phase,
-                  status: FieldPhaseStatus.IN_PROGRESS,
-                })
-              }
-            >
-              {FIELD_TEXT.startPhase}
-            </Button>
-          )}
-          <Button
-            size='lg'
-            fullWidth
-            leftSection={<IconCircleCheck size={22} aria-hidden />}
-            disabled={!allChecks}
-            loading={
-              updatePhase.isPending && Boolean(updatePhase.variables?.done)
+      <Box className='grid gap-4 xl:grid-cols-2 xl:items-start'>
+        <EngineerSection
+          title={`Nënfazat (${subsDone} nga ${phase.subphases.length})`}
+        >
+          <TickList
+            items={subItems}
+            busyKey={tickSub.isPending ? tickSub.variables?.code : null}
+            onToggle={(item, done) =>
+              tickSub.mutate({ projectId, code: item.key, done })
             }
-            onClick={() => (allSubs ? setClosing(true) : setForcing(true))}
-            aria-describedby={allChecks ? undefined : `checks-${phase.phase}`}
-            {...ENGINEER_BUTTON.ink}
-          >
-            {FIELD_TEXT.markPhaseDone}
-          </Button>
-          {!allChecks && (
-            <Text
-              id={`checks-${phase.phase}`}
-              className='text-center text-sm text-secondary'
-            >
-              Kontrollet e Rronit: {checksDone} nga {phase.checks.length}. Shëno
-              të gjitha që ta mbyllësh fazën.
-            </Text>
-          )}
-          <Button
-            size='lg'
-            fullWidth
-            variant='subtle'
-            leftSection={<IconPlus size={20} aria-hidden />}
-            onClick={onReport}
-            {...ENGINEER_BUTTON.inkText}
-          >
-            Raporto për këtë fazë
-          </Button>
-        </Box>
-      )}
+          />
+        </EngineerSection>
+
+        <EngineerSection
+          id={`kontrollet-${phase.phase}`}
+          title={`Kontrolli i inxhinierit (${checksDone} nga ${phase.checks.length})`}
+        >
+          <TickList
+            items={checkItems}
+            busyKey={
+              tickCheck.isPending ? String(tickCheck.variables?.index) : null
+            }
+            onToggle={(item, done) =>
+              tickCheck.mutate({
+                projectId,
+                phase: phase.phase,
+                index: Number(item.key),
+                done,
+              })
+            }
+          />
+        </EngineerSection>
+      </Box>
 
       <EngineerSection
-        title={`Nënfazat (${subsDone} nga ${phase.subphases.length})`}
+        title={`Raportet e fazës${phaseReports.data ? ` (${phaseTotal})` : ''}`}
       >
-        <TickList
-          items={subItems}
-          busyKey={tickSub.isPending ? tickSub.variables?.code : null}
-          onToggle={(item, done) =>
-            tickSub.mutate({ projectId, code: item.key, done })
-          }
-        />
-      </EngineerSection>
-
-      <EngineerSection
-        title={`Kontrolli i Rronit (${checksDone} nga ${phase.checks.length})`}
-      >
-        <TickList
-          items={checkItems}
-          busyKey={
-            tickCheck.isPending ? String(tickCheck.variables?.index) : null
-          }
-          onToggle={(item, done) =>
-            tickCheck.mutate({
-              projectId,
-              phase: phase.phase,
-              index: Number(item.key),
-              done,
-            })
-          }
-        />
-      </EngineerSection>
-
-      <EngineerSection title='Raportet e fazës'>
-        {phaseReports.length === 0 ? (
+        {phaseReports.isLoading ? null : latest.length === 0 ? (
           <EmptyState>{FIELD_TEXT.noReportsYet}</EmptyState>
         ) : (
-          <Box component='ul' className='flex flex-col gap-2'>
-            {phaseReports.map((r) => (
-              <li key={r.id}>
-                <ListRow
-                  title={<span className='line-clamp-2'>{r.workDone}</span>}
-                  meta={[formatDayLabel(r.date), fieldZoneText(r.zone)]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  trailing={
-                    <StatusPill
-                      look={FIELD_REPORT_STATUS_LOOKS[r.status]}
-                      size='sm'
-                    />
-                  }
-                  onClick={() => onOpenReport(r)}
-                />
-              </li>
-            ))}
+          <Box className='flex flex-col gap-2'>
+            <Box component='ul' className='flex flex-col gap-2'>
+              {latest.map((r) => (
+                <li key={r.id}>
+                  <ListRow
+                    title={<span className='line-clamp-2'>{r.workDone}</span>}
+                    meta={`${formatDayLabel(r.date)} · ${fieldAuthorText(r)}`}
+                    trailing={
+                      <StatusPill
+                        look={FIELD_REPORT_STATUS_LOOKS[r.status]}
+                        size='sm'
+                      />
+                    }
+                    onClick={() => onOpenReport(r)}
+                  />
+                </li>
+              ))}
+            </Box>
+            {phaseTotal > latest.length && (
+              <Button
+                variant='subtle'
+                className='self-start'
+                rightSection={<IconArrowRight size={16} aria-hidden />}
+                onClick={onShowAllReports}
+                {...ENGINEER_BUTTON.inkText}
+              >
+                Shiko të gjitha ({phaseTotal})
+              </Button>
+            )}
           </Box>
         )}
       </EngineerSection>
-
-      {template?.risks && (
-        <Callout tone='warning' title='Rreziqet' className='mt-4'>
-          {template.risks}
-        </Callout>
-      )}
 
       <ConfirmModal
         opened={closing}

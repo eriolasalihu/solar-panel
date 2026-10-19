@@ -29,6 +29,8 @@ import {
   STAGE_TO_PHASE,
   STAGES,
 } from '../common/phases';
+import { fieldSourceLabel } from '../common/field-links';
+import { catchUpFieldPhases } from '../field/field-catch-up';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { heldQuantities } from '../stock/stock-quantities';
@@ -99,6 +101,8 @@ export const toChecklistItem = (i: ChecklistRow) => ({
   id: i.id,
   stage: i.stage,
   label: i.label,
+  // "Terreni 4.5 · Tokëzimi…" when field work ticks this line.
+  fieldSource: fieldSourceLabel(i.stage, i.label),
   position: i.position,
   state: i.state,
   note: i.note,
@@ -108,6 +112,20 @@ export const toChecklistItem = (i: ChecklistRow) => ({
   unit: i.unit,
   doneAt: i.doneAt,
   doneBy: i.doneBy,
+});
+
+export const stageNoteInclude = {
+  author: person,
+} satisfies Prisma.ProjectStageNoteInclude;
+
+export const toStageNote = (
+  n: Prisma.ProjectStageNoteGetPayload<{ include: typeof stageNoteInclude }>,
+) => ({
+  id: n.id,
+  stage: n.stage,
+  text: n.text,
+  author: n.author,
+  createdAt: n.createdAt,
 });
 
 export const toEvent = (e: Prisma.ProjectEventGetPayload<object>) => ({
@@ -138,6 +156,8 @@ export const toIssue = (
   resolvedBy: i.resolvedBy,
   resolvedAt: i.resolvedAt,
   createdAt: i.createdAt,
+  // Set when it came from a daily field report's problems.
+  fieldReportId: i.fieldReportId,
 });
 
 /** One line in the project's history. */
@@ -410,6 +430,7 @@ export class ProjectsService {
       [item],
       insights,
       checklist,
+      stageNotes,
       events,
       issues,
       phaseHistory,
@@ -422,6 +443,11 @@ export class ProjectsService {
         where: { projectId: id },
         orderBy: [{ position: 'asc' }, { id: 'asc' }],
         include: checklistInclude,
+      }),
+      this.prisma.projectStageNote.findMany({
+        where: { projectId: id },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        include: stageNoteInclude,
       }),
       this.prisma.projectEvent.findMany({
         where: { projectId: id },
@@ -458,6 +484,10 @@ export class ProjectsService {
       STAGES.map((s) => [s.key, [] as ReturnType<typeof toChecklistItem>[]]),
     ) as Record<ProjectStage, ReturnType<typeof toChecklistItem>[]>;
     for (const c of checklist) byStage[c.stage].push(toChecklistItem(c));
+    const notesByStage = Object.fromEntries(
+      STAGES.map((s) => [s.key, [] as ReturnType<typeof toStageNote>[]]),
+    ) as Record<ProjectStage, ReturnType<typeof toStageNote>[]>;
+    for (const n of stageNotes) notesByStage[n.stage].push(toStageNote(n));
 
     return {
       ...item,
@@ -474,6 +504,8 @@ export class ProjectsService {
       installer: row.installer,
       stageChangedAt: row.stageChangedAt,
       checklist: byStage,
+      // What happened in each stage, oldest first.
+      stageNotes: notesByStage,
       events: events.map(toEvent),
       issues: issues.map(toIssue),
       waits: (insights.waits.get(id) ?? []).map(publicWait),
@@ -531,6 +563,8 @@ export class ProjectsService {
       projectId: number | null;
       tone: Tone;
       source: 'EVENT' | 'DEADLINE' | 'LATE';
+      /** Only on LATE lines: days past the stage's deadline. */
+      daysLate: number | null;
     }[] = todayEvents.map((e) => ({
       key: `event-${e.id}`,
       time: e.time,
@@ -539,6 +573,7 @@ export class ProjectsService {
       projectId: e.projectId,
       tone: eventTone(e.kind, e.status),
       source: 'EVENT',
+      daysLate: null,
     }));
     for (const p of items) {
       if (p.status !== ProjectStatus.DONE && p.stageDueAt === todayStr) {
@@ -550,6 +585,7 @@ export class ProjectsService {
           projectId: p.id,
           tone: 'amber',
           source: 'DEADLINE',
+          daysLate: null,
         });
       }
     }
@@ -558,11 +594,12 @@ export class ProjectsService {
         todayItems.push({
           key: `late-${p.id}`,
           time: null,
-          title: `Ndiq: ${p.title}, ${p.daysLate} ditë vonesë`,
+          title: p.title,
           detail: `${p.code} · ${STAGE_BY_KEY[p.stage].label}`,
           projectId: p.id,
           tone: 'red',
           source: 'LATE',
+          daysLate: p.daysLate,
         });
       }
     }
@@ -716,6 +753,7 @@ export class ProjectsService {
           userId,
           `Faza u ndryshua: ${STAGE_BY_KEY[existing.stage].label} → ${STAGE_BY_KEY[newStage].label}`,
         );
+        await catchUpFieldPhases(tx, id, newStage, userId);
       }
       if (outcomeChanged) {
         await logActivity(tx, id, userId, OUTCOME_TEXT[dto.outcome!]);
@@ -731,7 +769,13 @@ export class ProjectsService {
    * Moves the project to another stage. Forward needs the current stage's
    * checklist done (or force + reason); backward is always allowed.
    */
-  async changeStage(id: number, dto: ChangeStageDto, userId: number) {
+  async changeStage(
+    id: number,
+    dto: ChangeStageDto,
+    userId: number,
+    /** Moved by the field work itself: leave the field phases as they are. */
+    { fromField = false }: { fromField?: boolean } = {},
+  ) {
     const reason = dto.reason?.trim() ?? '';
     await this.prisma.$transaction(async (tx) => {
       // Lock the row: two people moving the same project at once queue up.
@@ -836,6 +880,8 @@ export class ProjectsService {
           `Kaloi te ${to.label} pa plotësuar listën: ${reason}`,
         );
       }
+      // Moved by hand past the installation: the field work behind it is done.
+      if (!fromField) await catchUpFieldPhases(tx, id, to.key, userId);
       if (outcome) {
         await logActivity(tx, id, userId, OUTCOME_TEXT[outcome]);
       }
@@ -1037,6 +1083,7 @@ export class ProjectsService {
       const projectId = d.projectId!;
       push(result.waits, projectId, {
         key: `dep-${d.id}`,
+        id: d.id,
         who: d.waitingFor,
         what: d.detail ?? 'përgjigje',
         project: { id: projectId, title: titles.get(projectId)! },
@@ -1051,6 +1098,7 @@ export class ProjectsService {
       if (r.status === StockRequestStatus.PENDING) {
         push(result.waits, projectId, {
           key: `stock-${r.id}`,
+          id: r.id,
           who: 'Stoku',
           what: `Miratimi i ${qty(r.quantity, r.product.unit)} ${r.product.name}`,
           project: { id: projectId, title: titles.get(projectId)! },

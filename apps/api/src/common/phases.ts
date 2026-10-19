@@ -273,3 +273,15 @@ export const PHASE_TO_STAGE: Record<DealPhase, ProjectStage> = {
   COMMISSIONING: ProjectStage.HANDOVER,
   AFTER_SALES: ProjectStage.WARRANTY,
 };
+
+// Stage moves are only kept as history lines, written by ProjectsService
+// (changeStage and the phase board) as "Faza u ndryshua: Oferta → Kontrata".
+export const STAGE_MOVE_PREFIX = 'Faza u ndryshua: ';
+const STAGE_MOVE = /^Faza u ndryshua: (.+) → (.+)$/;
+const STAGE_BY_LABEL = new Map(STAGES.map((s) => [s.label, s.key]));
+export const parseStageMove = (text: string) => {
+  const m = STAGE_MOVE.exec(text);
+  const from = m && STAGE_BY_LABEL.get(m[1]);
+  const to = m && STAGE_BY_LABEL.get(m[2]);
+  return from && to ? { from, to } : null;
+};

@@ -2,7 +2,7 @@ import { Box, Button, Text } from '@mantine/core';
 import { IconHandFinger } from '@tabler/icons-react';
 import { Callout, LoadState, Panel, StatusPill } from '@/components/common';
 import { MATERIAL_LOOKS, PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
-import { useProjectActions, useProjectMaterial } from '@/hooks';
+import { useProjectActions, useProjectMaterial, useStageFilter } from '@/hooks';
 import { formatQuantity } from '@/utils';
 
 /**
@@ -11,7 +11,15 @@ import { formatQuantity } from '@/utils';
  */
 const ProjectMaterialSection = () => {
   const { project, open } = useProjectActions();
-  const { rows, missing, loading, failed } = useProjectMaterial(project.id);
+  const all = useProjectMaterial(project.id);
+  const stage = useStageFilter();
+  const rows = all.rows.filter(({ request }) =>
+    stage.inStage(request.createdAt, request.decidedAt, request.issuedAt),
+  );
+  // What's missing now matters only when looking at the current stage.
+  const missing = stage.active ? [] : all.missing;
+  const loading = all.loading || stage.loading;
+  const failed = all.failed;
 
   return (
     <Panel
@@ -33,7 +41,9 @@ const ProjectMaterialSection = () => {
         error={failed ? PROJECT_LOAD_ERRORS.material : null}
         empty={
           rows.length === 0 &&
-          'Ende nuk është kërkuar material për këtë projekt.'
+          (stage.active
+            ? stage.emptyText
+            : 'Ende nuk është kërkuar material për këtë projekt.')
         }
       >
         {missing.length > 0 && (

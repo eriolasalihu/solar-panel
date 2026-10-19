@@ -60,29 +60,35 @@ const FieldProjectCard = ({
             </Text>
           )}
         </Box>
-        <Box
-          className={`shrink-0 rounded-xl px-2.5 py-1 text-center ${
-            p.late ? 'bg-danger-soft' : 'bg-surface-muted'
-          }`}
-        >
-          <Text
-            className={`text-lg font-bold leading-tight tabular-nums ${
-              p.late ? 'text-danger-fg' : 'text-navy-fg'
+        {p.hasPlan === false ? (
+          <TagPill label='Pa plan' tone='neutral' />
+        ) : (
+          <Box
+            className={`shrink-0 rounded-xl px-2.5 py-1 text-center ${
+              p.late ? 'bg-danger-soft' : 'bg-surface-muted'
             }`}
           >
-            {pct}%
-          </Text>
-          <Text className='text-[10px] font-medium uppercase tracking-wide text-secondary'>
-            e kryer
-          </Text>
-        </Box>
+            <Text
+              className={`text-lg font-bold leading-tight tabular-nums ${
+                p.late ? 'text-danger-fg' : 'text-navy-fg'
+              }`}
+            >
+              {pct}%
+            </Text>
+            <Text className='text-[10px] font-medium uppercase tracking-wide text-secondary'>
+              e kryer
+            </Text>
+          </Box>
+        )}
       </Box>
 
-      <FieldProgressBar
-        pct={pct}
-        late={p.late}
-        label={`Puna në terren: ${pct}%${p.late ? ', vonohet' : ''}`}
-      />
+      {p.hasPlan !== false && (
+        <FieldProgressBar
+          pct={pct}
+          late={p.late}
+          label={`Puna në terren: ${pct}%${p.late ? ', vonohet' : ''}`}
+        />
+      )}
 
       <Box className='flex items-center gap-3 rounded-xl bg-surface-muted px-3 py-2'>
         {p.currentPhase && <PhaseSketch phase={p.currentPhase} size='icon' />}

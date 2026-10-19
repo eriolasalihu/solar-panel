@@ -25,13 +25,15 @@ import {
   FieldHubStat,
   FieldHubWide,
   FieldProjectCard,
+  FieldWeatherSection,
+  TodayPhotosStrip,
   LiveBadge,
   ReportDrawer,
   ReviewCard,
   StaffReportModal,
 } from '@/components/terreni';
-import { FIELD_TEXT } from '@/config';
-import { useFieldEvents, useIsWide } from '@/hooks';
+import { FIELD_STAGES, FIELD_TEXT } from '@/config';
+import { useFieldEvents, useFieldHubView, useIsWide } from '@/hooks';
 import { FieldReportStatus, type FieldReport } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 
@@ -61,7 +63,46 @@ const EngineerFieldHubPage = () => {
   );
   const reports = pending.data ?? [];
   const lateCount = projects.filter((p) => p.late).length;
+  // "Raport ditor" only for projects still in the field (not "Garancia").
+  const reportable = projects.filter(
+    (p) => !p.stage || FIELD_STAGES.includes(p.stage),
+  );
+  // Every project is listed; those with a field plan are "in the field".
+  const inField = projects.filter((p) => p.hasPlan !== false).length;
   const wide = useIsWide();
+  const hub = useFieldHubView();
+  const pendingCount = overview.data?.pendingReviewCount ?? reports.length;
+  // The header's numbers: coloured only when something waits (the colour
+  // is news); each opens the list behind it.
+  const headerStats = [
+    {
+      icon: IconInbox,
+      value: pendingCount,
+      label: 'për shqyrtim',
+      tone: pendingCount > 0 ? ('warning' as const) : undefined,
+      onClick: () => hub.setTab('review'),
+    },
+    {
+      icon: IconClipboardX,
+      value: missingIds.size,
+      label: 'pa raport sot',
+      tone: missingIds.size > 0 ? ('danger' as const) : undefined,
+      onClick: () => hub.showProjects('missing'),
+    },
+    {
+      icon: IconClockExclamation,
+      value: lateCount,
+      label: 'vonohen',
+      tone: lateCount > 0 ? ('danger' as const) : undefined,
+      onClick: () => hub.showProjects('late'),
+    },
+    {
+      icon: IconMapPin,
+      value: inField,
+      label: 'projekte në terren',
+      onClick: () => hub.showProjects('all'),
+    },
+  ];
 
   const drawers = (
     <>
@@ -69,7 +110,7 @@ const EngineerFieldHubPage = () => {
       <StaffReportModal
         opened={reporting}
         onClose={() => setReporting(false)}
-        projects={projects}
+        projects={reportable}
       />
     </>
   );
@@ -81,35 +122,41 @@ const EngineerFieldHubPage = () => {
           title='Terreni'
           description={FIELD_TEXT.workspace}
           aside={<LiveBadge live={live} />}
-          className='mb-4'
+          className='mb-5'
+          stats={overview.data ? headerStats : undefined}
+          action={
+            <>
+              <Button
+                variant='default'
+                component={Link}
+                to={ROUTE_PATHS.ENGINEER_FIELD_WORKERS}
+                leftSection={<IconUsersGroup size={16} aria-hidden />}
+              >
+                Punëtorët
+              </Button>
+              <Button
+                variant='default'
+                component={Link}
+                to={ROUTE_PATHS.ENGINEER_FIELD_QUICK}
+                leftSection={<IconCamera size={16} aria-hidden />}
+              >
+                Raport i shpejtë
+              </Button>
+              <Button
+                leftSection={<IconClipboardText size={16} aria-hidden />}
+                onClick={() => setReporting(true)}
+              >
+                Raport ditor
+              </Button>
+            </>
+          }
         />
-        <Box className='mb-5 flex flex-wrap gap-2'>
-          <Button
-            size='sm'
-            color='navy'
-            leftSection={<IconClipboardText size={16} aria-hidden />}
-            onClick={() => setReporting(true)}
-          >
-            Raport ditor për një fazë
-          </Button>
-          <Button
-            size='sm'
-            variant='default'
-            component={Link}
-            to={ROUTE_PATHS.ENGINEER_FIELD_QUICK}
-            leftSection={<IconCamera size={16} aria-hidden />}
-          >
-            Raport i shpejtë
-          </Button>
-          <Button
-            size='sm'
-            variant='default'
-            component={Link}
-            to={ROUTE_PATHS.ENGINEER_FIELD_WORKERS}
-            leftSection={<IconUsersGroup size={16} aria-hidden />}
-          >
-            Punëtorët e terrenit
-          </Button>
+        <FieldWeatherSection
+          projects={overview.data?.projects ?? []}
+          className='mb-5'
+        />
+        <Box className='mb-5 empty:hidden'>
+          <TodayPhotosStrip projects={overview.data?.projects ?? []} />
         </Box>
         <FieldHubWide
           reports={reports}
@@ -158,6 +205,14 @@ const EngineerFieldHubPage = () => {
           tone='danger'
           to={`#${PROJECTS_ID}`}
         />
+      </Box>
+
+      <FieldWeatherSection
+        projects={overview.data?.projects ?? []}
+        className='mt-6'
+      />
+      <Box className='mt-6 empty:hidden'>
+        <TodayPhotosStrip projects={overview.data?.projects ?? []} />
       </Box>
 
       <EngineerSection title='Për shqyrtim' id={REVIEW_ID}>

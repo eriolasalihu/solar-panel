@@ -128,7 +128,7 @@ export const FIELD_REPORT_STATUS_LOOKS: Record<FieldReportStatus, StatusLook> =
 export const FIELD_WORKER_REPORT_LOOKS: Record<FieldReportStatus, StatusLook> =
   {
     [FieldReportStatus.SUBMITTED]: {
-      label: 'U dërgua — pret Rronin',
+      label: 'U dërgua — pret shqyrtimin',
       tone: 'info',
       icon: IconClock,
     },
@@ -221,9 +221,8 @@ export const fieldRateText = (
 /** Sentences shared by the staff screens and the worker app. */
 export const FIELD_TEXT = {
   workspace: 'Puna në terren',
-  overviewTitle: 'Fazat e Projektit',
   missingToday: 'Raporti i sotëm mungon',
-  sentWaiting: 'U dërgua — pret Rronin',
+  sentWaiting: 'U dërgua — pret shqyrtimin',
   approved: 'U pranua',
   returned: (note: string | null) => (note ? `U kthye: ${note}` : 'U kthye'),
   fixAndResend: 'Rregullo dhe dërgo përsëri',
@@ -233,7 +232,7 @@ export const FIELD_TEXT = {
   returnNoteRequired: 'Shkruaj çka mungon, që ekipi ta rregullojë.',
   reportedByStaff: (name: string) => `Raportuar nga ${name}`,
   checksMissing: (done: number, total: number) =>
-    `Kontrollet e Rronit nuk janë plotësuar (${done} nga ${total}).`,
+    `Kontrollet e inxhinierit nuk janë plotësuar (${done} nga ${total}).`,
   markPhaseDone: 'Shëno fazën të kryer',
   startPhase: 'Fillo fazën',
   noReportsYet: 'Ende nuk ka raporte nga terreni.',
@@ -241,3 +240,31 @@ export const FIELD_TEXT = {
   loadError: 'Të dhënat e terrenit nuk u ngarkuan. Provoni përsëri.',
   pinWrong: 'Numri ose PIN-i është gabim.',
 } as const;
+
+/**
+ * The project stages with work in the field (the API's FIELD_STAGES): a
+ * new plan or daily report only for these. From "Materiali", so the plan
+ * and the workers are set before the first day, to "Testimi & dorëzimi".
+ */
+export const FIELD_STAGES: readonly string[] = [
+  'MATERIAL',
+  'INSTALLATION',
+  'GRID',
+  'HANDOVER',
+];
+export const NOT_FIELD_STAGE_TEXT =
+  'Puna në terren fillon kur projekti arrin fazën «Materiali».';
+
+/**
+ * A project reaching the field late (no plan yet, already at "Kyçja" or
+ * "Testimi & dorëzimi"): the field phases its stage says are behind it,
+ * as "0–7", for the question asked before the first plan. Mirrors the
+ * API's fieldDoneThroughFor.
+ */
+export const LATE_FIELD_STAGES: Record<
+  string,
+  { through: number; label: string }
+> = {
+  GRID: { through: 7, label: 'Kyçja (KEDS)' },
+  HANDOVER: { through: 8, label: 'Testimi & dorëzimi' },
+};

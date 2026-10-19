@@ -1,5 +1,6 @@
 import {
   skipToken,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -13,8 +14,10 @@ import {
   getFieldOverview,
   getFieldProcess,
   getFieldProject,
+  getFieldWeather,
   getFieldReportById,
   getFieldReports,
+  getProjectFieldReports,
   getFieldWorkers,
   getMyFieldProcess,
   getMyFieldProducts,
@@ -25,6 +28,7 @@ import {
   resetFieldWorkerPin,
   returnFieldReport,
   saveFieldPlan,
+  startFieldPlan,
   submitMyFieldReport,
   updateFieldCheck,
   updateFieldPhase,
@@ -35,6 +39,7 @@ import {
 import { FIELD_PHASE_SHORT } from '@/config';
 import type {
   FieldReportFilters,
+  FieldReportPageQuery,
   FieldReportSubmission,
   PinLoginResponse,
 } from '@/interfaces';
@@ -58,15 +63,21 @@ const FIELD_KEYS = {
   reports: (filters: FieldReportFilters) =>
     ['field', 'reports', filters] as const,
   report: (id: number | null) => ['field', 'report', id] as const,
+  projectReports: (projectId: number, query: FieldReportPageQuery) =>
+    ['field', 'project-reports', projectId, query] as const,
   workers: ['field', 'workers'] as const,
   contractors: ['field', 'contractors'] as const,
   myProjects: ['field', 'my', 'projects'] as const,
+  weather: (projectId: number | null, mine: boolean) =>
+    ['field', 'weather', projectId, mine] as const,
   myReports: (projectId?: number) =>
     ['field', 'my', 'reports', projectId ?? 'all'] as const,
 };
 
-const FIELD = [['field'], ['notifications']] as const;
-const FIELD_AND_PROJECTS = [...FIELD, ['projects'], ['engineer']] as const;
+// A report's problems land on the project's "Problemet", so every field
+// change refreshes the projects too.
+const FIELD = [['field'], ['notifications'], ['projects']] as const;
+const FIELD_AND_PROJECTS = [...FIELD, ['engineer']] as const;
 const FIELD_AND_STOCK = [...FIELD_AND_PROJECTS, ['stock']] as const;
 
 // ---------- Staff reads ----------
@@ -89,10 +100,40 @@ export const useFieldProjectDetail = (projectId: number | null) =>
     queryFn: projectId === null ? skipToken : () => getFieldProject(projectId),
   });
 
+/**
+ * The site's weather for the next 3 days (the server keeps it 3 hours);
+ * refetched with the rest of the field data, so a phase change updates
+ * the warnings. Idle while `projectId` is null.
+ */
+export const useFieldWeather = (projectId: number | null, mine = false) =>
+  useQuery({
+    queryKey: FIELD_KEYS.weather(projectId, mine),
+    queryFn:
+      projectId === null ? skipToken : () => getFieldWeather(projectId, mine),
+    staleTime: 30 * 60 * 1000,
+  });
+
 export const useFieldReports = (filters: FieldReportFilters = {}) =>
   useQuery({
     queryKey: FIELD_KEYS.reports(filters),
     queryFn: () => getFieldReports(filters),
+  });
+
+/**
+ * A project's reports for infinite scroll: 20 at a time, newest first,
+ * with the state and search in the key (a new search starts again).
+ */
+export const useProjectFieldReports = (
+  projectId: number,
+  query: FieldReportPageQuery,
+) =>
+  useInfiniteQuery({
+    queryKey: FIELD_KEYS.projectReports(projectId, query),
+    queryFn: ({ pageParam }) =>
+      getProjectFieldReports(projectId, query, pageParam),
+    initialPageParam: null as number | null,
+    getNextPageParam: (last) => last.nextCursor,
+    placeholderData: (previous) => previous,
   });
 
 export const useFieldReportById = (id: number | null) =>
@@ -108,6 +149,16 @@ export const useFieldContractors = () =>
   useQuery({ queryKey: FIELD_KEYS.contractors, queryFn: getFieldContractors });
 
 // ---------- Staff writes ----------
+
+export const useStartFieldPlan = () =>
+  useApiMutation({
+    mutationFn: startFieldPlan,
+    invalidate: FIELD,
+    successMessage: (_, { closeDone }) =>
+      closeDone
+        ? 'Fazat që kanë kaluar u shënuan të kryera.'
+        : 'Puna në terren ndiqet nga faza 0.',
+  });
 
 export const useSaveFieldPlan = () =>
   useApiMutation({

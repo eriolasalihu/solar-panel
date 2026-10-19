@@ -1,7 +1,8 @@
-import { Box, Text, UnstyledButton } from '@mantine/core';
+import { Box, Button, Text, UnstyledButton } from '@mantine/core';
+import { IconCalendarPlus } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
-import { Panel } from '@/components/common';
-import { eventTone, TONE_CLASSES } from '@/config';
+import { SectionHeader } from '@/components/common';
+import { eventTone, PROJECT_ACTIONS, TONE_CLASSES } from '@/config';
 import type { IWeekDay } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 
@@ -10,9 +11,7 @@ const DayCard = ({ day }: { day: IWeekDay }) => (
   <Box
     aria-current={day.isToday ? 'date' : undefined}
     className={`flex w-[70%] shrink-0 snap-start flex-col gap-1.5 rounded-xl p-2.5 ring-1 sm:w-[40%] md:w-auto ${
-      day.isToday
-        ? 'bg-accent-soft ring-2 ring-accent'
-        : 'bg-surface-muted ring-line'
+      day.isToday ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface ring-line'
     }`}
   >
     <Text className='text-sm font-semibold text-default'>
@@ -43,16 +42,40 @@ const DayCard = ({ day }: { day: IWeekDay }) => (
 
 /**
  * "Kjo javë": Monday to Friday side by side on a wide screen; on a phone
- * a strip of compact day cards to swipe through.
+ * a strip of compact day cards to swipe through. No card around it: the
+ * day cards are the surfaces.
  */
-const WeekStrip = ({ week }: { week: IWeekDay[] }) => (
-  <Panel title='Kjo javë' compact>
-    <Box className='-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden'>
+const WeekStrip = ({
+  week,
+  onAddToPlan,
+}: {
+  week: IWeekDay[];
+  onAddToPlan: () => void;
+}) => (
+  <Box component='section' aria-labelledby='week-heading'>
+    <SectionHeader
+      id='week-heading'
+      title='Kjo javë'
+      action={
+        <Button
+          size='sm'
+          variant='light'
+          leftSection={<IconCalendarPlus size={16} aria-hidden />}
+          onClick={onAddToPlan}
+        >
+          {PROJECT_ACTIONS.addToPlan}
+        </Button>
+      }
+      order={3}
+      size='sm'
+      className='mb-2'
+    />
+    <Box className='flex snap-x snap-mandatory gap-2 overflow-x-auto p-0.5 pb-1 [scrollbar-width:none] md:grid md:grid-cols-5 md:overflow-visible [&::-webkit-scrollbar]:hidden'>
       {week.map((day) => (
         <DayCard key={day.date} day={day} />
       ))}
     </Box>
-  </Panel>
+  </Box>
 );
 
 export default WeekStrip;

@@ -44,7 +44,8 @@ const FieldReportsPage = () => {
         empty={
           list.length === 0 ? (
             <EmptyState icon={IconClipboardList} title='Ende asnjë raport'>
-              Raportet që dërgon do të shfaqen këtu, me përgjigjen e Rronit.
+              Raportet që dërgon do të shfaqen këtu, me përgjigjen e
+              inxhinierit.
             </EmptyState>
           ) : null
         }

@@ -152,3 +152,9 @@ export class TickDto {
   @MaxLength(1000)
   note?: string | null;
 }
+
+// POST /field/projects/:projectId/start
+export class StartPlanDto {
+  @IsBoolean()
+  closeDone: boolean;
+}

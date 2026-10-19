@@ -19,7 +19,6 @@ import {
   IconSquare,
   IconSquareCheckFilled,
   IconSquareHalf,
-  IconSun,
   IconTool,
   type Icon,
 } from '@tabler/icons-react';
@@ -36,7 +35,6 @@ import {
   type AlertLevel,
   type ProjectProfileTab,
   type ProjectsTab,
-  type TodayTone,
 } from '@/interfaces';
 import { optionsOf } from './options';
 import { TONE_TEXT_CLASSES, type StatusLook, type Tone } from './tones';
@@ -296,15 +294,6 @@ export const ISSUE_STATUS_OPTIONS = [
   { value: IssueStatus.RESOLVED, label: 'Të zgjidhura' },
 ];
 
-/** The server's tint of a "Sot" line (a wire format) as a Tone. */
-export const TODAY_TONE_TO_TONE: Record<TodayTone, Tone> = {
-  blue: 'info',
-  amber: 'warning',
-  green: 'success',
-  red: 'danger',
-  gray: 'neutral',
-};
-
 export const ALERT_LEVEL_LOOKS: Record<AlertLevel, { tone: Tone; icon: Icon }> =
   {
     DANGER: { tone: 'danger', icon: IconAlertTriangle },
@@ -364,16 +353,11 @@ export const PROJECTS_TABS: {
   intro: string;
 }[] = [
   {
-    value: 'today',
-    label: 'Sot',
-    icon: IconSun,
-    intro: 'Këtu shihni çka duhet bërë sot dhe si ecin projektet.',
-  },
-  {
     value: 'board',
-    label: 'Tabela',
+    label: 'Projektet',
     icon: IconLayoutKanban,
-    intro: 'Çdo projekt në kolonën e vet, nga kërkesa deri te garancia.',
+    intro:
+      'Çdo projekt në kolonën e vet, nga kërkesa deri te garancia. Punët e sotme janë te «Sot».',
   },
   {
     value: 'issues',
@@ -407,9 +391,6 @@ export const PROJECT_PROFILE_TABS: {
   { value: 'history', label: 'Historiku', icon: IconHistory },
 ];
 
-/** The "Asistenti" card shows at most this many sentences. */
-export const ASSISTANT_ALERTS_SHOWN = 3;
-
 /** "Historiku" shows this many lines before "Shiko të gjitha". */
 export const HISTORY_SHOWN = 10;
 
@@ -437,7 +418,7 @@ export const PROJECT_WHO_SEES =
   'Tani për tani të gjithë përdoruesit e shohin çdo projekt dhe mund ta ndryshojnë. Aplikacioni ruan kush e shkroi çdo raport dhe kush ngarkoi çdo dokument.';
 
 export const PROJECT_CREATE_STEPS = [
-  `Shtypni «${PROJECT_ACTIONS.newProject}».`,
+  `Hapni skedën «Projektet» dhe shtypni «${PROJECT_ACTIONS.newProject}».`,
   'Shkruani si quhet projekti, p.sh. «Hala tregtare, Prishtinë».',
   'Zgjidhni klientin, ose shkruani emrin e një klienti të ri.',
   'Zgjidhni çfarë objekti është, ku ndodhet dhe sa kW përafërsisht.',
@@ -460,6 +441,7 @@ export const PROJECT_LOAD_ERRORS = {
   history: `Historiku nuk u ngarkua. ${API_HINT}`,
   material: `Materiali nuk u ngarkua. ${API_HINT}`,
   payments: `Pagesat nuk u ngarkuan. ${API_HINT}`,
+  stageSummary: `Përmbledhja e fazës nuk u ngarkua. ${API_HINT}`,
 } as const;
 
 /** An event's tint: done green, problem red, else by its kind. */

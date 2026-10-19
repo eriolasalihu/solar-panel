@@ -1,5 +1,5 @@
 import { Box, ScrollArea, Text } from '@mantine/core';
-import { Card } from '@/components/common';
+import { Card, EmptyState } from '@/components/common';
 import type { IMeeting } from '@/interfaces';
 import { formatDate } from '@/utils';
 
@@ -23,7 +23,9 @@ const MeetingList = ({
         <Text className='text-sm text-secondary'>Duke u ngarkuar…</Text>
       )}
       {!loading && meetings.length === 0 && (
-        <Text className='text-sm text-secondary'>Ende nuk ka takime.</Text>
+        <EmptyState compact className='w-full'>
+          Ende nuk ka takime.
+        </EmptyState>
       )}
       {meetings.map((m) => (
         <Card

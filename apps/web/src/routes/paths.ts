@@ -2,6 +2,7 @@ import type { StockTab } from '@/interfaces';
 
 export const ROUTE_PATHS = {
   DASHBOARD: '/',
+  TODAY: '/sot',
   PROJECTS: '/projects',
   PROJECT: '/projects/:id',
   FINANCE: '/finance',
@@ -16,6 +17,7 @@ export const ROUTE_PATHS = {
   STOCK_PRODUCT: '/stock/products/:id',
   PROFILE: '/profile',
   TRASH: '/trash',
+  SEARCH: '/kerko',
   ENGINEER: '/engineer',
   ENGINEER_PROJECTS: '/engineer/projects',
   ENGINEER_PROJECT: '/engineer/projects/:id',
@@ -48,13 +50,6 @@ export const projectPath = (id: number) => `/projects/${id}`;
 const withProject = (path: string, projectId?: number | null) =>
   projectId == null ? path : `${path}?project=${projectId}`;
 
-/** A project in the engineer's workspace. */
-export const engineerProjectPath = (id: number) => `/engineer/projects/${id}`;
-
-/** "Projektet" with a filter on: 'late' or 'today'. */
-export const engineerProjectsPath = (filter: 'late' | 'today') =>
-  `/engineer/projects?filter=${filter}`;
-
 /** "Kalkulo", for a project's client when given. */
 export const engineerCalcPath = (projectId?: number | null) =>
   withProject('/engineer/calc', projectId);
@@ -73,3 +68,10 @@ export const engineerFieldProjectPath = (projectId: number) =>
  */
 export const terrenReportPath = (projectId: number, reportId?: number) =>
   `/terren/raporto/${projectId}${reportId ? `?report=${reportId}` : ''}`;
+
+/** The search page: '/kerko?q=gjilan&modul=PROJECT'. */
+export const searchPath = (q: string, module?: string | null) => {
+  const params = new URLSearchParams({ q });
+  if (module) params.set('modul', module);
+  return `/kerko?${params.toString()}`;
+};

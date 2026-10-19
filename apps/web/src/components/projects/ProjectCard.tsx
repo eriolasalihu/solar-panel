@@ -53,7 +53,7 @@ const ProjectCard = ({ project }: { project: IProjectListItem }) => {
       to={projectPath(project.id)}
       interactive
       padding='none'
-      className='flex flex-col gap-2.5 p-3 transition-transform duration-150 hover:-translate-y-0.5'
+      className='flex flex-col gap-2.5 rounded-2xl p-3.5 transition-transform duration-150 hover:-translate-y-0.5'
     >
       <Box className='flex items-center justify-between gap-2'>
         <ProjectStatusBadge status={project.status} size='sm' />

@@ -139,12 +139,46 @@ export interface IChecklistItem {
   state: ChecklistState;
   /** e.g. "64 nga 96" for a partly done item. */
   note: string | null;
+  /** "Terreni 4.5 · Tokëzimi…" when field work ticks this line. */
+  fieldSource?: string | null;
   /** Measured work ("Kanali", 60 m): the whole, what is done, the unit. */
   target: number | null;
   progress: number | null;
   unit: string | null;
   doneAt: string | null;
   doneBy: PersonRef | null;
+}
+
+/** What happened in a stage, in the team's words. */
+export interface IStageNote {
+  id: number;
+  stage: ProjectStage;
+  text: string;
+  author: PersonRef | null;
+  createdAt: string;
+}
+
+/** One thing that happened in a stage (GET /projects/:id/stage-summary). */
+export interface IStageLine {
+  /** ISO time, or 'yyyy-MM-dd' for things that only have a day. */
+  date: string;
+  text: string;
+  detail: string | null;
+  person: PersonRef | null;
+  tone: 'success' | 'warning' | 'danger' | null;
+  /** Only on "field" lines: an engineer's field report or a quick report. */
+  source?: 'FIELD_REPORT' | 'REPORT';
+}
+
+export type StageSummarySection =
+  'field' | 'material' | 'documents' | 'money' | 'issues' | 'plan' | 'history';
+
+/** Everything that happened while the project was in one stage. */
+export interface IStageSummary {
+  stage: ProjectStage;
+  /** When it was in the stage; `to` null = still there. Empty = never. */
+  periods: { from: string; to: string | null }[];
+  sections: Record<StageSummarySection, IStageLine[]>;
 }
 
 export interface IProjectEvent {
@@ -169,6 +203,8 @@ export interface IProjectIssue {
   resolvedBy: PersonRef | null;
   resolvedAt: string | null;
   createdAt: string;
+  /** Set when it came from a daily field report's problems. */
+  fieldReportId?: number | null;
 }
 
 /** GET /projects/issues: issues of every project. */
@@ -209,6 +245,8 @@ export interface IProjectReport {
 /** Someone outside (or the stock manager) the project is waiting for. */
 export interface IWaitItem {
   key: string;
+  /** The Pritje's or the stock request's id (see source). */
+  id: number;
   /** "Besi", "KEDS", "Klienti", "Stoku". */
   who: string;
   what: string;
@@ -223,7 +261,11 @@ export interface IProjectAlert {
   key: string;
   level: AlertLevel;
   projectId: number;
+  /** The whole sentence (the project's own page). */
   text: string;
+  /** For the "Sot" tiles: the project's name over a short reason. */
+  projectTitle: string;
+  short: string;
 }
 
 /** GET /projects/:id: the whole profile. */
@@ -245,6 +287,8 @@ export interface IProjectDetail extends Omit<IProjectListItem, 'checklist'> {
   checklist: Record<ProjectStage, IChecklistItem[]>;
   /** The current stage's list, counted. */
   checklistProgress: { done: number; total: number };
+  /** Every stage's notes, oldest first. */
+  stageNotes: Record<ProjectStage, IStageNote[]>;
   /** Oldest date first. */
   events: IProjectEvent[];
   /** Open first, newest first. */
@@ -262,6 +306,8 @@ export interface ITodayItem {
   projectId: number | null;
   tone: TodayTone;
   source: 'EVENT' | 'DEADLINE' | 'LATE';
+  /** Only on LATE lines: days past the stage's deadline. */
+  daysLate: number | null;
 }
 
 export interface IWeekDay {
@@ -404,7 +450,7 @@ export interface ProjectFilePayload {
 export type UploadProgress = (percent: number) => void;
 
 /** The tabs of the projects page, kept in `?tab=` so links can open one. */
-export type ProjectsTab = 'today' | 'board' | 'issues' | 'how';
+export type ProjectsTab = 'board' | 'issues' | 'how';
 
 /** The tabs of a project's profile, kept in `?tab=` like the page's. */
 export type ProjectProfileTab =

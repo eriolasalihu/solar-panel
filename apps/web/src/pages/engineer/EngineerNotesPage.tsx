@@ -1,7 +1,7 @@
 import { Box, Button } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconCamera, IconNotebook, IconPlus } from '@tabler/icons-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCreateEngineerNote, useEngineerNotes } from '@/api/queries';
 import {
   DpPageHeader,
@@ -12,6 +12,7 @@ import {
 } from '@/components/common';
 import { NoteCard, NoteFormModal } from '@/components/engineer';
 import { PHOTO_MAX_SIDE } from '@/config';
+import { useOpenParam } from '@/hooks';
 import type { IEngineerNote } from '@/interfaces';
 import { resizeImage } from '@/utils';
 
@@ -40,6 +41,15 @@ const EngineerNotesPage = () => {
   const { data: notes = [], isLoading, isError } = useEngineerNotes(debounced);
   // undefined: closed · null: a new note · a note: changing it.
   const [editing, setEditing] = useState<IEngineerNote | null | undefined>();
+
+  // `?note=` (from the search) opens that note, once the list is here.
+  const [linkedId, setLinkedId] = useOpenParam('note');
+  useEffect(() => {
+    if (!linkedId || isLoading) return;
+    const note = notes.find((n) => n.id === linkedId);
+    if (note) setEditing(note);
+    setLinkedId(null);
+  }, [linkedId, isLoading, notes, setLinkedId]);
 
   const create = useCreateEngineerNote();
   const camera = useRef<HTMLInputElement>(null);

@@ -10,6 +10,8 @@ type RequestActionsProps = {
   request: IStockRequest;
   /** 'lg' on the overview's to-do list, 'md' in tables. */
   size?: 'sm' | 'md' | 'lg';
+  /** Side by side on phones too, sharing the row (lists, not tables). */
+  inline?: boolean;
 };
 
 /**
@@ -17,7 +19,11 @@ type RequestActionsProps = {
  * approve / reject a pending one, mark an approved one as taken, cancel.
  * Every button says what it does in words.
  */
-const RequestActions = ({ request, size = 'md' }: RequestActionsProps) => {
+const RequestActions = ({
+  request,
+  size = 'md',
+  inline = false,
+}: RequestActionsProps) => {
   const { canManage, canCancel } = useStockPermissions();
   const open = useStockActions();
   const decide = useDecideStockRequest();
@@ -36,7 +42,13 @@ const RequestActions = ({ request, size = 'md' }: RequestActionsProps) => {
   if (!(canManage && (pending || approved)) && !cancellable) return null;
 
   return (
-    <Box className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end'>
+    <Box
+      className={
+        inline
+          ? 'flex gap-2 max-sm:w-full sm:justify-end [&>*]:max-sm:flex-1'
+          : 'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end'
+      }
+    >
       {canManage && pending && (
         <>
           <Button

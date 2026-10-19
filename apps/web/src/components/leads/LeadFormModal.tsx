@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
-  Group,
   Modal,
   Select,
   SimpleGrid,
   Textarea,
   TextInput,
 } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useCreateLead, useUpdateLead } from '@/api/queries';
@@ -182,7 +182,7 @@ const LeadFormModal = ({ opened, lead, onClose }: LeadFormModalProps) => {
           {...register('notes')}
         />
 
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -192,7 +192,7 @@ const LeadFormModal = ({ opened, lead, onClose }: LeadFormModalProps) => {
           >
             {lead ? 'Ruaj ndryshimet' : 'Shto klient'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

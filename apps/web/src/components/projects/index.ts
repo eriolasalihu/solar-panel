@@ -1,4 +1,9 @@
-export { default as ProjectsTodayTab } from './ProjectsTodayTab';
+export { default as EventFormModal } from './EventFormModal';
+export { default as ProjectKpis } from './ProjectKpis';
+export { default as TodayWork } from './TodayWork';
+export { default as WaitingOn } from './WaitingOn';
+export { default as WeekStrip } from './WeekStrip';
+export { default as ProjectsBoardActions } from './ProjectsBoardActions';
 export { default as ProjectsBoardTab } from './ProjectsBoardTab';
 export { default as ProjectIssuesTab } from './ProjectIssuesTab';
 export { default as ProjectsHowTab } from './ProjectsHowTab';

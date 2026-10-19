@@ -17,6 +17,8 @@ import {
   UserKind,
 } from '@prisma/client';
 import { STAGE_BY_KEY } from '../common/phases';
+import { catchUpFieldPhases } from './field-catch-up';
+import { syncChecklistFromField } from './field-checklist-sync';
 import { PrismaService } from '../prisma/prisma.service';
 import { logActivity, ProjectsService } from '../projects/projects.service';
 import {
@@ -46,6 +48,9 @@ import {
   projectFieldPct,
   projectForecast,
   syncStageFor,
+  FIELD_STAGES,
+  isFieldStage,
+  NOT_FIELD_STAGE_MESSAGE,
 } from './field-progress';
 import { FieldReportViews, reportInclude } from './field-report-view';
 
@@ -153,6 +158,42 @@ export class FieldService {
       ),
       skipDuplicates: true,
     });
+  }
+
+  /**
+   * The first plan of a project already at "Kyçja" or "Testimi &
+   * dorëzimi", after asking: `closeDone` marks the field phases behind
+   * that stage done (the work happened before the app followed it); false
+   * starts from phase 0. Nothing closes by itself from a click on a phase.
+   */
+  async startPlan(projectId: number, closeDone: boolean, userId: number) {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { stage: true },
+    });
+    if (!project)
+      throw new NotFoundException(`Projekti ${projectId} nuk u gjet`);
+    if (!isFieldStage(project.stage)) {
+      throw new BadRequestException(NOT_FIELD_STAGE_MESSAGE);
+    }
+    await this.prisma.$transaction(async (tx) => {
+      if (await tx.fieldPlan.count({ where: { projectId } })) {
+        throw new ConflictException('Projekti e ka tashmë planin e terrenit');
+      }
+      await this.ensureRows(tx, projectId);
+      if (closeDone) {
+        await catchUpFieldPhases(tx, projectId, project.stage, userId);
+      } else {
+        await logActivity(
+          tx,
+          projectId,
+          userId,
+          'Puna në terren ndiqet nga faza 0',
+        );
+      }
+    });
+    this.events.emit({ type: 'plan.updated', projectId });
+    return this.detail(projectId);
   }
 
   /** PILES / STRUCTURE / PANELS totals from the layout, unless typed by hand. */
@@ -421,17 +462,31 @@ export class FieldService {
       });
   }
 
-  /** "Fazat e Projektit": every project with a field plan. */
+  /**
+   * "Fazat e Projektit": the projects from "Materiali" to "Testimi &
+   * dorëzimi", and finished ones ("Garancia") that had field work. Those
+   * with a field plan first (active ones by current phase, late ones on
+   * top); those without one ("Pa plan") after, furthest along first.
+   */
   async overview() {
-    const plans = await this.prisma.fieldPlan.findMany({
-      select: { projectId: true },
+    // Projects in a field stage, and those at "Garancia" that had field work.
+    const listed = await this.prisma.project.findMany({
+      where: {
+        OR: [
+          { stage: { in: FIELD_STAGES as ProjectStage[] } },
+          { stage: ProjectStage.WARRANTY, fieldPlan: { isNot: null } },
+        ],
+      },
+      select: { id: true },
     });
-    const items = await this.summaries(plans.map((p) => p.projectId));
-    // Active first (by current phase), late ones on top, then by title.
+    const items = await this.summaries(listed.map((p) => p.id));
     items.sort(
       (a, b) =>
-        Number(a.currentPhase === null) - Number(b.currentPhase === null) ||
-        Number(b.late) - Number(a.late) ||
+        Number(!a.hasPlan) - Number(!b.hasPlan) ||
+        (a.hasPlan
+          ? Number(a.currentPhase === null) - Number(b.currentPhase === null) ||
+            Number(b.late) - Number(a.late)
+          : STAGE_BY_KEY[b.stage].number - STAGE_BY_KEY[a.stage].number) ||
         a.title.localeCompare(b.title, 'sq'),
     );
     const now = new Date();
@@ -533,7 +588,7 @@ export class FieldService {
         forecastEnd: ph.progress.forecastEnd,
         late: ph.progress.late,
         lateDays: ph.progress.lateDays,
-        warning: lateWarning(phaseName(ph.t), ph.progress.lateDays),
+        warning: lateWarning(phaseName(ph.t), ph.progress),
         subphasesDone: ph.subphasesDone,
         checksDone: ph.checksDone,
         subphases: ph.t.subphases.map((s) => {
@@ -649,6 +704,17 @@ export class FieldService {
   // ---------- Plan ----------
 
   async savePlan(projectId: number, dto: SavePlanDto, userId: number) {
+    // A first plan only once the project has reached the field stages.
+    const [project, hasPlan] = await Promise.all([
+      this.prisma.project.findUnique({
+        where: { id: projectId },
+        select: { stage: true },
+      }),
+      this.prisma.fieldPlan.count({ where: { projectId } }),
+    ]);
+    if (project && !hasPlan && !isFieldStage(project.stage)) {
+      throw new BadRequestException(NOT_FIELD_STAGE_MESSAGE);
+    }
     if (dto.contractorId != null) {
       const contractor = await this.prisma.contractor.findUnique({
         where: { id: dto.contractorId },
@@ -823,7 +889,7 @@ export class FieldService {
         ]);
         if (checksDone < t.checks.length) {
           throw new ConflictException(
-            `Kontrollet e Rronit nuk janë plotësuar (${checksDone} nga ${t.checks.length}).`,
+            `Kontrollet e inxhinierit nuk janë plotësuar (${checksDone} nga ${t.checks.length}).`,
           );
         }
         let forced = false;
@@ -861,6 +927,7 @@ export class FieldService {
         data,
       });
       for (const text of log) await logActivity(tx, projectId, userId, text);
+      await syncChecklistFromField(tx, projectId, userId);
     });
 
     if (statusChanged) await this.syncCommercialStage(projectId, userId);
@@ -902,6 +969,7 @@ export class FieldService {
           `${dto.done ? 'U krye' : 'U rihap'} nënfaza ${code} ${sub.title}`,
         );
       }
+      await syncChecklistFromField(tx, projectId, userId);
     });
     this.events.emit({ type: 'phase.updated', projectId, phase: t.key });
     return this.detail(projectId);
@@ -1024,6 +1092,7 @@ export class FieldService {
         projectId,
         { stage: to.key, force: true, reason },
         userId,
+        { fromField: true },
       );
       await this.prisma.projectActivity.create({
         data: {

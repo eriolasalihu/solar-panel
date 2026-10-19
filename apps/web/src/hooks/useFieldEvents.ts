@@ -44,8 +44,12 @@ const refresh = (event?: FieldEvent) => {
     predicate: ({ queryKey }) =>
       queryKey[0] === 'field' && queryKey[1] !== 'process',
   });
+  // A report opens issues on its project and, approved, may ask the
+  // warehouse for material.
   if (!event || event.type.startsWith('report.')) {
     void client.invalidateQueries({ queryKey: ['notifications'] });
+    void client.invalidateQueries({ queryKey: ['projects'] });
+    void client.invalidateQueries({ queryKey: ['stock'] });
   }
   // A phase moving can move the project's stage.
   if (!event || event.type === 'phase.updated') {

@@ -37,7 +37,7 @@ const FeedRow = ({ item }: { item: IActivityItem }) => {
     <Box
       component={Link}
       to={stockProductPath(item.product.id)}
-      className='flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+      className='flex min-w-0 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
     >
       {/* The product's photo with the kind of change as a small badge on it. */}
       <Box className='relative shrink-0'>
@@ -91,7 +91,7 @@ const ActivityFeed = ({ items }: { items: IActivityItem[] }) => (
     {byDay(items).map((group) => (
       <Box key={group.day} component='section'>
         <SectionLabel className='mb-1 px-2'>{group.day}</SectionLabel>
-        <Box className='grid gap-x-6 xl:grid-cols-2'>
+        <Box className='grid grid-cols-1 gap-x-6 xl:grid-cols-2'>
           {group.items.map((item) => (
             <FeedRow key={item.key} item={item} />
           ))}

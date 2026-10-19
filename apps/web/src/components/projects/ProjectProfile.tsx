@@ -1,8 +1,17 @@
-import { Badge, Box, Tabs } from '@mantine/core';
+import { Badge, Box, Button, Tabs } from '@mantine/core';
 import type { ComponentType } from 'react';
-import { Panel } from '@/components/common';
-import { ProjectFieldSection } from '@/components/terreni';
-import { useProjectActions, useProjectProfileTab } from '@/hooks';
+import { Callout, Panel } from '@/components/common';
+import {
+  ProjectDailyReportsSection,
+  ProjectFieldSection,
+} from '@/components/terreni';
+import {
+  useProjectActions,
+  useProjectProfileTab,
+  useProjectStageView,
+  useStageFilter,
+  stagePeriodText,
+} from '@/hooks';
 import { IssueStatus, type ProjectProfileTab } from '@/interfaces';
 import AlertList from './AlertList';
 import ChecklistSection from './ChecklistSection';
@@ -10,6 +19,7 @@ import NextStepCard from './NextStepCard';
 import ProfileActionBar from './ProfileActionBar';
 import ProjectDetailsSection from './ProjectDetailsSection';
 import ProjectDocumentsSection from './ProjectDocumentsSection';
+import ProjectOffersSection from './ProjectOffersSection';
 import ProjectFigures from './ProjectFigures';
 import ProjectHeader from './ProjectHeader';
 import ProjectHistorySection from './ProjectHistorySection';
@@ -19,14 +29,29 @@ import ProjectPaymentsSection from './ProjectPaymentsSection';
 import ProjectPlanSection from './ProjectPlanSection';
 import ProjectReportsSection from './ProjectReportsSection';
 import ProjectWaitsSection from './ProjectWaitsSection';
+import StageFieldReports from './StageFieldReports';
 import StageStepper from './StageStepper';
+import StageSummarySection from './StageSummarySection';
 
-/** The field section takes the id; the provider has the project. */
+/**
+ * The field section takes the id; the provider has the project. With
+ * another stage picked, that stage's field reports instead of today's.
+ */
 const FieldTab = () => {
   const { project } = useProjectActions();
+  const stage = useStageFilter();
   return (
     <>
-      <ProjectFieldSection projectId={project.id} />
+      {/* A picked stage: its field reports; else today's field progress
+          and every daily report. */}
+      {stage.active ? (
+        <StageFieldReports />
+      ) : (
+        <>
+          <ProjectFieldSection projectId={project.id} />
+          <ProjectDailyReportsSection projectId={project.id} />
+        </>
+      )}
       <ProjectReportsSection />
     </>
   );
@@ -36,12 +61,18 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
   work: () => (
     <>
       <ChecklistSection />
+      <StageSummarySection />
       <ProjectPlanSection />
     </>
   ),
   field: FieldTab,
   material: ProjectMaterialSection,
-  documents: ProjectDocumentsSection,
+  documents: () => (
+    <>
+      <ProjectOffersSection />
+      <ProjectDocumentsSection />
+    </>
+  ),
   money: ProjectPaymentsSection,
   issues: () => (
     <>
@@ -55,7 +86,7 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
 /**
  * A project's profile. A band on top: "← Projektet", the title with
  * its status and "…", the code/client/place line, five number tiles, the
- * 9 stages and the tabs (Puna, Terreni, Materiali, Dokumentet, Paratë,
+ * 9 stages (picking one shows only that stage in every tab) and the tabs (Puna, Terreni, Materiali, Dokumentet, Paratë,
  * Problemet, Historiku; the open one in `?tab=`). Under it the open tab
  * on the left and a sticky side column on the right: the next step, the
  * warnings and the project's details. On a phone it is one column with
@@ -65,6 +96,9 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
 const ProjectProfile = () => {
   const { project } = useProjectActions();
   const { tabs, tab, setTab } = useProjectProfileTab();
+  // The stage picked on the stepper; every tab shows only that stage.
+  const stageView = useProjectStageView(project.stage);
+  const stageFilter = useStageFilter();
   const openIssues = project.issues.filter(
     (i) => i.status === IssueStatus.OPEN,
   ).length;
@@ -76,10 +110,6 @@ const ProjectProfile = () => {
         onChange={(value) => value && setTab(value as ProjectProfileTab)}
         // Only the open tab mounts, so each tab loads its data when opened.
         keepMounted={false}
-        classNames={{
-          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
-        }}
       >
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <ProjectHeader />
@@ -87,7 +117,11 @@ const ProjectProfile = () => {
             <ProjectFigures />
           </Box>
           <Box mt='md'>
-            <StageStepper stage={project.stage} />
+            <StageStepper
+              stage={project.stage}
+              selected={stageView.stage}
+              onSelect={stageView.setStage}
+            />
           </Box>
           <Tabs.List mt='sm'>
             {tabs.map(({ value, label, icon: TabIcon }) => (
@@ -135,6 +169,28 @@ const ProjectProfile = () => {
           </Box>
 
           <Box className='min-w-0 lg:col-start-1 lg:row-start-1'>
+            {stageFilter.active && tab !== 'work' && (
+              <Callout
+                tone='info'
+                className='mb-4'
+                title={`Po shihni vetëm fazën «${stageFilter.label}»`}
+                action={
+                  <Button
+                    size='xs'
+                    variant='light'
+                    onClick={stageFilter.showAll}
+                  >
+                    Shfaq gjithçka
+                  </Button>
+                }
+              >
+                {stageFilter.periods.length > 0
+                  ? `Çfarë ndodhi në këtë tab gjatë kësaj faze: ${stagePeriodText(stageFilter.periods)}.`
+                  : stageFilter.loading
+                    ? 'Duke kërkuar kur ishte projekti në këtë fazë…'
+                    : 'Projekti ende nuk ka arritur në këtë fazë.'}
+              </Callout>
+            )}
             {tabs.map(({ value }) => {
               const Content = TAB_CONTENT[value];
               return (

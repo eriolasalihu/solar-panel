@@ -1,93 +1,299 @@
 import { Box, Progress, Text } from '@mantine/core';
-import { Callout, Card } from '@/components/common';
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconFlag,
+  IconGauge,
+  IconHourglassHigh,
+  type Icon,
+} from '@tabler/icons-react';
+import { Card } from '@/components/common';
+import { cx } from '@/components/common/cx';
 import {
   fieldLateSentence,
   fieldPct,
-  fieldPhaseTone,
   fieldProgressText,
   fieldRateText,
-  toneToMantine,
 } from '@/config';
 import { FieldPhaseStatus, type FieldPhaseDetail } from '@/interfaces';
-import { formatDayLabel, formatDate, pluralize } from '@/utils';
-
-const Fact = ({ label, value }: { label: string; value: string }) => (
-  <Box className='min-w-0'>
-    <Text className='text-[13px] text-secondary'>{label}</Text>
-    <Text className='text-base font-semibold tabular-nums text-default'>
-      {value}
-    </Text>
-  </Box>
-);
+import { formatDate, formatDayLabel, formatNumber, pluralize } from '@/utils';
 
 const day = (date: string | null) => (date ? formatDate(date, 'd MMM') : '—');
 
+/** "2026-10-05" from a day or a full timestamp ("2026-10-05T08:00:00Z"). */
+const dayOf = (date: string) => date.slice(0, 10);
+/** A calendar day as UTC midnight: no time zone can move it. */
+const time = (date: string) => {
+  const [y, m, d] = dayOf(date).split('-').map(Number);
+  return Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+};
+const todayKey = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+/** A number with its icon, a one-line explanation under it. */
+const Metric = ({
+  icon: MetricIcon,
+  label,
+  value,
+  hint,
+}: {
+  icon: Icon;
+  label: string;
+  value: string;
+  hint?: string;
+}) => (
+  <Box className='flex min-w-0 items-start gap-2.5'>
+    <span className='mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-secondary'>
+      <MetricIcon size={17} aria-hidden />
+    </span>
+    <Box className='min-w-0'>
+      <Text className='text-xs text-secondary'>{label}</Text>
+      <Text className='truncate text-base font-semibold tabular-nums text-default'>
+        {value}
+      </Text>
+      {hint && <Text className='truncate text-xs text-tertiary'>{hint}</Text>}
+    </Box>
+  </Box>
+);
+
 /**
- * Where a phase stands: done of total, the percentage bar, the daily
- * rate (last 5 report-days), days left, the forecast against the plan,
- * and the warning when the rate makes it late.
+ * The phase's time line, from the earliest to the latest of its start,
+ * the planned end, today and the forecast: a grey stretch up to the plan,
+ * a light red one from the plan to a later forecast, a tick for the plan,
+ * a line for today and a dot for the forecast (red when after the plan).
+ * The words sit in a legend under it, so close marks never overlap.
  */
-const PhaseProgressCard = ({ phase }: { phase: FieldPhaseDetail }) => {
+const TimeTrack = ({ phase }: { phase: FieldPhaseDetail }) => {
+  const start = phase.startedAt ?? phase.plannedStart;
+  const plan = phase.plannedEnd;
+  const forecast = phase.forecastEnd;
+  if (!start || !plan) return null;
+  const today = todayKey();
+  const points = [start, plan, today, ...(forecast ? [forecast] : [])].map(
+    time,
+  );
+  const from = Math.min(...points);
+  const to = Math.max(...points);
+  const span = Math.max(to - from, 1);
+  const pos = (date: string) => ((time(date) - from) / span) * 100;
+  const late = Boolean(forecast && dayOf(forecast) > dayOf(plan));
+  const firstDay = new Date(from).toISOString().slice(0, 10);
+  const lastDay = new Date(to).toISOString().slice(0, 10);
+
+  return (
+    <Box>
+      <Box
+        aria-hidden
+        className='relative mx-1.5 h-2 rounded-full bg-surface-muted'
+      >
+        <Box
+          className='absolute inset-y-0 left-0 rounded-full bg-line-strong/60'
+          style={{ width: `${pos(plan)}%` }}
+        />
+        {late && forecast && (
+          <Box
+            className='absolute inset-y-0 rounded-r-full bg-danger-solid/30'
+            style={{
+              left: `${pos(plan)}%`,
+              width: `${pos(forecast) - pos(plan)}%`,
+            }}
+          />
+        )}
+        <Mark at={pos(plan)} className='h-4 w-1 rounded-full bg-secondary' />
+        <Mark at={pos(today)} className='h-5 w-0.5 rounded-full bg-navy-fg' />
+        {forecast && (
+          <Mark
+            at={pos(forecast)}
+            className={cx(
+              'h-3.5 w-3.5 rounded-full ring-2 ring-surface',
+              late ? 'bg-danger-solid' : 'bg-success-solid',
+            )}
+          />
+        )}
+      </Box>
+      <Box className='mt-1.5 flex justify-between text-[11px] tabular-nums text-tertiary'>
+        <span>{day(firstDay)}</span>
+        <span>{day(lastDay)}</span>
+      </Box>
+      <Box className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary'>
+        <span className='inline-flex items-center gap-1.5'>
+          <span aria-hidden className='h-3 w-1 rounded-full bg-secondary' />
+          Plani {day(plan)}
+        </span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span aria-hidden className='h-3.5 w-0.5 rounded-full bg-navy-fg' />
+          Sot {day(today)}
+        </span>
+        {forecast && (
+          <span
+            className={cx(
+              'inline-flex items-center gap-1.5 font-medium',
+              late ? 'text-danger-fg' : 'text-success-fg',
+            )}
+          >
+            <span
+              aria-hidden
+              className={cx(
+                'h-2.5 w-2.5 rounded-full',
+                late ? 'bg-danger-solid' : 'bg-success-solid',
+              )}
+            />
+            Parashikimi {day(forecast)}
+          </span>
+        )}
+      </Box>
+    </Box>
+  );
+};
+
+const Mark = ({ at, className }: { at: number; className: string }) => (
+  <span
+    className={cx(
+      'absolute top-1/2 block -translate-x-1/2 -translate-y-1/2',
+      className,
+    )}
+    style={{ left: `${Math.min(100, Math.max(0, at))}%` }}
+  />
+);
+
+/**
+ * Where a phase stands: the done of total with the percentage and a
+ * calm blue bar (red is kept for lateness), three numbers with what they
+ * mean (pace, what is left, the finish), a short "pas planit" / "në kohë"
+ * line, and the time line from start to plan and forecast.
+ */
+const PhaseProgressCard = ({
+  phase,
+  bare = false,
+}: {
+  phase: FieldPhaseDetail;
+  /** Inside another card (the phase card): no card of its own. */
+  bare?: boolean;
+}) => {
   const pct = fieldPct(phase.pct);
-  const tone = fieldPhaseTone(phase.status, phase.late);
   const counted = fieldProgressText(phase.done, phase.total, phase.unit);
   const ticks = phase.subphases.length + phase.checks.length;
   const ticked =
     phase.subphases.filter((s) => s.done).length +
     phase.checks.filter((c) => c.done).length;
-  const lateDays = phase.lateDays ?? null;
+  const isDone = phase.status === FieldPhaseStatus.DONE;
+  const remaining =
+    phase.total != null ? Math.max(0, phase.total - (phase.done ?? 0)) : null;
+  const unit = phase.unit ? ` ${phase.unit}` : '';
+  const Wrapper = bare ? Box : Card;
+
+  const late = phase.late && !isDone;
+  const sentence =
+    phase.warning ??
+    (phase.lateDays ? fieldLateSentence(phase.phase, phase.lateDays) : null);
 
   return (
-    <Card className='flex flex-col gap-3'>
-      <Box className='flex items-end justify-between gap-3'>
-        <Box className='min-w-0'>
-          <Text className='text-[13px] text-secondary'>Progresi</Text>
-          <Text className='text-xl font-bold tabular-nums text-default'>
-            {counted ?? `${ticked} nga ${ticks} hapa`}
+    <Wrapper className='flex flex-col gap-4'>
+      <Box>
+        <Box className='flex items-end justify-between gap-3'>
+          <Box className='min-w-0'>
+            <Text className='text-xs text-secondary'>
+              {counted
+                ? 'Progresi · nga raportet e pranuara'
+                : 'Progresi · nga nënfazat dhe kontrollet'}
+            </Text>
+            <Text className='text-xl font-bold tabular-nums text-default'>
+              {counted ?? `${ticked} nga ${ticks} hapa`}
+            </Text>
+          </Box>
+          <Text className='text-3xl font-bold tabular-nums text-navy-fg'>
+            {pct}%
           </Text>
         </Box>
-        <Text className='text-3xl font-bold tabular-nums text-navy-fg'>
-          {pct}%
-        </Text>
+        <Progress
+          value={pct}
+          size='md'
+          radius='xl'
+          mt='sm'
+          color={isDone ? 'success' : 'brand'}
+          aria-label={`Progresi i fazës ${pct}%`}
+        />
       </Box>
-      <Progress
-        value={pct}
-        size='lg'
-        radius='xl'
-        color={toneToMantine(tone)}
-        aria-label={`Progresi i fazës ${pct}%`}
-      />
-      {phase.status === FieldPhaseStatus.DONE ? (
-        <Text className='text-base text-success-fg'>
-          E kryer{phase.doneAt ? ` ${formatDayLabel(phase.doneAt)}` : ''}.
+
+      {isDone ? (
+        <Text className='flex items-center gap-1.5 text-base font-medium text-success-fg'>
+          <IconCircleCheck size={18} aria-hidden />E kryer
+          {phase.doneAt ? ` ${formatDayLabel(phase.doneAt)}` : ''}.
         </Text>
       ) : (
-        <Box className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-          <Fact
-            label='Ritmi ditor'
-            value={fieldRateText(phase.dailyRate, phase.unit) ?? '—'}
-          />
-          <Fact
-            label='Ditë të mbetura'
-            value={
-              phase.daysLeft === null
-                ? '—'
-                : pluralize(phase.daysLeft, 'ditë', 'ditë')
-            }
-          />
-          <Fact label='Parashikimi' value={day(phase.forecastEnd)} />
-          <Fact label='Sipas planit' value={day(phase.plannedEnd)} />
-        </Box>
+        <>
+          <Box className='grid gap-4 sm:grid-cols-3'>
+            <Metric
+              icon={IconGauge}
+              label='Ritmi'
+              value={fieldRateText(phase.dailyRate, phase.unit) ?? '—'}
+              hint={
+                phase.dailyRate
+                  ? 'mesatarja e 5 ditëve me raport'
+                  : 'ende pa raporte'
+              }
+            />
+            <Metric
+              icon={IconHourglassHigh}
+              label='Mbeten'
+              value={
+                remaining != null
+                  ? `${formatNumber(remaining)}${unit}`
+                  : `${ticks - ticked} hapa`
+              }
+              hint={
+                phase.daysLeft != null
+                  ? `≈ ${pluralize(phase.daysLeft, 'ditë pune', 'ditë pune')}`
+                  : undefined
+              }
+            />
+            <Metric
+              icon={IconFlag}
+              label='Mbarimi'
+              value={phase.forecastEnd ? `≈ ${day(phase.forecastEnd)}` : '—'}
+              hint={
+                phase.plannedEnd ? `plani: ${day(phase.plannedEnd)}` : 'pa plan'
+              }
+            />
+          </Box>
+
+          {(late || phase.plannedEnd) && (
+            <Box
+              role='status'
+              className={cx(
+                'flex items-start gap-2 rounded-lg px-3 py-2 text-sm',
+                late
+                  ? 'bg-danger-soft text-danger-fg'
+                  : 'bg-success-soft text-success-fg',
+              )}
+            >
+              {late ? (
+                <IconAlertTriangle
+                  size={17}
+                  aria-hidden
+                  className='mt-0.5 shrink-0'
+                />
+              ) : (
+                <IconCircleCheck
+                  size={17}
+                  aria-hidden
+                  className='mt-0.5 shrink-0'
+                />
+              )}
+              <span>
+                {late
+                  ? (sentence ?? 'Faza ka kaluar afatin e planit.')
+                  : 'Sipas ritmit, faza mbaron brenda planit.'}
+              </span>
+            </Box>
+          )}
+
+          <TimeTrack phase={phase} />
+        </>
       )}
-      {phase.late && phase.status !== FieldPhaseStatus.DONE && (
-        <Callout tone='danger' role='status'>
-          {phase.warning ??
-            (lateDays
-              ? fieldLateSentence(phase.phase, lateDays)
-              : 'Faza ka kaluar afatin e planit.')}
-        </Callout>
-      )}
-    </Card>
+    </Wrapper>
   );
 };
 

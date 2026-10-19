@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Box,
   Button,
-  Group,
   Modal,
   Select,
   SimpleGrid,
   Text,
   TextInput,
 } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -245,7 +245,7 @@ const ProductFormModal = ({
           </Box>
         )}
 
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -255,7 +255,7 @@ const ProductFormModal = ({
           >
             {product ? 'Ruaj ndryshimet' : 'Shto produkt'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

@@ -27,10 +27,6 @@ const MeetingsPage = () => {
       <Tabs
         value={tab}
         onChange={(value) => value && setTab(value as MeetingsTab)}
-        classNames={{
-          list: '!flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          tab: 'min-h-[44px] whitespace-nowrap px-3 text-sm font-medium text-secondary data-[active=true]:text-primary-fg',
-        }}
       >
         {/* The page's band above the content. */}
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>

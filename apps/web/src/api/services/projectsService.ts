@@ -11,6 +11,8 @@ import type {
   IProjectListItem,
   IProjectReport,
   IProjectsOverview,
+  IStageNote,
+  IStageSummary,
   IssueStatus,
   ProjectEventPayload,
   ProjectFilePayload,
@@ -22,7 +24,7 @@ import type {
   StageChangePayload,
   UploadProgress,
 } from '@/interfaces';
-import { toPercent } from './transfer';
+import { getFile, toPercent } from './transfer';
 
 // ---------- Projects ----------
 
@@ -114,6 +116,50 @@ export async function updateChecklistItem(
 
 export async function deleteChecklistItem(itemId: number): Promise<void> {
   await apiClient.delete(`/projects/checklist/${itemId}`);
+}
+
+export async function getStageSummary(
+  projectId: number,
+  stage: ProjectStage,
+): Promise<IStageSummary> {
+  const { data } = await apiClient.get<IStageSummary>(
+    `/projects/${projectId}/stage-summary`,
+    { params: { stage } },
+  );
+  return data;
+}
+
+/** Downloads one stage's PDF report and hands it to the browser. */
+export async function downloadStagePdf(projectId: number, stage: ProjectStage) {
+  const { blob, fileName } = await getFile(
+    `/projects/${projectId}/stage-summary/pdf`,
+    'faza.pdf',
+    { stage },
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+  return fileName;
+}
+
+// ---------- Stage notes ----------
+
+export async function addStageNote(
+  projectId: number,
+  payload: { stage: ProjectStage; text: string },
+): Promise<IStageNote> {
+  const { data } = await apiClient.post<IStageNote>(
+    `/projects/${projectId}/stage-notes`,
+    payload,
+  );
+  return data;
+}
+
+export async function deleteStageNote(noteId: number): Promise<void> {
+  await apiClient.delete(`/projects/stage-notes/${noteId}`);
 }
 
 // ---------- Plan (events) ----------

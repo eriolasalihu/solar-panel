@@ -96,6 +96,8 @@ export function compareProjects(
 
 export interface WaitItem {
   key: string;
+  /** The Pritje's or the stock request's id (see source). */
+  id: number;
   who: string;
   what: string;
   project: { id: number; title: string };
@@ -108,6 +110,7 @@ export interface WaitItem {
 
 export const publicWait = (w: WaitItem) => ({
   key: w.key,
+  id: w.id,
   who: w.who,
   what: w.what,
   project: w.project,
@@ -124,7 +127,11 @@ export interface ProjectAlert {
   key: string;
   level: AlertLevel;
   projectId: number;
+  /** The whole sentence (the project's own page). */
   text: string;
+  /** For the "Sot" tiles: the project's name over a short reason. */
+  projectTitle: string;
+  short: string;
 }
 
 const LEVEL_RANK: Record<AlertLevel, number> = {
@@ -163,14 +170,22 @@ export function projectAlerts(p: AlertInput, today: string): ProjectAlert[] {
   if (p.status === ProjectStatus.DONE) return [];
   const label = STAGE_BY_KEY[p.stage].label;
   const alerts: ProjectAlert[] = [];
-  const add = (key: string, level: AlertLevel, text: string) =>
-    alerts.push({ key: `${key}-${p.id}`, level, projectId: p.id, text });
+  const add = (key: string, level: AlertLevel, text: string, short: string) =>
+    alerts.push({
+      key: `${key}-${p.id}`,
+      level,
+      projectId: p.id,
+      text,
+      projectTitle: p.title,
+      short,
+    });
 
   if (p.status === ProjectStatus.LATE) {
     add(
       'late',
       'DANGER',
       `${p.title} është ${p.daysLate} ditë pas afatit të fazës "${label}".`,
+      `${p.daysLate} ditë pas afatit · ${label}`,
     );
   }
   for (const product of p.missingProducts) {
@@ -178,6 +193,7 @@ export function projectAlerts(p: AlertInput, today: string): ProjectAlert[] {
       `stock-${product}`,
       'DANGER',
       `${product} mungon në stok — pa të nuk mund të vazhdojë ${label.toLowerCase()}.`,
+      `Mungon në stok: ${product}`,
     );
   }
   for (const w of p.waits) {
@@ -187,6 +203,8 @@ export function projectAlerts(p: AlertInput, today: string): ProjectAlert[] {
       level: 'WARNING',
       projectId: p.id,
       text: `${w.who} nuk është përgjigjur prej ${w.days} ditësh për ${w.what}.`,
+      projectTitle: p.title,
+      short: `${w.who} pa përgjigje prej ${w.days} ditësh`,
     });
   }
   if (p.stageDueAt && p.status !== ProjectStatus.LATE) {
@@ -197,6 +215,7 @@ export function projectAlerts(p: AlertInput, today: string): ProjectAlert[] {
         'due',
         'WARNING',
         `Afati i fazës "${label}" është ${DUE_WORDS[daysLeft]}, por lista është ${done}/${total}.`,
+        `Afati ${DUE_WORDS[daysLeft]} · lista ${done}/${total}`,
       );
     }
   }
@@ -211,10 +230,18 @@ export function projectAlerts(p: AlertInput, today: string): ProjectAlert[] {
       p.openIssues === 1
         ? 'Ka 1 problem të hapur para dorëzimit.'
         : `Ka ${p.openIssues} probleme të hapura para dorëzimit.`,
+      p.openIssues === 1
+        ? '1 problem i hapur para dorëzimit'
+        : `${p.openIssues} probleme të hapura para dorëzimit`,
     );
   }
   if (p.stage === ProjectStage.HANDOVER && p.recentPhotos === 0) {
-    add('photos', 'INFO', 'Mungojnë fotot e dorëzimit.');
+    add(
+      'photos',
+      'INFO',
+      'Mungojnë fotot e dorëzimit.',
+      'Mungojnë fotot e dorëzimit',
+    );
   }
   return alerts;
 }

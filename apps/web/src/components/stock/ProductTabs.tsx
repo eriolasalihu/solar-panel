@@ -1,4 +1,4 @@
-import { Box, Text } from '@mantine/core';
+import { Box } from '@mantine/core';
 import {
   IconAlertOctagon,
   IconHistory,
@@ -16,20 +16,17 @@ import {
   InfoCard,
   InfoGrid,
   InfoSection,
+  LoadState,
 } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
-import {
-  stockMovementHeaders,
-  stockRequestHeaders,
-} from '@/config/tableHeaders';
-import { useStockPermissions } from '@/hooks';
 import type { IActivityItem, IStockProduct } from '@/interfaces';
 import ActivityFeed from './ActivityFeed';
+import DamageInfoList from './DamageInfoList';
 import DamageReportsTable from './DamageReportsTable';
+import MovementTimeline from './MovementTimeline';
 import ProductActions from './ProductActions';
+import ProductRequestsList from './ProductRequestsList';
 import ProductFigures from './ProductFigures';
-import RequestActions from './RequestActions';
-import StockTable from './StockTable';
 import { storageRows } from './storageRows';
 
 type ProductTabsProps = {
@@ -41,58 +38,79 @@ type ProductTabsProps = {
   inPanel?: boolean;
   /** The latest movements and requests, shown under the facts. */
   activity?: IActivityItem[];
+  /**
+   * Inxhinieri's view: no "Kërkesat" tab, and damage reports as
+   * information only (no decisions).
+   */
+  engineer?: boolean;
 };
 
-/** "Historiku": every movement of this product, newest first. */
+/** "Historiku": every movement of this product, newest first, as a timeline. */
 const HistoryPanel = ({ productId }: { productId: number }) => {
   const { data = [], isLoading, isError } = useStockMovements({ productId });
   return (
-    <StockTable
-      headers={stockMovementHeaders}
-      data={data}
-      getRowKey={(m) => m.id}
+    <LoadState
       loading={isLoading}
-      minWidth={1000}
-      emptyText={STOCK_LOAD_ERRORS.activity}
+      error={isError ? STOCK_LOAD_ERRORS.activity : null}
       empty={
-        !isError && (
+        data.length === 0 && (
           <EmptyState>
             Ende nuk ka hyrë ose dalë asgjë për këtë produkt.
           </EmptyState>
         )
       }
-    />
+      rows={4}
+    >
+      <MovementTimeline rows={data} />
+    </LoadState>
   );
 };
 
-/** "Kërkesat": who asked for this product. */
+/** "Kërkesat": who asked for this product, grouped by what it needs. */
 const RequestsPanel = ({ productId }: { productId: number }) => {
-  const { canRequest } = useStockPermissions();
   const { data = [], isLoading, isError } = useStockRequests();
   const rows = data.filter((r) => r.product.id === productId);
   return (
-    <StockTable
-      headers={stockRequestHeaders}
-      data={rows}
-      getRowKey={(r) => r.id}
+    <LoadState
       loading={isLoading}
-      minWidth={1000}
-      emptyText={STOCK_LOAD_ERRORS.requests}
+      error={isError ? STOCK_LOAD_ERRORS.requests : null}
       empty={
-        !isError && (
+        rows.length === 0 && (
           <EmptyState>Askush nuk e ka kërkuar ende këtë produkt.</EmptyState>
         )
       }
-      rowActions={
-        canRequest ? (r) => <RequestActions request={r} /> : undefined
-      }
-    />
+      rows={3}
+    >
+      <ProductRequestsList requests={rows} />
+    </LoadState>
   );
 };
 
 /** "Dëmtuar": this product's damage reports. */
-const DamagedPanel = ({ productId }: { productId: number }) => {
-  const { data = [], isLoading } = useDamageReports({ productId });
+const DamagedPanel = ({
+  productId,
+  infoOnly,
+}: {
+  productId: number;
+  infoOnly: boolean;
+}) => {
+  const { data = [], isLoading, isError } = useDamageReports({ productId });
+  if (infoOnly) {
+    return (
+      <LoadState
+        loading={isLoading}
+        error={isError ? STOCK_LOAD_ERRORS.damage : null}
+        empty={
+          data.length === 0 && (
+            <EmptyState>Nuk ka mall të dëmtuar për këtë produkt.</EmptyState>
+          )
+        }
+        rows={2}
+      >
+        <DamageInfoList reports={data} />
+      </LoadState>
+    );
+  }
   return (
     <DamageReportsTable
       reports={data}
@@ -111,6 +129,7 @@ const ProductTabs = ({
   product: p,
   inPanel = false,
   activity,
+  engineer = false,
 }: ProductTabsProps) => (
   <CardTabs
     tabs={[
@@ -139,9 +158,9 @@ const ProductTabs = ({
               <InfoCard icon={IconHistory} title='Çka ndodhi së fundi'>
                 <Box className='px-3 py-3'>
                   {activity.length === 0 ? (
-                    <Text className='px-2 text-sm text-secondary'>
+                    <EmptyState compact>
                       Ende nuk ka hyrë ose dalë asgjë.
-                    </Text>
+                    </EmptyState>
                   ) : (
                     <ActivityFeed items={activity} />
                   )}
@@ -157,12 +176,16 @@ const ProductTabs = ({
         icon: IconHistory,
         content: <HistoryPanel productId={p.id} />,
       },
-      {
-        value: 'requests',
-        label: 'Kërkesat',
-        icon: IconListDetails,
-        content: <RequestsPanel productId={p.id} />,
-      },
+      ...(engineer
+        ? []
+        : [
+            {
+              value: 'requests',
+              label: 'Kërkesat',
+              icon: IconListDetails,
+              content: <RequestsPanel productId={p.id} />,
+            },
+          ]),
       {
         value: 'damaged',
         label:
@@ -174,7 +197,7 @@ const ProductTabs = ({
             'Dëmtuar'
           ),
         icon: IconAlertOctagon,
-        content: <DamagedPanel productId={p.id} />,
+        content: <DamagedPanel productId={p.id} infoOnly={engineer} />,
       },
     ]}
   />

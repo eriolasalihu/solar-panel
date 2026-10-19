@@ -1,6 +1,6 @@
 import type { AuthResponse } from './auth';
 import type { PersonRef } from './common';
-import type { StockUnit } from './stock';
+import type { StockRequestStatus, StockUnit } from './stock';
 
 /*
  * "Puna në terren" (field execution) — shapes shared with nestjs-api's
@@ -451,6 +451,8 @@ export interface FieldReport {
   needLines: FieldNeedLine[];
   /** Stock requests made from needLines on approval. */
   stockRequestIds?: number[] | null;
+  /** Those requests and where each stands. */
+  stockRequests?: FieldReportStockRequest[];
   planTomorrow: string | null;
   status: FieldReportStatus;
   revision: number;
@@ -465,6 +467,30 @@ export interface FieldReport {
   files: FieldReportFile[];
   voice: { id?: number; url: string; durationSec: number | null } | null;
   history: FieldReportHistoryEntry[];
+}
+
+/** One page of a project's reports (GET /field/projects/:id/reports). */
+export interface FieldReportPage {
+  items: FieldReport[];
+  /** The id to ask the next page from; null on the last page. */
+  nextCursor: number | null;
+  /** Per state, for the same search. */
+  counts: Record<'all' | FieldReportStatus, number>;
+}
+
+export interface FieldReportPageQuery {
+  phase?: FieldPhaseKey;
+  status?: FieldReportStatus;
+  q?: string;
+}
+
+/** A stock request made from a report's needs, with its state. */
+export interface FieldReportStockRequest {
+  id: number;
+  status: StockRequestStatus;
+  quantity: number;
+  rejectReason: string | null;
+  product: { name: string; unit: StockUnit };
 }
 
 export interface FieldReportFilters {
@@ -667,4 +693,43 @@ export interface FieldContractorPayload {
 export interface FieldApprovePayload {
   /** Turn the report's material lines into stock requests to Besi. */
   createStockRequests?: boolean;
+}
+
+// ---------- Weather (GET /field/projects/:id/weather) ----------
+
+export type FieldWeatherKind =
+  'SUN' | 'CLOUD' | 'FOG' | 'RAIN' | 'SNOW' | 'STORM';
+
+export interface FieldWeatherWarning {
+  level: 'WARNING' | 'DANGER';
+  kind: 'STORM' | 'WIND' | 'RAIN' | 'SNOW' | 'FROST' | 'HEAT';
+  /** "Shi · 11 mm" */
+  title: string;
+  /** "Mund të ndalet puna në shtyllat, kanalet." */
+  text: string;
+}
+
+export interface FieldWeatherDay {
+  /** 'yyyy-MM-dd' */
+  date: string;
+  /** "Shi", "Kthjellët"… */
+  label: string;
+  kind: FieldWeatherKind;
+  tMin: number;
+  tMax: number;
+  rainMm: number;
+  rainProb: number | null;
+  windMs: number;
+  gustMs: number;
+  /** For the phases now running; empty when nothing is in the way. */
+  warnings: FieldWeatherWarning[];
+}
+
+export interface FieldWeather {
+  /** null until the site's location is set on the plan. */
+  location: { lat: number; lng: number } | null;
+  phases: FieldPhaseKey[];
+  /** The next 3 days; empty when the forecast can't be had. */
+  days: FieldWeatherDay[];
+  fetchedAt: string | null;
 }

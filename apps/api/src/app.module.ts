@@ -23,6 +23,7 @@ import { FieldModule } from './field/field.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { TrashModule } from './trash/trash.module';
 import { UndoModule } from './undo/undo.module';
+import { SearchModule } from './search/search.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { UndoModule } from './undo/undo.module';
     CalendarModule,
     UndoModule,
     TrashModule,
+    SearchModule,
     AuthModule,
   ],
   controllers: [AppController],

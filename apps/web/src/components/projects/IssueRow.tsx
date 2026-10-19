@@ -15,7 +15,7 @@ type IssueRowProps = {
 
 /**
  * A problem: open ones have a red edge, solved ones a green edge and the
- * sentence saying how it was solved.
+ * sentence saying how it was solved. One from a daily field report says so.
  */
 const IssueRow = ({ issue, eyebrow, action }: IssueRowProps) => {
   const open = issue.status === IssueStatus.OPEN;
@@ -43,6 +43,7 @@ const IssueRow = ({ issue, eyebrow, action }: IssueRowProps) => {
           </Text>
         )}
         <Text className='mt-1 text-xs text-secondary'>
+          {issue.fieldReportId ? 'Nga raporti ditor · ' : ''}
           {open
             ? `Shënuar ${formatDayLabel(issue.createdAt)}${issue.createdBy ? ` nga ${issue.createdBy.fullName}` : ''}`
             : `Zgjidhur ${issue.resolvedAt ? formatDayLabel(issue.resolvedAt) : ''}${issue.resolvedBy ? ` nga ${issue.resolvedBy.fullName}` : ''}`}

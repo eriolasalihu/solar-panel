@@ -30,7 +30,12 @@ import { FieldWorkerAllowed } from '../auth/field-worker.decorator';
 import { Public } from '../auth/public.decorator';
 import { parseEnum, parseWholeNumber } from '../common/query';
 import { DAY } from '../stock/stock.utils';
-import { SavePlanDto, TickDto, UpdatePhaseDto } from './dto/plan.dto';
+import {
+  SavePlanDto,
+  StartPlanDto,
+  TickDto,
+  UpdatePhaseDto,
+} from './dto/plan.dto';
 import { StaffReportFormDto } from './dto/report-form.dto';
 import {
   ApproveReportDto,
@@ -41,6 +46,7 @@ import { FieldEventsService } from './field-events.service';
 import { processView } from './field-process';
 import { FieldReportsService } from './field-reports.service';
 import { FieldStreamService } from './field-stream.service';
+import { FieldWeatherService } from './field-weather.service';
 import { ReportUploadsInterceptor, toUploads } from './field-uploads';
 import { FieldService } from './field.service';
 
@@ -78,6 +84,7 @@ export class FieldController {
     private readonly reports: FieldReportsService,
     private readonly events: FieldEventsService,
     private readonly stream: FieldStreamService,
+    private readonly weather: FieldWeatherService,
   ) {}
 
   // The template: 10 phases, sub-phases, checks, report fields, risks.
@@ -98,6 +105,34 @@ export class FieldController {
     return this.field.detail(projectId);
   }
 
+  // One project's reports, a page at a time, with a search and per-state
+  // counts (the project's "Raportet" tab, infinite scroll).
+  @Get('projects/:projectId/reports')
+  projectReports(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Query('phase') phase?: string,
+    @Query('status') status?: string,
+    @Query('q') q?: string,
+    @Query('cursor') cursor?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const size = parseWholeNumber('limit', limit) ?? 20;
+    return this.reports.findPage({
+      projectId,
+      phase: parseEnum('phase', phase, FieldPhaseKey),
+      status: parseEnum('status', status, FieldReportStatus),
+      q: q?.slice(0, 100),
+      cursor: parseWholeNumber('cursor', cursor),
+      limit: Math.min(Math.max(size, 1), 50),
+    });
+  }
+
+  // The site's next 3 days, with warnings for the phases now running.
+  @Get('projects/:projectId/weather')
+  projectWeather(@Param('projectId', ParseIntPipe) projectId: number) {
+    return this.weather.forProject(projectId);
+  }
+
   @Post('projects/:projectId/plan')
   @HttpCode(200)
   savePlan(
@@ -106,6 +141,18 @@ export class FieldController {
     @CurrentUserId() userId: number,
   ) {
     return this.field.savePlan(projectId, dto, userId);
+  }
+
+  // A late project's first plan, after asking: { closeDone: true } marks
+  // the field phases behind its stage done.
+  @Post('projects/:projectId/start')
+  @HttpCode(200)
+  startPlan(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Body() dto: StartPlanDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.field.startPlan(projectId, dto.closeDone, userId);
   }
 
   @Patch('projects/:projectId/phases/:phase')

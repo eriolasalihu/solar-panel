@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAllProjectIssues } from '@/api/queries';
 import {
-  Card,
   DpTable,
   EmptyState,
   IconTile,
@@ -188,10 +187,7 @@ const ProjectIssuesTab = () => {
         />
       </Box>
 
-      <Card
-        padding='sm'
-        className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'
-      >
+      <Box className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -200,7 +196,6 @@ const ProjectIssuesTab = () => {
           className='sm:w-80'
         />
         <SegmentedControl
-          size='sm'
           aria-label='Cilat probleme'
           data={ISSUE_STATUS_OPTIONS.map((o) => ({
             value: o.value,
@@ -209,7 +204,7 @@ const ProjectIssuesTab = () => {
           value={status}
           onChange={(value) => setStatus(value as IssueStatus)}
         />
-      </Card>
+      </Box>
 
       <LoadState
         loading={current.isLoading}

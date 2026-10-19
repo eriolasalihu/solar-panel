@@ -68,7 +68,6 @@ const CalendarToolbar = ({
         {fetching && <Loader size='xs' aria-label='Duke u ngarkuar' />}
       </Box>
       <SegmentedControl
-        size='sm'
         aria-label='Pamja'
         data={CALENDAR_VIEW_OPTIONS}
         value={view}

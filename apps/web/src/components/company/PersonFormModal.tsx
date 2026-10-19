@@ -1,12 +1,12 @@
 import {
   Button,
-  Group,
   Modal,
   Select,
   SimpleGrid,
   Textarea,
   TextInput,
 } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { useEffect, useState } from 'react';
 import { useCreateEmployee, useUpdateEmployee } from '@/api/queries';
 import { DEPARTMENT_OPTIONS } from '@/config';
@@ -140,7 +140,7 @@ const PersonFormModal = ({ opened, person, onClose }: PersonFormModalProps) => {
           value={values.responsibilities}
           onChange={(e) => set('responsibilities')(e.currentTarget.value)}
         />
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -150,7 +150,7 @@ const PersonFormModal = ({ opened, person, onClose }: PersonFormModalProps) => {
           >
             {person ? 'Ruaj' : 'Shto person'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

@@ -24,6 +24,7 @@ import { processView } from './field-process';
 import { FieldReportsService } from './field-reports.service';
 import { ReportUploadsInterceptor, toUploads } from './field-uploads';
 import { FieldService } from './field.service';
+import { FieldWeatherService } from './field-weather.service';
 import { formPipe } from './field.controller';
 
 type Files = Record<string, Express.Multer.File[] | undefined> | undefined;
@@ -39,6 +40,7 @@ export class FieldMyController {
     private readonly field: FieldService,
     private readonly reports: FieldReportsService,
     private readonly drafts: FieldDraftsService,
+    private readonly weather: FieldWeatherService,
   ) {}
 
   // ---------- Server drafts (the form's text, saved every few seconds) ----------
@@ -66,6 +68,15 @@ export class FieldMyController {
   @Get('projects')
   projects(@CurrentUserId() userId: number) {
     return this.field.workerProjects(userId);
+  }
+
+  // The weather of one of the worker's sites (assigned projects only).
+  @Get('projects/:projectId/weather')
+  weatherOf(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.weather.forProject(projectId, userId);
   }
 
   // The same template as GET /field/process.

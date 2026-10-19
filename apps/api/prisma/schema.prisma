@@ -212,6 +212,7 @@ model Project {
   files                 ProjectFile[]
   issues                ProjectIssue[]
   activities            ProjectActivity[]
+  stageNotes            ProjectStageNote[]
   phase                 DealPhase              @default(LEAD)
   outcome               DealOutcome            @default(OPEN)
   valueEur              Decimal?               @db.Decimal(12, 2) // contract value
@@ -372,6 +373,7 @@ model User {
   issuesOpened      ProjectIssue[]         @relation("ProjectIssueCreatedBy")
   issuesResolved    ProjectIssue[]         @relation("ProjectIssueResolvedBy")
   projectActivity   ProjectActivity[]
+  stageNotes        ProjectStageNote[]
   // Engineer workspace
   solarCalculations SolarCalculation[]
   engineerSettings  EngineerSettings[]
@@ -931,6 +933,22 @@ model ProjectChecklistItem {
   @@index([doneById])
 }
 
+/// What happened in a stage, in the team's words ("Klienti donte 2 oferta"),
+/// so a finished stage can be opened later and read back.
+model ProjectStageNote {
+  id        Int          @id @default(autoincrement())
+  projectId Int
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage     ProjectStage
+  text      String
+  authorId  Int?
+  author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+
+  @@index([projectId, stage, createdAt])
+  @@index([authorId])
+}
+
 /// Something planned on a day: a site visit, the installation, a call…
 model ProjectEvent {
   id          Int                @id @default(autoincrement())
@@ -996,20 +1014,23 @@ model ProjectFile {
 
 /// A problem on a project (e.g. a broken panel) until it is resolved.
 model ProjectIssue {
-  id           Int         @id @default(autoincrement())
-  projectId    Int
-  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  title        String
-  detail       String?
-  status       IssueStatus @default(OPEN)
-  resolution   String?
-  createdById  Int?
-  createdBy    User?       @relation("ProjectIssueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  resolvedById Int?
-  resolvedBy   User?       @relation("ProjectIssueResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
-  resolvedAt   DateTime?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  id            Int          @id @default(autoincrement())
+  projectId     Int
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title         String
+  detail        String?
+  status        IssueStatus  @default(OPEN)
+  resolution    String?
+  createdById   Int?
+  createdBy     User?        @relation("ProjectIssueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  resolvedById  Int?
+  resolvedBy    User?        @relation("ProjectIssueResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt    DateTime?
+  // Written from a daily field report's "Problemet" (one issue per report).
+  fieldReportId Int?         @unique
+  fieldReport   FieldReport? @relation(fields: [fieldReportId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   @@index([projectId, status])
   @@index([status])
@@ -1360,6 +1381,7 @@ model FieldReport {
   submittedBy     User              @relation("FieldReportSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
   history         Json              @default("[]") // [{ at, by, status, action, note }]
   files           FieldReportFile[]
+  issue           ProjectIssue? // its problems, on the project's "Problemet"
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 

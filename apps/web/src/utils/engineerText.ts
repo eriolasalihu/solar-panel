@@ -2,12 +2,8 @@ import {
   ENGINEER_PHASES,
   ENGINEER_PHASE_COUNT,
   ENGINEER_TEXT,
-  ENGINEER_STATUS_LOOKS,
-  LOW_STOCK_BY_KIND,
   PHASE_INDEX,
   PHASE_LABELS,
-  SITE_TYPE_LABELS,
-  type StatusLook,
 } from '@/config';
 import {
   EngineerPhase,
@@ -22,7 +18,6 @@ import {
   type ISolarCalculation,
 } from '@/interfaces';
 import { formatEuro, formatNumber } from './formatNumber';
-import { formatQuantity } from './formatQuantity';
 import { pluralize } from './pluralize';
 import { phaseProgress } from './solarCalc';
 
@@ -34,23 +29,11 @@ type ProjectPhase = Pick<IEngineerProject, 'phase' | 'finished'>;
 export const phasesDone = (p: ProjectPhase) =>
   p.finished ? ENGINEER_PHASE_COUNT : PHASE_INDEX[p.phase];
 
-/** "Shtëpi · 7,2 kWp" ("? kWp" before the system is designed). */
-export const engineerProjectLine = (
-  p: Pick<IEngineerProject, 'siteType' | 'kwp'>,
-) =>
-  `${SITE_TYPE_LABELS[p.siteType]} · ${p.kwp === null ? '?' : formatNumber(p.kwp, 2)} kWp`;
-
 /** "Faza: Instalimi · 4/7 të kryera". */
 export const phaseLine = (p: ProjectPhase) =>
   p.finished
     ? `Të ${ENGINEER_PHASE_COUNT} fazat të kryera`
     : `Faza: ${PHASE_LABELS[p.phase]} · ${phasesDone(p)}/${ENGINEER_PHASE_COUNT} të kryera`;
-
-/** "Faza 5 nga 7: Instalimi". */
-export const phaseStepLine = (p: ProjectPhase) =>
-  p.finished
-    ? `Të ${ENGINEER_PHASE_COUNT} fazat të kryera`
-    : `Faza ${phasesDone(p) + 1} nga ${ENGINEER_PHASE_COUNT}: ${PHASE_LABELS[p.phase]}`;
 
 /** The phase after this one; null after the last (Dorëzimi). */
 export const nextPhaseOf = (p: Pick<IEngineerProject, 'phase'>) =>
@@ -65,16 +48,6 @@ export const remainingHint = (p: Pick<IEngineerProject, 'phase'>) => {
     : ENGINEER_TEXT.handoverRule;
 };
 
-/** The card's chip; a late project says why: "Vonohet: KEDS". */
-export const engineerStatusLook = (
-  p: Pick<IEngineerProject, 'status' | 'lateReason'>,
-): StatusLook => {
-  const look = ENGINEER_STATUS_LOOKS[p.status];
-  return p.lateReason
-    ? { ...look, label: `${look.label}: ${p.lateReason}` }
-    : look;
-};
-
 /** "40 m nga 60 m" for measured work, else null. */
 export const taskProgress = (t: IEngineerTask) =>
   t.target === null
@@ -87,19 +60,6 @@ export const taskProgress = (t: IEngineerTask) =>
 /** What can be taken: on hand minus reserved and reported damaged. */
 export const freeOf = (item: IEngineerStockItem) =>
   item.onHand - item.reserved - item.damaged;
-
-/** Free stock at a glance: enough, little, or none. */
-export const stockLevel = (item: IEngineerStockItem) => {
-  const free = freeOf(item);
-  if (free <= 0) return 'none';
-  return item.kind && free < LOW_STOCK_BY_KIND[item.kind] ? 'little' : 'enough';
-};
-
-/** "Kabllo DC · 120 m · Projekti B". */
-export const requestLine = (r: IMaterialRequest) =>
-  [r.itemName, formatQuantity(r.quantity, r.unit), r.projectName]
-    .filter(Boolean)
-    .join(' · ');
 
 /** " për Projekti B", or nothing when the request has no project. */
 export const forProject = (r: Pick<IMaterialRequest, 'projectName'>) =>

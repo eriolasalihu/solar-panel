@@ -17,5 +17,7 @@ export * from './partners';
 export * from './products';
 export * from './projects';
 export * from './reports';
+export * from './search';
 export * from './stock';
 export * from './work';
+export * from './assistant';

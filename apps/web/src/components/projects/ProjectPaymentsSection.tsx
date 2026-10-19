@@ -2,14 +2,22 @@ import { Anchor, Box, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import { LoadState, Panel, StatusPill } from '@/components/common';
 import { PAYMENT_LOOKS, PROJECT_LOAD_ERRORS } from '@/config';
-import { useProjectActions, useProjectPayments } from '@/hooks';
+import { useProjectActions, useProjectPayments, useStageFilter } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { formatDate, formatEur } from '@/utils';
 
 /** "Pagesat": each invoice paid, due or for later. Read-only here. */
 const ProjectPaymentsSection = () => {
   const { project } = useProjectActions();
-  const { rows, totals, loading, failed } = useProjectPayments(project.id);
+  const all = useProjectPayments(project.id);
+  const stage = useStageFilter();
+  // An invoice issued, or paid into, during the picked stage.
+  const rows = all.rows.filter(({ invoice }) =>
+    stage.inStage(invoice.issuedAt, ...invoice.payments.map((p) => p.paidAt)),
+  );
+  const totals = stage.active ? null : all.totals;
+  const loading = all.loading || stage.loading;
+  const failed = all.failed;
 
   return (
     <Panel
@@ -28,7 +36,12 @@ const ProjectPaymentsSection = () => {
       <LoadState
         loading={loading}
         error={failed ? PROJECT_LOAD_ERRORS.payments : null}
-        empty={rows.length === 0 && 'Ende nuk ka fatura për këtë projekt.'}
+        empty={
+          rows.length === 0 &&
+          (stage.active
+            ? stage.emptyText
+            : 'Ende nuk ka fatura për këtë projekt.')
+        }
       >
         {totals && (
           <Text className='mb-1 text-sm text-secondary'>

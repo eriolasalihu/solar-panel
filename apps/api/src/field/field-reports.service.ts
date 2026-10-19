@@ -30,9 +30,14 @@ import {
   ReturnReportDto,
 } from './dto/review.dto';
 import { FieldEventsService } from './field-events.service';
+import { syncReportIssue } from './field-issue-sync';
 import { FieldDraftsService } from './field-drafts.service';
 import { FIELD_PHASE_BY_KEY, FieldPhaseTemplate } from './field-process';
-import { addDays } from './field-progress';
+import {
+  addDays,
+  isFieldStage,
+  NOT_FIELD_STAGE_MESSAGE,
+} from './field-progress';
 import {
   fileCounts,
   needLineTexts,
@@ -146,6 +151,72 @@ export class FieldReportsService {
     return this.views.many(rows);
   }
 
+  /**
+   * One project's reports a page at a time (GET /field/projects/:id/reports):
+   * newest first, optionally one phase, one state and a search over what was done,
+   * the problems, the needs, tomorrow's plan and who reported. `cursor` is
+   * the last id of the page before; `nextCursor` is null on the last page.
+   * `counts` are per state for the same search, for the switch above.
+   */
+  async findPage(filters: {
+    projectId: number;
+    phase?: FieldPhaseKey;
+    status?: FieldReportStatus;
+    q?: string;
+    cursor?: number;
+    limit: number;
+  }) {
+    const q = filters.q?.trim();
+    const contains = (text: string) => ({
+      contains: text,
+      mode: 'insensitive' as const,
+    });
+    const search: Prisma.FieldReportWhereInput = q
+      ? {
+          OR: [
+            { workDone: contains(q) },
+            { problems: contains(q) },
+            { needs: contains(q) },
+            { planTomorrow: contains(q) },
+            { submittedBy: { fullName: contains(q) } },
+          ],
+        }
+      : {};
+    const base: Prisma.FieldReportWhereInput = {
+      projectId: filters.projectId,
+      phase: filters.phase,
+      ...search,
+    };
+    const [rows, byStatus] = await Promise.all([
+      this.prisma.fieldReport.findMany({
+        where: { ...base, status: filters.status },
+        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+        take: filters.limit + 1,
+        ...(filters.cursor ? { cursor: { id: filters.cursor }, skip: 1 } : {}),
+        include: reportInclude,
+      }),
+      this.prisma.fieldReport.groupBy({
+        by: ['status'],
+        where: base,
+        _count: { _all: true },
+      }),
+    ]);
+    const page = rows.slice(0, filters.limit);
+    const counts = { all: 0, SUBMITTED: 0, APPROVED: 0, RETURNED: 0 };
+    for (const g of byStatus) {
+      counts[g.status] = g._count._all;
+      counts.all += g._count._all;
+    }
+    return {
+      items: await this.views.many(page),
+      nextCursor:
+        rows.length > filters.limit
+          ? (page[page.length - 1]?.id ?? null)
+          : null,
+      counts,
+    };
+  }
+
   async findOne(id: number) {
     return this.views.one(await this.get(this.prisma, id));
   }
@@ -189,7 +260,7 @@ export class FieldReportsService {
     const projectId = dto.projectId;
     const t = FIELD_PHASE_BY_KEY[dto.phase];
     const worker = actor.kind === UserKind.FIELD_WORKER;
-    await this.assertCanReport(actor, projectId);
+    await this.assertCanReport(actor, projectId, this.prisma, true);
     if (worker && t.key === FieldPhaseKey.OFFICE) {
       throw new BadRequestException(
         'Faza 0 (Puna në zyrë) plotësohet nga zyra.',
@@ -589,6 +660,8 @@ export class FieldReportsService {
           }
           removedPaths = removed.map((f) => f.storagePath);
 
+          // Its problems, on the project's "Problemet" tab.
+          await syncReportIssue(tx, reportId);
           const row = await this.get(tx, reportId);
           if (approved) {
             started = await this.field.autoStart(
@@ -1042,17 +1115,22 @@ export class FieldReportsService {
   }
 
   /** Field workers report only on the projects they are assigned to. */
+  /** `isNew`: a new report also needs the project in a field stage. */
   private async assertCanReport(
     actor: Actor,
     projectId: number,
     db: Tx = this.prisma,
+    isNew = false,
   ) {
     const project = await db.project.findUnique({
       where: { id: projectId },
-      select: { id: true },
+      select: { id: true, stage: true },
     });
     if (!project)
       throw new NotFoundException(`Projekti ${projectId} nuk u gjet`);
+    if (isNew && !isFieldStage(project.stage)) {
+      throw new BadRequestException(NOT_FIELD_STAGE_MESSAGE);
+    }
     if (actor.kind !== UserKind.FIELD_WORKER) return;
     const assigned = await db.fieldAssignment.findUnique({
       where: { userId_projectId: { userId: actor.id, projectId } },

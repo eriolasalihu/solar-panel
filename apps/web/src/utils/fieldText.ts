@@ -114,5 +114,7 @@ export const fieldAuthorText = (report: FieldReport) =>
  */
 export const fieldReopenedBy = (report: FieldReport): string | null => {
   const last = report.history[report.history.length - 1];
-  return last?.action === 'REOPENED' ? (last.by?.fullName ?? 'Rroni') : null;
+  return last?.action === 'REOPENED'
+    ? (last.by?.fullName ?? 'inxhinieri')
+    : null;
 };

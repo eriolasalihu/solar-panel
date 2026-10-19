@@ -1,6 +1,6 @@
 import { Box, UnstyledButton } from '@mantine/core';
 import { useState } from 'react';
-import { PersonAvatar } from '@/components/common';
+import { HistoryTimeline, PersonAvatar } from '@/components/common';
 import {
   FieldReportStatus,
   type FieldReportChange,
@@ -97,82 +97,47 @@ type FieldReportHistoryProps = {
 };
 
 /**
- * "Historiku i ndryshimeve": one timeline row per step, newest first —
- * who, when, what (Dërgoi / Ndryshoi / E dërgoi sërish / Pranoi / E ktheu
- * / E rihapi), the note, and for an edit or a resend what changed, before
+ * "Historiku i ndryshimeve" on the shared history timeline: one step per
+ * row, newest first — the person's avatar on the line, what they did
+ * (Dërgoi / Ndryshoi / E dërgoi sërish / Pranoi / E ktheu / E rihapi),
+ * when, the note, and for an edit or a resend what changed, before
  * (struck) → after. Long lists fold to the newest 3.
  */
 const FieldReportHistory = ({
   history,
   compact = false,
-}: FieldReportHistoryProps) => {
-  const [all, setAll] = useState(false);
-  const newestFirst = [...history].reverse();
-  const shown = all ? newestFirst : newestFirst.slice(0, FOLD);
-
-  return (
-    <Box className='flex flex-col gap-2'>
-      <Box component='ol' className='flex flex-col'>
-        {shown.map((h, i) => {
-          const word = h.action
-            ? ACTION_WORDS[h.action]
-            : STATUS_WORDS[h.status];
-          const last = i === shown.length - 1;
-          return (
-            <Box
-              component='li'
-              key={`${h.at}-${i}`}
-              className={`relative flex gap-3 ${last ? '' : 'pb-3'}`}
-            >
-              {/* The timeline's line, from this avatar down to the next. */}
-              {!last && (
-                <span
-                  aria-hidden
-                  className={`absolute bottom-0 w-px bg-line ${
-                    compact ? 'left-3 top-7' : 'left-4 top-9'
-                  }`}
-                />
-              )}
-              <Box className='shrink-0'>
-                <PersonAvatar person={h.by} size={compact ? 24 : 32} />
-              </Box>
-              <Box
-                className={`min-w-0 flex-1 text-secondary ${compact ? 'text-xs' : 'text-sm'}`}
-              >
-                <p className={compact ? 'leading-6' : 'leading-8'}>
-                  <span className='font-semibold text-default'>
-                    {h.by?.fullName ?? 'Sistemi'}
-                  </span>{' '}
-                  · {formatDayLabel(h.at, { time: true })} ·{' '}
-                  <span className='font-semibold text-default'>{word}</span>
-                  {h.revision && h.revision > 1
-                    ? ` (versioni ${h.revision})`
-                    : ''}
+}: FieldReportHistoryProps) => (
+  <HistoryTimeline
+    byMonth={false}
+    compact={compact}
+    fold={FOLD}
+    items={[...history].reverse().map((h, i) => {
+      const word = h.action ? ACTION_WORDS[h.action] : STATUS_WORDS[h.status];
+      const changed =
+        (h.action === 'EDITED' || h.action === 'RESUBMITTED') &&
+        h.changes &&
+        h.changes.length > 0;
+      return {
+        key: `${h.at}-${i}`,
+        date: h.at,
+        media: <PersonAvatar person={h.by} size={compact ? 32 : 40} />,
+        title: `${word}${h.revision && h.revision > 1 ? ` (versioni ${h.revision})` : ''}`,
+        subtitle: h.by?.fullName ?? 'Sistemi',
+        dateLabel: formatDayLabel(h.at, { time: true }),
+        extra:
+          h.note || changed ? (
+            <Box className='text-xs text-secondary'>
+              {h.note && (
+                <p className='whitespace-pre-line break-words text-default'>
+                  {h.note}
                 </p>
-                {h.note && (
-                  <p className='whitespace-pre-line break-words text-default'>
-                    {h.note}
-                  </p>
-                )}
-                {(h.action === 'EDITED' || h.action === 'RESUBMITTED') &&
-                  h.changes &&
-                  h.changes.length > 0 && (
-                    <Changes changes={h.changes} compact={compact} />
-                  )}
-              </Box>
+              )}
+              {changed && <Changes changes={h.changes!} compact={compact} />}
             </Box>
-          );
-        })}
-      </Box>
-      {!all && newestFirst.length > FOLD && (
-        <ShowAll
-          count={newestFirst.length}
-          onClick={() => setAll(true)}
-          compact={compact}
-        />
-      )}
-    </Box>
-  );
-};
+          ) : undefined,
+      };
+    })}
+  />
+);
 
 export default FieldReportHistory;

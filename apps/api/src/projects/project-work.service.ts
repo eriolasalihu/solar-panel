@@ -6,24 +6,35 @@ import {
 } from '@nestjs/common';
 import {
   ChecklistState,
+  FieldReportStatus,
   IssueStatus,
   Prisma,
   ProjectEventStatus,
   ProjectFileKind,
+  ProjectStage,
   StockRequestStatus,
   StockRole,
 } from '@prisma/client';
+import { format } from 'date-fns';
 import { trimToNull } from '../common/normalize';
-import { phaseName, STAGE_BY_KEY } from '../common/phases';
+import {
+  parseStageMove,
+  phaseName,
+  STAGE_BY_KEY,
+  STAGE_MOVE_PREFIX,
+} from '../common/phases';
+import { phaseLabel } from '../field/field-process';
 import { PrismaService } from '../prisma/prisma.service';
-import { qty, toDay } from '../stock/stock.utils';
+import { day, qty, toDay } from '../stock/stock.utils';
 import {
   CreateChecklistItemDto,
+  CreateStageNoteDto,
   UpdateChecklistItemDto,
 } from './dto/checklist.dto';
 import { CreateProjectEventDto, UpdateProjectEventDto } from './dto/event.dto';
 import { CreateProjectIssueDto, UpdateProjectIssueDto } from './dto/issue.dto';
 import { CreateProjectReportDto, UploadProjectFileDto } from './dto/upload.dto';
+import { buildStagePdf, stagePdfFileName } from './stage-pdf';
 import {
   MAX_REPORT_PHOTOS,
   ProjectFilesStorage,
@@ -35,9 +46,11 @@ import {
   issueInclude,
   logActivity,
   person,
+  stageNoteInclude,
   toChecklistItem,
   toEvent,
   toIssue,
+  toStageNote,
 } from './projects.service';
 
 const fileInclude = {
@@ -64,6 +77,47 @@ const euro = (amount: Prisma.Decimal) =>
       maximumFractionDigits: 2,
     })
     .replace(/\./g, ' ')} €`;
+
+/** One thing that happened, in a stage's summary. */
+type StageLine = {
+  /** ISO time, or 'yyyy-MM-dd' for things that only have a day. */
+  date: string;
+  text: string;
+  detail: string | null;
+  person: { id: number; fullName: string } | null;
+  tone: 'success' | 'warning' | 'danger' | null;
+  /** Only on "field" lines: an engineer's field report or a quick report. */
+  source?: 'FIELD_REPORT' | 'REPORT';
+};
+
+/** When the project was in one stage; `to` null = still there. */
+type StagePeriod = { from: Date; to: Date | null };
+
+const REQUEST_STATUS: Record<
+  StockRequestStatus,
+  { label: string; tone: StageLine['tone'] }
+> = {
+  PENDING: { label: 'Në pritje të miratimit', tone: 'warning' },
+  APPROVED: { label: 'E rezervuar', tone: null },
+  REJECTED: { label: 'U refuzua', tone: 'danger' },
+  ISSUED: { label: 'Doli nga depoja', tone: 'success' },
+  CANCELLED: { label: 'U anulua', tone: null },
+};
+
+const FIELD_STATUS: Record<
+  FieldReportStatus,
+  { label: string; tone: StageLine['tone'] }
+> = {
+  SUBMITTED: { label: 'Në shqyrtim', tone: 'warning' },
+  APPROVED: { label: 'I miratuar', tone: 'success' },
+  RETURNED: { label: 'U kthye për ndreqje', tone: 'danger' },
+};
+
+const EVENT_STATUS: Record<ProjectEventStatus, StageLine['tone']> = {
+  PLANNED: null,
+  DONE: 'success',
+  PROBLEM: 'danger',
+};
 
 const SERVE_INLINE = /^(image\/|audio\/|application\/pdf$)/;
 
@@ -170,6 +224,51 @@ export class ProjectWorkService {
     if (!existing) throw new NotFoundException('Pika e listës nuk u gjet');
     await this.prisma.projectChecklistItem.delete({ where: { id } });
     return toChecklistItem(existing);
+  }
+
+  // ---------- Stage notes ----------
+
+  async addStageNote(
+    projectId: number,
+    dto: CreateStageNoteDto,
+    userId: number,
+  ) {
+    await this.assertProject(projectId);
+    const text = this.required(dto.text, 'Shkruani çfarë ndodhi');
+    const note = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.projectStageNote.create({
+        data: { projectId, stage: dto.stage, text, authorId: userId },
+        include: stageNoteInclude,
+      });
+      await logActivity(
+        tx,
+        projectId,
+        userId,
+        `Shënim te faza "${STAGE_BY_KEY[dto.stage].label}": ${text}`,
+      );
+      return created;
+    });
+    return toStageNote(note);
+  }
+
+  // Only its author or a stock ADMIN, like a report.
+  async removeStageNote(id: number, userId: number) {
+    const note = await this.prisma.projectStageNote.findUnique({
+      where: { id },
+      include: stageNoteInclude,
+    });
+    if (!note) throw new NotFoundException('Shënimi nuk u gjet');
+    if (note.authorId !== userId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { stockRole: true },
+      });
+      if (user?.stockRole !== StockRole.ADMIN) {
+        throw new ForbiddenException('Nuk keni leje për këtë veprim');
+      }
+    }
+    await this.prisma.projectStageNote.delete({ where: { id } });
+    return toStageNote(note);
   }
 
   // ---------- Events (the plan) ----------
@@ -641,6 +740,333 @@ export class ProjectWorkService {
     }
 
     return entries.sort((a, b) => b.date.getTime() - a.date.getTime());
+  }
+
+  // ---------- One stage, everything in it ----------
+
+  /**
+   * What happened while the project was in `stage`: field reports,
+   * material, documents, money, problems, the plan and every history
+   * line, oldest first. The stage's time comes from the "Faza u
+   * ndryshua" history lines (a stage visited twice has two periods); a
+   * stage the project never reached has none, so nothing is listed.
+   */
+  async stageSummary(projectId: number, stage: ProjectStage) {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      select: { createdAt: true, stage: true, stageChangedAt: true },
+    });
+    if (!project)
+      throw new NotFoundException(`Projekti ${projectId} nuk u gjet`);
+
+    const moves = await this.prisma.projectActivity.findMany({
+      where: { projectId, text: { startsWith: STAGE_MOVE_PREFIX } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { text: true, createdAt: true },
+    });
+    const periods = this.stagePeriods(project, moves).filter(
+      (p) => p.stage === stage,
+    );
+    const empty = {
+      field: [] as StageLine[],
+      material: [] as StageLine[],
+      documents: [] as StageLine[],
+      money: [] as StageLine[],
+      issues: [] as StageLine[],
+      plan: [] as StageLine[],
+      history: [] as StageLine[],
+    };
+    const result = {
+      stage,
+      periods: periods.map(({ from, to }) => ({ from, to })),
+      sections: empty,
+    };
+    if (periods.length === 0) return result;
+
+    // Timestamps fall in a period exactly; day-only things (a field
+    // report's date, a payment day) count on the days at both ends.
+    const inTime = (d: Date | null | undefined) =>
+      !!d && periods.some((p) => d >= p.from && (!p.to || d < p.to));
+    const inDays = (d: Date | null | undefined) => {
+      if (!d) return false;
+      const value = day(d);
+      return periods.some(
+        (p) =>
+          value >= format(p.from, 'yyyy-MM-dd') &&
+          (!p.to || value <= format(p.to, 'yyyy-MM-dd')),
+      );
+    };
+
+    const [
+      reports,
+      fieldReports,
+      requests,
+      files,
+      invoices,
+      issues,
+      events,
+      activities,
+    ] = await Promise.all([
+      this.prisma.projectReport.findMany({
+        where: { projectId },
+        include: { author: person, _count: { select: { files: true } } },
+      }),
+      this.prisma.fieldReport.findMany({
+        where: { projectId },
+        include: { submittedBy: person },
+      }),
+      this.prisma.stockRequest.findMany({
+        where: { projectId },
+        include: {
+          product: { select: { name: true, unit: true } },
+          requestedBy: person,
+        },
+      }),
+      this.prisma.projectFile.findMany({
+        where: {
+          projectId,
+          reportId: null,
+          kind: { not: ProjectFileKind.VOICE },
+        },
+        include: fileInclude,
+      }),
+      this.prisma.invoice.findMany({
+        where: { projectId },
+        include: { payments: true, createdBy: person },
+      }),
+      this.prisma.projectIssue.findMany({
+        where: { projectId },
+        include: issueInclude,
+      }),
+      this.prisma.projectEvent.findMany({
+        where: { projectId },
+        include: { createdBy: person },
+      }),
+      this.prisma.projectActivity.findMany({
+        where: { projectId },
+        include: { user: person },
+      }),
+    ]);
+
+    const s = result.sections;
+    for (const r of reports.filter((r) => inTime(r.createdAt))) {
+      s.field.push({
+        date: r.createdAt.toISOString(),
+        text: r.text,
+        detail:
+          r._count.files > 0
+            ? `Raport nga terreni · ${r._count.files} skedarë`
+            : 'Raport nga terreni',
+        person: r.author,
+        tone: null,
+        source: 'REPORT',
+      });
+    }
+    for (const r of fieldReports.filter((r) => inDays(r.date))) {
+      const status = FIELD_STATUS[r.status];
+      s.field.push({
+        date: day(r.date),
+        text: r.workDone,
+        detail: `${phaseLabel(r.phase)} · ${status.label}${r.problems ? ` · Problem: ${r.problems}` : ''}`,
+        person: r.submittedBy,
+        tone: r.problems ? 'danger' : status.tone,
+        source: 'FIELD_REPORT',
+      });
+    }
+    for (const r of requests.filter(
+      (r) => inTime(r.createdAt) || inTime(r.decidedAt) || inTime(r.issuedAt),
+    )) {
+      const status = REQUEST_STATUS[r.status];
+      s.material.push({
+        date: r.createdAt.toISOString(),
+        text: `${qty(r.quantity, r.product.unit)} ${r.product.name}`,
+        detail:
+          r.status === StockRequestStatus.REJECTED && r.rejectReason
+            ? `${status.label}: ${r.rejectReason}`
+            : status.label,
+        person: r.requestedBy,
+        tone: status.tone,
+      });
+    }
+    for (const f of files.filter((f) => inTime(f.createdAt))) {
+      s.documents.push({
+        date: f.createdAt.toISOString(),
+        text: f.name,
+        detail:
+          f.category ??
+          (f.kind === ProjectFileKind.PHOTO ? 'Foto' : 'Dokument'),
+        person: f.uploadedBy,
+        tone: null,
+      });
+    }
+    for (const inv of invoices) {
+      if (!inv.cancelledAt && inDays(inv.issuedAt)) {
+        s.money.push({
+          date: day(inv.issuedAt),
+          text: `Fatura ${inv.number}: ${euro(inv.amountEur)}`,
+          detail: inv.description,
+          person: inv.createdBy,
+          tone: null,
+        });
+      }
+      for (const p of inv.payments.filter((p) => inDays(p.paidAt))) {
+        s.money.push({
+          date: day(p.paidAt),
+          text: `Pagesë: ${euro(p.amountEur)}`,
+          detail: p.note ?? `Për faturën ${inv.number}`,
+          person: null,
+          tone: 'success',
+        });
+      }
+    }
+    for (const i of issues.filter(
+      (i) => inTime(i.createdAt) || inTime(i.resolvedAt),
+    )) {
+      const resolved = i.status === IssueStatus.RESOLVED;
+      s.issues.push({
+        date: i.createdAt.toISOString(),
+        text: i.title,
+        detail: resolved
+          ? `U zgjidh${i.resolution ? `: ${i.resolution}` : ''}`
+          : (i.detail ?? 'Ende e hapur'),
+        person: i.createdBy,
+        tone: resolved ? 'success' : 'danger',
+      });
+    }
+    for (const e of events.filter((e) => inDays(e.date))) {
+      s.plan.push({
+        date: day(e.date),
+        text: e.time ? `${e.time} · ${e.title}` : e.title,
+        detail: e.note,
+        person: e.createdBy,
+        tone: EVENT_STATUS[e.status],
+      });
+    }
+    for (const a of activities.filter((a) => inTime(a.createdAt))) {
+      s.history.push({
+        date: a.createdAt.toISOString(),
+        text: a.text,
+        detail: null,
+        person: a.user,
+        tone: null,
+      });
+    }
+    for (const lines of Object.values(s)) {
+      lines.sort((a, b) => a.date.localeCompare(b.date));
+    }
+    return result;
+  }
+
+  /** The stage as a PDF: checklist, notes and stageSummary's sections. */
+  async stagePdf(projectId: number, stage: ProjectStage) {
+    const [summary, project, checklist, notes] = await Promise.all([
+      this.stageSummary(projectId, stage),
+      this.prisma.project.findUniqueOrThrow({
+        where: { id: projectId },
+        select: {
+          code: true,
+          title: true,
+          stage: true,
+          location: true,
+          partner: { select: { name: true } },
+          manager: { select: { fullName: true } },
+        },
+      }),
+      this.prisma.projectChecklistItem.findMany({
+        where: { projectId, stage },
+        orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        include: checklistInclude,
+      }),
+      this.prisma.projectStageNote.findMany({
+        where: { projectId, stage },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        include: stageNoteInclude,
+      }),
+    ]);
+    const meta = STAGE_BY_KEY[stage];
+    const current = STAGE_BY_KEY[project.stage].number;
+    const s = summary.sections;
+    const data = {
+      project: {
+        code: project.code,
+        title: project.title,
+        client: project.partner.name,
+        location: project.location,
+        manager: project.manager?.fullName ?? null,
+      },
+      stage: {
+        number: meta.number,
+        label: meta.label,
+        total: Object.keys(STAGE_BY_KEY).length,
+      },
+      // For the 9-stage strip at the top.
+      stages: Object.values(STAGE_BY_KEY)
+        .sort((a, b) => a.number - b.number)
+        .map((m) => m.label),
+      currentNumber: current,
+      state:
+        meta.number < current
+          ? ('done' as const)
+          : meta.number === current
+            ? ('current' as const)
+            : ('future' as const),
+      periods: summary.periods,
+      checklist: checklist.map((c) => ({
+        label: c.label,
+        state: c.state,
+        note: c.note,
+        doneAt: c.doneAt,
+        doneBy: c.doneBy,
+      })),
+      notes: notes.map((n) => ({
+        text: n.text,
+        author: n.author,
+        createdAt: n.createdAt,
+      })),
+      sections: [
+        { title: 'Terreni', lines: s.field },
+        { title: 'Materiali', lines: s.material },
+        { title: 'Dokumentet', lines: s.documents },
+        { title: 'Paratë', lines: s.money },
+        { title: 'Problemet', lines: s.issues },
+        { title: 'Plani', lines: s.plan },
+      ],
+    };
+    return {
+      buffer: await buildStagePdf(data),
+      filename: stagePdfFileName(data),
+    };
+  }
+
+  /**
+   * Every stretch of time in one stage, read from the stage-move lines:
+   * it starts in the first move's "from" stage when the project was
+   * created and ends in the current stage, still open.
+   */
+  private stagePeriods(
+    project: { createdAt: Date; stage: ProjectStage; stageChangedAt: Date },
+    moves: { text: string; createdAt: Date }[],
+  ) {
+    const parsed = moves
+      .map((m) => ({ at: m.createdAt, move: parseStageMove(m.text) }))
+      .filter((m) => m.move !== null);
+    const periods: (StagePeriod & { stage: ProjectStage })[] = [];
+    let stage = parsed[0]?.move?.from ?? project.stage;
+    let from = project.createdAt;
+    for (const { at, move } of parsed) {
+      periods.push({ stage, from, to: at });
+      stage = move!.to;
+      from = at;
+    }
+    if (stage !== project.stage) {
+      // The lines miss the last move (older data): it happened at
+      // stageChangedAt.
+      periods.push({ stage, from, to: project.stageChangedAt });
+      stage = project.stage;
+      from = project.stageChangedAt;
+    }
+    periods.push({ stage, from, to: null });
+    return periods;
   }
 
   // ---------- Helpers ----------

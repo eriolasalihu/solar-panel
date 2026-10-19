@@ -25,11 +25,18 @@ type ProjectOffersProps = {
    * small PDF tile) instead of a big card per offer.
    */
   compact?: boolean;
+  /** Keeps only some offers by their date (a project stage); with its empty line. */
+  filter?: { keep: (createdAt: string) => boolean; emptyText: string };
 };
 
 /** "Ofertat": the project's latest saved calculations, each with its PDF. */
-const ProjectOffers = ({ projectId, compact = false }: ProjectOffersProps) => {
-  const { data = [], isLoading, isError } = useCalculations(projectId);
+const ProjectOffers = ({
+  projectId,
+  compact = false,
+  filter,
+}: ProjectOffersProps) => {
+  const { data: all = [], isLoading, isError } = useCalculations(projectId);
+  const data = filter ? all.filter((c) => filter.keep(c.createdAt)) : all;
   const open = useOpenOffer();
   const pdf = useOfferPdf();
 
@@ -52,9 +59,11 @@ const ProjectOffers = ({ projectId, compact = false }: ProjectOffersProps) => {
       error={isError ? ENGINEER_LOAD_ERRORS.offers : null}
       empty={
         data.length === 0
-          ? compact
-            ? emptyCompact
-            : ENGINEER_TEXT.offersEmpty
+          ? filter && all.length > 0
+            ? filter.emptyText
+            : compact
+              ? emptyCompact
+              : ENGINEER_TEXT.offersEmpty
           : null
       }
       rows={2}

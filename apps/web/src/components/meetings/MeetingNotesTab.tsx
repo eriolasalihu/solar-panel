@@ -1,10 +1,10 @@
 import { Box, Button, Text, Textarea } from '@mantine/core';
 import { IconPlus, IconSparkles } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDeleteMeeting, useMeetings } from '@/api/queries';
 import { Card, ConfirmModal, SectionLabel } from '@/components/common';
 import { MEETING_NOTES_PLACEHOLDER } from '@/config';
-import { useMeetingNotes } from '@/hooks';
+import { useMeetingNotes, useOpenParam } from '@/hooks';
 import type { IMeeting } from '@/interfaces';
 import MeetingDraftEditor from './MeetingDraftEditor';
 import MeetingList from './MeetingList';
@@ -32,6 +32,14 @@ const MeetingNotesTab = () => {
     saving,
   } = useMeetingNotes(meetings);
   const [deleting, setDeleting] = useState<IMeeting>();
+
+  // `?meeting=` (from the search) shows that meeting, once the list is here.
+  const [linkedId, setLinkedId] = useOpenParam('meeting');
+  useEffect(() => {
+    if (!linkedId || isLoading) return;
+    if (meetings.some((m) => m.id === linkedId)) select(linkedId);
+    setLinkedId(null);
+  }, [linkedId, isLoading, meetings, select, setLinkedId]);
 
   return (
     <>

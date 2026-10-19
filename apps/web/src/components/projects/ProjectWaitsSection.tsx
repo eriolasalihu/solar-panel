@@ -2,12 +2,14 @@ import { Button } from '@mantine/core';
 import { IconClock } from '@tabler/icons-react';
 import { LoadState, Panel } from '@/components/common';
 import { PROJECT_ACTIONS } from '@/config';
-import { useProjectActions } from '@/hooks';
+import { useProjectActions, useStageFilter } from '@/hooks';
 import WaitsList from './WaitsList';
 
 /** "Çka presim nga të tjerët" for this project (KEDS, the client…). */
 const ProjectWaitsSection = () => {
   const { project, open } = useProjectActions();
+  const stage = useStageFilter();
+  const waits = project.waits.filter((w) => stage.inStage(w.since));
   return (
     <Panel
       title='Çka presim nga të tjerët'
@@ -24,12 +26,15 @@ const ProjectWaitsSection = () => {
       }
     >
       <LoadState
+        loading={stage.loading}
         empty={
-          project.waits.length === 0 &&
-          'Projekti nuk po pret askënd. Kur pret KEDS-in, klientin ose dikë tjetër, shtojeni këtu.'
+          waits.length === 0 &&
+          (stage.active
+            ? stage.emptyText
+            : 'Projekti nuk po pret askënd. Kur pret KEDS-in, klientin ose dikë tjetër, shtojeni këtu.')
         }
       >
-        <WaitsList waits={project.waits} />
+        <WaitsList waits={waits} />
       </LoadState>
     </Panel>
   );
