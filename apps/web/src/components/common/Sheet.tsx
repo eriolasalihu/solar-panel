@@ -12,9 +12,10 @@ type SheetProps = {
 };
 
 /**
- * A large modal, full screen on phones, with room under the notch. Forms
- * use it through FormModal; sheets that only show something put their
- * button in a SheetFooter.
+ * A modal in DP-Admin's style (12px corners, a quiet title, the fields,
+ * the buttons on the right under a line), full screen on phones with room
+ * under the notch. Forms use it through FormModal; sheets that only show
+ * something put their button in a SheetFooter.
  */
 export const Sheet = ({
   opened,
@@ -31,13 +32,19 @@ export const Sheet = ({
       title={title}
       size={size}
       centered
+      radius={12}
       fullScreen={isMobile}
+      // DP-Admin's dialogs: slide up on a phone, fade up elsewhere.
+      transitionProps={{
+        transition: isMobile ? 'slide-up' : 'fade-up',
+        duration: 300,
+      }}
       classNames={{
-        title: 'text-xl font-bold text-default',
+        title: 'text-base font-medium text-default',
         header: 'pt-[max(1rem,env(safe-area-inset-top))]',
         body: 'pb-0',
       }}
-      closeButtonProps={{ 'aria-label': 'Mbyll', size: 'xl' }}
+      closeButtonProps={{ 'aria-label': 'Mbyll' }}
     >
       {children}
     </Modal>
@@ -60,7 +67,7 @@ export const SheetFooter = ({
 }) => (
   <>
     {/* The gap above; on phones the footer then drops to the bottom. */}
-    <span aria-hidden className='block h-6 shrink-0' />
+    <span aria-hidden className='block h-5 shrink-0' />
     {summary ? (
       <Box className='sticky bottom-0 z-10 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))]'>
         <Box
@@ -81,7 +88,7 @@ export const SheetFooter = ({
         </Box>
       </Box>
     ) : (
-      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))] sm:static sm:mx-0 sm:justify-end sm:border-0 sm:px-0 sm:pb-4 [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
+      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))] sm:static sm:mx-0 sm:justify-end sm:px-0 sm:pt-4 sm:pb-4 [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
         {children}
       </Box>
     )}

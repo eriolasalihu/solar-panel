@@ -152,6 +152,8 @@ export interface IStockProduct {
   lastIn: { occurredAt: string; quantity: number } | null;
   createdAt: string;
   updatedAt: string;
+  /** Set when archived: no longer sold or stocked, history kept. */
+  archivedAt?: string | null;
 }
 
 export interface IActivityItem {
@@ -414,6 +416,10 @@ export type StockDialog =
   | { kind: 'adjust'; productId?: number }
   | { kind: 'profile'; product: IStockProduct }
   | { kind: 'product'; product?: IStockProduct }
+  /** ✓ asks first: what, for whom, what stays free. */
+  | { kind: 'approve'; request: IStockRequest }
+  /** "U mor" asks first: the stock goes down. */
+  | { kind: 'issue'; request: IStockRequest }
   | { kind: 'reject'; request: IStockRequest }
   | { kind: 'cancelRequest'; request: IStockRequest }
   | { kind: 'shipment'; shipment?: IShipment }
@@ -427,11 +433,4 @@ export type StockDialog =
 
 /** The tabs of the stock page, kept in `?tab=` so links can open one. */
 export type StockTab =
-  | 'overview'
-  | 'products'
-  | 'requests'
-  | 'shipments'
-  | 'damaged'
-  | 'movements'
-  | 'how'
-  | 'roles';
+  'products' | 'requests' | 'shipments' | 'damaged' | 'movements';

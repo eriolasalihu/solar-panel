@@ -1,14 +1,18 @@
-import { Box, Button } from '@mantine/core';
-import { IconHandFinger } from '@tabler/icons-react';
+import { Box } from '@mantine/core';
 import { useStockRequests } from '@/api/queries';
-import { EmptyState, FilterPills, SearchInput } from '@/components/common';
+import {
+  DpPagination,
+  EmptyState,
+  FilterPills,
+  SearchInput,
+} from '@/components/common';
 import {
   STOCK_ACTIONS,
   STOCK_LOAD_ERRORS,
   STOCK_REQUEST_FILTERS,
 } from '@/config';
 import { stockRequestHeaders } from '@/config/tableHeaders';
-import { useListFilter, useStockActions, useStockPermissions } from '@/hooks';
+import { useListFilter, usePagination, useStockPermissions } from '@/hooks';
 import type { IStockRequest } from '@/interfaces';
 import RequestActions from './RequestActions';
 import StockTable from './StockTable';
@@ -24,23 +28,18 @@ const listOptions = {
   ],
 };
 
-/** "Kërkesat për material": every request and its answer. */
+/**
+ * "Kërkesat": every request and its answer, in the stock's one table
+ * (search, status pills, 10 per page like the products).
+ */
 const StockRequestsTab = () => {
   const { data: requests = [], isLoading, isError } = useStockRequests();
-  const { canRequest } = useStockPermissions();
-  const open = useStockActions();
+  const { canRequest, canManage, isAdmin } = useStockPermissions();
+  // Only those who ask for material are told how to (not the manager).
+  const asks = canRequest && (!canManage || isAdmin);
   const { filter, setFilter, search, setSearch, results, countOf } =
     useListFilter(requests, listOptions);
-
-  const requestButton = canRequest && (
-    <Button
-      size='lg'
-      leftSection={<IconHandFinger size={22} aria-hidden />}
-      onClick={() => open({ kind: 'request' })}
-    >
-      {STOCK_ACTIONS.request}
-    </Button>
-  );
+  const page = usePagination(results);
 
   return (
     <Box>
@@ -62,7 +61,7 @@ const StockRequestsTab = () => {
       </Box>
       <StockTable
         headers={stockRequestHeaders}
-        data={results}
+        data={page.pageItems}
         getRowKey={(r) => r.id}
         loading={isLoading}
         minWidth={1150}
@@ -70,9 +69,9 @@ const StockRequestsTab = () => {
         empty={
           !isError &&
           (requests.length === 0 ? (
-            <EmptyState action={requestButton}>
-              {canRequest
-                ? `Ende nuk ka kërkesa. Kur ju duhet material për një projekt, shtypni «${STOCK_ACTIONS.request}».`
+            <EmptyState>
+              {asks
+                ? `Ende nuk ka kërkesa. Kur ju duhet material për një projekt, shtypni «${STOCK_ACTIONS.request}» lart.`
                 : 'Ende nuk ka kërkesa për material.'}
             </EmptyState>
           ) : (
@@ -84,9 +83,12 @@ const StockRequestsTab = () => {
         }
         // Viewers can't act on requests, so they get no actions column.
         rowActions={
-          canRequest ? (r) => <RequestActions request={r} /> : undefined
+          canRequest
+            ? (r) => <RequestActions request={r} size='sm' inline />
+            : undefined
         }
       />
+      <DpPagination pagination={page} className='mt-3' />
     </Box>
   );
 };

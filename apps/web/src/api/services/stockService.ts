@@ -32,8 +32,13 @@ export async function getStockOverview(): Promise<IStockOverview> {
   return data;
 }
 
-export async function getStockProducts(): Promise<IStockProduct[]> {
-  const { data } = await apiClient.get<IStockProduct[]>('/stock/products');
+/** The active products; `archived`: the archived ones only. */
+export async function getStockProducts(
+  archived = false,
+): Promise<IStockProduct[]> {
+  const { data } = await apiClient.get<IStockProduct[]>('/stock/products', {
+    params: archived ? { archived: 1 } : undefined,
+  });
   return data;
 }
 

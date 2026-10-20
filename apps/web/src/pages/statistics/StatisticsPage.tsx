@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { Box, Group, SegmentedControl } from '@mantine/core';
 import { useState } from 'react';
 import {
@@ -23,7 +24,7 @@ import {
   TONE_DOT_CLASSES,
   TONE_TEXT_CLASSES,
 } from '@/config';
-import { useProjectStats, type StatsPeriod } from '@/hooks';
+import { useIsLogistics, useProjectStats, type StatsPeriod } from '@/hooks';
 import { ProjectStatus } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
@@ -324,4 +325,15 @@ const StatisticsPage = () => {
   );
 };
 
-export default StatisticsPage;
+/**
+ * Pasqyra: the company's numbers. The stock manager has no Pasqyra (it
+ * only repeated his Sot and Stoku): "/" opens his Sot.
+ */
+const Pasqyra = () =>
+  useIsLogistics() ? (
+    <Navigate to={ROUTE_PATHS.TODAY} replace />
+  ) : (
+    <StatisticsPage />
+  );
+
+export default Pasqyra;

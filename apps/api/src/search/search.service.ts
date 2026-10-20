@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, StockRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** What the header search looks in, in the order the groups are shown. */
@@ -12,6 +12,11 @@ export const SEARCH_MODULES = [
   'NOTE',
 ] as const;
 export type SearchModule = (typeof SEARCH_MODULES)[number];
+
+/** Company structure's title for the stock manager (the web's LOGISTICS_ROLE). */
+const LOGISTICS_ROLE = 'Menaxher i stokut';
+/** What the stock manager searches: products only, like his menu. */
+const LOGISTICS_MODULES: readonly SearchModule[] = ['PRODUCT'];
 
 /**
  * One hit. The words (stage, phase, department, status) stay keys: the web
@@ -168,13 +173,15 @@ export class SearchService {
     })(),
 
     PRODUCT: (() => {
-      const where = (tokens: string[]): Prisma.ProductWhereInput =>
-        everyWord<Prisma.ProductWhereInput>(tokens, (t) => [
+      const where = (tokens: string[]): Prisma.ProductWhereInput => ({
+        archivedAt: null,
+        ...everyWord<Prisma.ProductWhereInput>(tokens, (t) => [
           { name: like(t) },
           { sku: like(t) },
           { location: like(t) },
           { supplier: { name: like(t) } },
-        ]);
+        ]),
+      });
       return {
         count: (tokens) => this.prisma.product.count({ where: where(tokens) }),
         find: async (tokens, _userId, skip, take) => {
@@ -326,13 +333,31 @@ export class SearchService {
     })(),
   };
 
+  /**
+   * What this person may search: the stock manager (title "Menaxher i
+   * stokut", not an admin) only products, like his menu; everyone else
+   * all of it.
+   */
+  private async allowed(userId: number): Promise<readonly SearchModule[]> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { stockRole: true, employee: { select: { role: true } } },
+    });
+    return user?.stockRole !== StockRole.ADMIN &&
+      user?.employee?.role === LOGISTICS_ROLE
+      ? LOGISTICS_MODULES
+      : SEARCH_MODULES;
+  }
+
   /** The header's preview: the first `limit` of every module that has any. */
   async preview(
     userId: number,
     q: string,
     limit: number,
-    modules: readonly SearchModule[] = SEARCH_MODULES,
+    asked: readonly SearchModule[] = SEARCH_MODULES,
   ) {
+    const allowed = await this.allowed(userId);
+    const modules = asked.filter((m) => allowed.includes(m));
     const tokens = tokensOf(q);
     if (tokens.length === 0) return { query: q, groups: [] as SearchGroup[] };
     const groups = await Promise.all(
@@ -357,7 +382,8 @@ export class SearchService {
     pageSize: number,
   ) {
     const tokens = tokensOf(q);
-    if (tokens.length === 0) {
+    const allowed = await this.allowed(userId);
+    if (tokens.length === 0 || !allowed.includes(module)) {
       return { query: q, module, total: 0, results: [] as SearchResult[] };
     }
     const finder = this.finders[module];

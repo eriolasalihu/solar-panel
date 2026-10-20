@@ -118,3 +118,23 @@ export const VISIBLE_NAV_SECTIONS = NAV_SECTIONS.map((section) => ({
 /** The menu item for a path, e.g. to title the coming-soon page. */
 export const navItemByPath = (path: string) =>
   NAV_SECTIONS.flatMap((s) => s.items).find((item) => item.path === path);
+
+/**
+ * Company structure's title for the stock manager (Besi): logistics, so
+ * the menu keeps only what that job needs. Everyone else (and admins) sees
+ * the whole menu.
+ */
+export const LOGISTICS_ROLE = 'Menaxher i stokut';
+
+/** The pages the stock manager's menu keeps. */
+export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
+  ROUTE_PATHS.TODAY,
+  ROUTE_PATHS.REPORT,
+  ROUTE_PATHS.STOCK,
+  ROUTE_PATHS.PROFILE,
+]);
+
+/** Menu pages the stock manager doesn't get; their addresses open "Sot". */
+export const LOGISTICS_HIDDEN_PATHS = NAV_SECTIONS.flatMap((s) => s.items)
+  .map((item) => item.path)
+  .filter((path) => !LOGISTICS_PATHS.has(path) && path !== '/');

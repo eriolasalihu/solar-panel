@@ -40,6 +40,7 @@ import {
   type SearchModule,
   type SearchResult,
 } from '@/interfaces';
+import { useIsLogistics } from '@/hooks';
 import { searchPath } from '@/routes/paths';
 import SearchResultRow from './SearchResultRow';
 import { useSearchRecent } from './useSearchRecent';
@@ -119,6 +120,8 @@ const SearchPanel = ({
 }) => {
   const navigate = useNavigate();
   const listId = useId();
+  // The stock manager searches products only (the API decides the same).
+  const logistics = useIsLogistics();
   const [query, setQuery] = useState('');
   const [debounced] = useDebouncedValue(query.trim(), 250);
   const [active, setActive] = useState(0);
@@ -206,6 +209,10 @@ const SearchPanel = ({
           </Box>
           {recent.map((r) => row(r, r.openedAt))}
         </>
+      ) : logistics ? (
+        <Message icon={IconSearch} title='Kërko produktet e stokut'>
+          Emri, kodi (SKU), furnitori ose vendi në depo.
+        </Message>
       ) : (
         <Message icon={IconSearch} title='Kërko në gjithë aplikacionin'>
           Projektet, raportet e terrenit, produktet e stokut, takimet, njerëzit
@@ -242,8 +249,9 @@ const SearchPanel = ({
   } else if (groups.length === 0) {
     body = (
       <Message icon={IconSearchOff} title={`Asgjë për «${typed}»`}>
-        Provo një fjalë tjetër: emrin e klientit, qytetin, kodin e projektit ose
-        SKU-në.
+        {logistics
+          ? 'Provo një fjalë tjetër: emrin e produktit, kodin ose furnitorin.'
+          : 'Provo një fjalë tjetër: emrin e klientit, qytetin, kodin e projektit ose SKU-në.'}
       </Message>
     );
   } else {
@@ -279,7 +287,9 @@ const SearchPanel = ({
           data-autofocus
           size='md'
           variant='unstyled'
-          placeholder={PLACEHOLDER}
+          placeholder={
+            logistics ? 'Kërko produkte: emri, kodi, furnitori…' : PLACEHOLDER
+          }
           aria-label='Kërko'
           role='combobox'
           aria-expanded

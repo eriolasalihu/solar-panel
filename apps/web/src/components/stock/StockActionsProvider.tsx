@@ -9,6 +9,7 @@ import { ProductFormModal } from '@/components/products';
 import { StockActionsContext } from '@/hooks';
 import type { StockDialog } from '@/interfaces';
 import { damageWhat, requestWhat } from '@/utils';
+import ApproveRequestModal from './ApproveRequestModal';
 import DamageDetailDrawer from './DamageDetailDrawer';
 import ReceiveShipmentModal from './ReceiveShipmentModal';
 import RejectRequestModal from './RejectRequestModal';
@@ -73,6 +74,15 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
       <ProductFormModal
         opened={dialog?.kind === 'product'}
         product={dialog?.kind === 'product' ? dialog.product : undefined}
+        onClose={close}
+      />
+      <ApproveRequestModal
+        request={dialog?.kind === 'approve' ? dialog.request : null}
+        onClose={close}
+      />
+      <ApproveRequestModal
+        mode='issue'
+        request={dialog?.kind === 'issue' ? dialog.request : null}
         onClose={close}
       />
       <RejectRequestModal

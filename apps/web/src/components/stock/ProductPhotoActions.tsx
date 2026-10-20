@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, FileButton, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, FileButton, Tooltip } from '@mantine/core';
 import { IconCamera, IconCameraPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
@@ -45,38 +45,44 @@ const ProductPhotoActions = ({ product }: { product: IStockProduct }) => {
   };
 
   return (
-    <Box className='flex flex-col gap-2'>
-      <Box className='flex items-center gap-2'>
+    <Box className='flex flex-col items-end gap-2'>
+      {/* Round, on the photo's corner: change it, remove it. */}
+      <Box className='flex items-center gap-1.5'>
         <FileButton onChange={(f) => void onPick(f)} accept='image/*'>
           {(props) => (
-            <Button
-              {...props}
-              size='xs'
-              variant='default'
-              loading={busy}
-              leftSection={
-                hasPhoto ? (
-                  <IconCamera size={14} aria-hidden />
+            <Tooltip label={hasPhoto ? 'Ndrysho foton' : 'Shto foto'}>
+              <ActionIcon
+                {...props}
+                size={34}
+                radius='xl'
+                variant='white'
+                color='dark'
+                className='shadow-card'
+                loading={busy}
+                aria-label={hasPhoto ? 'Ndrysho foton' : 'Shto foto'}
+              >
+                {hasPhoto ? (
+                  <IconCamera size={17} aria-hidden />
                 ) : (
-                  <IconCameraPlus size={14} aria-hidden />
-                )
-              }
-            >
-              {hasPhoto ? 'Ndrysho foton' : 'Shto foto'}
-            </Button>
+                  <IconCameraPlus size={17} aria-hidden />
+                )}
+              </ActionIcon>
+            </Tooltip>
           )}
         </FileButton>
         {hasPhoto && (
           <Tooltip label='Hiq foton'>
             <ActionIcon
-              size={30}
-              variant='subtle'
+              size={34}
+              radius='xl'
+              variant='white'
               color='danger'
+              className='shadow-card'
               disabled={busy}
               aria-label='Hiq foton'
               onClick={() => setConfirming(true)}
             >
-              <IconTrash size={16} aria-hidden />
+              <IconTrash size={17} aria-hidden />
             </ActionIcon>
           </Tooltip>
         )}

@@ -1998,13 +1998,16 @@ async function createDemo(c: Ctx) {
     'KEDS, 11 ditë vonesë',
   );
   t.add(at(-1, '17:10'), 'Ferizaj: detyra', async () => {
-    await c.workService.createTask({
-      title: 'Thirr KEDS për statusin e aplikimit për kyçje',
-      notes: 'Aplikimi u dorëzua para më shumë se 3 javësh.',
-      dueDate: dayStr(0),
-      assigneeId: ids.employees.vigan,
-      projectId: proj('ferizaj'),
-    });
+    await c.workService.createTask(
+      {
+        title: 'Thirr KEDS për statusin e aplikimit për kyçje',
+        notes: 'Aplikimi u dorëzua para më shumë se 3 javësh.',
+        dueDate: dayStr(0),
+        assigneeId: ids.employees.vigan,
+        projectId: proj('ferizaj'),
+      },
+      ids.users.eriola,
+    );
   });
 
   // ======================= Shtëpi private, Gjilan (HANDOVER) ================
@@ -2500,13 +2503,16 @@ async function createDemo(c: Ctx) {
       ownerId: ids.employees.rroni,
     });
     if (ids.employees.edon) {
-      await c.workService.createTask({
-        title: 'Konfirmo paradhënien e Restorantit në Prizren',
-        notes: 'Klienti thotë se e ka paguar me bankë.',
-        dueDate: dayStr(0),
-        assigneeId: ids.employees.edon,
-        projectId: proj('prizren'),
-      });
+      await c.workService.createTask(
+        {
+          title: 'Konfirmo paradhënien e Restorantit në Prizren',
+          notes: 'Klienti thotë se e ka paguar me bankë.',
+          dueDate: dayStr(0),
+          assigneeId: ids.employees.edon,
+          projectId: proj('prizren'),
+        },
+        ids.users.eriola,
+      );
     }
   });
 
@@ -2605,12 +2611,15 @@ async function createDemo(c: Ctx) {
   );
   t.add(at(-1, '16:00'), 'Podujevë: detyra', async () => {
     if (!ids.employees.edon) return;
-    await c.workService.createTask({
-      title: 'Kontrollo ofertën e Podujevës para dërgimit',
-      dueDate: `${dayStr(0)}T14:00:00`,
-      assigneeId: ids.employees.edon,
-      projectId: proj('podujeve'),
-    });
+    await c.workService.createTask(
+      {
+        title: 'Kontrollo ofertën e Podujevës para dërgimit',
+        dueDate: `${dayStr(0)}T14:00:00`,
+        assigneeId: ids.employees.edon,
+        projectId: proj('podujeve'),
+      },
+      ids.users.eriola,
+    );
   });
 
   // ======================= Pikë karburanti, Mitrovicë (VISIT) =================

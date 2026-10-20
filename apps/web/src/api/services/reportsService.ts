@@ -33,6 +33,22 @@ export async function downloadWeeklyReportPdf(date?: string) {
   return filename;
 }
 
+/** The stock manager's week as a PDF, saved by the browser. */
+export async function downloadStockWeekPdf(date?: string) {
+  const { blob, fileName } = await getFile(
+    '/stock/weekly-report/pdf',
+    'stoku-java.pdf',
+    date ? { date } : undefined,
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+  return fileName;
+}
+
 export async function sendWeeklyReport(employeeIds: number[], date?: string) {
   const { data } = await apiClient.post<{
     sentTo: string[];

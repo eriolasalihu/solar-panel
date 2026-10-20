@@ -199,7 +199,16 @@ export const theme: MantineThemeOverride = {
       defaultProps: { radius: 'xl' },
       classNames: { root: 'normal-case' },
     },
-    Modal: { defaultProps: { radius: 'xl' } },
+    // Every dialog in DP-Admin's style: 12px corners, centred, a quiet
+    // title (Sheet, FormModal and ConfirmModal build on the same).
+    Modal: {
+      defaultProps: {
+        radius: 12,
+        centered: true,
+        transitionProps: { transition: 'fade-up', duration: 300 },
+      },
+      classNames: { title: 'text-base font-medium text-default' },
+    },
     Drawer: { defaultProps: { radius: 'xl' } },
     Popover: { defaultProps: { radius: 'lg' } },
     Tooltip: { defaultProps: { withArrow: true } },

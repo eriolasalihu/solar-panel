@@ -20,6 +20,7 @@ import { StockRequestsController } from './stock-requests.controller';
 import { StockRequestsService } from './stock-requests.service';
 import { StockRolesGuard } from './stock-roles.guard';
 import { StockUsersService } from './stock-users.service';
+import { StockWeekReportService } from './stock-week-report.service';
 import { StockController } from './stock.controller';
 import { StockService } from './stock.service';
 import { WarehousesController } from './warehouses.controller';
@@ -68,6 +69,7 @@ import { WarehousesService } from './warehouses.service';
     StockRolesGuard,
     ProductImagesService,
     DamageService,
+    StockWeekReportService,
   ],
   // The ledger and the role guard are also used by /products; the stock
   // numbers and the request flow by the engineer workspace (/engineer);
@@ -79,6 +81,7 @@ import { WarehousesService } from './warehouses.service';
     StockService,
     StockRequestsService,
     DamageService,
+    StockWeekReportService,
   ],
 })
 export class StockModule {}

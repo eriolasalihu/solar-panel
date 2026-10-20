@@ -46,17 +46,37 @@ export class WorkController {
     });
   }
 
+  // "Detyrat e mia" on Sot: given to the signed-in person.
+  @Get('tasks/mine')
+  myTasks(@CurrentUserId() userId: number) {
+    return this.work.myTasks(userId);
+  }
+
+  // "Detyrat që keni dhënë": what the signed-in owner gave to others.
+  @Get('tasks/given')
+  givenTasks(@CurrentUserId() userId: number) {
+    return this.work.givenTasks(userId);
+  }
+
+  // Who a task can be given to (everyone with a login but the owners).
+  @Get('tasks/assignees')
+  assignees() {
+    return this.work.assignees();
+  }
+
+  // Only the owners (Edon, Vigan) may give a task to someone else.
   @Post('tasks')
-  createTask(@Body() dto: CreateTaskDto) {
-    return this.work.createTask(dto);
+  createTask(@Body() dto: CreateTaskDto, @CurrentUserId() userId: number) {
+    return this.work.createTask(dto, userId);
   }
 
   @Patch('tasks/:id')
   updateTask(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTaskDto,
+    @CurrentUserId() userId: number,
   ) {
-    return this.work.updateTask(id, dto);
+    return this.work.updateTask(id, dto, userId);
   }
 
   @Delete('tasks/:id')

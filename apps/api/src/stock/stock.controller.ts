@@ -36,6 +36,7 @@ import { ProductImagesService } from './product-images.service';
 import { StockImportService } from './stock-import.service';
 import { StockRoles } from './stock-roles.decorator';
 import { StockUsersService } from './stock-users.service';
+import { StockWeekReportService } from './stock-week-report.service';
 import { StockService } from './stock.service';
 import { DAY, DAY_MESSAGE } from './stock.utils';
 
@@ -56,7 +57,21 @@ export class StockController {
     private readonly importer: StockImportService,
     private readonly users: StockUsersService,
     private readonly images: ProductImagesService,
+    private readonly weekReport: StockWeekReportService,
   ) {}
+
+  // The stock manager's week as a PDF: /stock/weekly-report/pdf?date=2026-10-19
+  @Get('weekly-report/pdf')
+  @StockRoles('VIEWER')
+  async weeklyPdf(@Res() res: Response, @Query('date') date?: string) {
+    const { buffer, filename } = await this.weekReport.pdf(date);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': buffer.length,
+    });
+    res.end(buffer);
+  }
 
   // Counts and alerts for the top of the stock page.
   @Get('overview')
@@ -67,10 +82,14 @@ export class StockController {
 
   // ---------- Products ----------
 
+  // ?archived=1: the archived products only (the products tab's
+  // "Të arkivuarat"); otherwise the active ones.
   @Get('products')
   @StockRoles('VIEWER')
-  products() {
-    return this.stock.stockProducts();
+  products(@Query('archived') archived?: string) {
+    return archived === '1'
+      ? this.stock.stockProducts({ archivedAt: { not: null } })
+      : this.stock.stockProducts();
   }
 
   // One product with its latest 20 activity items.

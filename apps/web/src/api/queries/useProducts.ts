@@ -1,5 +1,8 @@
 import {
+  archiveProduct,
   createProduct,
+  deleteProduct,
+  restoreProduct,
   updateProduct,
   updateStockProfile,
 } from '@/api/services';
@@ -52,4 +55,20 @@ export const useUpdateProduct = () =>
     },
     invalidate: AFFECTED,
     successMessage: (product) => `Produkti "${product.name}" u ndryshua`,
+  });
+
+export const useArchiveProduct = () =>
+  useApiMutation({
+    mutationFn: ({ id, archived }: { id: number; archived: boolean }) =>
+      archived ? archiveProduct(id) : restoreProduct(id),
+    invalidate: AFFECTED,
+    successMessage: (p, { archived }) =>
+      archived ? `${p.name} u arkivua` : `${p.name} u rikthye`,
+  });
+
+export const useDeleteProduct = () =>
+  useApiMutation({
+    mutationFn: deleteProduct,
+    invalidate: AFFECTED,
+    successMessage: 'Produkti u fshi',
   });

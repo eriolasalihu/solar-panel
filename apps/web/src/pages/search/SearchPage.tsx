@@ -29,6 +29,7 @@ import {
   type SearchModule,
   type SearchResult,
 } from '@/interfaces';
+import { useIsLogistics } from '@/hooks';
 import { pluralize } from '@/utils';
 
 const ALL = 'ALL';
@@ -44,6 +45,11 @@ const isModule = (value: string | null): value is SearchModule =>
  * tab lists all of its hits, 20 a page.
  */
 const SearchPage = () => {
+  // The stock manager searches products only (the API decides the same).
+  const logistics = useIsLogistics();
+  const modules = logistics
+    ? SEARCH_MODULES.filter((m) => m === 'PRODUCT')
+    : SEARCH_MODULES;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get('q') ?? '');
@@ -166,7 +172,7 @@ const SearchPage = () => {
             >
               Të gjitha <span className='tabular-nums'>{total || ''}</span>
             </Tabs.Tab>
-            {SEARCH_MODULES.map((m) => {
+            {modules.map((m) => {
               const look = SEARCH_MODULE_LOOKS[m];
               const TabIcon = look.icon;
               return (

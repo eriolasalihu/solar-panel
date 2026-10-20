@@ -11,6 +11,7 @@ import {
   useStockRequests,
 } from '@/api/queries';
 import {
+  Card,
   CardTabs,
   EmptyState,
   InfoCard,
@@ -19,30 +20,14 @@ import {
   LoadState,
 } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
-import type { IActivityItem, IStockProduct } from '@/interfaces';
-import ActivityFeed from './ActivityFeed';
-import DamageInfoList from './DamageInfoList';
+import type { IStockProduct } from '@/interfaces';
 import DamageReportsTable from './DamageReportsTable';
 import MovementTimeline from './MovementTimeline';
-import ProductActions from './ProductActions';
 import ProductRequestsList from './ProductRequestsList';
-import ProductFigures from './ProductFigures';
 import { storageRows } from './storageRows';
 
 type ProductTabsProps = {
   product: IStockProduct;
-  /**
-   * In the products tab's side panel the overview also carries the
-   * figures and the actions; on the product's page they sit around it.
-   */
-  inPanel?: boolean;
-  /** The latest movements and requests, shown under the facts. */
-  activity?: IActivityItem[];
-  /**
-   * Inxhinieri's view: no "Kërkesat" tab, and damage reports as
-   * information only (no decisions).
-   */
-  engineer?: boolean;
 };
 
 /** "Historiku": every movement of this product, newest first, as a timeline. */
@@ -87,30 +72,8 @@ const RequestsPanel = ({ productId }: { productId: number }) => {
 };
 
 /** "Dëmtuar": this product's damage reports. */
-const DamagedPanel = ({
-  productId,
-  infoOnly,
-}: {
-  productId: number;
-  infoOnly: boolean;
-}) => {
-  const { data = [], isLoading, isError } = useDamageReports({ productId });
-  if (infoOnly) {
-    return (
-      <LoadState
-        loading={isLoading}
-        error={isError ? STOCK_LOAD_ERRORS.damage : null}
-        empty={
-          data.length === 0 && (
-            <EmptyState>Nuk ka mall të dëmtuar për këtë produkt.</EmptyState>
-          )
-        }
-        rows={2}
-      >
-        <DamageInfoList reports={data} />
-      </LoadState>
-    );
-  }
+const DamagedPanel = ({ productId }: { productId: number }) => {
+  const { data = [], isLoading } = useDamageReports({ productId });
   return (
     <DamageReportsTable
       reports={data}
@@ -122,25 +85,20 @@ const DamagedPanel = ({
 };
 
 /**
- * A product's own tabs: Përmbledhja (facts, recent activity), Historiku,
- * Kërkesat and Dëmtuar. Used by the products tab and the product's page.
+ * A product's own tabs on its page: Detajet (technical facts, where it is
+ * and where it comes from), Historiku (every movement), Kërkesat and
+ * Dëmtuar. The figures and the buttons sit around them on the page.
  */
-const ProductTabs = ({
-  product: p,
-  inPanel = false,
-  activity,
-  engineer = false,
-}: ProductTabsProps) => (
+const ProductTabs = ({ product: p }: ProductTabsProps) => (
   <CardTabs
+    bare
     tabs={[
       {
         value: 'overview',
-        label: 'Përmbledhja',
+        label: 'Detajet',
         icon: IconLayoutDashboard,
         content: (
           <Box className='flex flex-col gap-4'>
-            {inPanel && <ProductFigures product={p} />}
-            {inPanel && <ProductActions product={p} compact />}
             <InfoCard icon={IconListDetails} title='Detajet'>
               <InfoGrid>
                 <InfoSection
@@ -154,19 +112,6 @@ const ProductTabs = ({
                 />
               </InfoGrid>
             </InfoCard>
-            {activity && (
-              <InfoCard icon={IconHistory} title='Çka ndodhi së fundi'>
-                <Box className='px-3 py-3'>
-                  {activity.length === 0 ? (
-                    <EmptyState compact>
-                      Ende nuk ka hyrë ose dalë asgjë.
-                    </EmptyState>
-                  ) : (
-                    <ActivityFeed items={activity} />
-                  )}
-                </Box>
-              </InfoCard>
-            )}
           </Box>
         ),
       },
@@ -174,18 +119,22 @@ const ProductTabs = ({
         value: 'history',
         label: 'Historiku',
         icon: IconHistory,
-        content: <HistoryPanel productId={p.id} />,
+        content: (
+          <Card>
+            <HistoryPanel productId={p.id} />
+          </Card>
+        ),
       },
-      ...(engineer
-        ? []
-        : [
-            {
-              value: 'requests',
-              label: 'Kërkesat',
-              icon: IconListDetails,
-              content: <RequestsPanel productId={p.id} />,
-            },
-          ]),
+      {
+        value: 'requests',
+        label: 'Kërkesat',
+        icon: IconListDetails,
+        content: (
+          <Card>
+            <RequestsPanel productId={p.id} />
+          </Card>
+        ),
+      },
       {
         value: 'damaged',
         label:
@@ -197,7 +146,7 @@ const ProductTabs = ({
             'Dëmtuar'
           ),
         icon: IconAlertOctagon,
-        content: <DamagedPanel productId={p.id} infoOnly={engineer} />,
+        content: <DamagedPanel productId={p.id} />,
       },
     ]}
   />

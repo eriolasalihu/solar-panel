@@ -18,7 +18,9 @@ import {
 
 type Tx = Prisma.TransactionClient;
 
-const NOTE = 'Importi nga Excel';
+/** The note on an import's opening stock (ProductsService.remove looks for it). */
+export const IMPORT_NOTE = 'Importi nga Excel';
+const NOTE = IMPORT_NOTE;
 const UNKNOWN_SUPPLIER = 'Furnitor i panjohur';
 
 type Action = 'CREATE' | 'UPDATE' | 'SKIP';

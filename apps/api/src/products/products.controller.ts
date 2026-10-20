@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  HttpCode,
   Post,
   Query,
 } from '@nestjs/common';
@@ -55,6 +56,22 @@ export class ProductsController {
     return this.productsService.update(id, dto);
   }
 
+  // Archive (no longer sold or stocked; history kept) or bring it back.
+  @Post(':id/archive')
+  @StockRoles('MANAGER')
+  @HttpCode(200)
+  archive(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.setArchived(id, true);
+  }
+
+  @Post(':id/restore')
+  @StockRoles('MANAGER')
+  @HttpCode(200)
+  restore(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.setArchived(id, false);
+  }
+
+  // Only a product with no history (movements, requests, shipments, quotes).
   @Delete(':id')
   @StockRoles('MANAGER')
   remove(@Param('id', ParseIntPipe) id: number) {

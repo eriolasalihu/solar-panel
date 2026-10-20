@@ -1,3 +1,4 @@
+import { getApiErrorMessage, formatQuantity } from '@/utils';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   adjustStock,
@@ -41,7 +42,6 @@ import type {
   StockRole,
 } from '@/interfaces';
 import { useAuthStore } from '@/stores';
-import { formatQuantity } from '@/utils';
 import { useApiMutation } from './useApiMutation';
 import { useUploadProgress } from './useUploadProgress';
 
@@ -66,7 +66,18 @@ export const useStockOverview = () =>
   useQuery({ queryKey: ['stock', 'overview'], queryFn: getStockOverview });
 
 export const useStockProducts = () =>
-  useQuery({ queryKey: ['stock', 'products'], queryFn: getStockProducts });
+  useQuery({
+    queryKey: ['stock', 'products'],
+    queryFn: () => getStockProducts(),
+  });
+
+/** The archived products (the products tab's "Të arkivuarat"). */
+export const useArchivedStockProducts = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['stock', 'products', 'archived'],
+    queryFn: () => getStockProducts(true),
+    enabled,
+  });
 
 /** One product with its latest activity; idle while `id` is null. */
 export const useStockProduct = (id: number | null) =>
@@ -186,6 +197,42 @@ export const useDecideStockRequest = () =>
     // Issuing writes an OUT movement, which changes the product's stock.
     invalidate: STOCK_AND_PRODUCTS,
     successMessage: (_, { action }) => DECISION_MESSAGES[action],
+  });
+
+/**
+ * Several requests at once ("Mirato të zgjedhurat", "U morën"), one after
+ * the other so each keeps the server's checks; one message at the end.
+ * If some fail, the others still go and the error says how many didn't.
+ */
+export const useDecideStockRequests = () =>
+  useApiMutation({
+    mutationFn: async ({
+      ids,
+      action,
+    }: {
+      ids: number[];
+      action: 'approve' | 'issue';
+    }) => {
+      const failed: string[] = [];
+      for (const id of ids) {
+        try {
+          await decideStockRequest(id, action);
+        } catch (error) {
+          failed.push(getApiErrorMessage(error));
+        }
+      }
+      if (failed.length > 0) {
+        throw new Error(
+          `${ids.length - failed.length} nga ${ids.length} u ruajtën. ${failed.length} nuk u ruajtën: ${failed[0]}`,
+        );
+      }
+      return ids.length;
+    },
+    invalidate: STOCK_AND_PRODUCTS,
+    successMessage: (n, { action }) =>
+      action === 'approve'
+        ? `${n} kërkesa u miratuan`
+        : `${n} kërkesa u shënuan si të marra`,
   });
 
 export const useRejectStockRequest = () =>

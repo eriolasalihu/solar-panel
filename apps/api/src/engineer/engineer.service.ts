@@ -312,6 +312,7 @@ export class EngineerService {
               meeting: {
                 select: { createdBy: { select: { fullName: true } } },
               },
+              createdBy: { select: { fullName: true } },
             },
           }),
     ]);
@@ -331,9 +332,12 @@ export class EngineerService {
       items.push({
         // Negative, so it never collides with a request's id.
         id: -t.id,
-        from: t.meeting?.createdBy
-          ? firstName(t.meeting.createdBy.fullName)
-          : 'Ekipi',
+        // Who gave it; else who held the meeting it came from.
+        from: t.createdBy
+          ? firstName(t.createdBy.fullName)
+          : t.meeting?.createdBy
+            ? firstName(t.meeting.createdBy.fullName)
+            : 'Ekipi',
         title: t.title,
         detail: [project.title, t.dueDate && dueText(t.dueDate, todayStr)]
           .filter(Boolean)

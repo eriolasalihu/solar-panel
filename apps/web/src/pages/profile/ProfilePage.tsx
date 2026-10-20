@@ -5,32 +5,28 @@ import {
   Button,
   Group,
   PasswordInput,
-  SegmentedControl,
   Select,
   Skeleton,
+  Tabs,
   Text,
   TextInput,
-  useMantineColorScheme,
 } from '@mantine/core';
 import {
   IconArrowRight,
   IconAt,
   IconBriefcase,
+  IconBuilding,
   IconCalendar,
-  IconDeviceDesktop,
+  IconCircleCheck,
   IconLock,
-  IconLogout,
-  IconMoon,
   IconPackages,
   IconShieldCheck,
-  IconSun,
   IconUser,
   IconUserCircle,
   type Icon,
 } from '@tabler/icons-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import {
   useChangePassword,
@@ -42,7 +38,9 @@ import {
 import { PasswordStrength } from '@/components/auth';
 import { Callout, Card, DpPageHeader } from '@/components/common';
 import { STOCK_ROLE_LABELS } from '@/config';
-import { ProjectStatus, type IAuthUser } from '@/interfaces';
+import { useIsLogistics } from '@/hooks';
+import { OWNER_ROLE } from '@/hooks/useTaskAccess';
+import { ProjectStatus, StockRole, type IAuthUser } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import {
   changePasswordSchema,
@@ -53,9 +51,9 @@ import {
 import { useAuthStore } from '@/stores';
 import { formatDate, initials } from '@/utils';
 
-/** One fact in the person card: an icon, a small label, the value. */
-const Fact = ({
-  icon: FactIcon,
+/** A small fact chip in the header: icon, label, value. */
+const Chip = ({
+  icon: ChipIcon,
   label,
   children,
 }: {
@@ -63,16 +61,13 @@ const Fact = ({
   label: string;
   children: ReactNode;
 }) => (
-  <Box component='li' className='flex items-start gap-3'>
-    <span className='mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-secondary'>
-      <FactIcon size={16} aria-hidden />
-    </span>
+  <Box className='flex min-w-0 items-center gap-2.5 rounded-2xl bg-surface-muted/70 px-3 py-2 ring-1 ring-line/60'>
+    <ChipIcon size={16} aria-hidden className='shrink-0 text-secondary' />
     <Box className='min-w-0'>
-      <Text className='text-xs text-tertiary'>{label}</Text>
-      <Text
-        component='div'
-        className='truncate text-sm font-medium text-default'
-      >
+      <Text className='text-[11px] font-medium uppercase tracking-wide text-tertiary'>
+        {label}
+      </Text>
+      <Text className='truncate text-sm font-medium text-default'>
         {children}
       </Text>
     </Box>
@@ -80,15 +75,18 @@ const Fact = ({
 );
 
 /**
- * The person card on the left: a soft cover, the avatar, the name with
- * the role in the company, the few facts that matter (email, since when,
- * stock access), what they lead and the way to it.
+ * The header card: a soft cover, the avatar, the name and the role in the
+ * company, then the facts that matter as chips (email, since when, stock
+ * access, the person in Company structure). People who lead projects also
+ * see how many are active or late, with the way to them.
  */
-const ProfileCard = ({ user }: { user: IAuthUser }) => {
+const ProfileHero = ({ user }: { user: IAuthUser }) => {
+  const logistics = useIsLogistics();
   const { data: projects = [] } = useProjects();
-  const mine = user.employee
-    ? projects.filter((p) => p.manager?.id === user.employee?.id)
-    : [];
+  const mine =
+    user.employee && !logistics
+      ? projects.filter((p) => p.manager?.id === user.employee?.id)
+      : [];
   const active = mine.filter((p) => p.status !== ProjectStatus.DONE);
   const late = active.filter((p) => p.status === ProjectStatus.LATE).length;
 
@@ -96,90 +94,72 @@ const ProfileCard = ({ user }: { user: IAuthUser }) => {
     <Card padding='none' className='overflow-hidden'>
       <Box
         aria-hidden
-        className='keep-colors h-24 bg-[radial-gradient(90%_140%_at_100%_0%,rgb(var(--c-accent)/0.55)_0%,transparent_55%),linear-gradient(135deg,rgb(var(--c-navy))_0%,rgb(var(--c-primary))_140%)]'
+        className='keep-colors h-28 bg-[radial-gradient(90%_140%_at_100%_0%,rgb(var(--c-accent)/0.55)_0%,transparent_55%),linear-gradient(135deg,rgb(var(--c-navy))_0%,rgb(var(--c-primary))_140%)]'
       />
-      <Box className='flex flex-col items-center px-5 pb-5 text-center'>
-        <Avatar
-          size={92}
-          radius={999}
-          variant='filled'
-          color='brand'
-          className='-mt-12 border-4 border-surface text-2xl font-semibold shadow-card'
-        >
-          {initials(user.fullName)}
-        </Avatar>
-        <Text
-          component='h2'
-          className='mt-3 text-xl font-semibold leading-tight tracking-tightest text-default'
-        >
-          {user.fullName}
-        </Text>
-        <Text className='text-sm text-secondary'>
-          {user.employee?.role ?? 'Pa rol në kompani'}
-        </Text>
-
-        {user.employee && (
-          <Box className='mt-4 grid w-full grid-cols-2 gap-2'>
-            <Box className='rounded-2xl bg-surface-muted/70 px-3 py-2.5 ring-1 ring-line/50'>
-              <Text className='text-xl font-semibold tabular-nums text-default'>
-                {active.length}
-              </Text>
-              <Text className='text-xs text-secondary'>projekte aktive</Text>
-            </Box>
-            <Box className='rounded-2xl bg-surface-muted/70 px-3 py-2.5 ring-1 ring-line/50'>
+      <Box className='px-5 pb-5 sm:px-6'>
+        <Box className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+          <Box className='flex items-end gap-4'>
+            <Avatar
+              size={96}
+              radius={999}
+              variant='filled'
+              color='brand'
+              className='-mt-12 shrink-0 border-4 border-surface text-2xl font-semibold shadow-card'
+            >
+              {initials(user.fullName)}
+            </Avatar>
+            <Box className='min-w-0 pb-1'>
               <Text
-                className={
-                  late > 0
-                    ? 'text-xl font-semibold tabular-nums text-danger-fg'
-                    : 'text-xl font-semibold tabular-nums text-default'
-                }
+                component='h2'
+                className='truncate text-2xl font-semibold leading-tight tracking-tightest text-default'
               >
-                {late}
+                {user.fullName}
               </Text>
-              <Text className='text-xs text-secondary'>me vonesë</Text>
+              <Text className='text-sm text-secondary'>
+                {user.employee?.role ?? 'Pa rol në kompani'}
+              </Text>
             </Box>
           </Box>
-        )}
-      </Box>
-
-      <Box
-        component='ul'
-        className='flex flex-col gap-3 border-t border-line px-5 py-4'
-      >
-        <Fact icon={IconAt} label='Email-i'>
-          {user.email}
-        </Fact>
-        <Fact icon={IconCalendar} label='Anëtar që nga'>
-          {formatDate(user.createdAt, 'd MMMM yyyy')}
-        </Fact>
-        {user.stockRole && (
-          <Fact icon={IconPackages} label='Qasja në stok'>
-            {STOCK_ROLE_LABELS[user.stockRole]}
-          </Fact>
-        )}
-      </Box>
-
-      {user.employee && (
-        <Box className='border-t border-line p-3'>
-          <Button
-            component={Link}
-            to={`${ROUTE_PATHS.PROJECTS}?tab=board&pergjegjesi=${user.employee.id}`}
-            variant='subtle'
-            fullWidth
-            justify='space-between'
-            rightSection={<IconArrowRight size={16} aria-hidden />}
-          >
-            Projektet e mia
-          </Button>
+          {active.length > 0 && (
+            <Button
+              component={Link}
+              to={`${ROUTE_PATHS.PROJECTS}?tab=board&pergjegjesi=${user.employee!.id}`}
+              variant='light'
+              radius='xl'
+              rightSection={<IconArrowRight size={16} aria-hidden />}
+            >
+              {active.length} projekte aktive
+              {late > 0 ? ` · ${late} me vonesë` : ''}
+            </Button>
+          )}
         </Box>
-      )}
+
+        <Box className='mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4'>
+          <Chip icon={IconAt} label='Email-i'>
+            {user.email}
+          </Chip>
+          <Chip icon={IconBuilding} label='Në kompani'>
+            {user.employee
+              ? `${user.employee.fullName} · ${user.employee.role}`
+              : 'E palidhur'}
+          </Chip>
+          {user.stockRole && (
+            <Chip icon={IconPackages} label='Qasja në stok'>
+              {STOCK_ROLE_LABELS[user.stockRole]}
+            </Chip>
+          )}
+          <Chip icon={IconCalendar} label='Anëtar që nga'>
+            {formatDate(user.createdAt, 'd MMMM yyyy')}
+          </Chip>
+        </Box>
+      </Box>
     </Card>
   );
 };
 
 /**
- * A settings block: the title and a sentence on the left (a third), the
- * fields on the right; stacked on a phone.
+ * A settings card: an icon, the title and one sentence on top, the
+ * fields under it.
  */
 const Section = ({
   icon: SectionIcon,
@@ -195,11 +175,11 @@ const Section = ({
   const id = useId();
   return (
     <Card component='section' aria-labelledby={id}>
-      <Box className='grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8'>
+      <Box className='mb-5 flex items-start gap-3'>
+        <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-fg'>
+          <SectionIcon size={20} aria-hidden />
+        </span>
         <Box>
-          <span className='mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary-fg'>
-            <SectionIcon size={20} aria-hidden />
-          </span>
           <Text
             component='h3'
             id={id}
@@ -207,71 +187,11 @@ const Section = ({
           >
             {title}
           </Text>
-          <Text className='mt-1 text-sm text-secondary'>{description}</Text>
+          <Text className='text-sm text-secondary'>{description}</Text>
         </Box>
-        <Box className='min-w-0'>{children}</Box>
       </Box>
+      {children}
     </Card>
-  );
-};
-
-/** Light, dark, or the device's own choice. */
-const AppearanceForm = () => {
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const option = (icon: ReactNode, label: string) => (
-    <Box className='flex items-center justify-center gap-1.5'>
-      {icon}
-      {label}
-    </Box>
-  );
-  return (
-    <SegmentedControl
-      fullWidth
-      size='md'
-      aria-label='Pamja'
-      value={colorScheme}
-      onChange={(v) => setColorScheme(v as 'light' | 'dark' | 'auto')}
-      data={[
-        { value: 'light', label: option(<IconSun size={16} />, 'E çelët') },
-        { value: 'dark', label: option(<IconMoon size={16} />, 'E errët') },
-        {
-          value: 'auto',
-          label: option(<IconDeviceDesktop size={16} />, 'Si pajisja'),
-        },
-      ]}
-    />
-  );
-};
-
-/** Leaving: the session and every cached answer go. */
-const LogoutRow = () => {
-  const clearSession = useAuthStore((st) => st.clearSession);
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  return (
-    <Box className='mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between'>
-      <Box>
-        <Text className='text-sm font-medium text-default'>
-          Dil nga llogaria
-        </Text>
-        <Text className='text-xs text-secondary'>
-          Në këtë pajisje. Të dhënat mbeten të ruajtura.
-        </Text>
-      </Box>
-      <Button
-        variant='default'
-        color='danger'
-        leftSection={<IconLogout size={16} aria-hidden />}
-        onClick={() => {
-          clearSession();
-          queryClient.clear();
-          void navigate(ROUTE_PATHS.LOGIN, { replace: true });
-        }}
-        className='text-danger-fg'
-      >
-        Dil
-      </Button>
-    </Box>
   );
 };
 
@@ -298,6 +218,7 @@ const PersonalDetailsForm = ({ user }: { user: IAuthUser }) => {
       onSubmit={(e) => void handleSubmit((v) => updateProfile.mutate(v))(e)}
       className='flex flex-col gap-4'
     >
+      {/* Both fields line up: the email's hint goes under its box. */}
       <Box className='grid gap-4 lg:grid-cols-2'>
         <TextInput
           label='Emri i plotë'
@@ -311,44 +232,83 @@ const PersonalDetailsForm = ({ user }: { user: IAuthUser }) => {
           type='email'
           autoComplete='email'
           description='Me këtë adresë hyni në llogari.'
+          inputWrapperOrder={['label', 'input', 'description', 'error']}
           leftSection={<IconAt size={18} />}
           {...register('email')}
           error={errors.email?.message}
         />
       </Box>
-      <Group justify='flex-end' gap='sm'>
-        <Button
-          variant='default'
-          disabled={!isDirty || updateProfile.isPending}
-          onClick={() => reset()}
-        >
-          Anulo
-        </Button>
-        <Button
-          type='submit'
-          disabled={!isDirty}
-          loading={updateProfile.isPending}
-        >
-          Ruaj ndryshimet
-        </Button>
-      </Group>
+      {/* The buttons show only once something changed, with a word on
+          what is waiting; otherwise a quiet "saved". */}
+      {isDirty ? (
+        <Box className='flex flex-col gap-3 rounded-2xl bg-primary-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+          <Text className='text-sm font-medium text-primary-fg'>
+            Keni ndryshime që nuk janë ruajtur.
+          </Text>
+          <Group gap='sm'>
+            <Button
+              variant='default'
+              radius='xl'
+              disabled={updateProfile.isPending}
+              onClick={() => reset()}
+            >
+              Anulo
+            </Button>
+            <Button type='submit' radius='xl' loading={updateProfile.isPending}>
+              Ruaj ndryshimet
+            </Button>
+          </Group>
+        </Box>
+      ) : (
+        <Text className='flex items-center gap-1.5 text-xs text-tertiary'>
+          <IconCircleCheck size={14} aria-hidden />
+          Të dhënat janë të ruajtura.
+        </Text>
+      )}
     </form>
   );
 };
 
-/** Links this login to a person in Company structure ("This is me"). */
+/**
+ * Who this login is in Company structure. Once linked it is shown, not
+ * changed: only an admin moves it (the API refuses the rest). A login not
+ * linked yet picks itself; owners are linked by an admin.
+ */
 const CompanyLinkForm = ({ user }: { user: IAuthUser }) => {
   const { data: employees = [] } = useEmployees();
   const updateProfile = useUpdateProfile();
+  const isAdmin = user.stockRole === StockRole.ADMIN;
+
+  if (user.employee && !isAdmin) {
+    return (
+      <Box className='flex items-center gap-3 rounded-2xl bg-surface-muted/70 px-4 py-3 ring-1 ring-line/60'>
+        <Avatar size={36} radius={999} color='brand'>
+          {initials(user.employee.fullName)}
+        </Avatar>
+        <Box className='min-w-0 flex-1'>
+          <Text className='truncate text-sm font-semibold text-default'>
+            {user.employee.fullName}
+          </Text>
+          <Text className='text-xs text-secondary'>{user.employee.role}</Text>
+        </Box>
+        <Text className='hidden text-xs text-tertiary sm:block'>
+          Për ndryshim, pyesni administratorin.
+        </Text>
+      </Box>
+    );
+  }
+
   return (
     <Select
       label='Personi juaj në strukturë'
-      placeholder='E palidhur'
-      clearable
-      data={employees.map((e) => ({
-        value: String(e.id),
-        label: `${e.fullName} · ${e.role}`,
-      }))}
+      placeholder='Zgjidhni veten'
+      clearable={isAdmin}
+      data={employees
+        .filter((e) => isAdmin || e.role !== OWNER_ROLE)
+        .map((e) => ({
+          value: String(e.id),
+          label: `${e.fullName} · ${e.role}`,
+        }))}
       value={user.employee ? String(user.employee.id) : null}
       onChange={(v) =>
         updateProfile.mutate({ employeeId: v ? Number(v) : null })
@@ -402,23 +362,25 @@ const ChangePasswordForm = () => {
         {...register('currentPassword')}
         error={errors.currentPassword?.message}
       />
-      <Box>
+      <Box className='grid gap-4 lg:grid-cols-2'>
+        <Box>
+          <PasswordInput
+            label='Fjalëkalimi i ri'
+            autoComplete='new-password'
+            leftSection={<IconLock size={18} />}
+            {...register('newPassword')}
+            error={errors.newPassword?.message}
+          />
+          {newPassword && <PasswordStrength value={newPassword} />}
+        </Box>
         <PasswordInput
-          label='Fjalëkalimi i ri'
+          label='Konfirmo fjalëkalimin e ri'
           autoComplete='new-password'
           leftSection={<IconLock size={18} />}
-          {...register('newPassword')}
-          error={errors.newPassword?.message}
+          {...register('confirmPassword')}
+          error={errors.confirmPassword?.message}
         />
-        {newPassword && <PasswordStrength value={newPassword} />}
       </Box>
-      <PasswordInput
-        label='Konfirmo fjalëkalimin e ri'
-        autoComplete='new-password'
-        leftSection={<IconLock size={18} />}
-        {...register('confirmPassword')}
-        error={errors.confirmPassword?.message}
-      />
       <Group justify='flex-end'>
         <Button type='submit' loading={changePassword.isPending}>
           Përditëso fjalëkalimin
@@ -458,44 +420,56 @@ const ProfilePage = () => {
     <Box className='flex flex-col gap-5'>
       <DpPageHeader
         title='Profili'
-        description='Të dhënat tuaja, lidhja me kompaninë, siguria dhe pamja.'
+        description='Të dhënat tuaja dhe siguria e llogarisë.'
       />
-      <Box className='grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]'>
-        <Box className='lg:sticky lg:top-[90px]'>
-          <ProfileCard user={user} />
-        </Box>
-        <Box className='flex min-w-0 flex-col gap-5'>
-          <Section
-            icon={IconUserCircle}
-            title='Të dhënat personale'
-            description='Emri juaj dhe email-i me të cilin hyni.'
+      <ProfileHero user={user} />
+      <Tabs defaultValue='details' keepMounted={false}>
+        <Tabs.List>
+          <Tabs.Tab
+            value='details'
+            leftSection={<IconUserCircle size={16} aria-hidden />}
           >
-            <PersonalDetailsForm user={user} />
-          </Section>
-          <Section
-            icon={IconBriefcase}
-            title='Ju në kompani'
-            description='Lidh llogarinë me personin tuaj, që detyrat dhe projektet të shfaqen si tuajat.'
+            Të dhënat
+          </Tabs.Tab>
+          <Tabs.Tab
+            value='security'
+            leftSection={<IconShieldCheck size={16} aria-hidden />}
           >
-            <CompanyLinkForm user={user} />
-          </Section>
-          <Section
-            icon={IconShieldCheck}
-            title='Siguria'
-            description='Përdorni të paktën 8 karaktere, me një shkronjë dhe një numër.'
-          >
-            <ChangePasswordForm />
-            <LogoutRow />
-          </Section>
-          <Section
-            icon={IconSun}
-            title='Pamja'
-            description='E çelët, e errët, ose siç e ka pajisja juaj.'
-          >
-            <AppearanceForm />
-          </Section>
-        </Box>
-      </Box>
+            Siguria
+          </Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value='details' pt='md'>
+          <Box className='grid items-start gap-5 xl:grid-cols-2'>
+            <Section
+              icon={IconUserCircle}
+              title='Të dhënat personale'
+              description='Emri juaj dhe email-i me të cilin hyni.'
+            >
+              <PersonalDetailsForm user={user} />
+            </Section>
+            <Section
+              icon={IconBriefcase}
+              title='Ju në kompani'
+              description='Personi juaj në strukturë: prej tij varen detyrat dhe çka shihni.'
+            >
+              <CompanyLinkForm user={user} />
+            </Section>
+          </Box>
+        </Tabs.Panel>
+
+        <Tabs.Panel value='security' pt='md'>
+          <Box className='flex flex-col gap-5'>
+            <Section
+              icon={IconShieldCheck}
+              title='Ndrysho fjalëkalimin'
+              description='Të paktën 8 karaktere, me një shkronjë dhe një numër.'
+            >
+              <ChangePasswordForm />
+            </Section>
+          </Box>
+        </Tabs.Panel>
+      </Tabs>
     </Box>
   );
 };

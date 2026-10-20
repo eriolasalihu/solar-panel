@@ -7,37 +7,47 @@ import {
   IconPackageImport,
   IconPlus,
   IconTruckDelivery,
+  IconUsers,
 } from '@tabler/icons-react';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import MoreActionsMenu from './MoreActionsMenu';
 
 /**
- * The page header's buttons, by role: the everyday actions large, the
- * rarely used ones in "Më shumë veprime".
+ * The page header's buttons, by role — the only place each stock action
+ * lives: the everyday ones large, the rarely used ones in "Më shumë
+ * veprime" (with, for admins, who may do what).
  */
-const StockHeaderActions = () => {
-  const { canRequest, canManage } = useStockPermissions();
+const StockHeaderActions = ({ onRoles }: { onRoles?: () => void }) => {
+  const { canRequest, canManage, isAdmin } = useStockPermissions();
+  // The stock manager answers requests, he doesn't make them; admins
+  // (the owners) still ask for material for their projects.
+  const asks = !canManage || isAdmin;
   const open = useStockActions();
   if (!canRequest) return null;
 
   return (
     <Box className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
-      <Button
-        size='sm'
-        leftSection={<IconHandFinger size={16} aria-hidden />}
-        onClick={() => open({ kind: 'request' })}
-      >
-        {STOCK_ACTIONS.request}
-      </Button>
+      {/* The manager's everyday action is adding stock; asking for
+          material is the requesters'. So each sees their own main button
+          first and filled. */}
       {canManage && (
         <Button
           size='sm'
-          variant='light'
           leftSection={<IconPackageImport size={16} aria-hidden />}
           onClick={() => open({ kind: 'in' })}
         >
           {STOCK_ACTIONS.stockIn}
+        </Button>
+      )}
+      {asks && (
+        <Button
+          size='sm'
+          variant={canManage ? 'light' : 'filled'}
+          leftSection={<IconHandFinger size={16} aria-hidden />}
+          onClick={() => open({ kind: 'request' })}
+        >
+          {STOCK_ACTIONS.request}
         </Button>
       )}
       <MoreActionsMenu
@@ -51,12 +61,6 @@ const StockHeaderActions = () => {
           },
           ...(canManage
             ? [
-                {
-                  label: STOCK_ACTIONS.newShipment,
-                  description: 'Një porosi që është nisur dhe po vjen në depo.',
-                  icon: IconTruckDelivery,
-                  onClick: () => open({ kind: 'shipment' }),
-                },
                 {
                   label: STOCK_ACTIONS.count,
                   description: 'Rregulloni stokun pasi numëroni me dorë.',
@@ -74,6 +78,27 @@ const StockHeaderActions = () => {
                   description: 'Shumë produkte njëherësh, nga një skedar.',
                   icon: IconFileSpreadsheet,
                   onClick: () => open({ kind: 'import' }),
+                },
+              ]
+            : []),
+          // Shipments are the admins' (the owners order from abroad).
+          ...(isAdmin
+            ? [
+                {
+                  label: STOCK_ACTIONS.newShipment,
+                  description: 'Një porosi që është nisur dhe po vjen në depo.',
+                  icon: IconTruckDelivery,
+                  onClick: () => open({ kind: 'shipment' }),
+                },
+              ]
+            : []),
+          ...(onRoles
+            ? [
+                {
+                  label: 'Kush çka mund të bëjë',
+                  description: 'Caktoni rolin e secilit në stok.',
+                  icon: IconUsers,
+                  onClick: onRoles,
                 },
               ]
             : []),

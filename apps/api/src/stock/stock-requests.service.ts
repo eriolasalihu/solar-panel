@@ -68,6 +68,8 @@ const toResponse = (r: RequestRow, images: ProductImagesService) => ({
 });
 
 const LINK = '/stock?tab=requests';
+/** One request's "new request" notification link (still the requests tab). */
+const requestLink = (id: number) => `${LINK}&request=${id}`;
 
 // "12 copë Panel solar monokristalor 550 W"
 const what = (r: RequestRow) =>
@@ -128,8 +130,14 @@ export class StockRequestsService {
     const productIds = [...new Set(dtos.map((d) => d.productId))];
     const products = await this.prisma.product.findMany({
       where: { id: { in: productIds } },
-      select: { id: true },
+      select: { id: true, name: true, archivedAt: true },
     });
+    const archived = products.find((p) => p.archivedAt !== null);
+    if (archived) {
+      throw new BadRequestException(
+        `${archived.name} është arkivuar dhe nuk mund të kërkohet.`,
+      );
+    }
     const missing = productIds.find((id) => !products.some((p) => p.id === id));
     if (missing !== undefined) {
       throw new BadRequestException(`Produkti ${missing} nuk ekziston`);
@@ -168,7 +176,8 @@ export class StockRequestsService {
             type: 'STOCK_REQUEST_NEW',
             title: `${row.requestedBy.fullName} kërkon ${what(row)}`,
             body: row.project?.title ?? null,
-            link: LINK,
+            // Its own link, so the answer can mark it read (settled()).
+            link: requestLink(row.id),
           },
           userId,
         );
@@ -211,6 +220,7 @@ export class StockRequestsService {
         title: `Kërkesa u miratua: ${what(updated)}`,
         body: updated.project?.title ?? null,
       };
+      await this.settled(tx, id);
       await this.notifyRequester(tx, updated, userId, approved);
       await this.afterProjectChange(tx, updated, userId, approved);
       return updated;
@@ -242,6 +252,7 @@ export class StockRequestsService {
         title: `Kërkesa u refuzua: ${what(updated)}`,
         body: reason,
       };
+      await this.settled(tx, id);
       await this.notifyRequester(tx, updated, userId, rejected);
       await this.afterProjectChange(tx, updated, userId, rejected);
       return updated;
@@ -344,6 +355,7 @@ export class StockRequestsService {
         data: { status: StockRequestStatus.CANCELLED, cancelledAt: new Date() },
         include,
       });
+      await this.settled(tx, id);
       // The rest may now all be approved or out of the warehouse.
       if (cancelled.projectId) {
         await syncMaterialChecklist(tx, cancelled.projectId, userId);
@@ -362,6 +374,18 @@ export class StockRequestsService {
     });
     if (!request) throw new NotFoundException('Kërkesa nuk u gjet');
     return request;
+  }
+
+  /**
+   * A request got its answer (or was cancelled): the managers' "X kërkon
+   * …" notification has nothing left to do, so it counts as read — the
+   * bell shows only what still waits.
+   */
+  private settled(tx: Tx, requestId: number) {
+    return tx.notification.updateMany({
+      where: { link: requestLink(requestId), readAt: null },
+      data: { readAt: new Date() },
+    });
   }
 
   /**

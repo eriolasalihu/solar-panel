@@ -16,7 +16,8 @@ const WaitingOnMe = () => {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const confirming = stock?.requests.find((r) => r.id === confirmId) ?? null;
 
-  const waiting = today?.waiting ?? [];
+  // Tasks are on "Detyrat e mia" above; here only pickups and the like.
+  const waiting = (today?.waiting ?? []).filter((w) => w.requestId !== null);
   if (waiting.length === 0) return null;
 
   return (

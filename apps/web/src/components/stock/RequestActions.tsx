@@ -1,10 +1,11 @@
-import { Box, Button } from '@mantine/core';
+import { Box, Button, Tooltip } from '@mantine/core';
 import { IconCheck, IconPackageExport, IconX } from '@tabler/icons-react';
-import { useDecideStockRequest } from '@/api/queries';
+import { useDecideStockRequest, useStockProducts } from '@/api/queries';
+import { TagPill } from '@/components/common';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
-import { requestWhat } from '@/utils';
+import { formatQuantity, requestWhat } from '@/utils';
 
 type RequestActionsProps = {
   request: IStockRequest;
@@ -27,6 +28,10 @@ const RequestActions = ({
   const { canManage, canCancel } = useStockPermissions();
   const open = useStockActions();
   const decide = useDecideStockRequest();
+  // How many are free now, so a manager sees before approving whether the
+  // warehouse has enough (the API refuses it anyway when it doesn't).
+  const { data: products } = useStockProducts();
+  const free = products?.find((p) => p.id === request.product.id)?.free;
 
   const busy = (action: 'approve' | 'issue') =>
     decide.isPending &&
@@ -36,6 +41,7 @@ const RequestActions = ({
   const icon = size === 'lg' ? 22 : size === 'sm' ? 16 : 18;
 
   const pending = request.status === StockRequestStatus.PENDING;
+  const enough = free === undefined || free >= request.quantity;
   const approved = request.status === StockRequestStatus.APPROVED;
   // A manager answers a pending request with "Jo, refuzo" instead.
   const cancellable = canCancel(request) && !(canManage && pending);
@@ -51,16 +57,38 @@ const RequestActions = ({
     >
       {canManage && pending && (
         <>
-          <Button
-            size={size}
-            color='success'
-            leftSection={<IconCheck size={icon} aria-hidden />}
-            loading={busy('approve')}
-            aria-label={`${STOCK_ACTIONS.approve}: ${what} për ${request.requestedBy.fullName}`}
-            onClick={() => decide.mutate({ id: request.id, action: 'approve' })}
+          {free !== undefined && (
+            <Box className='self-center'>
+              <TagPill
+                label={
+                  enough
+                    ? `Në depo ${formatQuantity(free, request.product.unit)}`
+                    : `Mungon · në depo ${formatQuantity(free, request.product.unit)}`
+                }
+                tone={enough ? 'success' : 'danger'}
+              />
+            </Box>
+          )}
+          <Tooltip
+            label='Nuk ka mjaftueshëm në depo për ta miratuar'
+            disabled={enough}
           >
-            {STOCK_ACTIONS.approve}
-          </Button>
+            {/* A disabled button fires no hover: the span shows the tip. */}
+            <span className='inline-flex'>
+              <Button
+                size={size}
+                color='success'
+                disabled={!enough}
+                leftSection={<IconCheck size={icon} aria-hidden />}
+                loading={busy('approve')}
+                aria-label={`${STOCK_ACTIONS.approve}: ${what} për ${request.requestedBy.fullName}`}
+                // Asks first (ApproveRequestModal): a tap alone never approves.
+                onClick={() => open({ kind: 'approve', request })}
+              >
+                {STOCK_ACTIONS.approve}
+              </Button>
+            </span>
+          </Tooltip>
           <Button
             size={size}
             color='danger'
@@ -80,7 +108,8 @@ const RequestActions = ({
           leftSection={<IconPackageExport size={icon} aria-hidden />}
           loading={busy('issue')}
           aria-label={`${STOCK_ACTIONS.issue}: ${what}`}
-          onClick={() => decide.mutate({ id: request.id, action: 'issue' })}
+          // Asks first: the stock goes down.
+          onClick={() => open({ kind: 'issue', request })}
         >
           {STOCK_ACTIONS.issue}
         </Button>

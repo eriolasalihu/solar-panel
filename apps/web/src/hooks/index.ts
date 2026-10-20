@@ -15,13 +15,14 @@ export { useSelectedStockProduct } from './useSelectedStockProduct';
 export { useStockProductFilters } from './useStockProductFilters';
 export { useOpenParam } from './useOpenParam';
 export { usePagination } from './usePagination';
-export { useStockTodo, type StockTodo } from './useStockTodo';
 export { useDamagedTab } from './useDamagedTab';
 export { useDamageDecision } from './useDamageDecision';
 export { useDamageReportView } from './useDamageReportView';
 export { useProjectsTab } from './useProjectsTab';
 export { useProjectProfileTab } from './useProjectProfileTab';
 export { useProjectStageView } from './useProjectStageView';
+export { useTaskAccess } from './useTaskAccess';
+export { useIsLogistics, useNavSections } from './useNavSections';
 export { useStageFilter, stagePeriodText } from './useStageFilter';
 export { useProjectBoard, type BoardView } from './useProjectBoard';
 export {

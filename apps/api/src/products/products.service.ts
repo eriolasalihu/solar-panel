@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, ProductCategory, StockMovementType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { IMPORT_NOTE } from '../stock/stock-import.service';
 import { ProductImagesService } from '../stock/product-images.service';
 import { StockLedgerService } from '../stock/stock-ledger.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -72,6 +73,7 @@ export class ProductsService {
   async findAll({ category, supplierId, maxStock }: ProductFilters = {}) {
     const products = await this.prisma.product.findMany({
       where: {
+        archivedAt: null,
         category,
         supplierId,
         ...(maxStock !== undefined && { stockQuantity: { lte: maxStock } }),
@@ -117,6 +119,21 @@ export class ProductsService {
     return this.view(product);
   }
 
+  /**
+   * Archives a product (no longer sold or stocked) or brings it back. Its
+   * history stays; it leaves the lists, pickers, alerts and reports.
+   */
+  async setArchived(id: number, archived: boolean) {
+    await this.findProduct(id);
+    return this.view(
+      await this.prisma.product.update({
+        where: { id },
+        data: { archivedAt: archived ? new Date() : null },
+        include,
+      }),
+    );
+  }
+
   async remove(id: number) {
     const product = await this.findProduct(id);
     // Quotes reference products; deleting one would rewrite past deals.
@@ -125,19 +142,32 @@ export class ProductsService {
         `Ky produkt përdoret në ${product._count.projectItems === 1 ? '1 rresht projekti' : `${product._count.projectItems} rreshta projektesh`} dhe nuk mund të fshihet`,
       );
     }
-    // The stock ledger must stay complete.
-    const [movements, requests, shipmentLines] = await Promise.all([
-      this.prisma.stockMovement.count({ where: { productId: id } }),
+    // The stock ledger must stay complete. The only exception is the
+    // opening stock an Excel import wrote: a product imported by mistake
+    // can still go, with that one movement.
+    const opening = {
+      productId: id,
+      type: StockMovementType.IN,
+      note: IMPORT_NOTE,
+    };
+    const [movements, requests, shipmentLines, damages] = await Promise.all([
+      this.prisma.stockMovement.count({
+        where: { productId: id, NOT: opening },
+      }),
       this.prisma.stockRequest.count({ where: { productId: id } }),
       this.prisma.shipmentLine.count({ where: { productId: id } }),
+      this.prisma.damageReport.count({ where: { productId: id } }),
     ]);
-    if (movements + requests + shipmentLines > 0) {
+    if (movements + requests + shipmentLines + damages > 0) {
       throw new ConflictException(
-        'Produkti ka histori në stok dhe nuk mund të fshihet.',
+        'Produkti ka histori në stok (lëvizje, kërkesa, dërgesa ose dëmtime) dhe nuk mund të fshihet. Arkivojeni në vend të kësaj: largohet nga listat, historia mbetet.',
       );
     }
     const deleted = this.view(
-      await this.prisma.product.delete({ where: { id }, include }),
+      await this.prisma.$transaction(async (tx) => {
+        await tx.stockMovement.deleteMany({ where: opening });
+        return tx.product.delete({ where: { id }, include });
+      }),
     );
     await this.images.removeFolder(id).catch(() => undefined);
     return deleted;

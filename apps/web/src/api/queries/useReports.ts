@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
+  downloadStockWeekPdf,
   downloadWeeklyReportPdf,
   getCompanyReport,
   getMailStatus,
@@ -29,6 +30,13 @@ export const useMailStatus = () =>
 export const useDownloadReportPdf = () =>
   useApiMutation({
     mutationFn: (date: string) => downloadWeeklyReportPdf(date),
+    successMessage: (filename) => `U ruajt ${filename}`,
+  });
+
+/** "Shkarko PDF" on the stock manager's weekly report. */
+export const useDownloadStockWeekPdf = () =>
+  useApiMutation({
+    mutationFn: (date: string) => downloadStockWeekPdf(date),
     successMessage: (filename) => `U ruajt ${filename}`,
   });
 

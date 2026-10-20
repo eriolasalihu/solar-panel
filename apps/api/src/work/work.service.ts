@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,6 +8,7 @@ import { DealOutcome, Prisma } from '@prisma/client';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { sq } from 'date-fns/locale';
 import { fillTemplate } from '../common/template';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProcessService } from '../process/process.service';
 import {
@@ -17,6 +19,7 @@ import {
 import { CreateMeetingDto, UpdateMeetingDto } from './dto/meeting.dto';
 import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
 import { draftMeeting } from './meeting-draft';
+import { canAssignTasks, NOT_OWNER_MESSAGE, OWNER_ROLE } from './task-access';
 import { toDate, trimToNull } from '../common/normalize';
 
 /** Used when no "Letër rikujtimi" (or old "Follow-up letter") template exists yet. */
@@ -36,7 +39,17 @@ Faleminderit,
 const taskInclude = {
   assignee: { select: { id: true, fullName: true } },
   project: { select: { id: true, title: true } },
+  createdBy: { select: { id: true, fullName: true } },
 } satisfies Prisma.TaskInclude;
+
+// Open first, then soonest due (no due date last), then newest.
+const taskOrder: Prisma.TaskOrderByWithRelationInput[] = [
+  { doneAt: { sort: 'desc', nulls: 'first' } },
+  { dueDate: { sort: 'asc', nulls: 'last' } },
+  { createdAt: 'desc' },
+];
+
+const TODAY_LINK = '/sot';
 
 const dependencyInclude = {
   project: { select: { id: true, title: true, phase: true } },
@@ -51,11 +64,14 @@ const meetingInclude = {
   tasks: { include: taskInclude, orderBy: { id: 'asc' } },
 } satisfies Prisma.MeetingInclude;
 
+const firstName = (fullName: string) => fullName.trim().split(/\s+/)[0];
+
 @Injectable()
 export class WorkService {
   constructor(
     private prisma: PrismaService,
     private process: ProcessService,
+    private notifications: NotificationsService,
   ) {}
 
   // ---------- Tasks ----------
@@ -73,41 +89,104 @@ export class WorkService {
         assigneeId: filters.assigneeId,
         projectId: filters.projectId,
       },
-      // Open first, then soonest due (no due date last).
-      orderBy: [
-        { doneAt: { sort: 'desc', nulls: 'first' } },
-        { dueDate: { sort: 'asc', nulls: 'last' } },
-        { createdAt: 'desc' },
-      ],
+      orderBy: taskOrder,
       include: taskInclude,
     });
   }
 
-  async createTask(dto: CreateTaskDto) {
+  /**
+   * "Detyrat e mia" on Sot: what the signed-in person was given (by their
+   * employee record), open ones and those done today.
+   */
+  async myTasks(userId: number) {
+    const user = await this.actor(userId);
+    if (!user.employeeId) return [];
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return this.prisma.task.findMany({
+      where: {
+        assigneeId: user.employeeId,
+        OR: [{ doneAt: null }, { doneAt: { gte: startOfToday } }],
+      },
+      orderBy: taskOrder,
+      include: taskInclude,
+    });
+  }
+
+  /**
+   * "Detyrat që keni dhënë" on the owners' Sot: tasks they gave to
+   * others, open ones and those done in the last 7 days.
+   */
+  async givenTasks(userId: number) {
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const user = await this.actor(userId);
+    return this.prisma.task.findMany({
+      where: {
+        createdById: userId,
+        ...(user.employeeId && { assigneeId: { not: user.employeeId } }),
+        OR: [{ doneAt: null }, { doneAt: { gte: weekAgo } }],
+      },
+      orderBy: taskOrder,
+      include: taskInclude,
+    });
+  }
+
+  /** Who the owners can give a task to: everyone with a login but them. */
+  async assignees() {
+    return this.prisma.employee.findMany({
+      where: { user: { isNot: null }, role: { not: OWNER_ROLE } },
+      select: { id: true, fullName: true, role: true },
+      orderBy: { fullName: 'asc' },
+    });
+  }
+
+  async createTask(dto: CreateTaskDto, userId: number) {
     await this.assertLinks({
       employeeId: dto.assigneeId,
       projectId: dto.projectId,
     });
-    return this.prisma.task.create({
-      data: {
-        title: dto.title.trim(),
-        notes: trimToNull(dto.notes) ?? null,
-        dueDate: toDate(dto.dueDate) ?? null,
-        assigneeId: dto.assigneeId ?? null,
-        projectId: dto.projectId ?? null,
-      },
-      include: taskInclude,
+    const user = await this.actor(userId);
+    const forSomeoneElse =
+      dto.assigneeId != null && dto.assigneeId !== user.employeeId;
+    if (forSomeoneElse && !canAssignTasks(user)) {
+      throw new ForbiddenException(NOT_OWNER_MESSAGE);
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const task = await tx.task.create({
+        data: {
+          title: dto.title.trim(),
+          notes: trimToNull(dto.notes) ?? null,
+          dueDate: toDate(dto.dueDate) ?? null,
+          assigneeId: dto.assigneeId ?? null,
+          projectId: dto.projectId ?? null,
+          createdById: userId,
+        },
+        include: taskInclude,
+      });
+      if (forSomeoneElse) await this.notifyAssignee(tx, task, user.fullName);
+      return task;
     });
   }
 
-  async updateTask(id: number, dto: UpdateTaskDto) {
+  async updateTask(id: number, dto: UpdateTaskDto, userId: number) {
     const task = await this.prisma.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException(`Detyra ${id} nuk u gjet`);
     await this.assertLinks({
       employeeId: dto.assigneeId,
       projectId: dto.projectId,
     });
-    return this.prisma.task.update({
+    const user = await this.actor(userId);
+    // Giving it to someone else is the owners' call, like creating one.
+    if (
+      dto.assigneeId != null &&
+      dto.assigneeId !== task.assigneeId &&
+      dto.assigneeId !== user.employeeId &&
+      !canAssignTasks(user)
+    ) {
+      throw new ForbiddenException(NOT_OWNER_MESSAGE);
+    }
+    const finished = dto.done === true && task.doneAt === null;
+    const updated = await this.prisma.task.update({
       where: { id },
       data: {
         ...(dto.title !== undefined && { title: dto.title.trim() }),
@@ -120,6 +199,57 @@ export class WorkService {
         }),
       },
       include: taskInclude,
+    });
+    // The one who gave it hears it is done (not when they did it).
+    if (finished && updated.createdById && updated.createdById !== userId) {
+      await this.notifications.notify(this.prisma, [updated.createdById], {
+        type: 'TASK_DONE',
+        title: `${firstName(user.fullName)} e kreu: ${updated.title}`,
+        body: updated.project?.title ?? null,
+        link: TODAY_LINK,
+      });
+    }
+    return updated;
+  }
+
+  private async actor(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        fullName: true,
+        stockRole: true,
+        employeeId: true,
+        employee: { select: { role: true } },
+      },
+    });
+    if (!user) throw new NotFoundException('Përdoruesi nuk u gjet');
+    return user;
+  }
+
+  /** The assignee's login, if they have one, hears of the new task. */
+  private async notifyAssignee(
+    db: Prisma.TransactionClient,
+    task: Prisma.TaskGetPayload<{ include: typeof taskInclude }>,
+    fromName: string,
+  ) {
+    if (!task.assigneeId) return;
+    const login = await db.user.findUnique({
+      where: { employeeId: task.assigneeId },
+      select: { id: true },
+    });
+    if (!login) return;
+    await this.notifications.notify(db, [login.id], {
+      type: 'TASK_ASSIGNED',
+      title: `${firstName(fromName)}: ${task.title}`,
+      body:
+        [
+          task.project?.title,
+          task.dueDate && `afati ${format(task.dueDate, 'dd.MM.yyyy')}`,
+        ]
+          .filter(Boolean)
+          .join(' · ') || null,
+      link: TODAY_LINK,
     });
   }
 

@@ -1,13 +1,23 @@
-import { Box, Tabs } from '@mantine/core';
-import type { ComponentType } from 'react';
-import { DpPageHeader } from '@/components/common';
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Drawer,
+  Group,
+  Tabs,
+  Text,
+  Tooltip,
+} from '@mantine/core';
+import { IconHelpCircle, IconUsers } from '@tabler/icons-react';
+import { useState, type ComponentType } from 'react';
+import { useStockOverview } from '@/api/queries';
+import { DpPageHeader, IconTile } from '@/components/common';
 import {
   StockActionsProvider,
   StockDamagedTab,
   StockHeaderActions,
   StockHowTab,
   StockMovementsTab,
-  StockOverviewTab,
   StockProductsTab,
   StockRequestsTab,
   StockRolesTab,
@@ -17,23 +27,40 @@ import { useStockPermissions, useStockTab } from '@/hooks';
 import type { StockTab } from '@/interfaces';
 
 const TAB_CONTENT: Record<StockTab, ComponentType> = {
-  overview: StockOverviewTab,
   products: StockProductsTab,
   requests: StockRequestsTab,
   shipments: StockShipmentsTab,
   damaged: StockDamagedTab,
   movements: StockMovementsTab,
-  how: StockHowTab,
-  roles: StockRolesTab,
 };
 
-// The stock workspace. Each tab loads its own data when opened; dialogs
-// are shared through StockActionsProvider.
+/** The side panels opened from the header: the guide, the roles (admin). */
+type SidePanel = 'help' | 'roles' | null;
+
+// The stock workspace: five tabs, each one kind of thing (products,
+// requests, what is coming, what is damaged, history), with how many need
+// attention on the tab itself. Every action is in the header, once; the
+// guide ("?") and, for admins, who may do what open on the side. Each tab
+// loads its own data when opened; dialogs are shared through
+// StockActionsProvider.
 const StockPage = () => {
   const { isAdmin } = useStockPermissions();
-  const { tabs, tab, setTab } = useStockTab(isAdmin);
+  const { tabs, tab, setTab } = useStockTab();
+  const { data: overview } = useStockOverview();
+  const [side, setSide] = useState<SidePanel>(null);
 
   const current = tabs.find((t) => t.value === tab);
+  // What needs someone, on the tab: low stock, waiting requests, shipments
+  // on the way, damage waiting for a decision.
+  const counts: Partial<Record<StockTab, { n: number; urgent: boolean }>> =
+    overview
+      ? {
+          products: { n: overview.belowMinimumCount, urgent: true },
+          requests: { n: overview.pendingRequestCount, urgent: true },
+          shipments: { n: overview.inTransitShipmentCount, urgent: false },
+          damaged: { n: overview.damagedReportCount, urgent: true },
+        }
+      : {};
 
   return (
     <StockActionsProvider>
@@ -47,18 +74,51 @@ const StockPage = () => {
           <DpPageHeader
             title='Stoku'
             description={current?.intro}
-            action={<StockHeaderActions />}
+            action={
+              <Group gap='xs' wrap='nowrap' align='flex-start'>
+                <StockHeaderActions
+                  onRoles={isAdmin ? () => setSide('roles') : undefined}
+                />
+                <Tooltip label='Si punohet me stokun'>
+                  <ActionIcon
+                    size={36}
+                    radius='xl'
+                    variant='default'
+                    aria-label='Ndihmë: si punohet me stokun'
+                    onClick={() => setSide('help')}
+                  >
+                    <IconHelpCircle size={18} />
+                  </ActionIcon>
+                </Tooltip>
+              </Group>
+            }
           />
           <Tabs.List mt='md'>
-            {tabs.map(({ value, label, icon: TabIcon }) => (
-              <Tabs.Tab
-                key={value}
-                value={value}
-                leftSection={<TabIcon size={18} aria-hidden />}
-              >
-                {label}
-              </Tabs.Tab>
-            ))}
+            {tabs.map(({ value, label, icon: TabIcon }) => {
+              const count = counts[value];
+              return (
+                <Tabs.Tab
+                  key={value}
+                  value={value}
+                  leftSection={<TabIcon size={18} aria-hidden />}
+                  rightSection={
+                    count && count.n > 0 ? (
+                      <Badge
+                        size='sm'
+                        circle
+                        variant='light'
+                        color={count.urgent ? 'warning' : 'info'}
+                        aria-label={`${count.n}`}
+                      >
+                        {count.n}
+                      </Badge>
+                    ) : undefined
+                  }
+                >
+                  {label}
+                </Tabs.Tab>
+              );
+            })}
           </Tabs.List>
         </Box>
         {tabs.map(({ value }) => {
@@ -70,6 +130,45 @@ const StockPage = () => {
           );
         })}
       </Tabs>
+
+      <Drawer
+        opened={side !== null}
+        onClose={() => setSide(null)}
+        position='right'
+        size='xl'
+        // Full screen on a phone; the header stays on top while the guide
+        // scrolls under it.
+        classNames={{
+          content: 'max-sm:!w-full max-sm:!max-w-full',
+          header:
+            'sticky top-0 z-10 border-b border-line bg-surface/95 px-5 py-4 backdrop-blur',
+          body: 'px-5 pt-4',
+        }}
+        title={
+          <Box className='flex items-center gap-3'>
+            <IconTile
+              icon={side === 'roles' ? IconUsers : IconHelpCircle}
+              tone='primary'
+              size='md'
+            />
+            <Box>
+              <Text className='text-lg font-semibold leading-tight text-default'>
+                {side === 'roles'
+                  ? 'Kush çka mund të bëjë'
+                  : 'Si punohet me stokun'}
+              </Text>
+              <Text className='text-sm text-secondary'>
+                {side === 'roles'
+                  ? 'Roli i secilit në stok. Ndryshimi ruhet menjëherë.'
+                  : 'Udhëzues i shkurtër, hap pas hapi.'}
+              </Text>
+            </Box>
+          </Box>
+        }
+      >
+        {side === 'help' && <StockHowTab />}
+        {side === 'roles' && <StockRolesTab />}
+      </Drawer>
     </StockActionsProvider>
   );
 };

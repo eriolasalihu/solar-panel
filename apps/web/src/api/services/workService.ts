@@ -6,6 +6,7 @@ import type {
   IMeeting,
   IMeetingDraft,
   ITask,
+  ITaskAssignee,
   MeetingPayload,
   TaskPayload,
 } from '@/interfaces';
@@ -18,6 +19,23 @@ export async function getTasks(params?: {
   projectId?: number;
 }): Promise<ITask[]> {
   const { data } = await apiClient.get<ITask[]>('/tasks', { params });
+  return data;
+}
+
+/** "Detyrat e mia": given to the signed-in person (open, done today). */
+export async function getMyTasks(): Promise<ITask[]> {
+  const { data } = await apiClient.get<ITask[]>('/tasks/mine');
+  return data;
+}
+
+/** "Detyrat që keni dhënë": what the signed-in owner gave to others. */
+export async function getGivenTasks(): Promise<ITask[]> {
+  const { data } = await apiClient.get<ITask[]>('/tasks/given');
+  return data;
+}
+
+export async function getTaskAssignees(): Promise<ITaskAssignee[]> {
+  const { data } = await apiClient.get<ITaskAssignee[]>('/tasks/assignees');
   return data;
 }
 

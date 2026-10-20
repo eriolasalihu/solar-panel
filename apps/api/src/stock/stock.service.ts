@@ -146,6 +146,8 @@ function toStockProduct(p: ProductRow, c: Computed, image: ProductImageFields) {
     nextArrival: c.nextArrival,
     status: stockStatus(inStock, c, p.minQuantity),
     lastIn: c.lastIn,
+    // Set when archived (no longer sold or stocked).
+    archivedAt: p.archivedAt,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
   };
@@ -161,10 +163,18 @@ export class StockService {
 
   // ---------- Products ----------
 
-  /** Products with their stock numbers: a fixed number of queries, whatever the count. */
+  /**
+   * Products with their stock numbers: a fixed number of queries, whatever
+   * the count. Archived products are left out (lists, pickers, alerts,
+   * reports) unless `where` names them: one by `id`, or `archivedAt`.
+   */
   async stockProducts(where: Prisma.ProductWhereInput = {}) {
+    const filter =
+      'id' in where || 'archivedAt' in where
+        ? where
+        : { ...where, archivedAt: null };
     const products = await this.prisma.product.findMany({
-      where,
+      where: filter,
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
       include: productInclude,
     });

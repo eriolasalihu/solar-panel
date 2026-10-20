@@ -1,6 +1,5 @@
 export { default as StockActionsProvider } from './StockActionsProvider';
 export { default as StockHeaderActions } from './StockHeaderActions';
-export { default as StockOverviewTab } from './StockOverviewTab';
 export { default as StockProductsTab } from './StockProductsTab';
 export { default as StockRequestsTab } from './StockRequestsTab';
 export { default as StockShipmentsTab } from './StockShipmentsTab';
@@ -19,3 +18,4 @@ export { default as StockTable } from './StockTable';
 export { default as StockRequestModal } from './StockRequestModal';
 export { default as DamageReportsTable } from './DamageReportsTable';
 export { default as DamageReportModal } from './DamageReportModal';
+export { default as ShipmentCard } from './ShipmentCard';

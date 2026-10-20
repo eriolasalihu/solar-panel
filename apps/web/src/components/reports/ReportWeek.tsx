@@ -1,4 +1,4 @@
-import { Box, Text } from '@mantine/core';
+import { Box } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconArrowsRightLeft,
@@ -8,17 +8,15 @@ import {
 import { Panel, SectionLabel, StatCard, StatusPill } from '@/components/common';
 import { reportLook } from '@/config';
 import type { ICompanyReport } from '@/interfaces';
-import { projectPath, stockProductPath, stockTabPath } from '@/routes/paths';
-import { formatDayLabel, pluralize } from '@/utils';
+import { projectPath } from '@/routes/paths';
+import { pluralize } from '@/utils';
 import PlanList from './PlanList';
 import ReportList, { ReportListItem } from './ReportList';
+import ReportStock from './ReportStock';
 import ReportSummary from './ReportSummary';
 import WaitList from './WaitList';
 
 const days = (n: number) => pluralize(n, 'ditë', 'ditë');
-
-/** The few stock facts worth knowing this week; the rest is on "Stoku". */
-const STOCK_SHOWN = 5;
 
 /**
  * The week on one page, only what the week changed and what to act on
@@ -31,8 +29,6 @@ const ReportWeek = ({ report }: { report: ICompanyReport }) => {
   const { projects, blockers, stock } = report;
   const { field } = projects;
   const longWaits = blockers.waits.filter((w) => w.tone === 'bad').length;
-  const stockNews =
-    stock.attention.length + stock.incoming.length + stock.damagedWaiting;
 
   return (
     <Box className='flex flex-col gap-4'>
@@ -190,70 +186,7 @@ const ReportWeek = ({ report }: { report: ICompanyReport }) => {
           </ReportList>
         </Panel>
 
-        <Panel
-          title='Stoku: çka duhet ditur'
-          description='Vetëm ajo që prek punën: mungesat, malli që vjen dhe dëmtimet pa vendim.'
-          compact
-        >
-          {stockNews === 0 ? (
-            <Text className='text-sm text-secondary'>
-              Depoja është në rregull këtë javë.
-            </Text>
-          ) : (
-            <Box className='flex flex-col gap-4'>
-              {stock.attention.length > 0 && (
-                <Box>
-                  <SectionLabel>Mungon ose është pak</SectionLabel>
-                  <ReportList empty={null}>
-                    {stock.attention.slice(0, STOCK_SHOWN).map((p) => (
-                      <ReportListItem
-                        key={p.productId}
-                        title={p.name}
-                        meta={p.todo}
-                        to={stockProductPath(p.productId)}
-                        trailing={
-                          <StatusPill
-                            look={reportLook(p.status.label, p.status.tone)}
-                            size='sm'
-                          />
-                        }
-                      />
-                    ))}
-                  </ReportList>
-                </Box>
-              )}
-              {stock.incoming.length > 0 && (
-                <Box>
-                  <SectionLabel>Malli që vjen</SectionLabel>
-                  <ReportList empty={null}>
-                    {stock.incoming.slice(0, STOCK_SHOWN).map((s, i) => (
-                      <ReportListItem
-                        key={`${s.name}-${i}`}
-                        title={s.name}
-                        meta={s.lines}
-                        to={stockTabPath('shipments')}
-                        trailing={
-                          <Text className='whitespace-nowrap text-sm text-secondary'>
-                            pritet {formatDayLabel(s.expectedAt)}
-                          </Text>
-                        }
-                      />
-                    ))}
-                  </ReportList>
-                </Box>
-              )}
-              {stock.damagedWaiting > 0 && (
-                <ReportList empty={null}>
-                  <ReportListItem
-                    title={`${pluralize(stock.damagedWaiting, 'dëmtim pret', 'dëmtime presin')} vendim`}
-                    meta='Hap «Malli i dëmtuar» te Stoku'
-                    to={stockTabPath('damaged')}
-                  />
-                </ReportList>
-              )}
-            </Box>
-          )}
-        </Panel>
+        <ReportStock stock={stock} />
       </Box>
 
       <Panel title='Plani për javën tjetër' compact className='min-w-0'>

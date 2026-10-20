@@ -12,7 +12,16 @@ export interface ITask {
   projectId: number | null;
   project: { id: number; title: string } | null;
   meetingId: number | null;
+  /** Who gave it (Edon/Vigan, or the person for themselves). */
+  createdBy?: PersonRef | null;
   createdAt: string;
+}
+
+/** Someone a task can be given to (has a login, not an owner). */
+export interface ITaskAssignee {
+  id: number;
+  fullName: string;
+  role: string;
 }
 
 export interface TaskPayload {

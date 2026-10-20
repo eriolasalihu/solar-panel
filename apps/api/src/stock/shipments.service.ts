@@ -4,7 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { assertConfirmed } from '../common/confirm';
-import { Prisma, ShipmentStatus, StockMovementType } from '@prisma/client';
+import {
+  Prisma,
+  ShipmentStatus,
+  StockMovementType,
+  StockUnit,
+} from '@prisma/client';
+import { format } from 'date-fns';
 import { trimToNull } from '../common/normalize';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -19,7 +25,7 @@ import {
   productRefSelect,
 } from './product-images.service';
 import { StockLedgerService } from './stock-ledger.service';
-import { day, pastOrToday, toDay } from './stock.utils';
+import { day, pastOrToday, qty, toDay } from './stock.utils';
 
 const include = {
   supplier: { select: { id: true, name: true } },
@@ -100,11 +106,19 @@ export class ShipmentsService {
       },
       include,
     });
+    await this.tellStock(shipment, userId, {
+      type: 'SHIPMENT_NEW',
+      title: `Po vjen mall: ${shipment.name}`,
+      body: `pritet ${format(shipment.expectedAt, 'dd.MM.yyyy')}${this.linesText(shipment)}`,
+    });
     return this.view(shipment);
   }
 
-  async update(id: number, dto: UpdateShipmentDto) {
-    await this.getInTransit(id, 'Vetëm dërgesat në rrugë mund të ndryshohen');
+  async update(id: number, dto: UpdateShipmentDto, userId: number) {
+    const before = await this.getInTransit(
+      id,
+      'Vetëm dërgesat në rrugë mund të ndryshohen',
+    );
     if (dto.supplierId != null) await this.assertSupplierExists(dto.supplierId);
     if (dto.lines) await this.assertProductsExist(dto.lines);
 
@@ -140,6 +154,17 @@ export class ShipmentsService {
       }
       return tx.shipment.findUniqueOrThrow({ where: { id }, include });
     });
+    // A new arrival day, or what it brings, is news for the warehouse.
+    const moved = shipment.expectedAt.getTime() !== before.expectedAt.getTime();
+    if (moved || dto.lines) {
+      await this.tellStock(shipment, userId, {
+        type: 'SHIPMENT_CHANGED',
+        title: moved
+          ? `${shipment.name}: tani pritet ${format(shipment.expectedAt, 'dd.MM.yyyy')}`
+          : `${shipment.name}: ndryshoi çka sjell`,
+        body: this.linesText(shipment).replace(/^ · /, '') || null,
+      });
+    }
     return this.view(shipment);
   }
 
@@ -198,7 +223,7 @@ export class ShipmentsService {
     return this.view(shipment);
   }
 
-  async cancel(id: number, confirm?: boolean) {
+  async cancel(id: number, confirm: boolean | undefined, userId: number) {
     assertConfirmed(confirm);
     await this.getInTransit(id, 'Vetëm dërgesat në rrugë mund të anulohen');
     const { count } = await this.prisma.shipment.updateMany({
@@ -208,12 +233,41 @@ export class ShipmentsService {
     if (count === 0) {
       throw new BadRequestException('Vetëm dërgesat në rrugë mund të anulohen');
     }
-    return this.view(
-      await this.prisma.shipment.findUniqueOrThrow({ where: { id }, include }),
-    );
+    const cancelled = await this.prisma.shipment.findUniqueOrThrow({
+      where: { id },
+      include,
+    });
+    await this.tellStock(cancelled, userId, {
+      type: 'SHIPMENT_CANCELLED',
+      title: `U anulua dërgesa: ${cancelled.name}`,
+      body: null,
+    });
+    return this.view(cancelled);
   }
 
   // ---------- Helpers ----------
+
+  /** The stock manager (and the other admins) hear of a shipment's news. */
+  private tellStock(
+    shipment: { name: string },
+    actorId: number,
+    input: { type: string; title: string; body: string | null },
+  ) {
+    return this.notifications.notifyStockManagers(
+      this.prisma,
+      { ...input, link: '/stock?tab=shipments' },
+      actorId,
+    );
+  }
+
+  /** " · 360 copë Panel… +1" for a notification's line. */
+  private linesText(shipment: {
+    lines: { quantity: number; product: { name: string; unit: StockUnit } }[];
+  }) {
+    const [first, ...rest] = shipment.lines;
+    if (!first) return '';
+    return ` · ${qty(first.quantity, first.product.unit)} ${first.product.name}${rest.length ? ` +${rest.length}` : ''}`;
+  }
 
   private async getInTransit(id: number, message: string) {
     const shipment = await this.prisma.shipment.findUnique({ where: { id } });

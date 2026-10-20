@@ -34,8 +34,16 @@ const ImportPreview = ({ result }: { result: IImportResult }) => {
         </Callout>
       )}
 
-      <Table.ScrollContainer minWidth={460} mah={320}>
-        <Table striped stickyHeader verticalSpacing='sm' className='text-base'>
+      {/* A plain scroll box (both ways): Mantine's ScrollContainer only
+          scrolls sideways, so rows past the height were cut off. The
+          header stays on top while scrolling. */}
+      <Box className='max-h-80 overflow-auto overscroll-contain rounded-lg ring-1 ring-line'>
+        <Table
+          striped
+          stickyHeader
+          verticalSpacing='sm'
+          className='min-w-[460px] text-base'
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Rreshti</Table.Th>
@@ -57,7 +65,7 @@ const ImportPreview = ({ result }: { result: IImportResult }) => {
             ))}
           </Table.Tbody>
         </Table>
-      </Table.ScrollContainer>
+      </Box>
     </Box>
   );
 };

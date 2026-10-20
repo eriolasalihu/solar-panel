@@ -18,6 +18,9 @@ type MoreActionsMenuProps = {
   label?: string;
   icon?: Icon;
   size?: ButtonProps['size'];
+  /** Fills its cell, rounded like its neighbours (a product's button grid). */
+  fullWidth?: boolean;
+  radius?: ButtonProps['radius'];
 };
 
 /**
@@ -29,11 +32,15 @@ const MoreActionsMenu = ({
   label = STOCK_ACTIONS.more,
   icon: TargetIcon = IconDots,
   size = 'md',
+  fullWidth = false,
+  radius,
 }: MoreActionsMenuProps) => (
   <Menu position='bottom-end' width={340} shadow='md' withinPortal>
     <Menu.Target>
       <Button
         size={size}
+        fullWidth={fullWidth}
+        radius={radius}
         variant='default'
         leftSection={<TargetIcon size={20} aria-hidden />}
         rightSection={<IconChevronDown size={18} aria-hidden />}

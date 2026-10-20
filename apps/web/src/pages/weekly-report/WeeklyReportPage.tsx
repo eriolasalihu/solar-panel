@@ -1,11 +1,20 @@
 import { Box, Button, Group, Skeleton } from '@mantine/core';
 import { IconFileDownload, IconRefresh, IconSend } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useCompanyReport, useDownloadReportPdf } from '@/api/queries';
+import {
+  useCompanyReport,
+  useDownloadReportPdf,
+  useDownloadStockWeekPdf,
+} from '@/api/queries';
 import { Callout, DpPageHeader } from '@/components/common';
-import { ReportWeek, SendReportModal, WeekPicker } from '@/components/reports';
+import {
+  ReportStockWeek,
+  ReportWeek,
+  SendReportModal,
+  WeekPicker,
+} from '@/components/reports';
 import { REPORT_LOAD_ERROR } from '@/config';
-import { useWeekPicker } from '@/hooks';
+import { useIsLogistics, useWeekPicker } from '@/hooks';
 
 /** The shape of the report while the week loads: a row of tiles, then two cards. */
 const ReportSkeleton = () => (
@@ -39,32 +48,55 @@ const WeeklyReportPage = () => {
     isError,
   } = useCompanyReport(week.date);
   const downloadPdf = useDownloadReportPdf();
+  const downloadStockPdf = useDownloadStockWeekPdf();
   const [sending, setSending] = useState(false);
+  // The stock manager's week is the stock alone, without the company's
+  // PDF and email.
+  const logistics = useIsLogistics();
 
   return (
     <>
       <Box className='mb-4 flex flex-col gap-3'>
         <DpPageHeader
           title='Raporti javor'
-          description='Çka ndodhi këtë javë dhe çka duhet bërë: lëvizjet, pengesat, terreni dhe stoku.'
+          description={
+            logistics
+              ? 'Stoku këtë javë: kërkesat, çka mungon dhe malli që vjen.'
+              : 'Çka ndodhi këtë javë dhe çka duhet bërë: lëvizjet, pengesat, terreni dhe stoku.'
+          }
           action={
             <Group gap='xs'>
+              {/* The stock manager's own PDF: the week's stock. */}
+              {logistics && (
+                <Button
+                  leftSection={<IconFileDownload size={16} />}
+                  loading={downloadStockPdf.isPending}
+                  onClick={() => downloadStockPdf.mutate(week.date)}
+                >
+                  Shkarko PDF
+                </Button>
+              )}
+              {!logistics && (
+                <>
+                  <Button
+                    variant='default'
+                    leftSection={<IconFileDownload size={16} />}
+                    loading={downloadPdf.isPending}
+                    onClick={() => downloadPdf.mutate(week.date)}
+                  >
+                    Shkarko PDF
+                  </Button>
+                  <Button
+                    variant='default'
+                    leftSection={<IconSend size={16} />}
+                    onClick={() => setSending(true)}
+                  >
+                    Dërgoje te ekipi
+                  </Button>
+                </>
+              )}
               <Button
-                variant='default'
-                leftSection={<IconFileDownload size={16} />}
-                loading={downloadPdf.isPending}
-                onClick={() => downloadPdf.mutate(week.date)}
-              >
-                Shkarko PDF
-              </Button>
-              <Button
-                variant='default'
-                leftSection={<IconSend size={16} />}
-                onClick={() => setSending(true)}
-              >
-                Dërgoje te ekipi
-              </Button>
-              <Button
+                variant={logistics ? 'default' : 'filled'}
                 leftSection={<IconRefresh size={16} />}
                 loading={isFetching}
                 onClick={() => void refetch()}
@@ -90,7 +122,11 @@ const WeeklyReportPage = () => {
       )}
 
       {report ? (
-        <ReportWeek report={report} />
+        logistics ? (
+          <ReportStockWeek report={report} />
+        ) : (
+          <ReportWeek report={report} />
+        )
       ) : (
         isLoading && <ReportSkeleton />
       )}
