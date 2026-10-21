@@ -1,12 +1,13 @@
-import { AppShell, Burger, Group, Text } from '@mantine/core';
+import { AppShell, Burger, Group } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { ApiStatus, ColorSchemeToggle, UserMenu } from '@/components/common';
+import { AssistantWidget } from '@/components/assistant';
+import { ApiStatus, UserMenu } from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
+import { GlobalSearch } from '@/components/search';
 import { AppSidebar } from '@/components/sidebar';
-import { UndoButton } from '@/components/undo';
-import { formatDate } from '@/utils';
+import { useAppBar } from '@/hooks';
 
 // Same shell as DP-Admin's AdminLayout ('alt': the sidebar runs full height),
 // with the sidebar turning into a drawer below the `sm` breakpoint. On an
@@ -15,7 +16,7 @@ import { formatDate } from '@/utils';
 const AdminLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname } = useLocation();
-
+  const headerRef = useAppBar<HTMLElement>('top');
   // Picking a page on mobile should dismiss the drawer.
   useEffect(() => {
     close();
@@ -28,7 +29,10 @@ const AdminLayout = () => {
       navbar={{ width: 248, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding={0}
     >
-      <AppShell.Header className='border-line bg-canvas/80 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur'>
+      <AppShell.Header
+        ref={headerRef}
+        className='border-line/60 bg-canvas/70 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur'
+      >
         <Group
           h='100%'
           px={{ base: 'md', sm: 'lg' }}
@@ -43,28 +47,25 @@ const AdminLayout = () => {
               aria-label='Hap menunë'
               size='sm'
             />
-            <Text className='hidden text-sm text-secondary sm:block'>
-              {formatDate(new Date(), 'EEEE, d MMMM yyyy')}
-            </Text>
+            <GlobalSearch />
           </Group>
-          <Group gap='sm' wrap='nowrap'>
+          <Group gap='xs' wrap='nowrap'>
             <ApiStatus />
-            <ColorSchemeToggle />
-            <UndoButton />
             <NotificationsBell />
             <UserMenu />
           </Group>
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar className='border-none pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)]'>
+      <AppShell.Navbar className='border-none max-sm:!z-[300] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pt-[env(safe-area-inset-top)]'>
         <AppSidebar />
       </AppShell.Navbar>
 
-      <AppShell.Main className='bg-canvas'>
+      <AppShell.Main className='app-canvas'>
         <div className='mx-auto max-w-[1920px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:px-5 lg:py-6'>
           <Outlet />
         </div>
+        <AssistantWidget />
       </AppShell.Main>
     </AppShell>
   );

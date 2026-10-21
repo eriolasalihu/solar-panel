@@ -23,7 +23,8 @@ const ComingSoonPage = () => {
       </Title>
       <Text className='mt-3 text-base text-secondary'>
         Kjo pjesë është duke u përgatitur dhe do të jetë gati së shpejti.
-        Ndërkohë, punën e përditshme e gjeni te Projektet, Inxhinieri dhe Stoku.
+        Ndërkohë, punën e përditshme e gjeni te Sot, Projektet, Terreni dhe
+        Stoku.
       </Text>
       <Button
         component={Link}

@@ -12,9 +12,10 @@ type SheetProps = {
 };
 
 /**
- * A large modal, full screen on phones, with room under the notch. Forms
- * use it through FormModal; sheets that only show something put their
- * button in a SheetFooter.
+ * A modal in DP-Admin's style (12px corners, a quiet title, the fields,
+ * the buttons on the right under a line), full screen on phones with room
+ * under the notch. Forms use it through FormModal; sheets that only show
+ * something put their button in a SheetFooter.
  */
 export const Sheet = ({
   opened,
@@ -30,14 +31,17 @@ export const Sheet = ({
       onClose={onClose}
       title={title}
       size={size}
-      centered
       fullScreen={isMobile}
+      // Corners, centring, the fade-up and the title's look come from the
+      // theme's Modal defaults; a phone gets the full screen sliding up.
+      transitionProps={
+        isMobile ? { transition: 'slide-up', duration: 300 } : undefined
+      }
       classNames={{
-        title: 'text-xl font-bold text-default',
         header: 'pt-[max(1rem,env(safe-area-inset-top))]',
         body: 'pb-0',
       }}
-      closeButtonProps={{ 'aria-label': 'Mbyll', size: 'xl' }}
+      closeButtonProps={{ 'aria-label': 'Mbyll' }}
     >
       {children}
     </Modal>
@@ -45,9 +49,9 @@ export const Sheet = ({
 };
 
 /**
- * The buttons at the bottom of a sheet. On phones they stick to the
- * bottom, above the iPhone's home indicator, so they stay reachable while
- * typing or scrolling. With `summary` the sentence sits above the buttons
+ * The buttons at the bottom of a sheet, 40px high: "Anulo" on the left,
+ * the action on the right. On phones they stick to the bottom, just above the app's
+ * own bottom buttons, so they stay reachable while typing or scrolling. With `summary` the sentence sits above the buttons
  * and the whole footer sticks on every screen, so the user always sees
  * what will happen next to the button that does it.
  */
@@ -57,28 +61,33 @@ export const SheetFooter = ({
 }: {
   children: ReactNode;
   summary?: ReactNode;
-}) =>
-  summary ? (
-    <Box className='sticky bottom-0 z-10 -mx-4 mt-6 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3'>
-      <Box
-        aria-live='polite'
-        className='mb-3 flex items-start gap-2 text-base font-medium text-default'
-      >
-        <IconInfoCircle
-          size={22}
-          aria-hidden
-          className='mt-0.5 shrink-0 text-primary-fg'
-        />
-        <Text component='div' className='min-w-0 text-base'>
-          {summary}
-        </Text>
+}) => (
+  <>
+    {/* The gap above; on phones the footer then drops to the bottom. */}
+    <span aria-hidden className='block h-5 shrink-0' />
+    {summary ? (
+      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))]'>
+        <Box
+          aria-live='polite'
+          className='mb-3 flex items-start gap-2 text-base font-medium text-default'
+        >
+          <IconInfoCircle
+            size={22}
+            aria-hidden
+            className='mt-0.5 shrink-0 text-primary-fg'
+          />
+          <Text component='div' className='min-w-0 text-base'>
+            {summary}
+          </Text>
+        </Box>
+        <Box className='flex items-center justify-between gap-3 sm:justify-end [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
+          {children}
+        </Box>
       </Box>
-      <Box className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
+    ) : (
+      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))] sm:static sm:mx-0 sm:justify-end sm:px-0 sm:pt-4 sm:pb-4 [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
         {children}
       </Box>
-    </Box>
-  ) : (
-    <Box className='sticky bottom-0 z-10 -mx-4 mt-6 flex flex-col-reverse gap-3 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:px-0'>
-      {children}
-    </Box>
-  );
+    )}
+  </>
+);

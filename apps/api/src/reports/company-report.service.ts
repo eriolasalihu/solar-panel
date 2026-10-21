@@ -25,7 +25,7 @@ import {
   subDays,
   subWeeks,
 } from 'date-fns';
-import { STAGE_BY_KEY, STAGES } from '../common/phases';
+import { parseStageMove, STAGE_BY_KEY, STAGES } from '../common/phases';
 import { CompanyService } from '../company/company.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { daysBetween } from '../projects/project-insights';
@@ -107,17 +107,6 @@ const stageLabel = (s: ProjectStage) => STAGE_BY_KEY[s].label;
 const progress = (s: ProjectStage) =>
   Math.round(((stageNumber(s) - 1) / (STAGES.length - 1)) * 100);
 
-// Stage moves are only kept as history lines, written by ProjectsService
-// (changeStage and the phase board) as "Faza u ndryshua: Oferta → Kontrata".
-const STAGE_MOVE = /^Faza u ndryshua: (.+) → (.+)$/;
-const STAGE_BY_LABEL = new Map(STAGES.map((s) => [s.label, s.key]));
-const parseStageMove = (text: string) => {
-  const m = STAGE_MOVE.exec(text);
-  const from = m && STAGE_BY_LABEL.get(m[1]);
-  const to = m && STAGE_BY_LABEL.get(m[2]);
-  return from && to ? { from, to } : null;
-};
-
 // ---------- Time ranges ----------
 
 interface Range {
@@ -142,6 +131,22 @@ const rangeOf = (start: Date): Range => {
     },
   };
 };
+/** The ISO week holding `date` (any day of it; today if not given). */
+const weekRange = (date?: string) => {
+  const ref = date ? new Date(date) : new Date();
+  if (Number.isNaN(ref.getTime())) {
+    throw new BadRequestException('date duhet të jetë një datë si 2026-10-06');
+  }
+  return rangeOf(startOfISOWeek(ref));
+};
+
+const weekInfo = (week: Range): CompanyReport['week'] => ({
+  number: getISOWeek(week.start),
+  start: week.start,
+  end: week.end,
+  label: weekLabel(week.start, week.end),
+});
+
 const inRange = (d: Date, r: Range) => d >= r.start && d <= r.end;
 
 const projectLink = (id: number | null) => (id ? `/projects/${id}` : null);
@@ -160,14 +165,8 @@ export class CompanyReportService {
   ) {}
 
   async report(date?: string): Promise<CompanyReport> {
-    const ref = date ? new Date(date) : new Date();
-    if (Number.isNaN(ref.getTime())) {
-      throw new BadRequestException(
-        'date duhet të jetë një datë si 2026-10-06',
-      );
-    }
     const now = new Date();
-    const week = rangeOf(startOfISOWeek(ref));
+    const week = weekRange(date);
     const ctx: Ctx = {
       now,
       today: today(),
@@ -185,16 +184,16 @@ export class CompanyReportService {
         this.sales(ctx),
         this.projects(ctx),
         this.money(ctx),
-        this.stockSection(ctx),
+        this.stockSection(ctx.week),
         this.waitsAndTasks(ctx),
         this.nextWeek(ctx),
       ]);
 
     const blockers = {
       waits: [
+        // Money is not part of the week's report: no overdue invoices here.
         ...waitsAndTasks.waits,
         ...stock.incomingWaits,
-        ...money.overdueWaits,
       ].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]),
       idleProjects: projects.idle,
       overdueTasks: waitsAndTasks.overdueTasks.map(({ title, who, days }) => ({
@@ -208,27 +207,20 @@ export class CompanyReportService {
     const action = this.action({
       outNeeded: stock.outNeeded,
       oldestWait: waitsAndTasks.oldestWait,
-      overdueInvoice: money.section.toFollow.find((i) => i.daysOverdue > 0),
       overdueTask: waitsAndTasks.overdueTasks[0],
     });
 
     return {
       company: this.config.get<string>('COMPANY_NAME') ?? 'ACSOLAR',
-      week: {
-        number: getISOWeek(week.start),
-        start: week.start,
-        end: week.end,
-        label: weekLabel(week.start, week.end),
-      },
+      week: weekInfo(week),
       generatedAt: now,
       overview: {
         summary: [
-          this.goodSentence(sales.section, money.section),
+          this.goodSentence(projects.section),
           this.attentionSentence({
             outOfStock: stock.outCount,
             longWaits: waitsAndTasks.waits.filter((w) => w.tone === 'bad')
               .length,
-            overdueEur: money.section.overdueEur,
             overdueTasks: blockers.overdueTasks.length,
             idleProjects: blockers.idleProjects.length,
           }),
@@ -672,16 +664,28 @@ export class CompanyReportService {
     };
   }
 
+  /**
+   * GET /reports/stock: the week and the stock tab only, without building
+   * the rest of the report (the stock manager's report).
+   */
+  async stockReport(
+    date?: string,
+  ): Promise<Pick<CompanyReport, 'week' | 'stock'>> {
+    const week = weekRange(date);
+    const { section } = await this.stockSection(week);
+    return { week: weekInfo(week), stock: section };
+  }
+
   // ---------- Stock ----------
 
-  private async stockSection(ctx: Ctx) {
+  private async stockSection(week: Range) {
     const [products, warehouses, requests, shipments, damagedWaiting] =
       await Promise.all([
         this.stock.stockProducts(),
         this.prisma.warehouse.count(),
         this.prisma.stockRequest.groupBy({
           by: ['status'],
-          where: { createdAt: { gte: ctx.week.start, lte: ctx.week.end } },
+          where: { createdAt: { gte: week.start, lte: week.end } },
           _count: { _all: true },
         }),
         this.prisma.shipment.findMany({
@@ -975,25 +979,20 @@ export class CompanyReportService {
   }
 
   /** First sentence: what went well this week. */
-  private goodSentence(
-    sales: CompanyReport['sales'],
-    money: CompanyReport['money'],
-  ) {
-    const requests = sales.funnel[0].count;
-    const offers = sales.offers.count;
-    const contracts = sales.contracts.count;
+  /** First sentence: the week's work (stage moves, field reports). */
+  private goodSentence(projects: CompanyReport['projects']) {
+    const moved = projects.moved.length;
+    const { submitted, approved } = projects.field;
     const parts = [
-      requests &&
-        (requests === 1
-          ? 'erdhi 1 kërkesë e re'
-          : `erdhën ${requests} kërkesa të reja`),
-      offers && (offers === 1 ? 'u bë 1 ofertë' : `u bënë ${offers} oferta`),
-      contracts &&
-        `${contracts === 1 ? 'u nënshkrua 1 kontratë' : `u nënshkruan ${contracts} kontrata`}${sales.contracts.valueEur ? ` (${eur(sales.contracts.valueEur)})` : ''}`,
-      money.collectedEur > 0 && `u arkëtuan ${eur(money.collectedEur)}`,
+      moved &&
+        (moved === 1
+          ? 'pati 1 lëvizje në projekte'
+          : `pati ${moved} lëvizje në projekte`),
+      submitted &&
+        `${submitted === 1 ? 'erdhi 1 raport nga terreni' : `erdhën ${submitted} raporte nga terreni`}${approved ? ` (${approved} u pranuan)` : ''}`,
     ].filter((p): p is string => Boolean(p));
     if (!parts.length) {
-      return 'Këtë javë nuk pati kërkesa, oferta, kontrata apo pagesa të reja.';
+      return 'Këtë javë nuk pati lëvizje në projekte as raporte nga terreni.';
     }
     return `Këtë javë ${joinAnd(parts)}.`;
   }
@@ -1002,7 +1001,6 @@ export class CompanyReportService {
   private attentionSentence(n: {
     outOfStock: number;
     longWaits: number;
-    overdueEur: number;
     overdueTasks: number;
     idleProjects: number;
   }) {
@@ -1015,7 +1013,6 @@ export class CompanyReportService {
         (n.longWaits === 1
           ? '1 pritje zgjat mbi një javë'
           : `${n.longWaits} pritje zgjasin mbi një javë`),
-      n.overdueEur > 0 && `${eur(n.overdueEur)} në fatura janë me vonesë`,
       n.overdueTasks &&
         (n.overdueTasks === 1
           ? '1 detyrë është me vonesë'
@@ -1032,8 +1029,7 @@ export class CompanyReportService {
 
   /**
    * The single most important step: a product we ran out of while someone
-   * waits for it, then the oldest wait, then the longest-overdue bill, then
-   * the oldest overdue task.
+   * waits for it, then the oldest wait, then the oldest overdue task.
    */
   private action(x: {
     outNeeded: StockProduct | undefined;
@@ -1044,18 +1040,14 @@ export class CompanyReportService {
           project: { title: string } | null;
         }
       | undefined;
-    overdueInvoice: CompanyReport['money']['toFollow'][number] | undefined;
     overdueTask: { title: string; who: string | null } | undefined;
   }) {
-    const { outNeeded: p, oldestWait: w, overdueInvoice: i } = x;
+    const { outNeeded: p, oldestWait: w } = x;
     if (p) {
       return `Porosit ${shortName(p.name)}: ka mbaruar dhe kërkesat në pritje kanë nevojë për ${qty(p.requested, p.unit)}.`;
     }
     if (w) {
       return `Dërgo rikujtim te: ${w.waitingFor}${w.detail ? ` (${w.detail})` : ''}${w.project ? `, që ${w.project.title} të ecë përpara` : ''}.`;
-    }
-    if (i) {
-      return `Kërko pagesën e faturës ${i.number} (${i.project}): ${eur(i.openEur)}, ${count(i.daysOverdue, 'ditë', 'ditë')} me vonesë.`;
     }
     if (x.overdueTask) {
       return `Përfundo detyrën me vonesë "${x.overdueTask.title}"${x.overdueTask.who ? ` (${x.overdueTask.who})` : ''}.`;

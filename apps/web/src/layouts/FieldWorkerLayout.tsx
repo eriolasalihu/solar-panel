@@ -6,7 +6,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { BrandLogo, ConfirmModal } from '@/components/common';
 import { ConnectionBadge } from '@/components/field';
 import { FIELD_WORKER_REPORT_LOOKS } from '@/config';
-import { useFieldEvents, useOnline } from '@/hooks';
+import { useAppBar, useFieldEvents, useOnline } from '@/hooks';
 import useNotification from '@/hooks/useNotification';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
@@ -53,6 +53,8 @@ const FieldWorkerLayout = () => {
   const notify = useNotification();
   const online = useOnline();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const headerRef = useAppBar<HTMLElement>('top');
+  const navRef = useAppBar<HTMLElement>('bottom');
   useAppTitle('ACE Terren');
 
   const { live } = useFieldEvents((event) => {
@@ -65,7 +67,7 @@ const FieldWorkerLayout = () => {
         const look = FIELD_WORKER_REPORT_LOOKS[report.status];
         if (look.tone === 'danger') {
           notify.error(
-            report.reviewNote ?? 'Shiko shënimin e Rronit.',
+            report.reviewNote ?? 'Shiko shënimin e inxhinierit.',
             look.label,
           );
         } else {
@@ -84,6 +86,7 @@ const FieldWorkerLayout = () => {
   return (
     <Box className='min-h-dvh bg-canvas'>
       <Box
+        ref={headerRef}
         component='header'
         className='keep-colors sticky top-0 z-[90] bg-navy pt-[env(safe-area-inset-top)] text-on-navy shadow-md'
       >
@@ -117,6 +120,7 @@ const FieldWorkerLayout = () => {
       </Box>
 
       <Box
+        ref={navRef}
         component='nav'
         aria-label='Terreni'
         className='fixed inset-x-0 bottom-0 z-[90] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]'
@@ -147,7 +151,7 @@ const FieldWorkerLayout = () => {
         onConfirm={logout}
         title='Dil nga llogaria?'
         message='Raportet që nuk i ke dërguar mbeten në këtë telefon.'
-        confirmLabel='Dil'
+        submitLabel='Dil'
         tone='neutral'
       />
     </Box>

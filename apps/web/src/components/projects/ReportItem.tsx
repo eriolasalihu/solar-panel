@@ -16,31 +16,31 @@ type ReportItemProps = {
  */
 const ReportItem = ({ report, onDelete }: ReportItemProps) => {
   return (
-    <Box component='article' className='flex flex-col gap-3 py-4'>
+    <Box component='article' className='flex flex-col gap-2 py-3'>
       <Box className='flex items-center gap-3'>
-        <PersonAvatar person={report.author} size={40} withTooltip={false} />
+        <PersonAvatar person={report.author} size={32} withTooltip={false} />
         <Box className='min-w-0 flex-1'>
-          <Text className='text-base font-semibold text-default'>
+          <Text className='text-sm font-semibold text-default'>
             {report.author?.fullName ?? 'Pa emër'}
           </Text>
-          <Text className='text-sm text-secondary'>
+          <Text className='text-xs text-secondary'>
             {formatDayLabel(report.createdAt, { time: true })}
           </Text>
         </Box>
         {onDelete && (
           <Button
-            size='md'
+            size='sm'
             variant='subtle'
             color='danger'
             aria-label='Fshi raportin'
             onClick={onDelete}
-            className='px-3'
+            className='px-2'
           >
-            <IconTrash size={20} />
+            <IconTrash size={16} />
           </Button>
         )}
       </Box>
-      <Text className='whitespace-pre-line text-base text-default'>
+      <Text className='whitespace-pre-line text-sm text-default'>
         {report.text}
       </Text>
       <ReportPhotos photos={report.photos} />

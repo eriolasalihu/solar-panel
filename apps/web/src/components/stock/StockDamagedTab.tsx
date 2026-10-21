@@ -1,43 +1,21 @@
-import {
-  Box,
-  Button,
-  SegmentedControl,
-  Select,
-  Text,
-  TextInput,
-} from '@mantine/core';
-import {
-  IconCircleCheck,
-  IconClock,
-  IconFileAlert,
-  IconMapPin,
-  IconPackageOff,
-  IconPlus,
-  IconSearch,
-} from '@tabler/icons-react';
+import { Box, SegmentedControl, Select, Text } from '@mantine/core';
+import { IconMapPin } from '@tabler/icons-react';
 import {
   DpPagination,
   EmptyState,
   LoadState,
   MasterDetail,
+  SearchInput,
   SelectList,
-  StatCard,
 } from '@/components/common';
 import {
   DAMAGE_EMPTY,
   DAMAGE_LOCATIONS,
   DAMAGE_STATUS_LOOKS,
-  DAMAGE_SUMMARY_LABELS,
   DAMAGE_TEXT,
   STOCK_LOAD_ERRORS,
 } from '@/config';
-import {
-  useDamagedTab,
-  useOpenParam,
-  usePagination,
-  useStockActions,
-  useStockPermissions,
-} from '@/hooks';
+import { useDamagedTab, useOpenParam, usePagination } from '@/hooks';
 import { DamageLocation, DamageStatus, type ListFilter } from '@/interfaces';
 import { formatQuantity, pluralize, timeAgo } from '@/utils';
 import DamageReportPanel from './DamageReportPanel';
@@ -53,50 +31,28 @@ const LOCATION_OPTIONS = Object.values(DamageLocation).map((value) => ({
 const FIELD = { input: 'max-sm:h-11 max-sm:text-base' };
 
 /**
- * "Malli i dëmtuar": the numbers, a toolbar (status, "Raporto dëm"), then
- * the reports in a table. A row opens the report like a product: the list
+ * "Dëmtuar": the status (with how many in each), then the reports in a
+ * table; "Raporto dëm" is in the page header. A row opens the report like a product: the list
  * narrows to the left and the report (photos, decision, history) fills the
  * right. The open report is kept in `?damage=`.
  */
 const StockDamagedTab = () => {
   const tab = useDamagedTab();
-  const { canRequest } = useStockPermissions();
-  const open = useStockActions();
   const empty = DAMAGE_EMPTY[tab.status];
   const filtered = tab.search.trim() !== '' || tab.location !== null;
   const page = usePagination(tab.shown);
   const [openId, setOpen] = useOpenParam('damage');
   const openReport = tab.reports.find((r) => r.id === openId) ?? null;
 
-  const reportButton = canRequest && (
-    <Button
-      size='sm'
-      className='max-sm:h-11 max-sm:w-full'
-      leftSection={<IconPlus size={16} aria-hidden />}
-      onClick={() => open({ kind: 'damage' })}
-    >
-      {DAMAGE_TEXT.reportShort}
-    </Button>
-  );
-
   // Wide: in a row with the count. Beside an open report: stacked.
   const filterFields = (
-    <Box
-      className={
-        openReport
-          ? 'flex flex-col gap-2 [&>*]:!w-full'
-          : 'flex flex-col gap-2 sm:flex-row sm:items-center'
-      }
-    >
-      <TextInput
-        size='sm'
-        classNames={FIELD}
-        className='sm:w-80'
-        aria-label={DAMAGE_TEXT.searchLabel}
-        placeholder={DAMAGE_TEXT.search}
-        leftSection={<IconSearch size={16} aria-hidden />}
+    <Box className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+      <SearchInput
         value={tab.search}
-        onChange={(e) => tab.setSearch(e.currentTarget.value)}
+        onChange={tab.setSearch}
+        placeholder={DAMAGE_TEXT.search}
+        label={DAMAGE_TEXT.searchLabel}
+        className='sm:w-80'
       />
       <Select
         size='sm'
@@ -121,45 +77,6 @@ const StockDamagedTab = () => {
 
   return (
     <Box className='flex flex-col gap-4'>
-      <Box className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
-        <StatCard
-          layout='tile'
-          icon={IconClock}
-          label={DAMAGE_SUMMARY_LABELS.waiting}
-          value={tab.summary.waiting}
-          note='presin vendimin tuaj'
-          tone={tab.summary.waiting > 0 ? 'warning' : 'neutral'}
-          highlight={tab.summary.waiting > 0}
-          onClick={() => tab.setStatus(DamageStatus.REPORTED)}
-        />
-        <StatCard
-          layout='tile'
-          icon={IconPackageOff}
-          label={DAMAGE_SUMMARY_LABELS.unitsOut}
-          value={tab.summary.unitsOut}
-          note='nuk mund të merren nga depoja'
-          tone={tab.summary.unitsOut > 0 ? 'danger' : 'neutral'}
-          highlight={tab.summary.unitsOut > 0}
-        />
-        <StatCard
-          layout='tile'
-          icon={IconCircleCheck}
-          label={DAMAGE_SUMMARY_LABELS.decidedThisMonth}
-          value={tab.summary.decidedThisMonth}
-          note='riparuar, kthyer ose humbje'
-          tone='success'
-        />
-        <StatCard
-          layout='tile'
-          icon={IconFileAlert}
-          label={DAMAGE_SUMMARY_LABELS.total}
-          value={tab.summary.total}
-          note='që nga fillimi'
-          tone='neutral'
-          onClick={() => tab.setStatus('ALL')}
-        />
-      </Box>
-
       <Box className='flex flex-col gap-3'>
         <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
           <Box className='-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden'>
@@ -179,12 +96,10 @@ const StockDamagedTab = () => {
                 ),
               }))}
               classNames={{
-                root: 'bg-surface-muted ring-1 ring-line',
                 label: 'whitespace-nowrap px-3 text-sm max-sm:py-2',
               }}
             />
           </Box>
-          {reportButton}
         </Box>
       </Box>
 
@@ -199,7 +114,7 @@ const StockDamagedTab = () => {
         }
         listTitle='Raportet'
         listFooter={<DpPagination pagination={page} compact />}
-        filters={filterFields}
+        toolbar={filterFields}
         list={
           <SelectList
             items={page.pageItems}
@@ -221,17 +136,12 @@ const StockDamagedTab = () => {
           />
         }
       >
-        {filterFields}
         <LoadState
           loading={tab.loading}
           error={tab.failed ? STOCK_LOAD_ERRORS.damage : null}
           empty={
             tab.statusEmpty && (
-              <EmptyState
-                icon={empty.icon}
-                title={empty.title}
-                action={reportButton}
-              >
+              <EmptyState icon={empty.icon} title={empty.title}>
                 {empty.text}
               </EmptyState>
             )

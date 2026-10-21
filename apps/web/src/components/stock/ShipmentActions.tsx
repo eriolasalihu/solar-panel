@@ -10,9 +10,10 @@ import MoreActionsMenu from './MoreActionsMenu';
  * editing or cancelling it waits in "Më shumë veprime".
  */
 const ShipmentActions = ({ shipment }: { shipment: IShipment }) => {
-  const { canManage } = useStockPermissions();
+  // Shipments are the admins' (the owners'); the stock manager is told.
+  const { isAdmin } = useStockPermissions();
   const open = useStockActions();
-  if (!canManage || shipment.status !== ShipmentStatus.IN_TRANSIT) return null;
+  if (!isAdmin || shipment.status !== ShipmentStatus.IN_TRANSIT) return null;
 
   return (
     <Box className='flex flex-wrap gap-2'>

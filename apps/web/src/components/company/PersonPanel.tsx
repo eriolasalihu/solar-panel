@@ -116,10 +116,7 @@ const PersonPanel = ({
           ))}
         </Box>
       ) : (
-        <Text className='text-sm text-secondary'>
-          Nuk ka detyra në faza. Caktoni rolet te “Rolet”, pastaj shtojini te
-          faqja “Fazat e Projektit”.
-        </Text>
+        <Text className='text-sm text-secondary'>Nuk ka detyra në faza.</Text>
       )}
 
       {person.overloaded && (

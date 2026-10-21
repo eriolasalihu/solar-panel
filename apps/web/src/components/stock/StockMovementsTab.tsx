@@ -1,14 +1,17 @@
-import { Box, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Box } from '@mantine/core';
 import { useState } from 'react';
 import { useStockMovements } from '@/api/queries';
-import { Card, EmptyState, FilterPills } from '@/components/common';
+import {
+  DpPagination,
+  FilterPills,
+  LoadState,
+  SearchInput,
+} from '@/components/common';
 import { MOVEMENT_TYPE_FILTERS, STOCK_LOAD_ERRORS } from '@/config';
-import { stockMovementHeaders } from '@/config/tableHeaders';
-import { useListFilter } from '@/hooks';
+import { useListFilter, usePagination } from '@/hooks';
 import type { IStockMovement } from '@/interfaces';
 import ProductSelect from './ProductSelect';
-import StockTable from './StockTable';
+import MovementTimeline from './MovementTimeline';
 
 const listOptions = {
   categoryOf: (m: IStockMovement) => m.type,
@@ -22,7 +25,7 @@ const listOptions = {
   ],
 };
 
-/** "Historiku": everything that came in or went out, newest first. */
+/** "Historiku": everything that came in or went out, newest first, as a timeline. */
 const StockMovementsTab = () => {
   const [productId, setProductId] = useState('');
   // The product narrows the request; type and text filter what came back.
@@ -33,11 +36,12 @@ const StockMovementsTab = () => {
   } = useStockMovements(productId ? { productId: Number(productId) } : {});
   const { filter, setFilter, search, setSearch, results, countOf } =
     useListFilter(movements, listOptions);
+  const page = usePagination(results);
 
   return (
     <Box>
-      <Card padding='none' className='flex flex-col gap-4 p-4 sm:p-5'>
-        <Box className='grid gap-4 sm:grid-cols-2'>
+      <Box className='flex flex-col gap-3'>
+        <Box className='grid items-end gap-4 sm:grid-cols-2'>
           <ProductSelect
             label='Vetëm një produkt'
             description='Lëreni bosh për t’i parë të gjitha produktet.'
@@ -46,13 +50,12 @@ const StockMovementsTab = () => {
             value={productId}
             onChange={setProductId}
           />
-          <TextInput
-            size='md'
-            label='Kërko'
-            description='Shkruani projektin, personin ose shënimin.'
-            leftSection={<IconSearch size={20} aria-hidden />}
+          <SearchInput
             value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)}
+            onChange={setSearch}
+            placeholder='Kërko: projekti, personi, shënimi…'
+            label='Kërko lëvizjen'
+            className='w-full'
           />
         </Box>
         <FilterPills
@@ -63,24 +66,24 @@ const StockMovementsTab = () => {
             count: countOf(f.value),
           }))}
         />
-      </Card>
-      <StockTable
-        headers={stockMovementHeaders}
-        data={results}
-        getRowKey={(m) => m.id}
-        loading={isLoading}
-        minWidth={1150}
-        emptyText={STOCK_LOAD_ERRORS.activity}
-        empty={
-          !isError && (
-            <EmptyState>
-              {movements.length === 0
-                ? 'Ende nuk ka ndodhur asgjë në depo. Kur shtoni mall ose dikush merr material, shfaqet këtu.'
-                : 'Asgjë nuk përputhet me kërkimin. Provoni një fjalë tjetër ose zgjidhni «Të gjitha».'}
-            </EmptyState>
-          )
-        }
-      />
+      </Box>
+      {/* Everything that moved, on the shared history timeline. */}
+      <Box className='mt-5'>
+        <LoadState
+          loading={isLoading}
+          error={isError ? STOCK_LOAD_ERRORS.activity : null}
+          empty={
+            results.length === 0 &&
+            (movements.length === 0
+              ? 'Ende nuk ka ndodhur asgjë në depo. Kur shtoni mall ose dikush merr material, shfaqet këtu.'
+              : 'Asgjë nuk përputhet me kërkimin. Provoni një fjalë tjetër ose zgjidhni «Të gjitha».')
+          }
+          rows={5}
+        >
+          <MovementTimeline rows={page.pageItems} withProduct={!productId} />
+          <DpPagination pagination={page} />
+        </LoadState>
+      </Box>
     </Box>
   );
 };

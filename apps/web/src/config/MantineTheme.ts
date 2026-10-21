@@ -142,7 +142,7 @@ const inputClassNames = {
 // Every text field is 'md' (16px type on phones, so iPhone Safari doesn't
 // zoom in on focus). Dense places (tables, filters) can still pass size='sm'.
 const fieldDefaults = {
-  defaultProps: { size: 'md', classNames: inputClassNames },
+  defaultProps: { size: 'md', radius: 'lg', classNames: inputClassNames },
 };
 
 // Mantine's own text/border/error colours follow the tokens, so Mantine
@@ -159,7 +159,13 @@ const tokenVariables = {
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: tokenVariables,
-  dark: tokenVariables,
+  // The navy pills (main buttons, open tab) would vanish on the dark
+  // page: there they take the logo blue.
+  dark: {
+    ...tokenVariables,
+    '--mantine-color-navy-filled': 'var(--mantine-color-brand-6)',
+    '--mantine-color-navy-filled-hover': 'var(--mantine-color-brand-7)',
+  },
 });
 
 export const theme: MantineThemeOverride = {
@@ -185,16 +191,43 @@ export const theme: MantineThemeOverride = {
   },
 
   components: {
-    Button: { defaultProps: { radius: 'md', fw: 600 } },
-    ActionIcon: { defaultProps: { radius: 'md' } },
+    // The look (soft paper, white cards, ink pills): the main button is a
+    // navy pill, the others white pills; round icon buttons.
+    Button: { defaultProps: { radius: 'xl', fw: 600, color: 'navy' } },
+    ActionIcon: { defaultProps: { radius: 'xl' } },
     Badge: {
-      defaultProps: { radius: 'sm' },
+      defaultProps: { radius: 'xl' },
       classNames: { root: 'normal-case' },
     },
-    Modal: { defaultProps: { radius: 'lg' } },
-    Drawer: { defaultProps: { radius: 'lg' } },
+    // Every dialog in DP-Admin's style: 12px corners, centred, a quiet
+    // title (Sheet, FormModal and ConfirmModal build on the same).
+    Modal: {
+      defaultProps: {
+        radius: 12,
+        centered: true,
+        transitionProps: { transition: 'fade-up', duration: 300 },
+      },
+      classNames: { title: 'text-base font-medium text-default' },
+    },
+    Drawer: { defaultProps: { radius: 'xl' } },
+    Popover: { defaultProps: { radius: 'lg' } },
     Tooltip: { defaultProps: { withArrow: true } },
-    Menu: { defaultProps: { radius: 'md' } },
+    Menu: { defaultProps: { radius: 'lg' } },
+    // One switch look everywhere ("Të hapura / Të zgjidhura"): a pill
+    // track with a white pill on the picked option.
+    SegmentedControl: {
+      defaultProps: { radius: 'xl', size: 'sm' },
+      classNames: { root: 'bg-surface-muted ring-1 ring-line/60' },
+    },
+    // Tabs are pills in a white track; the open one is navy (the pages'
+    // own tabs and the ones inside cards alike).
+    Tabs: {
+      defaultProps: { variant: 'pills', radius: 'xl', color: 'navy' },
+      classNames: {
+        list: '!flex-nowrap w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-card ring-1 ring-line/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        tab: 'h-9 shrink-0 whitespace-nowrap px-4 text-sm font-medium [&:not([data-active])]:text-secondary [&:not([data-active])]:hover:bg-surface-hover',
+      },
+    },
     TextInput: fieldDefaults,
     Textarea: fieldDefaults,
     PasswordInput: fieldDefaults,

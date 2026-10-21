@@ -12,3 +12,4 @@ export { default as ReportSection } from './worker/ReportSection';
 export { default as SentScreen } from './worker/SentScreen';
 export { default as VoiceNote } from './worker/VoiceNote';
 export { default as ZonePicker } from './worker/ZonePicker';
+export { default as DraftSaveStatus } from './worker/DraftSaveStatus';

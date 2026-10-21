@@ -8,10 +8,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, User, UserKind } from '@prisma/client';
+import { Prisma, StockRole, User, UserKind } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
+import { isOwner } from '../common/company-roles';
 import { AuthResponse, JwtPayload, PublicUser } from './auth.types';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { normalizePhone } from '../field/field-progress';
@@ -51,11 +52,15 @@ export class AuthService {
       throw new ConflictException('Ekziston tashmë një llogari me këtë email');
     }
 
+    // Everyone who signs up is a Stock admin: the company asked that each
+    // new account can add, change and delete from the start. Roles can still
+    // be lowered per person in Stoku → «Kush çka mund të bëjë».
     const user = await this.prisma.user.create({
       data: {
         fullName: dto.fullName.trim(),
         email,
         passwordHash: await bcrypt.hash(dto.password, SALT_ROUNDS),
+        stockRole: StockRole.ADMIN,
       },
     });
     return this.createSession(user);
@@ -143,7 +148,7 @@ export class AuthService {
     userId: number,
     dto: UpdateProfileDto,
   ): Promise<PublicUser> {
-    await this.findUser(userId);
+    const current = await this.findUser(userId);
     const email =
       dto.email === undefined ? undefined : normalizeEmail(dto.email);
 
@@ -158,6 +163,18 @@ export class AuthService {
       }
     }
 
+    // Who you are in the company decides what you may do (the owners give
+    // tasks, the stock manager's short menu), so only an admin changes it.
+    // A login not linked yet may link itself, but never to an owner.
+    const relinking =
+      dto.employeeId !== undefined && dto.employeeId !== current.employeeId;
+    const isAdmin = current.stockRole === StockRole.ADMIN;
+    if (relinking && !isAdmin && current.employeeId !== null) {
+      throw new ForbiddenException(
+        'Lidhjen me strukturën e kompanisë e ndryshon vetëm administratori.',
+      );
+    }
+
     if (dto.employeeId != null) {
       const employee = await this.prisma.employee.findUnique({
         where: { id: dto.employeeId },
@@ -165,6 +182,15 @@ export class AuthService {
       });
       if (!employee) {
         throw new NotFoundException(`Punonjësi ${dto.employeeId} nuk u gjet`);
+      }
+      if (
+        relinking &&
+        !isAdmin &&
+        isOwner({ stockRole: current.stockRole, employee })
+      ) {
+        throw new ForbiddenException(
+          'Pronarët lidhen me llogarinë e tyre vetëm nga administratori.',
+        );
       }
       if (employee.user && employee.user.id !== userId) {
         throw new ConflictException(

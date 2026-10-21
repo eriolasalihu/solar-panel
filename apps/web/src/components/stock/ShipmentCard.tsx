@@ -1,10 +1,9 @@
 import { Box, Text } from '@mantine/core';
 import { IconCalendarEvent } from '@tabler/icons-react';
-import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { Card, IconTile, StatusPill } from '@/components/common';
 import { SHIPMENT_STATUS_LOOKS, TONE_TEXT_CLASSES } from '@/config';
 import type { IShipment } from '@/interfaces';
-import { formatDayLabel, formatQuantity, timeAgo } from '@/utils';
+import { daysUntil, formatDayLabel, formatQuantity, timeAgo } from '@/utils';
 import ProductImage from './ProductImage';
 import ShipmentActions from './ShipmentActions';
 
@@ -19,8 +18,7 @@ const shipmentFrom = (s: IShipment) =>
 const ShipmentCard = ({ shipment }: { shipment: IShipment }) => {
   const look = SHIPMENT_STATUS_LOOKS[shipment.status];
   const from = shipmentFrom(shipment);
-  const late =
-    differenceInCalendarDays(parseISO(shipment.expectedAt), new Date()) < 0;
+  const late = daysUntil(shipment.expectedAt) < 0;
 
   return (
     <Card padding='none' component='article' className='flex flex-col'>

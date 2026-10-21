@@ -1,19 +1,20 @@
 import { Box, Text } from '@mantine/core';
-import { IconAlertTriangle, IconClockExclamation } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconChevronRight,
+  IconClock,
+  IconClockExclamation,
+  IconMapPin,
+} from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { Card, StatusPill, TagPill } from '@/components/common';
 import { PhaseSketch } from '@/components/field';
-import {
-  FIELD_MISSING_REPORT_LOOK,
-  FIELD_PHASE_SHORT,
-  fieldPct,
-  fieldPhaseNumber,
-  fieldProgressText,
-} from '@/config';
+import { FIELD_MISSING_REPORT_LOOK, fieldPct } from '@/config';
 import type { FieldProjectSummary } from '@/interfaces';
 import { engineerFieldProjectPath } from '@/routes/paths';
 import { pluralize, timeAgo } from '@/utils';
-import PhaseMiniBars from './PhaseMiniBars';
+import FieldProgressBar from './FieldProgressBar';
+import { fieldProjectPhaseLine } from './hubText';
 
 type FieldProjectCardProps = {
   project: FieldProjectSummary;
@@ -21,58 +22,85 @@ type FieldProjectCardProps = {
 };
 
 /**
- * A project in the field, in "Terreni": name and place, the field
- * percentage, the 10 phase bars, the current phase with its sketch, and
- * what needs attention (late, today's report missing, problems).
+ * A project in the field, in "Terreni": name and place with the field %
+ * in a soft pill, ONE thin bar (ten partial bars were hard to read on a
+ * phone), the current phase in a muted box ("Faza 3 nga 10" over
+ * "Shtyllat · 310 / 576 shtylla"), small pills for what needs attention,
+ * and the last report. No coloured edge: the pills say when it's late.
  */
 const FieldProjectCard = ({
   project: p,
   missingToday,
 }: FieldProjectCardProps) => {
-  const current = p.phases.find((ph) => ph.phase === p.currentPhase);
-  const progress =
-    current && fieldProgressText(current.done, current.total, current.unit);
+  const pct = fieldPct(p.fieldPct);
+  const phaseLine = fieldProjectPhaseLine(p);
+  // "Faza 3 nga 10 · Shtyllat · 310 / 576 shtylla" → small label + value.
+  const split = phaseLine.indexOf(' · ');
+  const phaseLabel = split > 0 ? phaseLine.slice(0, split) : null;
+  const phaseValue = split > 0 ? phaseLine.slice(split + 3) : phaseLine;
+  const place = [p.location, p.contractor?.name].filter(Boolean).join(' · ');
+
   return (
     <Card
       component={Link}
       to={engineerFieldProjectPath(p.projectId)}
       padding='none'
       interactive
-      tone={p.late ? 'danger' : undefined}
-      className='flex flex-col gap-3 p-4'
+      className='flex flex-col gap-3 p-4 transition-transform active:scale-[0.99]'
     >
       <Box className='flex items-start justify-between gap-3'>
         <Box className='min-w-0'>
-          <Text className='text-lg font-bold leading-snug text-default'>
+          <Text className='text-base font-bold leading-snug text-default'>
             {p.title}
           </Text>
-          <Text className='text-base text-secondary'>
-            {[p.location, p.contractor?.name].filter(Boolean).join(' · ')}
-          </Text>
+          {place && (
+            <Text className='mt-0.5 flex items-center gap-1 text-sm text-secondary'>
+              <IconMapPin size={14} aria-hidden className='shrink-0' />
+              <span className='truncate'>{place}</span>
+            </Text>
+          )}
         </Box>
-        <Text className='shrink-0 text-2xl font-bold tabular-nums text-navy-fg'>
-          {fieldPct(p.fieldPct)}%
-        </Text>
+        {p.hasPlan === false ? (
+          <TagPill label='Pa plan' tone='neutral' />
+        ) : (
+          <Box
+            className={`shrink-0 rounded-xl px-2.5 py-1 text-center ${
+              p.late ? 'bg-danger-soft' : 'bg-surface-muted'
+            }`}
+          >
+            <Text
+              className={`text-lg font-bold leading-tight tabular-nums ${
+                p.late ? 'text-danger-fg' : 'text-navy-fg'
+              }`}
+            >
+              {pct}%
+            </Text>
+            <Text className='text-[10px] font-medium uppercase tracking-wide text-secondary'>
+              e kryer
+            </Text>
+          </Box>
+        )}
       </Box>
 
-      <PhaseMiniBars phases={p.phases} current={p.currentPhase} late={p.late} />
-
-      {p.currentPhase && (
-        <Box className='flex items-center gap-3'>
-          <PhaseSketch phase={p.currentPhase} size='icon' />
-          <Box className='min-w-0'>
-            <Text className='text-base font-semibold text-default'>
-              Faza {fieldPhaseNumber(p.currentPhase)} ·{' '}
-              {FIELD_PHASE_SHORT[p.currentPhase]}
-            </Text>
-            {progress && (
-              <Text className='text-sm tabular-nums text-secondary'>
-                {progress}
-              </Text>
-            )}
-          </Box>
-        </Box>
+      {p.hasPlan !== false && (
+        <FieldProgressBar
+          pct={pct}
+          late={p.late}
+          label={`Puna në terren: ${pct}%${p.late ? ', vonohet' : ''}`}
+        />
       )}
+
+      <Box className='flex items-center gap-3 rounded-xl bg-surface-muted px-3 py-2'>
+        {p.currentPhase && <PhaseSketch phase={p.currentPhase} size='icon' />}
+        <Box className='min-w-0'>
+          {phaseLabel && (
+            <Text className='text-xs text-secondary'>{phaseLabel}</Text>
+          )}
+          <Text className='text-sm font-semibold tabular-nums text-default'>
+            {phaseValue}
+          </Text>
+        </Box>
+      </Box>
 
       {(p.late || missingToday || p.openProblems > 0) && (
         <Box className='flex flex-wrap gap-1.5'>
@@ -81,7 +109,6 @@ const FieldProjectCard = ({
               label={p.lateDays ? `Vonohet ${p.lateDays} ditë` : 'Vonohet'}
               tone='danger'
               icon={IconClockExclamation}
-              size='md'
             />
           )}
           {missingToday && (
@@ -101,11 +128,15 @@ const FieldProjectCard = ({
         </Box>
       )}
 
-      <Text className='text-sm text-secondary'>
-        {p.lastReportAt
-          ? `Raporti i fundit ${timeAgo(p.lastReportAt)}`
-          : 'Ende pa raporte'}
-      </Text>
+      <Box className='flex items-center gap-1.5 border-t border-line pt-2.5 text-xs text-secondary'>
+        <IconClock size={14} aria-hidden className='shrink-0' />
+        <span className='flex-1'>
+          {p.lastReportAt
+            ? `Raporti i fundit ${timeAgo(p.lastReportAt)}`
+            : 'Ende pa raporte'}
+        </span>
+        <IconChevronRight size={16} aria-hidden className='text-tertiary' />
+      </Box>
     </Card>
   );
 };

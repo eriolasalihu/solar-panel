@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/common';
 import { Box, Text } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -69,7 +70,7 @@ const ReportList = ({
   children: ReactNode;
 }) =>
   empty ? (
-    <Text className='py-2 text-sm text-secondary'>{empty}</Text>
+    <EmptyState compact>{empty}</EmptyState>
   ) : (
     <Box component='ul' className='-my-2.5 divide-y divide-line'>
       {children}

@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { useFieldWorkers, useUpdateFieldWorker } from '@/api/queries';
 import {
   Card,
+  ConfirmModal,
   DpPageHeader,
   EmptyState,
   LoadState,
@@ -50,6 +51,9 @@ const EngineerFieldWorkersPage = () => {
   const [editing, setEditing] = useState<FieldWorker | null>(null);
   const [adding, setAdding] = useState(false);
   const [pinFor, setPinFor] = useState<FieldWorker | null>(null);
+  // Deactivating locks him out of /terren at once: asked first (the server
+  // wants confirm: true). Activating again needs no question.
+  const [deactivating, setDeactivating] = useState<FieldWorker | null>(null);
 
   const sorted = [...workers].sort(
     (a, b) =>
@@ -151,7 +155,9 @@ const EngineerFieldWorkersPage = () => {
                         }
                         color={w.active ? 'danger' : undefined}
                         onClick={() =>
-                          update.mutate({ id: w.id, active: !w.active })
+                          w.active
+                            ? setDeactivating(w)
+                            : update.mutate({ id: w.id, active: true })
                         }
                       >
                         {w.active ? 'Çaktivizo' : 'Aktivizo'}
@@ -190,6 +196,21 @@ const EngineerFieldWorkersPage = () => {
         }}
       />
       <ResetPinModal worker={pinFor} onClose={() => setPinFor(null)} />
+      <ConfirmModal
+        opened={deactivating !== null}
+        title='Çaktivizo punëtorin'
+        message={`${deactivating?.fullName ?? ''} nuk do të mund të hyjë më te /terren dhe nuk dërgon raporte. Raportet e tij mbeten. Mund ta aktivizosh përsëri kur të duash.`}
+        submitLabel='Po, çaktivizoje'
+        loading={update.isPending}
+        onClose={() => setDeactivating(null)}
+        onConfirm={() =>
+          deactivating &&
+          update.mutate(
+            { id: deactivating.id, active: false, confirm: true },
+            { onSettled: () => setDeactivating(null) },
+          )
+        }
+      />
     </>
   );
 };

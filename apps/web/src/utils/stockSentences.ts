@@ -8,9 +8,16 @@ export const requestWhat = (r: IStockRequest) =>
 
 /** " për Shtëpi private, Fushë Kosovë", or '' without a project. */
 const forProject = (r: IStockRequest) =>
-  r.project
-    ? ` për ${[r.project.title, r.project.location].filter(Boolean).join(', ')}`
-    : '';
+  r.project ? ` për ${projectPlace(r.project)}` : '';
+
+/**
+ * "Shtëpi private, Fushë Kosovë": the project with its place, unless its
+ * title already ends with it ("Hala tregtare, Prishtinë" stays as it is).
+ */
+export const projectPlace = (p: { title: string; location: string | null }) =>
+  p.location && !p.title.toLowerCase().includes(p.location.toLowerCase())
+    ? `${p.title}, ${p.location}`
+    : p.title;
 
 /** "Rroni kërkon 24 copë Panel solar 550 W për Shtëpi private, Fushë Kosovë". */
 export const requestSentence = (r: IStockRequest) =>

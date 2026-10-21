@@ -17,3 +17,5 @@ export * from './useEngineer';
 export * from './useField';
 export * from './useCalendar';
 export * from './useUndo';
+export * from './useTrash';
+export * from './useSearch';

@@ -11,6 +11,8 @@ import {
   fieldPct,
   fieldPhaseNumber,
   fieldProgressText,
+  FIELD_STAGES,
+  NOT_FIELD_STAGE_TEXT,
 } from '@/config';
 import { FieldReportStatus } from '@/interfaces';
 import { engineerFieldProjectPath } from '@/routes/paths';
@@ -20,12 +22,44 @@ import PhaseMiniBars from './PhaseMiniBars';
 /**
  * "Puna në terren" on a project's profile: the current phase with its
  * sketch, the field %, the 10 phase bars, the last report and the
- * forecast, and the way to the field view. Hidden for a project that has
- * no field plan.
+ * forecast, and the way to the field view. A project with no field plan
+ * yet gets a short note and the way to make one.
  */
 const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
   const { data: p } = useFieldProjectDetail(projectId);
-  if (!p?.plan) return null;
+  if (!p) return null;
+  if (!p.plan) {
+    const inField = !p.stage || FIELD_STAGES.includes(p.stage);
+    if (!inField) {
+      return (
+        <Panel title={FIELD_TEXT.workspace} compact>
+          <Text className='text-sm text-secondary'>{NOT_FIELD_STAGE_TEXT}</Text>
+        </Panel>
+      );
+    }
+    return (
+      <Panel
+        title={FIELD_TEXT.workspace}
+        compact
+        action={
+          <Button
+            component={Link}
+            to={engineerFieldProjectPath(projectId)}
+            variant='light'
+            size='sm'
+            rightSection={<IconArrowRight size={16} aria-hidden />}
+          >
+            Krijo planin
+          </Button>
+        }
+      >
+        <Text className='text-sm text-secondary'>
+          {FIELD_TEXT.noPlan} Plani krijohet te terreni (blloqet, kontraktori,
+          afatet) ose vetë me raportin e parë ditor.
+        </Text>
+      </Panel>
+    );
+  }
 
   const current = p.phases.find((ph) => ph.phase === p.currentPhase);
   const counted =
@@ -38,6 +72,7 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
   return (
     <Panel
       title={FIELD_TEXT.workspace}
+      compact
       action={
         <Button
           component={Link}
@@ -54,18 +89,18 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
         <Box className='flex items-center gap-3'>
           {p.currentPhase && <PhaseSketch phase={p.currentPhase} size='sm' />}
           <Box className='min-w-0 flex-1'>
-            <Text className='text-base font-semibold text-default'>
+            <Text className='text-sm font-semibold text-default'>
               {p.currentPhase
                 ? `Faza ${fieldPhaseNumber(p.currentPhase)} · ${FIELD_PHASE_SHORT[p.currentPhase]}`
                 : 'Të gjitha fazat të kryera'}
             </Text>
             {counted && (
-              <Text className='text-sm tabular-nums text-secondary'>
+              <Text className='text-xs tabular-nums text-secondary'>
                 {counted}
               </Text>
             )}
           </Box>
-          <Text className='shrink-0 text-2xl font-bold tabular-nums text-navy-fg'>
+          <Text className='shrink-0 text-xl font-bold tabular-nums text-navy-fg'>
             {fieldPct(p.fieldPct)}%
           </Text>
         </Box>
@@ -74,7 +109,7 @@ const ProjectFieldSection = ({ projectId }: { projectId: number }) => {
           current={p.currentPhase}
           late={p.late}
         />
-        <Box className='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary'>
+        <Box className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary'>
           <span>
             {last
               ? `Raporti i fundit ${timeAgo(last.createdAt)}`

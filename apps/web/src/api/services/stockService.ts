@@ -32,8 +32,13 @@ export async function getStockOverview(): Promise<IStockOverview> {
   return data;
 }
 
-export async function getStockProducts(): Promise<IStockProduct[]> {
-  const { data } = await apiClient.get<IStockProduct[]>('/stock/products');
+/** The active products; `archived`: the archived ones only. */
+export async function getStockProducts(
+  archived = false,
+): Promise<IStockProduct[]> {
+  const { data } = await apiClient.get<IStockProduct[]>('/stock/products', {
+    params: archived ? { archived: 1 } : undefined,
+  });
   return data;
 }
 
@@ -200,9 +205,11 @@ export async function receiveShipment(
   return data;
 }
 
+/** Irreversible: called only from the ConfirmModal, hence `confirm: true`. */
 export async function cancelShipment(id: number): Promise<IShipment> {
   const { data } = await apiClient.post<IShipment>(
     `/stock/shipments/${id}/cancel`,
+    { confirm: true },
   );
   return data;
 }

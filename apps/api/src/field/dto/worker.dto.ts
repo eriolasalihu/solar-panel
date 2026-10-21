@@ -91,6 +91,11 @@ export class UpdateWorkerDto {
   @ArrayMaxSize(50)
   @IsInt({ each: true })
   projectIds?: number[];
+
+  // Required with active: false (from the app's confirmation dialog).
+  @IsOptional()
+  @IsBoolean()
+  confirm?: boolean;
 }
 
 // POST /field/workers/:id/reset-pin

@@ -1,11 +1,16 @@
-import { Box, Text } from '@mantine/core';
+import { Box, Button, Text } from '@mantine/core';
 import {
   IconCamera,
+  IconCircleCheck,
   IconClipboardText,
+  IconClipboardX,
+  IconClockExclamation,
   IconInbox,
+  IconMapPin,
   IconUsersGroup,
 } from '@tabler/icons-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useFieldOverview, useFieldReports } from '@/api/queries';
 import {
   Callout,
@@ -14,18 +19,21 @@ import {
   IconTile,
   ListRow,
   LoadState,
-  StatCard,
 } from '@/components/common';
 import { EngineerSection } from '@/components/engineer';
 import {
+  FieldHubStat,
+  FieldHubWide,
   FieldProjectCard,
+  FieldWeatherSection,
+  TodayPhotosStrip,
   LiveBadge,
   ReportDrawer,
   ReviewCard,
   StaffReportModal,
 } from '@/components/terreni';
-import { FIELD_TEXT } from '@/config';
-import { useFieldEvents } from '@/hooks';
+import { FIELD_STAGES, FIELD_TEXT } from '@/config';
+import { useFieldEvents, useFieldHubView, useIsWide } from '@/hooks';
 import { FieldReportStatus, type FieldReport } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 
@@ -37,7 +45,8 @@ const PENDING = { status: FieldReportStatus.SUBMITTED };
 // "Terreni" (Inxhinieri): the field hub. Reports waiting for Rroni first
 // (answer each in one or two taps), then the projects in the field with
 // their 10 phases, then reporting himself. Live: a report sent from the
-// field shows here at once.
+// field shows here at once. On a computer (lg and up) the same content is
+// an inbox and a table (FieldHubWide); a `?report=` on a phone is ignored.
 const EngineerFieldHubPage = () => {
   const { live } = useFieldEvents();
   const overview = useFieldOverview();
@@ -54,6 +63,115 @@ const EngineerFieldHubPage = () => {
   );
   const reports = pending.data ?? [];
   const lateCount = projects.filter((p) => p.late).length;
+  // "Raport ditor" only for projects still in the field (not "Garancia").
+  const reportable = projects.filter(
+    (p) => !p.stage || FIELD_STAGES.includes(p.stage),
+  );
+  // Every project is listed; those with a field plan are "in the field".
+  const inField = projects.filter((p) => p.hasPlan !== false).length;
+  const wide = useIsWide();
+  const hub = useFieldHubView();
+  const pendingCount = overview.data?.pendingReviewCount ?? reports.length;
+  // The header's numbers: coloured only when something waits (the colour
+  // is news); each opens the list behind it.
+  const headerStats = [
+    {
+      icon: IconInbox,
+      value: pendingCount,
+      label: 'për shqyrtim',
+      tone: pendingCount > 0 ? ('warning' as const) : undefined,
+      onClick: () => hub.setTab('review'),
+    },
+    {
+      icon: IconClipboardX,
+      value: missingIds.size,
+      label: 'pa raport sot',
+      tone: missingIds.size > 0 ? ('danger' as const) : undefined,
+      onClick: () => hub.showProjects('missing'),
+    },
+    {
+      icon: IconClockExclamation,
+      value: lateCount,
+      label: 'vonohen',
+      tone: lateCount > 0 ? ('danger' as const) : undefined,
+      onClick: () => hub.showProjects('late'),
+    },
+    {
+      icon: IconMapPin,
+      value: inField,
+      label: 'projekte në terren',
+      onClick: () => hub.showProjects('all'),
+    },
+  ];
+
+  const drawers = (
+    <>
+      <ReportDrawer report={open} onClose={() => setOpen(null)} />
+      <StaffReportModal
+        opened={reporting}
+        onClose={() => setReporting(false)}
+        projects={reportable}
+      />
+    </>
+  );
+
+  if (wide) {
+    return (
+      <>
+        <DpPageHeader
+          title='Terreni'
+          description={FIELD_TEXT.workspace}
+          aside={<LiveBadge live={live} />}
+          className='mb-5'
+          stats={overview.data ? headerStats : undefined}
+          action={
+            <>
+              <Button
+                variant='default'
+                component={Link}
+                to={ROUTE_PATHS.ENGINEER_FIELD_WORKERS}
+                leftSection={<IconUsersGroup size={16} aria-hidden />}
+              >
+                Punëtorët
+              </Button>
+              <Button
+                variant='default'
+                component={Link}
+                to={ROUTE_PATHS.ENGINEER_FIELD_QUICK}
+                leftSection={<IconCamera size={16} aria-hidden />}
+              >
+                Raport i shpejtë
+              </Button>
+              <Button
+                leftSection={<IconClipboardText size={16} aria-hidden />}
+                onClick={() => setReporting(true)}
+              >
+                Raport ditor
+              </Button>
+            </>
+          }
+        />
+        <FieldWeatherSection
+          projects={overview.data?.projects ?? []}
+          className='mb-5'
+        />
+        <Box className='mb-5 empty:hidden'>
+          <TodayPhotosStrip projects={overview.data?.projects ?? []} />
+        </Box>
+        <FieldHubWide
+          reports={reports}
+          reportsLoading={pending.isLoading}
+          reportsError={pending.isError}
+          overview={overview.data}
+          overviewLoading={overview.isLoading}
+          overviewError={overview.isError}
+          missingIds={missingIds}
+          onOpenFull={setOpen}
+        />
+        {drawers}
+      </>
+    );
+  }
 
   return (
     <>
@@ -64,31 +182,37 @@ const EngineerFieldHubPage = () => {
         className='mb-6'
       />
 
+      {/* Grey at 0, coloured only when something waits: the colour is news. */}
       <Box className='grid grid-cols-3 gap-2 sm:gap-3'>
-        <StatCard
-          layout='compact'
+        <FieldHubStat
           value={overview.data?.pendingReviewCount ?? reports.length}
           label='për shqyrtim'
-          to={`#${REVIEW_ID}`}
+          icon={IconInbox}
           tone='warning'
-          colorValue
+          to={`#${REVIEW_ID}`}
         />
-        <StatCard
-          layout='compact'
+        <FieldHubStat
           value={missingIds.size}
           label='pa raport'
-          to={`#${PROJECTS_ID}`}
+          icon={IconClipboardX}
           tone='danger'
-          colorValue
+          to={`#${PROJECTS_ID}`}
         />
-        <StatCard
-          layout='compact'
+        <FieldHubStat
           value={lateCount}
           label='vonohen'
-          to={`#${PROJECTS_ID}`}
+          icon={IconClockExclamation}
           tone='danger'
-          colorValue
+          to={`#${PROJECTS_ID}`}
         />
+      </Box>
+
+      <FieldWeatherSection
+        projects={overview.data?.projects ?? []}
+        className='mt-6'
+      />
+      <Box className='mt-6 empty:hidden'>
+        <TodayPhotosStrip projects={overview.data?.projects ?? []} />
       </Box>
 
       <EngineerSection title='Për shqyrtim' id={REVIEW_ID}>
@@ -97,8 +221,8 @@ const EngineerFieldHubPage = () => {
           error={pending.isError ? FIELD_TEXT.loadError : null}
           empty={
             reports.length === 0 && (
-              <EmptyState icon={IconInbox} title='Asnjë raport nuk pret'>
-                Kur ekipi dërgon raportin nga terreni, shfaqet këtu menjëherë.
+              <EmptyState icon={IconCircleCheck} title='Asnjë raport nuk pret'>
+                Raportet e reja nga terreni shfaqen këtu.
               </EmptyState>
             )
           }
@@ -139,9 +263,8 @@ const EngineerFieldHubPage = () => {
           error={overview.isError ? FIELD_TEXT.loadError : null}
           empty={
             projects.length === 0 && (
-              <EmptyState title='Asnjë projekt në terren'>
-                Hap një projekt dhe krijo planin e terrenit, që të fillojnë
-                raportet.
+              <EmptyState icon={IconMapPin} title='Asnjë projekt në terren'>
+                Krijo planin e terrenit te një projekt dhe raportet nisin.
               </EmptyState>
             )
           }
@@ -189,12 +312,7 @@ const EngineerFieldHubPage = () => {
         </Box>
       </EngineerSection>
 
-      <ReportDrawer report={open} onClose={() => setOpen(null)} />
-      <StaffReportModal
-        opened={reporting}
-        onClose={() => setReporting(false)}
-        projects={projects}
-      />
+      {drawers}
     </>
   );
 };

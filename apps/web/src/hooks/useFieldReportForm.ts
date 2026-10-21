@@ -138,10 +138,11 @@ export function useFieldReportForm(projectId: number, reportId: number | null) {
     phase && !waitingForReport
       ? fieldDraftKey(projectId, phase, date, reportId)
       : null;
-  const draft = useFieldReportDraft(
-    key,
-    editing ? () => draftFrom(editing) : undefined,
-  );
+  const draft = useFieldReportDraft(key, {
+    seed: editing ? () => draftFrom(editing) : undefined,
+    projectId,
+    reportId,
+  });
   const { text } = draft;
 
   const progressField =

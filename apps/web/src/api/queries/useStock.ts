@@ -35,13 +35,14 @@ import type {
   DamageReportPayload,
   DamageStatus,
   ImportRow,
+  IStockProduct,
   MovementFilters,
   ShipmentPayload,
   StockProfilePayload,
   StockRole,
 } from '@/interfaces';
 import { useAuthStore } from '@/stores';
-import { formatQuantity } from '@/utils';
+import { formatQuantity, getApiErrorMessage } from '@/utils';
 import { useApiMutation } from './useApiMutation';
 import { useUploadProgress } from './useUploadProgress';
 
@@ -50,8 +51,10 @@ import { useUploadProgress } from './useUploadProgress';
 // also notify someone (low stock, a decided request), so the bell refreshes
 // too; changes to product fields refresh the catalogue as well. Requests
 // and stock levels decide a project's "Në pritje" status and its alerts
-// ("… mungon në stok"), so projects refresh with them.
-const STOCK = [['stock'], ['notifications'], ['projects']] as const;
+// ("… mungon në stok"), so projects refresh with them; they tick the
+// project's "Materiali" list too, and a daily report shows where the
+// requests made from it stand, so the field screens refresh as well.
+const STOCK = [['stock'], ['notifications'], ['projects'], ['field']] as const;
 const STOCK_AND_PRODUCTS = [...STOCK, ['products']] as const;
 // Damaged units change what is free on every stock screen, the
 // Inxhinieri's included, and a site report lands in the project's history.
@@ -63,8 +66,34 @@ const PRODUCT_PHOTO = [['stock'], ['products'], ['engineer']] as const;
 export const useStockOverview = () =>
   useQuery({ queryKey: ['stock', 'overview'], queryFn: getStockOverview });
 
-export const useStockProducts = () =>
-  useQuery({ queryKey: ['stock', 'products'], queryFn: getStockProducts });
+const STOCK_PRODUCTS_QUERY = {
+  queryKey: ['stock', 'products'],
+  queryFn: () => getStockProducts(),
+} as const;
+
+export const useStockProducts = () => useQuery(STOCK_PRODUCTS_QUERY);
+
+// Module-level, so react-query keeps the map until the list changes.
+const toProductMap = (products: IStockProduct[]) =>
+  new Map(products.map((p) => [p.id, p]));
+
+/** The same products, by id (one lookup per row, e.g. each request's free stock). */
+export const useStockProductMap = () =>
+  useQuery({ ...STOCK_PRODUCTS_QUERY, select: toProductMap });
+
+/** One product from the shared list (free, in stock, category); undefined until loaded. */
+export const useStockProductById = (id: number | null | undefined) => {
+  const { data } = useStockProductMap();
+  return id == null ? undefined : data?.get(id);
+};
+
+/** The archived products (the products tab's "Të arkivuarat"). */
+export const useArchivedStockProducts = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['stock', 'products', 'archived'],
+    queryFn: () => getStockProducts(true),
+    enabled,
+  });
 
 /** One product with its latest activity; idle while `id` is null. */
 export const useStockProduct = (id: number | null) =>
@@ -184,6 +213,44 @@ export const useDecideStockRequest = () =>
     // Issuing writes an OUT movement, which changes the product's stock.
     invalidate: STOCK_AND_PRODUCTS,
     successMessage: (_, { action }) => DECISION_MESSAGES[action],
+  });
+
+/**
+ * Several requests at once ("Mirato të zgjedhurat", "U morën"), one after
+ * the other so each keeps the server's checks; one message at the end.
+ * If some fail, the others still go and the error says how many didn't.
+ */
+export const useDecideStockRequests = () =>
+  useApiMutation({
+    mutationFn: async ({
+      ids,
+      action,
+    }: {
+      ids: number[];
+      action: 'approve' | 'issue';
+    }) => {
+      const failed: string[] = [];
+      for (const id of ids) {
+        try {
+          await decideStockRequest(id, action);
+        } catch (error) {
+          failed.push(getApiErrorMessage(error));
+        }
+      }
+      if (failed.length > 0) {
+        throw new Error(
+          `${ids.length - failed.length} nga ${ids.length} u ruajtën. ${failed.length} nuk u ruajtën: ${failed[0]}`,
+        );
+      }
+      return ids.length;
+    },
+    invalidate: STOCK_AND_PRODUCTS,
+    // A partial failure still saved some rows: refresh either way.
+    invalidateOnError: true,
+    successMessage: (n, { action }) =>
+      action === 'approve'
+        ? `${n} kërkesa u miratuan`
+        : `${n} kërkesa u shënuan si të marra`,
   });
 
 export const useRejectStockRequest = () =>

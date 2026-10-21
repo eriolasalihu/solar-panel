@@ -7,13 +7,11 @@ import ProjectStatusBadge from '@/components/projects/ProjectStatusBadge';
 import StageProgress from '@/components/projects/StageProgress';
 import ProductImage from '@/components/stock/ProductImage';
 import {
-  ActivityKindBadge,
   RequestStatusBadge,
   StockStatusBadge,
 } from '@/components/stock/StockBadges';
 import StockRoleSelect from '@/components/stock/StockRoleSelect';
 import {
-  ActivityKind,
   StockRequestStatus,
   type IInvoice,
   type IPartner,
@@ -21,7 +19,6 @@ import {
   type ILead,
   ShipmentStatus,
   type IShipment,
-  type IStockMovement,
   type IStockProduct,
   type IStockRequest,
   type IStockUser,
@@ -52,17 +49,12 @@ export const projectHeaders: TableHeader<IProjectListItem>[] = [
   {
     key: 'title',
     label: 'Projekti',
-    render: (p) => (
-      <Box className='min-w-0'>
-        <Text className='text-base font-semibold text-default'>{p.title}</Text>
-        <Text className='text-sm text-secondary'>{projectSubtitle(p)}</Text>
-      </Box>
-    ),
+    render: (p) => <ItemCell title={p.title} subtitle={projectSubtitle(p)} />,
   },
   {
     key: 'stage',
     label: 'Faza',
-    className: 'w-56',
+    className: 'w-48',
     render: (p) => <StageProgress project={p} />,
   },
   {
@@ -79,7 +71,7 @@ export const projectHeaders: TableHeader<IProjectListItem>[] = [
   {
     key: 'status',
     label: 'Statusi',
-    render: (p) => <ProjectStatusBadge status={p.status} />,
+    render: (p) => <ProjectStatusBadge status={p.status} size='sm' />,
   },
 ];
 
@@ -247,7 +239,8 @@ export const invoiceHeaders: TableHeader<IInvoice>[] = [
 ];
 
 /** The answer to a request in words: who, when, and the reason if no. */
-const requestDecision = (r: IStockRequest) => {
+/** What was decided about a request, in words (also used outside tables). */
+export const requestDecision = (r: IStockRequest) => {
   const when = (iso: string | null) =>
     iso ? formatDayLabel(iso, { time: true }) : '';
   switch (r.status) {
@@ -441,48 +434,6 @@ export const shipmentHistoryHeaders: TableHeader<IShipment>[] = [
       </Text>
     ),
   },
-];
-
-export const stockMovementHeaders: TableHeader<IStockMovement>[] = [
-  {
-    key: 'product',
-    label: 'Produkti',
-    render: (m) => productCell(m.product),
-  },
-  {
-    key: 'occurredAt',
-    label: 'Kur',
-    className: 'whitespace-nowrap',
-    render: (m) => formatDayLabel(m.occurredAt),
-  },
-  {
-    key: 'type',
-    label: 'Çka ndodhi',
-    render: (m) => <ActivityKindBadge kind={ActivityKind[m.type]} />,
-  },
-  {
-    key: 'quantity',
-    label: 'Sa',
-    className: 'tabular-nums whitespace-nowrap',
-    render: (m) => (
-      <span className='font-semibold'>
-        {formatQuantity(m.quantity, m.product.unit, { signed: true })}
-      </span>
-    ),
-  },
-  {
-    key: 'balanceAfter',
-    label: 'Mbetën në depo',
-    className: 'tabular-nums whitespace-nowrap',
-    render: (m) => formatQuantity(m.balanceAfter, m.product.unit),
-  },
-  {
-    key: 'context',
-    label: 'Për projektin / nga dërgesa',
-    render: (m) => m.project?.title ?? m.shipment?.name ?? '–',
-  },
-  { key: 'user', label: 'Kush', render: (m) => m.user?.fullName ?? '–' },
-  { key: 'note', label: 'Shënim', render: (m) => m.note ?? '–' },
 ];
 
 export const stockUserHeaders: TableHeader<IStockUser>[] = [

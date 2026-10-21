@@ -7,7 +7,8 @@ import { apiFileUrl } from '@/utils';
 import CategoryIcon from './CategoryIcon';
 import ProductPhotoViewer from './ProductPhotoViewer';
 
-type ProductImageSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'hero' | 'cover';
+type ProductImageSize =
+  'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'hero' | 'cover' | 'banner';
 
 type ProductImageProps = {
   /** The API's signed link (relative); null shows the category icon. */
@@ -16,7 +17,7 @@ type ProductImageProps = {
   name: string;
   /** For the fallback icon; without it, a plain box icon. */
   category?: ProductCategory | null;
-  /** sm 32 · md 40 · lg 48 (default) · xl 64 · 2xl 80 · hero 112/144px · cover: the full width, square. */
+  /** sm 32 · md 40 · lg 48 (default) · xl 64 · 2xl 80 · hero 112/144px · cover: the full width, square · banner: the full width, 4:3. */
   size?: ProductImageSize;
   /** Tapping opens the photo full size, with its credit. */
   zoomable?: boolean;
@@ -34,6 +35,7 @@ const BOX: Record<ProductImageSize, string> = {
   '2xl': 'h-20 w-20 rounded-xl',
   hero: 'h-28 w-28 rounded-2xl sm:h-36 sm:w-36',
   cover: 'aspect-square w-full rounded-xl',
+  banner: 'aspect-[4/3] w-full rounded-xl',
 };
 
 /** The fallback tile: the largest IconTile is xl (64px). */
@@ -45,6 +47,7 @@ const TILE: Record<ProductImageSize, 'sm' | 'md' | 'lg' | 'xl'> = {
   '2xl': 'xl',
   hero: 'xl',
   cover: 'xl',
+  banner: 'xl',
 };
 
 const Fallback = ({
@@ -79,7 +82,11 @@ const ProductImage = ({
   const src = imageUrl ? apiFileUrl(imageUrl) : null;
 
   if (!src || failed === src) {
-    const big = size === '2xl' || size === 'hero' || size === 'cover';
+    const big =
+      size === '2xl' ||
+      size === 'hero' ||
+      size === 'cover' ||
+      size === 'banner';
     return big ? (
       <span
         className={`flex shrink-0 items-center justify-center bg-surface-muted ring-1 ring-line ${BOX[size]} ${className}`}

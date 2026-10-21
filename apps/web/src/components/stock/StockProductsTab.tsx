@@ -1,143 +1,117 @@
-import { Box, Select, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
-import { useStockProducts } from '@/api/queries';
+import { Box, Chip, Select } from '@mantine/core';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useArchivedStockProducts, useStockProducts } from '@/api/queries';
 import {
-  Card,
   DpPagination,
   EmptyState,
   FilterPills,
   LoadState,
-  MasterDetail,
-  SelectList,
+  PAGE_INPUT,
+  SearchInput,
 } from '@/components/common';
 import {
-  PRODUCT_CATEGORY_LABELS,
   PRODUCT_FILTERS,
   STOCK_LOAD_ERRORS,
   STOCK_STATUS_FILTERS,
-  STOCK_STATUS_LOOKS,
 } from '@/config';
-import { useOpenParam, usePagination, useStockProductFilters } from '@/hooks';
-import type { ListFilter, StockStatus } from '@/interfaces';
-import { formatQuantity } from '@/utils';
 import { stockProductHeaders } from '@/config/tableHeaders';
+import { usePagination, useStockProductFilters } from '@/hooks';
+import type { ListFilter, StockStatus } from '@/interfaces';
+import { stockProductPath } from '@/routes/paths';
 import ProductsEmptyState from './ProductsEmptyState';
-import StockProductDetail from './StockProductDetail';
-import ProductImage from './ProductImage';
 import StockTable from './StockTable';
 
 /**
- * "Produktet": first a full-width table of every product. A click opens the
- * product: the list narrows to the left and the product, with its own tabs
- * (overview, history, requests, damaged), fills the right. The open product
- * is kept in `?product=` so the page can be shared or reloaded. On phones
- * the list and the product take turns.
+ * "Produktet": every product in one table — categories, search, the
+ * archived ones (a chip) and state on top; a click opens the product's own page (its numbers, history,
+ * requests, damage and buttons), so a product lives in one place.
  */
 const StockProductsTab = () => {
-  const { data: products = [], isLoading, isError } = useStockProducts();
+  // "Të arkivuarat": the archived products instead of the active ones.
+  const [showArchived, setShowArchived] = useState(false);
+  const active = useStockProducts();
+  const archivedList = useArchivedStockProducts(showArchived);
+  const source = showArchived ? archivedList : active;
+  const { data: products = [], isLoading, isError } = source;
   const filters = useStockProductFilters(products);
   const page = usePagination(filters.results);
-  const [openId, setOpen] = useOpenParam('product');
-  const open = products.find((p) => p.id === openId) ?? null;
+  const navigate = useNavigate();
 
   const noMatch = (
     <EmptyState>
-      Asnjë produkt nuk përputhet me kërkimin. Provoni një fjalë tjetër ose
-      zgjidhni «Të gjitha».
+      {showArchived && products.length === 0
+        ? 'Nuk ka produkte të arkivuara.'
+        : 'Asnjë produkt nuk përputhet me kërkimin. Provoni një fjalë tjetër ose zgjidhni «Të gjitha».'}
     </EmptyState>
-  );
-
-  // Wide: search and status side by side. Narrow (beside a product): stacked.
-  const filterFields = (
-    <Box className='flex flex-col gap-3'>
-      <Box
-        className={open ? 'flex flex-col gap-2' : 'grid gap-3 sm:grid-cols-2'}
-      >
-        <TextInput
-          size='sm'
-          aria-label='Kërko produktin'
-          placeholder='Emri, kodi, furnitori ose depoja'
-          leftSection={<IconSearch size={16} aria-hidden />}
-          value={filters.search}
-          onChange={(e) => filters.setSearch(e.currentTarget.value)}
-        />
-        <Select
-          size='sm'
-          aria-label='Gjendja'
-          allowDeselect={false}
-          data={STOCK_STATUS_FILTERS.map((f) => ({
-            value: f.value,
-            label: f.value === 'ALL' ? 'Çdo gjendje' : f.label,
-          }))}
-          value={filters.status}
-          onChange={(v) => v && filters.setStatus(v as ListFilter<StockStatus>)}
-        />
-      </Box>
-      <FilterPills
-        value={filters.filter}
-        onChange={filters.setFilter}
-        options={PRODUCT_FILTERS.map((f) => ({
-          ...f,
-          count: filters.countOf(f.value),
-        }))}
-      />
-    </Box>
   );
 
   return (
     <LoadState
       loading={isLoading}
       error={isError ? STOCK_LOAD_ERRORS.products : null}
-      empty={products.length === 0 ? <ProductsEmptyState /> : null}
+      empty={
+        products.length === 0 && !showArchived ? <ProductsEmptyState /> : null
+      }
     >
-      <MasterDetail
-        detail={
-          open && (
-            <StockProductDetail product={open} onClose={() => setOpen(null)} />
-          )
-        }
-        listTitle='Produkti'
-        listFooter={<DpPagination pagination={page} compact />}
-        filters={filterFields}
-        list={
-          <SelectList
-            items={page.pageItems}
-            getKey={(p) => p.id}
-            selectedKey={openId}
-            onSelect={setOpen}
-            empty={noMatch}
-            row={(p) => ({
-              media: (
-                <ProductImage
-                  imageUrl={p.imageUrl}
-                  name={p.name}
-                  category={p.category}
-                  size='md'
-                />
-              ),
-              title: p.name,
-              subtitle: `${PRODUCT_CATEGORY_LABELS[p.category]} · ${p.sku}`,
-              value: formatQuantity(p.free, p.unit),
-              status: STOCK_STATUS_LOOKS[p.status],
-            })}
-          />
-        }
-      >
-        <Box className='flex flex-col gap-4'>
-          <Card padding='sm'>{filterFields}</Card>
-          <StockTable
-            headers={stockProductHeaders}
-            data={page.pageItems}
-            getRowKey={(p) => p.id}
-            minWidth={900}
-            emptyText={STOCK_LOAD_ERRORS.products}
-            empty={noMatch}
-            onRowClick={(p) => setOpen(p.id)}
-            rowLabel={(p) => `Hap ${p.name}`}
-          />
-          <DpPagination pagination={page} />
+      <Box className='flex flex-col gap-4'>
+        <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+          <Box className='min-w-0'>
+            <FilterPills
+              value={filters.filter}
+              onChange={filters.setFilter}
+              options={PRODUCT_FILTERS.map((f) => ({
+                ...f,
+                count: filters.countOf(f.value),
+              }))}
+            />
+          </Box>
+          <Box className='flex items-center gap-2'>
+            <SearchInput
+              value={filters.search}
+              onChange={filters.setSearch}
+              placeholder='Emri, kodi, furnitori ose depoja'
+              label='Kërko produktin'
+              className='flex-1 sm:w-72 sm:flex-none'
+            />
+            <Chip
+              checked={showArchived}
+              onChange={setShowArchived}
+              variant='light'
+              radius='xl'
+            >
+              Të arkivuarat
+            </Chip>
+            <Select
+              size='sm'
+              radius='xl'
+              className='w-40 shrink-0'
+              classNames={{ input: PAGE_INPUT }}
+              aria-label='Gjendja'
+              allowDeselect={false}
+              data={STOCK_STATUS_FILTERS.map((f) => ({
+                value: f.value,
+                label: f.value === 'ALL' ? 'Çdo gjendje' : f.label,
+              }))}
+              value={filters.status}
+              onChange={(v) =>
+                v && filters.setStatus(v as ListFilter<StockStatus>)
+              }
+            />
+          </Box>
         </Box>
-      </MasterDetail>
+        <StockTable
+          headers={stockProductHeaders}
+          data={page.pageItems}
+          getRowKey={(p) => p.id}
+          minWidth={900}
+          emptyText={STOCK_LOAD_ERRORS.products}
+          empty={noMatch}
+          onRowClick={(p) => void navigate(stockProductPath(p.id))}
+          rowLabel={(p) => `Hap ${p.name}`}
+        />
+        <DpPagination pagination={page} />
+      </Box>
     </LoadState>
   );
 };

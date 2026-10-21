@@ -186,6 +186,12 @@ export interface PhaseProgress {
   forecastEnd: string | null;
   late: boolean;
   lateDays: number;
+  /**
+   * Why it is late: the pace says it will finish after the plan
+   * ('FORECAST'), or the planned end has already passed with no pace to
+   * forecast from ('OVERDUE'). null when not late.
+   */
+  lateBy: 'FORECAST' | 'OVERDUE' | null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -225,6 +231,7 @@ export function phaseProgress(
       forecastEnd: null,
       late: lateDays > 0,
       lateDays,
+      lateBy: lateDays > 0 ? 'OVERDUE' : null,
     };
   }
 
@@ -242,11 +249,14 @@ export function phaseProgress(
   }
 
   let lateDays = 0;
+  let lateBy: PhaseProgress['lateBy'] = null;
   if (!isDone && remaining > 0 && input.plannedEnd !== null) {
     if (forecastEnd !== null && forecastEnd > input.plannedEnd) {
       lateDays = workingDaysBetween(input.plannedEnd, forecastEnd);
+      lateBy = 'FORECAST';
     } else if (forecastEnd === null && input.plannedEnd < today) {
       lateDays = workingDaysBetween(input.plannedEnd, today);
+      lateBy = 'OVERDUE';
     }
   }
   return {
@@ -258,14 +268,32 @@ export function phaseProgress(
     forecastEnd,
     late: lateDays > 0,
     lateDays,
+    lateBy: lateDays > 0 ? lateBy : null,
   };
 }
 
-/** "Faza {x} do të vonohet {n} ditë sipas ritmit." */
-export const lateWarning = (phaseTitle: string, lateDays: number) =>
-  lateDays > 0
-    ? `Faza ${phaseTitle} do të vonohet ${lateDays} ditë sipas ritmit.`
-    : null;
+const workingDays = (n: number) => (n === 1 ? '1 ditë pune' : `${n} ditë pune`);
+
+/**
+ * The phase's late sentence, saying why: "Faza 3 · Shtyllat do të
+ * vonohet 2 ditë pune sipas ritmit." when the pace forecasts it, or
+ * "Faza 6 · Panelet e ka kaluar afatin e planit me 20 ditë pune." when
+ * the planned end is behind us and there is no pace yet (no approved
+ * reports), plus that fact. null when not late.
+ */
+export const lateWarning = (
+  phaseTitle: string,
+  progress: Pick<PhaseProgress, 'lateDays' | 'lateBy' | 'dailyRate'>,
+) => {
+  if (progress.lateDays <= 0 || progress.lateBy === null) return null;
+  if (progress.lateBy === 'FORECAST') {
+    return `Faza ${phaseTitle} do të vonohet ${workingDays(progress.lateDays)} sipas ritmit.`;
+  }
+  const noPace = !progress.dailyRate
+    ? ' Ende nuk ka raporte të pranuara, ndaj s’ka ritëm për parashikim.'
+    : '';
+  return `Faza ${phaseTitle} e ka kaluar afatin e planit me ${workingDays(progress.lateDays)}.${noPace}`;
+};
 
 /** Σ phase pct ÷ 10 (equal weights), whole number. */
 export const projectFieldPct = (pcts: number[]) =>
@@ -364,3 +392,31 @@ export const normalizePhone = (input: string): string | null => {
   if (digits.length < 8 || digits.length > 15) return null;
   return `+${digits}`;
 };
+
+/**
+ * The other way: how far the field work must be done once the project is
+ * at `stage` (the highest field phase number, all before it too). GRID ->
+ * up to INVERTERS (7), HANDOVER -> up to TESTING (8), WARRANTY -> all 10
+ * (9); earlier stages ask for nothing. The mirror of syncStageFor, so the
+ * two never push each other further.
+ */
+export const fieldDoneThroughFor = (stage: string): number | null =>
+  stage === 'WARRANTY'
+    ? 9
+    : stage === 'HANDOVER'
+      ? 8
+      : stage === 'GRID'
+        ? 7
+        : null;
+
+/**
+ * The project stages with work in the field: from "Materiali" (the plan,
+ * the contractor and the workers are set before the first day) to
+ * "Testimi & dorëzimi". Only these are listed on Terreni (plus projects at
+ * "Garancia" that had field work) and only these take a new plan or a new
+ * daily report.
+ */
+export const FIELD_STAGES = ['MATERIAL', 'INSTALLATION', 'GRID', 'HANDOVER'];
+export const isFieldStage = (stage: string) => FIELD_STAGES.includes(stage);
+export const NOT_FIELD_STAGE_MESSAGE =
+  'Puna në terren fillon kur projekti arrin fazën «Materiali» (deri te «Testimi & dorëzimi»).';

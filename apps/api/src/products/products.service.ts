@@ -4,12 +4,22 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, ProductCategory, StockMovementType } from '@prisma/client';
+import {
+  Prisma,
+  ProductCategory,
+  ShipmentStatus,
+  StockMovementType,
+  StockRequestStatus,
+} from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { IMPORT_NOTE } from '../stock/stock-import.service';
 import { ProductImagesService } from '../stock/product-images.service';
 import { StockLedgerService } from '../stock/stock-ledger.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+
+const HAS_HISTORY =
+  'Produkti ka histori në stok (lëvizje, kërkesa, dërgesa ose dëmtime) dhe nuk mund të fshihet. Arkivojeni në vend të kësaj: largohet nga listat, historia mbetet.';
 
 // Sent with every product so the catalogue can show who supplies it.
 const include = {
@@ -72,6 +82,7 @@ export class ProductsService {
   async findAll({ category, supplierId, maxStock }: ProductFilters = {}) {
     const products = await this.prisma.product.findMany({
       where: {
+        archivedAt: null,
         category,
         supplierId,
         ...(maxStock !== undefined && { stockQuantity: { lte: maxStock } }),
@@ -117,6 +128,57 @@ export class ProductsService {
     return this.view(product);
   }
 
+  /**
+   * Archives a product (no longer sold or stocked) or brings it back. Its
+   * history stays; it leaves the lists, pickers, alerts and reports.
+   * Work still open on it (a request waiting or reserved, a shipment on the
+   * way) has to be finished first: once archived nobody would see it.
+   */
+  async setArchived(id: number, archived: boolean) {
+    const product = await this.findProduct(id);
+    // Archiving twice keeps the first date; restoring twice changes nothing.
+    if (archived === (product.archivedAt !== null)) return this.view(product);
+    if (archived) await this.assertNothingOpen(id);
+    return this.view(
+      await this.prisma.product.update({
+        where: { id },
+        data: { archivedAt: archived ? new Date() : null },
+        include,
+      }),
+    );
+  }
+
+  /** 409 while requests or shipments for the product are still open. */
+  private async assertNothingOpen(id: number) {
+    const [requests, inTransit] = await Promise.all([
+      this.prisma.stockRequest.count({
+        where: {
+          productId: id,
+          status: {
+            in: [StockRequestStatus.PENDING, StockRequestStatus.APPROVED],
+          },
+        },
+      }),
+      this.prisma.shipmentLine.count({
+        where: {
+          productId: id,
+          shipment: { status: ShipmentStatus.IN_TRANSIT },
+        },
+      }),
+    ]);
+    const open = [
+      requests > 0 &&
+        `${requests === 1 ? '1 kërkesë' : `${requests} kërkesa`} në pritje ose të miratuara (lëshojini, refuzojini ose anulojini)`,
+      inTransit > 0 &&
+        `${inTransit === 1 ? '1 dërgesë' : `${inTransit} rreshta dërgesash`} në rrugë (pranojini ose anulojini)`,
+    ].filter(Boolean);
+    if (open.length > 0) {
+      throw new ConflictException(
+        `Produkti nuk mund të arkivohet ende. Përfundoni më parë: ${open.join('; ')}.`,
+      );
+    }
+  }
+
   async remove(id: number) {
     const product = await this.findProduct(id);
     // Quotes reference products; deleting one would rewrite past deals.
@@ -125,22 +187,50 @@ export class ProductsService {
         `Ky produkt përdoret në ${product._count.projectItems === 1 ? '1 rresht projekti' : `${product._count.projectItems} rreshta projektesh`} dhe nuk mund të fshihet`,
       );
     }
-    // The stock ledger must stay complete.
-    const [movements, requests, shipmentLines] = await Promise.all([
-      this.prisma.stockMovement.count({ where: { productId: id } }),
-      this.prisma.stockRequest.count({ where: { productId: id } }),
-      this.prisma.shipmentLine.count({ where: { productId: id } }),
-    ]);
-    if (movements + requests + shipmentLines > 0) {
-      throw new ConflictException(
-        'Produkti ka histori në stok dhe nuk mund të fshihet.',
-      );
+    // The stock ledger must stay complete. The only exception is the
+    // opening stock an Excel import wrote: a product imported by mistake
+    // can still go, with that one movement. It is told apart by its note,
+    // and by being a plain IN tied to no project, request or shipment.
+    const opening = {
+      productId: id,
+      type: StockMovementType.IN,
+      note: IMPORT_NOTE,
+      projectId: null,
+      requestId: null,
+      shipmentId: null,
+    };
+    let deleted: ProductWithSupplier;
+    try {
+      // Checked and deleted in one transaction, so history written in
+      // between can't be lost; the foreign keys catch anything that slips
+      // through (P2003 below).
+      deleted = await this.prisma.$transaction(async (tx) => {
+        const [movements, requests, shipmentLines, damages] = await Promise.all(
+          [
+            tx.stockMovement.count({ where: { productId: id, NOT: opening } }),
+            tx.stockRequest.count({ where: { productId: id } }),
+            tx.shipmentLine.count({ where: { productId: id } }),
+            tx.damageReport.count({ where: { productId: id } }),
+          ],
+        );
+        if (movements + requests + shipmentLines + damages > 0) {
+          throw new ConflictException(HAS_HISTORY);
+        }
+        await tx.stockMovement.deleteMany({ where: opening });
+        return tx.product.delete({ where: { id }, include });
+      });
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2003'
+      ) {
+        throw new ConflictException(HAS_HISTORY);
+      }
+      throw e;
     }
-    const deleted = this.view(
-      await this.prisma.product.delete({ where: { id }, include }),
-    );
+    const response = this.view(deleted);
     await this.images.removeFolder(id).catch(() => undefined);
-    return deleted;
+    return response;
   }
 
   private async findProduct(id: number): Promise<ProductWithSupplier> {

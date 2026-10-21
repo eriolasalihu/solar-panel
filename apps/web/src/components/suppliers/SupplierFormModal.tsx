@@ -1,12 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Button,
-  Group,
-  Modal,
-  SimpleGrid,
-  Textarea,
-  TextInput,
-} from '@mantine/core';
+import { Button, Modal, SimpleGrid, Textarea, TextInput } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useCreateSupplier, useUpdateSupplier } from '@/api/queries';
@@ -114,7 +108,7 @@ const SupplierFormModal = ({
           {...register('notes')}
         />
 
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -124,7 +118,7 @@ const SupplierFormModal = ({
           >
             {isEdit ? 'Ruaj ndryshimet' : 'Krijo furnitorin'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

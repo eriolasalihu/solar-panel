@@ -13,8 +13,11 @@ import { UrlSigner } from '../uploads/url-signer';
 export const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per file
 export const MAX_REPORT_PHOTOS = 10;
 const URL_TTL_SECONDS = 12 * 60 * 60; // signed links are valid 12 h
-/** Removed files stay in the trash this long, so an undo can bring them back. */
-export const TRASH_KEEP_DAYS = 8;
+/**
+ * Removed files stay in the disk trash this long, so an undo (7 days) or a
+ * restore from the trash "Koshi" (30 days) can bring them back; one spare day.
+ */
+export const TRASH_KEEP_DAYS = 31;
 const TRASH_DIR = '.trash';
 const URL_PURPOSE = 'project-file';
 
@@ -174,7 +177,7 @@ export interface StoredFile {
 //   tmp/{uuid}                       multer writes here first
 //   projects/{projectId}/{uuid}.ext  after the content check
 //   products/{productId}/{uuid}.ext  product photos (see ProductImagesService)
-//   .trash/{time}-{uuid}/{path}      removed files, kept TRASH_KEEP_DAYS for undo
+//   .trash/{time}-{uuid}/{path}      removed files, kept TRASH_KEEP_DAYS for undo/Koshi
 // The database keeps the relative path; links to a file are signed
 // (UrlSigner: HMAC of id + expiry), so <img src> works without the login token.
 @Injectable()
@@ -298,7 +301,8 @@ export class ProjectFilesStorage {
 
   /**
    * Removes a stored file: it goes to the trash (kept TRASH_KEEP_DAYS) so an
-   * undo can put it back. A file that is already gone is fine.
+   * undo or a restore from the Koshi can put it back. A file that is
+   * already gone is fine.
    */
   async remove(storagePath: string) {
     await this.toTrash(storagePath);
@@ -313,7 +317,7 @@ export class ProjectFilesStorage {
     await this.toTrash(dir);
   }
 
-  // ---------- Trash (for undo) ----------
+  // ---------- Trash (for undo and the Koshi) ----------
 
   /** Moves a file or folder into a new trash folder, keeping its path. */
   async toTrash(path: string) {

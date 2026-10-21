@@ -220,7 +220,7 @@ const CalendarEntryModal = ({
       <ConfirmModal
         opened={confirming}
         title='Fshi nga kalendari'
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         message={`Të fshihet "${item?.title}" nga kalendari?`}
         loading={remove.isPending}
         onClose={() => setConfirming(false)}

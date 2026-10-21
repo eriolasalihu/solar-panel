@@ -8,10 +8,12 @@ import ErrorPage from '@/pages/errors/ErrorPage';
 import {
   FieldGuestOnly,
   GuestOnly,
+  LogisticsGuard,
   RequireAuth,
   RequireFieldWorker,
 } from './guards';
 import { ROUTE_PATHS } from './paths';
+import ToProject from './ToProject';
 
 // Each page is its own chunk, downloaded the first time it is opened, so
 // the initial load only carries the layout and the page you land on.
@@ -29,7 +31,7 @@ const released = (
 
 export const router = createBrowserRouter([
   // The contractor's app (/terren): its own PIN login and its own shell,
-  // never the admin one. Staff who open it go to Inxhinieri > Terreni.
+  // never the admin one. Staff who open it go to Terreni.
   {
     path: ROUTE_PATHS.TERREN_LOGIN,
     errorElement: <ErrorPage />,
@@ -103,12 +105,27 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     HydrateFallback: PageLoader,
     element: (
+      // The stock manager only opens his own pages (LogisticsGuard).
       <RequireAuth>
-        <AdminLayout />
+        <LogisticsGuard>
+          <AdminLayout />
+        </LogisticsGuard>
       </RequireAuth>
     ),
     children: [
-      { index: true, lazy: page(() => import('@/pages/dashboard/Dashboard')) },
+      // "Pasqyra", the first page: the company's numbers.
+      {
+        index: true,
+        lazy: page(() => import('@/pages/statistics/StatisticsPage')),
+      },
+      {
+        path: ROUTE_PATHS.TODAY,
+        lazy: page(() => import('@/pages/today/TodayPage')),
+      },
+      {
+        path: '/statistics',
+        element: <Navigate to={ROUTE_PATHS.DASHBOARD} replace />,
+      },
       {
         path: ROUTE_PATHS.PROJECTS,
         lazy: page(() => import('@/pages/projects/ProjectsPage')),
@@ -118,30 +135,28 @@ export const router = createBrowserRouter([
         lazy: page(() => import('@/pages/projects/ProjectPage')),
       },
       {
-        // The engineer's phone-first workspace: its own shell (the six
-        // buttons) around its screens ("Terreni" holds the field work).
+        // Kalkulo, Terreni and Shënime, the engineer's own tools, keep
+        // their addresses. Inxhinieri's copies of Today, Projects and
+        // Stock are gone: their old links open the shared pages.
         path: ROUTE_PATHS.ENGINEER,
         lazy: page(() => import('@/layouts/EngineerLayout')),
         children: [
           {
             index: true,
-            lazy: page(() => import('@/pages/engineer/EngineerTodayPage')),
+            element: <Navigate to={ROUTE_PATHS.DASHBOARD} replace />,
           },
           {
             path: ROUTE_PATHS.ENGINEER_PROJECTS,
-            lazy: page(() => import('@/pages/engineer/EngineerProjectsPage')),
+            element: <Navigate to={ROUTE_PATHS.PROJECTS} replace />,
           },
-          {
-            path: ROUTE_PATHS.ENGINEER_PROJECT,
-            lazy: page(() => import('@/pages/engineer/EngineerProjectPage')),
-          },
+          { path: ROUTE_PATHS.ENGINEER_PROJECT, element: <ToProject /> },
           {
             path: ROUTE_PATHS.ENGINEER_CALC,
             lazy: page(() => import('@/pages/engineer/EngineerCalcPage')),
           },
           {
             path: ROUTE_PATHS.ENGINEER_STOCK,
-            lazy: page(() => import('@/pages/engineer/EngineerStockPage')),
+            element: <Navigate to={ROUTE_PATHS.STOCK} replace />,
           },
           {
             path: ROUTE_PATHS.ENGINEER_FIELD,
@@ -174,8 +189,9 @@ export const router = createBrowserRouter([
         () => import('@/pages/finance/FinancePage'),
       ),
       {
+        // "Fazat e Projektit" became "Terreni".
         path: ROUTE_PATHS.PROCESS,
-        lazy: page(() => import('@/pages/process/FieldOverviewPage')),
+        element: <Navigate to={ROUTE_PATHS.ENGINEER_FIELD} replace />,
       },
       released(
         ROUTE_PATHS.MEETINGS,
@@ -209,6 +225,14 @@ export const router = createBrowserRouter([
       {
         path: ROUTE_PATHS.PROFILE,
         lazy: page(() => import('@/pages/profile/ProfilePage')),
+      },
+      {
+        path: ROUTE_PATHS.SEARCH,
+        lazy: page(() => import('@/pages/search/SearchPage')),
+      },
+      {
+        path: ROUTE_PATHS.TRASH,
+        lazy: page(() => import('@/pages/trash/TrashPage')),
       },
       // Old addresses: the deals board (now the projects workspace), and
       // the products list that became the stock workspace.

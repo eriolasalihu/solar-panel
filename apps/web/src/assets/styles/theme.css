@@ -39,6 +39,14 @@
   --c-navy-muted: 154 163 199; /* #9AA3C7 */
   --c-navy-hover: 28 35 102; /* #1C2366 */
 
+  /* Ordinal ramp for the board's five columns (early = light), checked
+     with the dataviz validator (--ordinal) on this surface. */
+  --c-stage-1: 134 182 239; /* #86B6EF */
+  --c-stage-2: 85 152 231; /* #5598E7 */
+  --c-stage-3: 42 120 214; /* #2A78D6 */
+  --c-stage-4: 28 92 171; /* #1C5CAB */
+  --c-stage-5: 13 54 107; /* #0D366B */
+
   /* Accent: sun yellow */
   --c-accent: 255 201 60; /* #FFC93C */
   --c-accent-soft: 255 246 218; /* #FFF6DA */
@@ -46,19 +54,19 @@
   --c-on-accent: 16 21 69; /* #101545 */
 
   /* Surfaces */
-  --c-canvas: 246 248 252; /* #F6F8FC */
+  --c-canvas: 243 242 238; /* #F3F2EE warm paper */
   --c-surface: 255 255 255; /* #FFFFFF */
-  --c-surface-muted: 243 246 250; /* #F3F6FA */
-  --c-surface-hover: 238 242 248; /* #EEF2F8 */
+  --c-surface-muted: 240 239 234; /* #F0EFEA */
+  --c-surface-hover: 235 234 228; /* #EBEAE4 */
 
   /* Lines */
-  --c-line: 227 232 239; /* #E3E8EF */
-  --c-line-strong: 197 206 219; /* #C5CEDB */
+  --c-line: 230 228 221; /* #E6E4DD */
+  --c-line-strong: 207 204 194; /* #CFCCC2 */
 
   /* Text */
   --c-text-default: 20 24 47; /* #14182F */
-  --c-text-secondary: 91 100 120; /* #5B6478 */
-  --c-text-tertiary: 128 137 156; /* #80899C */
+  --c-text-secondary: 98 100 112; /* #626470 */
+  --c-text-tertiary: 128 130 142; /* #80828E */
 
   /* Status: success */
   --c-success-soft: 232 247 239; /* #E8F7EF */
@@ -336,6 +344,13 @@
   --c-on-navy: 230 233 245; /* #E6E9F5 */
   --c-navy-muted: 180 188 220; /* #B4BCDC */
   --c-navy-hover: 51 63 160; /* #333FA0 */
+
+  /* The board's five columns on the dark surface (--ordinal, validated). */
+  --c-stage-1: 205 226 251; /* #CDE2FB */
+  --c-stage-2: 158 197 244; /* #9EC5F4 */
+  --c-stage-3: 109 167 236; /* #6DA7EC */
+  --c-stage-4: 57 135 229; /* #3987E5 */
+  --c-stage-5: 37 106 191; /* #256ABF */
 
   /* Accent: sun yellow */
   --c-accent: 255 201 60; /* #FFC93C */

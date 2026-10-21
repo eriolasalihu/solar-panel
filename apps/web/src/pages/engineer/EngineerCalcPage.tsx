@@ -42,7 +42,7 @@ const EngineerCalcPage = () => {
       <DpPageHeader
         title='Kalkulo'
         className='mb-6'
-        aside={
+        action={
           <ActionIcon
             size={44}
             radius='xl'

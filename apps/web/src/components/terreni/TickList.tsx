@@ -44,19 +44,18 @@ const TickList = ({ items, onToggle, busyKey, readOnly }: TickListProps) => (
         <Box className='min-w-0 flex-1'>
           <Text
             className={`text-base font-semibold leading-snug ${
-              item.done
-                ? 'text-secondary line-through decoration-1'
-                : 'text-default'
+              item.done ? 'text-secondary' : 'text-default'
             }`}
           >
             {item.code && (
-              <span className='mr-1.5 font-mono text-sm tabular-nums text-secondary no-underline'>
+              <span className='mr-1.5 font-mono text-sm tabular-nums text-secondary'>
                 {item.code}
               </span>
             )}
             {item.title}
           </Text>
-          {item.description && (
+          {/* Done: the how-to is no longer needed, the who and when is. */}
+          {item.description && !item.done && (
             <Text className='mt-0.5 text-sm text-secondary'>
               {item.description}
             </Text>

@@ -25,6 +25,12 @@ type ApiMutationOptions<TData, TVars, TContext> = Omit<
    * for everything deals, tasks, meetings and waiting items feed.
    */
   invalidate?: 'operations' | readonly QueryKey[];
+  /**
+   * Refresh `invalidate` after a failure too: for a write that can partly
+   * succeed (several saves in a row), so the rows that did save don't stay
+   * stale behind the error toast.
+   */
+  invalidateOnError?: boolean;
   /** Toast shown on success; a function can use the result. */
   successMessage?: string | ((data: TData, vars: TVars) => string);
   successTitle?: string;
@@ -51,6 +57,7 @@ const undoIds = new WeakMap<MutationFunctionContext, () => number | null>();
 // confirm with a toast, and show the server's error message if it fails.
 export function useApiMutation<TData, TVars = void, TContext = unknown>({
   invalidate,
+  invalidateOnError = false,
   successMessage,
   successTitle,
   onSuccess,
@@ -61,6 +68,16 @@ export function useApiMutation<TData, TVars = void, TContext = unknown>({
 }: ApiMutationOptions<TData, TVars, TContext>) {
   const queryClient = useQueryClient();
   const notify = useNotification();
+
+  const refresh = () => {
+    if (invalidate === 'operations') {
+      void invalidateOperations(queryClient);
+    } else {
+      invalidate?.forEach(
+        (queryKey) => void queryClient.invalidateQueries({ queryKey }),
+      );
+    }
+  };
 
   // The toast's "Zhbëj": undoes exactly the action this save made (by id),
   // never "the latest". A refusal (someone changed it since) shows why.
@@ -91,13 +108,7 @@ export function useApiMutation<TData, TVars = void, TContext = unknown>({
         return promise;
       }),
     onSuccess: (data, vars, _onMutateResult, context) => {
-      if (invalidate === 'operations') {
-        void invalidateOperations(queryClient);
-      } else {
-        invalidate?.forEach(
-          (queryKey) => void queryClient.invalidateQueries({ queryKey }),
-        );
-      }
+      refresh();
       const message =
         typeof successMessage === 'function'
           ? successMessage(data, vars)
@@ -113,6 +124,7 @@ export function useApiMutation<TData, TVars = void, TContext = unknown>({
       onSuccess?.(data, vars);
     },
     onError: (error, vars, context) => {
+      if (invalidateOnError) refresh();
       notify.error(getApiErrorMessage(error));
       onError?.(error, vars, context);
     },

@@ -43,11 +43,17 @@ const TABLES: Record<string, [string, string]> = {
   FieldReport: ['raportin nga terreni', 'Raporti nga terreni'],
   FieldPlan: ['planin e terrenit', 'Plani i terrenit'],
   FieldPhase: ['fazën e terrenit', 'Faza e terrenit'],
+  FieldReportFile: ['skedarin e raportit', 'Skedari i raportit'],
+  FieldAssignment: ['caktimin në projekt', 'Caktimi në projekt'],
   User: ['përdoruesin', 'Përdoruesi'],
 };
 
 /** Rows that come with an action but aren't what it was about. */
-const NOISE = new Set(['Notification', 'ProjectActivity', 'PhaseChange']);
+export const NOISE = new Set([
+  'Notification',
+  'ProjectActivity',
+  'PhaseChange',
+]);
 const NAME_FIELDS = [
   'title',
   'name',
@@ -82,13 +88,16 @@ export function recordName(row: unknown): string | null {
   return null;
 }
 
-/** "Shtoi produktin «Panel 550 W»" (from the action's main row). */
-export function actionLabel(rows: Row[]): string {
+/**
+ * "Shtoi produktin «Panel 550 W»" (from the action's main row); `verb`
+ * replaces the one from the row's operation ("Riktheu …").
+ */
+export function actionLabel(rows: Row[], verb?: string): string {
   const main = rows.find((r) => !NOISE.has(r.table)) ?? rows[0];
   if (!main) return 'Veprim pa ndryshime';
   const what = TABLES[main.table]?.[0] ?? 'një regjistrim';
   const name = recordName(main.op === 'D' ? main.old : main.new);
-  return `${VERBS[main.op] ?? 'Ndryshoi'} ${what}${name ? ` «${name}»` : ''}`;
+  return `${verb ?? VERBS[main.op] ?? 'Ndryshoi'} ${what}${name ? ` «${name}»` : ''}`;
 }
 
 /** "1 ndryshim" / "3 ndryshime". */

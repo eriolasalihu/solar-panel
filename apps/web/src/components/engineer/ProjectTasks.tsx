@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PHASE_LABELS } from '@/config';
 import { useEngineerTasks } from '@/hooks';
 import type { IEngineerProject } from '@/interfaces';
@@ -13,10 +14,19 @@ type ProjectTasksProps = {
    * 'checklist': the whole list with big checkboxes (Terreni).
    */
   variant: 'remaining' | 'checklist';
+  /** 'remaining' in the split view on a computer: admin sizes. */
+  compact?: boolean;
+  /** 'remaining' + `compact`: the card header's action. */
+  action?: ReactNode;
 };
 
 /** The current phase's checklist, ticked in place. */
-const ProjectTasks = ({ project, variant }: ProjectTasksProps) => {
+const ProjectTasks = ({
+  project,
+  variant,
+  compact,
+  action,
+}: ProjectTasksProps) => {
   const tasks = useEngineerTasks(project);
   return (
     <>
@@ -26,6 +36,8 @@ const ProjectTasks = ({ project, variant }: ProjectTasksProps) => {
           open={tasks.open}
           onToggle={tasks.toggle}
           pendingId={tasks.pendingId}
+          compact={compact}
+          action={action}
         />
       ) : (
         <EngineerSection

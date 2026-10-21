@@ -3,6 +3,7 @@ import { IconChevronRight, IconPencil, IconX } from '@tabler/icons-react';
 import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import type { TableHeader } from '@/interfaces';
 import { cx } from './cx';
+import EmptyState from './EmptyState';
 
 type DpTableProps<T> = {
   headers: TableHeader<T>[];
@@ -90,12 +91,18 @@ const TableFrame = ({
   minWidth: number;
   children: ReactNode;
 }) =>
+  // A white card with soft corners and shadow around the table. Sticky
+  // headers need visible overflow, so that frame only rounds.
   sticky ? (
-    <Box className='mt-4 hidden md:block'>{children}</Box>
-  ) : (
-    <Table.ScrollContainer minWidth={minWidth} className='mt-4 hidden md:block'>
+    <Box className='mt-4 hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60 md:block'>
       {children}
-    </Table.ScrollContainer>
+    </Box>
+  ) : (
+    <Box className='mt-4 hidden overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60 md:block'>
+      <Table.ScrollContainer minWidth={minWidth}>
+        {children}
+      </Table.ScrollContainer>
+    </Box>
   );
 
 /**
@@ -153,6 +160,11 @@ function DpTable<T>({
     onRowClick &&
     'cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
 
+  // Nothing to show: the shared empty state instead of an empty table.
+  if (!loading && data.length === 0) {
+    return <EmptyState compact>{emptyText}</EmptyState>;
+  }
+
   const message = loading
     ? 'Duke u ngarkuar…'
     : data.length === 0
@@ -164,13 +176,13 @@ function DpTable<T>({
       {/* Phones: cards */}
       <Box className='mt-4 flex flex-col gap-3 md:hidden'>
         {message ? (
-          <Text className='rounded-xl bg-surface py-6 text-center text-sm text-secondary ring-1 ring-line'>
+          <Text className='rounded-3xl bg-surface py-6 text-center text-sm text-secondary shadow-card ring-1 ring-line/60'>
             {message}
           </Text>
         ) : mobileRow ? (
           <Box
             component='ul'
-            className='divide-y divide-line overflow-hidden rounded-xl bg-surface ring-1 ring-line'
+            className='divide-y divide-line overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60'
           >
             {data.map((row) => (
               <Box
@@ -199,7 +211,7 @@ function DpTable<T>({
               key={getRowKey(row)}
               {...clickProps(row)}
               className={cx(
-                'rounded-xl bg-surface p-4 text-sm ring-1 ring-line',
+                'rounded-3xl bg-surface p-4 text-sm shadow-card ring-1 ring-line/60',
                 clickableClass,
               )}
             >
@@ -239,18 +251,14 @@ function DpTable<T>({
       {/* Tablet and up: table */}
       <TableFrame sticky={stickyHeader} minWidth={minWidth}>
         <Table
-          withTableBorder
           borderColor='rgb(var(--c-line))'
           verticalSpacing='sm'
           highlightOnHover
           stickyHeader={stickyHeader}
           stickyHeaderOffset={STICKY_OFFSET}
-          classNames={{
-            table: stickyHeader ? undefined : 'rounded-xl overflow-hidden',
-          }}
           className='w-full bg-surface'
         >
-          <Table.Thead className='!bg-surface-muted text-sm font-semibold text-default'>
+          <Table.Thead className='!bg-surface text-xs font-medium text-secondary'>
             <Table.Tr>
               {headers.map((header) => (
                 <Table.Th

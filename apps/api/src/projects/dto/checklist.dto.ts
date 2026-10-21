@@ -37,3 +37,14 @@ export class UpdateChecklistItemDto {
   @MaxLength(200)
   label?: string;
 }
+
+// POST /projects/:id/stage-notes: what happened in a stage.
+export class CreateStageNoteDto {
+  @IsEnum(ProjectStage)
+  stage: ProjectStage;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Shkruani çfarë ndodhi' })
+  @MaxLength(2000)
+  text: string;
+}

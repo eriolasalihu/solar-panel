@@ -9,6 +9,8 @@ type PanelProps = {
   description?: string;
   /** Right of the title, e.g. a button. */
   action?: ReactNode;
+  /** A big number under the title, with its small note: "27 · në 12 muaj". */
+  headline?: { value: ReactNode; note?: ReactNode };
   /** A note under the content. */
   footer?: ReactNode;
   children: ReactNode;
@@ -26,6 +28,7 @@ const Panel = ({
   description,
   action,
   footer,
+  headline,
   children,
   compact = false,
   className,
@@ -36,7 +39,7 @@ const Panel = ({
       component='section'
       aria-labelledby={headingId}
       padding={compact ? 'sm' : 'md'}
-      className={className}
+      className={`flex flex-col${className ? ` ${className}` : ''}`}
     >
       <SectionHeader
         id={headingId}
@@ -47,14 +50,31 @@ const Panel = ({
         size={compact ? 'sm' : 'lg'}
         className={compact ? 'mb-2' : 'mb-4'}
       />
-      {children}
-      {footer && (
+      {headline && (
         <Text
           component='div'
-          className='mt-4 border-t border-line pt-3 text-sm text-secondary'
+          className='mb-4 flex flex-wrap items-baseline gap-x-2'
         >
-          {footer}
+          <span className='text-[28px] font-semibold leading-tight tracking-tightest tabular-nums text-default'>
+            {headline.value}
+          </span>
+          {headline.note && (
+            <span className='text-sm text-secondary'>{headline.note}</span>
+          )}
         </Text>
+      )}
+      {children}
+      {footer && (
+        <>
+          {/* Grows when the Panel is stretched, so the note stays at the bottom. */}
+          <div className='min-h-4 flex-1' aria-hidden />
+          <Text
+            component='div'
+            className='border-t border-line pt-3 text-sm text-secondary'
+          >
+            {footer}
+          </Text>
+        </>
       )}
     </Card>
   );

@@ -1,12 +1,16 @@
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addChecklistItem,
+  addStageNote,
   changeProjectStage,
   createProject,
   createProjectEvent,
   createProjectIssue,
   createProjectReport,
   deleteChecklistItem,
+  deleteStageNote,
+  downloadStagePdf,
+  getStageSummary,
   deleteProject,
   deleteProjectEvent,
   deleteProjectFile,
@@ -55,11 +59,15 @@ export const useProjectsOverview = () =>
     queryFn: getProjectsOverview,
   });
 
-/** Late first, then by deadline; every project without filters. */
-export const useProjects = (filters: ProjectFilters = {}) =>
+/**
+ * Late first, then by deadline; every project without filters. Idle while
+ * `enabled` is false, e.g. a modal that isn't open yet.
+ */
+export const useProjects = (filters: ProjectFilters = {}, enabled = true) =>
   useQuery({
     queryKey: ['projects', 'list', filters],
     queryFn: () => getProjects(filters),
+    enabled,
   });
 
 /** One project's whole profile; idle while `id` is null. */
@@ -73,6 +81,18 @@ export const useProjectHistory = (id: number) =>
   useQuery({
     queryKey: ['projects', 'history', id],
     queryFn: () => getProjectHistory(id),
+  });
+
+/** Everything that happened while the project was in `stage`. */
+export const useStageSummary = (
+  id: number,
+  stage: ProjectStage,
+  { enabled = true }: { enabled?: boolean } = {},
+) =>
+  useQuery({
+    queryKey: ['projects', 'stage-summary', id, stage],
+    queryFn: () => getStageSummary(id, stage),
+    enabled,
   });
 
 export const useProjectReports = (id: number) =>
@@ -213,6 +233,41 @@ export const useDeleteChecklistItem = () =>
     mutationFn: deleteChecklistItem,
     invalidate: PROJECTS,
     successMessage: 'Pika u hoq nga lista',
+  });
+
+/** "Shkarko PDF": one stage's report as a file. */
+export const useDownloadStagePdf = () =>
+  useApiMutation({
+    mutationFn: ({
+      projectId,
+      stage,
+    }: {
+      projectId: number;
+      stage: ProjectStage;
+    }) => downloadStagePdf(projectId, stage),
+    successMessage: (fileName) => `U ruajt ${fileName}`,
+  });
+
+export const useAddStageNote = () =>
+  useApiMutation({
+    mutationFn: ({
+      projectId,
+      stage,
+      text,
+    }: {
+      projectId: number;
+      stage: ProjectStage;
+      text: string;
+    }) => addStageNote(projectId, { stage, text }),
+    invalidate: PROJECTS,
+    successMessage: 'Shënimi u ruajt',
+  });
+
+export const useDeleteStageNote = () =>
+  useApiMutation({
+    mutationFn: deleteStageNote,
+    invalidate: PROJECTS,
+    successMessage: 'Shënimi u fshi',
   });
 
 export const useSaveProjectEvent = () =>

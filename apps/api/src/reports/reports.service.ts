@@ -24,8 +24,6 @@ import { PrismaService } from '../prisma/prisma.service';
 /** A deal with no phase move for this long counts as stuck. */
 export const IDLE_DAYS = 21;
 
-const eur = (n: number) =>
-  `€${n.toLocaleString('en', { maximumFractionDigits: 0 })}`;
 const kw = (n: number) =>
   `${n.toLocaleString('en', { maximumFractionDigits: 2 })} kW`;
 /** Albanian dates; month names are lowercase in Albanian ("6 tetor 2026"). */
@@ -217,7 +215,7 @@ export class ReportsService {
       (a, b) => value(b) - value(a) || size(b) - size(a),
     )[0];
     const firstSentence = openDeals.length
-      ? `${company} ka ${count(openDeals.length, 'projekt aktiv', 'projekte aktive')}${pipelineValue ? ` me vlerë ${eur(pipelineValue)}` : ''}, ku më i madhi është ${largest.title}${size(largest) ? ` me ${kw(size(largest))}` : ''} në fazën ${phaseName(largest.phase)}; ${moved.length ? `${count(moved.length, 'ndryshim', 'ndryshime')} këtë javë` : 'asgjë nuk lëvizi këtë javë'}.`
+      ? `${company} ka ${count(openDeals.length, 'projekt aktiv', 'projekte aktive')}, ku më i madhi është ${largest.title}${size(largest) ? ` me ${kw(size(largest))}` : ''} në fazën ${phaseName(largest.phase)}; ${moved.length ? `${count(moved.length, 'ndryshim', 'ndryshime')} këtë javë` : 'asgjë nuk lëvizi këtë javë'}.`
       : `${company} nuk ka projekte aktive këtë javë.`;
     const topWait = dependencies[0];
     const action = topWait
@@ -339,14 +337,14 @@ export class ReportsService {
     heading('Projektet sipas blloqeve');
     report.pipelineByBlock.forEach((b) =>
       doc.text(
-        `${b.label}: ${eur(b.valueEur)} · ${count(b.deals, 'projekt', 'projekte')} · ${kw(b.capacityKw)}`,
+        // No money in the weekly report: counts and power only.
+        `${b.label}: ${count(b.deals, 'projekt', 'projekte')} · ${kw(b.capacityKw)}`,
       ),
     );
 
     heading('Java në një vështrim');
     const g = report.glance;
     [
-      `Vlera e projekteve aktive: ${eur(g.valueInPipeline)}`,
       `Projekte aktive: ${g.activeDeals} (të fituara këtë javë: ${g.wonThisWeek})`,
       `Detyra të hapura: ${g.openTasks} (me vonesë: ${g.overdueTasks})`,
       `Takime këtë javë: ${g.meetingsThisWeek}`,

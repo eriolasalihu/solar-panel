@@ -1,45 +1,28 @@
 import { Tooltip } from '@mantine/core';
+import { IconPlugConnectedX } from '@tabler/icons-react';
 import { useApiHealth } from '@/api/queries';
-import { cx } from './cx';
 
-/** The API connection dot in the header (online / offline / checking). */
+/**
+ * Only when the server can't be reached: a red "Pa lidhje" in the header.
+ * While it works there is nothing to say, so nothing is shown.
+ */
 const ApiStatus = () => {
-  const { isSuccess, isError, isPending } = useApiHealth();
-
-  const state = isPending ? 'checking' : isSuccess ? 'online' : 'offline';
-  const dot = {
-    checking: 'bg-neutral-solid',
-    online: 'bg-success-solid',
-    offline: 'bg-danger-solid',
-  }[state];
-  const stateLabel = {
-    checking: 'duke u kontrolluar',
-    online: 'në linjë',
-    offline: 'jashtë linje',
-  }[state];
+  const { isError } = useApiHealth();
+  if (!isError) return null;
 
   return (
     <Tooltip
-      label={
-        isError
-          ? 'nestjs-api nuk arrihet — ekzekutoni npm run dev:api në rrënjën e projektit'
-          : 'Lidhja me nestjs-api'
-      }
+      label='Serveri nuk arrihet. Ndryshimet nuk ruhen deri sa të kthehet lidhja.'
       withArrow
+      multiline
+      w={260}
     >
       <span
-        aria-label={`API ${stateLabel}`}
-        className='inline-flex items-center gap-2 rounded-full bg-surface px-2.5 py-2 text-xs font-medium text-secondary ring-1 ring-line sm:px-3 sm:py-1.5'
+        role='status'
+        className='inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-2.5 py-1.5 text-xs font-medium text-danger-fg'
       >
-        <span className='relative flex h-2 w-2'>
-          {state === 'online' && (
-            <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-success-solid opacity-60' />
-          )}
-          <span
-            className={cx('relative inline-flex h-2 w-2 rounded-full', dot)}
-          />
-        </span>
-        <span className='hidden sm:inline'>API {stateLabel}</span>
+        <IconPlugConnectedX size={15} aria-hidden />
+        <span className='hidden sm:inline'>Pa lidhje</span>
       </span>
     </Tooltip>
   );

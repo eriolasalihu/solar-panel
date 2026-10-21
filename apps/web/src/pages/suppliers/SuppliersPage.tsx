@@ -1,8 +1,13 @@
-import { Button, TextInput } from '@mantine/core';
-import { IconPlus, IconSearch } from '@tabler/icons-react';
+import { Button } from '@mantine/core';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useDeleteSupplier, useSuppliers } from '@/api/queries';
-import { ConfirmModal, DpPageHeader, DpTable } from '@/components/common';
+import {
+  ConfirmModal,
+  DpPageHeader,
+  DpTable,
+  SearchInput,
+} from '@/components/common';
 import { SupplierFormModal } from '@/components/suppliers';
 import { supplierHeaders } from '@/config/tableHeaders';
 import { useSearch } from '@/hooks';
@@ -37,13 +42,12 @@ const SuppliersPage = () => {
           </Button>
         }
       />
-      <TextInput
-        mt='lg'
-        className='w-full sm:max-w-[360px]'
-        placeholder='Kërko emër, shtet, kontakt, email'
-        leftSection={<IconSearch size={16} />}
+      <SearchInput
         value={search}
-        onChange={(e) => setSearch(e.currentTarget.value)}
+        onChange={setSearch}
+        placeholder='Kërko emër, shtet, kontakt, email'
+        label='Kërko emër, shtet, kontakt, email'
+        className='mt-5 w-full sm:max-w-[360px]'
       />
 
       <DpTable
@@ -68,8 +72,8 @@ const SuppliersPage = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi furnitorin'
-        confirmLabel='Fshi'
-        message={`Të fshihet "${deleting?.name}"? Ky veprim nuk mund të zhbëhet.`}
+        submitLabel='Fshi'
+        message={`Të fshihet "${deleting?.name}"? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deleteSupplier.isPending}
         onClose={() => setDeleting(undefined)}
         onConfirm={() =>

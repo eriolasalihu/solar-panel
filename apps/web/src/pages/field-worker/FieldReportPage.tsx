@@ -1,7 +1,7 @@
 import { Button, Text, Textarea, Title, UnstyledButton } from '@mantine/core';
 import {
   IconArrowLeft,
-  IconCloudCheck,
+  IconCloudDownload,
   IconRefresh,
   IconSend,
 } from '@tabler/icons-react';
@@ -15,6 +15,7 @@ import {
 import {
   CameraButtons,
   DraftPhotoGrid,
+  DraftSaveStatus,
   NeedLines,
   PhaseTiles,
   ReportFieldInput,
@@ -27,7 +28,7 @@ import { FIELD_MAX_PHOTOS, FIELD_TEXT, fieldPhaseName } from '@/config';
 import { useFieldReportForm, useOnline, type FieldReportDay } from '@/hooks';
 import { FieldReportStatus, ReportFieldType } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
-import { formatDate } from '@/utils';
+import { fieldReopenedBy, formatSavedAt } from '@/utils';
 
 const TEXTAREA = {
   input: 'text-lg leading-relaxed',
@@ -117,15 +118,25 @@ const FieldReportPage = () => {
             </EmptyState>
           ) : form.phases.length === 0 ? (
             <EmptyState title='Asnjë fazë në punë'>
-              Asnjë fazë e këtij projekti nuk është në punë sot. Fol me Rronin.
+              Asnjë fazë e këtij projekti nuk është në punë sot. Fol me
+              inxhinierin.
             </EmptyState>
           ) : null
         }
       >
         {ready && (
           <div className='flex flex-col gap-4'>
+            {/* A reopened report is RETURNED with the reason as its note:
+                shown like any return, with who reopened it. */}
             {form.editing?.reviewNote && (
-              <Callout tone='danger' title='Rroni shkruan:'>
+              <Callout
+                tone='danger'
+                title={
+                  fieldReopenedBy(form.editing)
+                    ? `U rihap nga ${fieldReopenedBy(form.editing)}:`
+                    : 'Inxhinieri shkruan:'
+                }
+              >
                 <span className='text-lg'>{form.editing.reviewNote}</span>
               </Callout>
             )}
@@ -180,6 +191,19 @@ const FieldReportPage = () => {
 
             {template && draft.ready && (
               <>
+                {/* The phone had nothing, the server had the text: say so,
+                    since the photos (kept on the old phone) aren't back. */}
+                {draft.restoredAt && (
+                  <Callout tone='info' icon={IconCloudDownload} role='status'>
+                    <span className='text-base'>
+                      U rikthye drafti i ruajtur më{' '}
+                      {formatSavedAt(draft.restoredAt)}.
+                      {draft.files.length === 0 &&
+                        ' Fotot mbeten në telefonin ku u bënë: shtoji përsëri nëse duhen.'}
+                    </span>
+                  </Callout>
+                )}
+
                 {form.project && form.project.layoutBlocks.length > 0 && (
                   <ReportSection
                     id='zone'
@@ -395,12 +419,11 @@ const FieldReportPage = () => {
                         ? 'Dërgo përsëri'
                         : 'Dërgo raportin'}
                   </Button>
-                  {text.savedAt && (
-                    <Text className='flex items-center justify-center gap-1.5 text-base text-secondary'>
-                      <IconCloudCheck size={20} aria-hidden />
-                      Ruajtur në telefon {formatDate(text.savedAt, 'HH:mm')}
-                    </Text>
-                  )}
+                  <DraftSaveStatus
+                    server={draft.server}
+                    serverAt={draft.serverAt}
+                    savedAt={text.savedAt}
+                  />
                 </section>
               </>
             )}

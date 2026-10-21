@@ -24,18 +24,14 @@ const PEOPLE = [
     department: Department.SALES,
     roles: ['Shitja dhe partneritetet', 'Marketingu'],
   },
-  {
-    fullName: 'Dren',
-    role: 'Inxhinier',
-    department: Department.OPERATIONS,
-    roles: ['Inxhinieri teknik', 'Koordinatori i projekteve'],
-  },
-  {
-    fullName: 'Vesa',
-    role: 'Financa',
-    department: Department.FINANCE,
-    roles: ['Financa dhe administrata', 'Shërbimi pas shitjes'],
-  },
+];
+
+// Roles nobody holds yet; the company assigns them in "Struktura".
+const VACANT_ROLES = [
+  'Inxhinieri teknik',
+  'Koordinatori i projekteve',
+  'Financa dhe administrata',
+  'Shërbimi pas shitjes',
 ];
 
 const PARTIES = [
@@ -57,12 +53,12 @@ const PARTIES = [
   {
     name: 'Kontraktori i instalimit',
     description: 'Instalon sistemet në terren',
-    managedBy: 'Dren',
+    managedBy: null,
   },
   {
     name: 'Operatori i rrjetit',
     description: 'Operatori i shpërndarjes',
-    managedBy: 'Dren',
+    managedBy: null,
   },
 ];
 
@@ -443,6 +439,13 @@ async function main() {
       });
     }
   }
+  for (const roleName of VACANT_ROLES) {
+    await prisma.companyRole.upsert({
+      where: { name: roleName },
+      create: { name: roleName },
+      update: {},
+    });
+  }
 
   // Outside parties
   const partyIds = new Map<string, number>();
@@ -456,7 +459,9 @@ async function main() {
         data: {
           name: party.name,
           description: party.description,
-          managedById: employeeIds.get(party.managedBy) ?? null,
+          managedById: party.managedBy
+            ? (employeeIds.get(party.managedBy) ?? null)
+            : null,
         },
       }));
     partyIds.set(party.name, row.id);

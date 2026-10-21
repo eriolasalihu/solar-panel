@@ -21,7 +21,9 @@ import { StockModule } from './stock/stock.module';
 import { EngineerModule } from './engineer/engineer.module';
 import { FieldModule } from './field/field.module';
 import { CalendarModule } from './calendar/calendar.module';
+import { TrashModule } from './trash/trash.module';
 import { UndoModule } from './undo/undo.module';
+import { SearchModule } from './search/search.module';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { UndoModule } from './undo/undo.module';
     FieldModule,
     CalendarModule,
     UndoModule,
+    TrashModule,
+    SearchModule,
     AuthModule,
   ],
   controllers: [AppController],

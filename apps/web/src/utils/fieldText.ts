@@ -106,3 +106,15 @@ export const fieldAuthorText = (report: FieldReport) =>
   [report.submittedBy.fullName, report.submittedBy.contractor?.name]
     .filter(Boolean)
     .join(' · ');
+
+/**
+ * Who reopened the report, when its latest step is a reopen (an approved
+ * report sent back by staff); null otherwise. "Rroni" when the server
+ * didn't say who.
+ */
+export const fieldReopenedBy = (report: FieldReport): string | null => {
+  const last = report.history[report.history.length - 1];
+  return last?.action === 'REOPENED'
+    ? (last.by?.fullName ?? 'inxhinieri')
+    : null;
+};

@@ -30,6 +30,13 @@ export { default as LoadState } from './LoadState';
 export { default as ConfirmModal } from './ConfirmModal';
 export { default as FormModal } from './FormModal';
 export { Sheet, SheetFooter } from './Sheet';
+export { default as HeaderStats, type HeaderStat } from './HeaderStats';
+export {
+  ActiveFilters,
+  FilterChoices,
+  FilterDrawer,
+  FilterSection,
+} from './FilterDrawer';
 export { default as DayInput } from './DayInput';
 export { default as FilterPills } from './FilterPills';
 
@@ -52,5 +59,10 @@ export { default as VoicePlayer } from './VoicePlayer';
 export { default as ApiStatus } from './ApiStatus';
 export { default as UserMenu } from './UserMenu';
 export { default as BrandLogo } from './BrandLogo';
-export { default as ColorSchemeToggle } from './ColorSchemeToggle';
 export { default as PageLoader } from './PageLoader';
+export { PAGE_INPUT } from './pageInput';
+export { default as SearchInput } from './SearchInput';
+export {
+  default as HistoryTimeline,
+  type HistoryItem,
+} from './HistoryTimeline';

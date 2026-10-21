@@ -7,6 +7,8 @@ import { join, resolve } from 'path';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { StockModule } from '../stock/stock.module';
+import { FieldDraftsService } from './field-drafts.service';
+import { FieldWeatherService } from './field-weather.service';
 import { FieldEventsService } from './field-events.service';
 import { FieldMyController } from './field-my.controller';
 import { FieldRemindersService } from './field-reminders.service';
@@ -53,6 +55,8 @@ import { FieldService } from './field.service';
     FieldEventsService,
     FieldStreamService,
     FieldRemindersService,
+    FieldDraftsService,
+    FieldWeatherService,
   ],
   exports: [
     FieldService,

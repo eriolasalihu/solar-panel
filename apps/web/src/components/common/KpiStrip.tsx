@@ -27,7 +27,7 @@ const KpiStrip = ({
   <Box
     component='dl'
     aria-label={label}
-    className='grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-4'
+    className='grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line shadow-card ring-1 ring-line sm:grid-cols-4'
   >
     {items.map((kpi) => {
       const body = (

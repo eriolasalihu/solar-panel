@@ -20,18 +20,18 @@ const EventTile = ({ event, onOpen }: EventTileProps) => {
     <UnstyledButton
       onClick={onOpen}
       aria-label={`${event.title}, ${formatDate(event.date, 'd MMMM')}, ${status.label}. Ndrysho`}
-      className={`flex min-h-[88px] w-full flex-col items-start gap-1 rounded-xl p-3 text-left ring-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${TONE_CLASSES[eventTone(event)]} ${
+      className={`flex min-h-[72px] w-full flex-col items-start gap-0.5 rounded-lg p-2.5 text-left ring-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${TONE_CLASSES[eventTone(event)]} ${
         today ? 'ring-2 ring-accent' : ''
       }`}
     >
-      <Text className='text-sm font-semibold'>
+      <Text className='text-xs font-semibold'>
         {today ? 'Sot' : formatDate(event.date, 'EEE dd.MM')}
         {event.time && ` · ${event.time}`}
       </Text>
-      <Text className='text-base font-bold'>{event.title}</Text>
+      <Text className='text-sm font-semibold'>{event.title}</Text>
       {event.status !== ProjectEventStatus.PLANNED && (
-        <Text className='flex items-center gap-1 text-sm'>
-          <status.icon size={16} aria-hidden />
+        <Text className='flex items-center gap-1 text-xs'>
+          <status.icon size={14} aria-hidden />
           {status.label}
         </Text>
       )}

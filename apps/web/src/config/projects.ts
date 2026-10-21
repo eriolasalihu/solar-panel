@@ -2,18 +2,23 @@ import {
   IconAlertTriangle,
   IconBan,
   IconCalendarCheck,
+  IconCash,
   IconCircleCheck,
   IconCircleX,
   IconClock,
+  IconFileText,
   IconHelpCircle,
+  IconHistory,
   IconInfoCircle,
   IconLayoutKanban,
+  IconListCheck,
   IconLock,
+  IconMapPin,
+  IconPackage,
   IconSparkles,
   IconSquare,
   IconSquareCheckFilled,
   IconSquareHalf,
-  IconSun,
   IconTool,
   type Icon,
 } from '@tabler/icons-react';
@@ -28,8 +33,8 @@ import {
   ProjectStatus,
   SiteType,
   type AlertLevel,
+  type ProjectProfileTab,
   type ProjectsTab,
-  type TodayTone,
 } from '@/interfaces';
 import { optionsOf } from './options';
 import { TONE_TEXT_CLASSES, type StatusLook, type Tone } from './tones';
@@ -289,15 +294,6 @@ export const ISSUE_STATUS_OPTIONS = [
   { value: IssueStatus.RESOLVED, label: 'Të zgjidhura' },
 ];
 
-/** The server's tint of a "Sot" line (a wire format) as a Tone. */
-export const TODAY_TONE_TO_TONE: Record<TodayTone, Tone> = {
-  blue: 'info',
-  amber: 'warning',
-  green: 'success',
-  red: 'danger',
-  gray: 'neutral',
-};
-
 export const ALERT_LEVEL_LOOKS: Record<AlertLevel, { tone: Tone; icon: Icon }> =
   {
     DANGER: { tone: 'danger', icon: IconAlertTriangle },
@@ -353,15 +349,47 @@ export const PROJECTS_TABS: {
   value: ProjectsTab;
   label: string;
   icon: Icon;
+  /** One sentence under the page title while the tab is open. */
+  intro: string;
 }[] = [
-  { value: 'today', label: 'Sot', icon: IconSun },
-  { value: 'board', label: 'Tabela', icon: IconLayoutKanban },
-  { value: 'issues', label: 'Problemet', icon: IconTool },
-  { value: 'how', label: 'Si punon', icon: IconHelpCircle },
+  {
+    value: 'board',
+    label: 'Projektet',
+    icon: IconLayoutKanban,
+    intro:
+      'Çdo projekt në kolonën e vet, nga kërkesa deri te garancia. Punët e sotme janë te «Sot».',
+  },
+  {
+    value: 'issues',
+    label: 'Problemet',
+    icon: IconTool,
+    intro: 'Problemet e të gjitha projekteve; rreshti hap projektin.',
+  },
+  {
+    value: 'how',
+    label: 'Si punon',
+    icon: IconHelpCircle,
+    intro: 'Fazat, rregullat dhe si krijohet një projekt i ri.',
+  },
 ];
 
-/** The "Asistenti" card shows at most this many sentences. */
-export const ASSISTANT_ALERTS_SHOWN = 3;
+/**
+ * The tabs of a project's profile, in the order they are used: the day's
+ * work first (checklist and plan), the history last.
+ */
+export const PROJECT_PROFILE_TABS: {
+  value: ProjectProfileTab;
+  label: string;
+  icon: Icon;
+}[] = [
+  { value: 'work', label: 'Puna', icon: IconListCheck },
+  { value: 'field', label: 'Terreni', icon: IconMapPin },
+  { value: 'material', label: 'Materiali', icon: IconPackage },
+  { value: 'documents', label: 'Dokumentet', icon: IconFileText },
+  { value: 'money', label: 'Paratë', icon: IconCash },
+  { value: 'issues', label: 'Problemet', icon: IconTool },
+  { value: 'history', label: 'Historiku', icon: IconHistory },
+];
 
 /** "Historiku" shows this many lines before "Shiko të gjitha". */
 export const HISTORY_SHOWN = 10;
@@ -390,7 +418,7 @@ export const PROJECT_WHO_SEES =
   'Tani për tani të gjithë përdoruesit e shohin çdo projekt dhe mund ta ndryshojnë. Aplikacioni ruan kush e shkroi çdo raport dhe kush ngarkoi çdo dokument.';
 
 export const PROJECT_CREATE_STEPS = [
-  `Shtypni «${PROJECT_ACTIONS.newProject}».`,
+  `Hapni skedën «Projektet» dhe shtypni «${PROJECT_ACTIONS.newProject}».`,
   'Shkruani si quhet projekti, p.sh. «Hala tregtare, Prishtinë».',
   'Zgjidhni klientin, ose shkruani emrin e një klienti të ri.',
   'Zgjidhni çfarë objekti është, ku ndodhet dhe sa kW përafërsisht.',
@@ -413,6 +441,7 @@ export const PROJECT_LOAD_ERRORS = {
   history: `Historiku nuk u ngarkua. ${API_HINT}`,
   material: `Materiali nuk u ngarkua. ${API_HINT}`,
   payments: `Pagesat nuk u ngarkuan. ${API_HINT}`,
+  stageSummary: `Përmbledhja e fazës nuk u ngarkua. ${API_HINT}`,
 } as const;
 
 /** An event's tint: done green, problem red, else by its kind. */

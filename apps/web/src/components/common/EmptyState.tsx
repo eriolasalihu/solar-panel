@@ -1,52 +1,71 @@
 import { Box, Text } from '@mantine/core';
-import type { Icon } from '@tabler/icons-react';
+import { IconInbox, type Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
-import Card from './Card';
 import { cx } from './cx';
 import IconTile from './IconTile';
 
 type EmptyStateProps = {
+  /** The tile's icon; a tray (nothing here yet) by default. */
   icon?: Icon;
   title?: ReactNode;
   /** What is missing and, ideally, what to do next. */
   children: ReactNode;
   /** The button(s) that do that next step. */
   action?: ReactNode;
+  /** Inside panels, lists and tabs: less room, 14px text. */
+  compact?: boolean;
   className?: string;
 };
 
 /**
- * In place of an empty list: says plainly why nothing shows and offers the
- * next step. The one empty state for every module.
+ * THE empty state, the same everywhere: centred on a dashed outline, an
+ * icon in a soft tile, an optional bold title, one plain sentence on why
+ * nothing shows, and the button for the next step when there is one.
  */
 const EmptyState = ({
-  icon,
+  icon = IconInbox,
   title,
   children,
   action,
+  compact = false,
   className,
 }: EmptyStateProps) => (
-  <Card muted padding='md' className={className}>
-    <Box className='flex items-start gap-3'>
-      {icon && <IconTile icon={icon} tone='neutral' />}
-      <Box className='min-w-0 flex-1'>
-        {title && (
-          <Text className='text-lg font-semibold text-default'>{title}</Text>
-        )}
+  <Box
+    className={cx(
+      'flex flex-col items-center rounded-2xl border border-dashed border-line-strong text-center',
+      compact ? 'gap-2 px-4 py-6' : 'gap-3 px-6 py-10',
+      className,
+    )}
+  >
+    <IconTile icon={icon} tone='neutral' size={compact ? 'md' : 'lg'} />
+    <Box className='max-w-md'>
+      {title && (
         <Text
-          component='div'
-          className={cx('text-base text-secondary', Boolean(title) && 'mt-1')}
+          className={cx(
+            'font-semibold text-default',
+            compact ? 'text-sm' : 'text-base',
+          )}
         >
-          {children}
+          {title}
         </Text>
-      </Box>
+      )}
+      <Text
+        component='div'
+        className={cx(
+          'text-secondary',
+          compact ? 'text-sm' : 'text-sm sm:text-base',
+          Boolean(title) && 'mt-1',
+        )}
+      >
+        {children}
+      </Text>
     </Box>
     {action && (
-      <Box className='mt-4 flex w-full flex-col gap-3 sm:w-auto sm:flex-row'>
+      <Box className='mt-1 flex w-full flex-col justify-center gap-2 sm:w-auto sm:flex-row'>
         {action}
       </Box>
     )}
-  </Card>
+  </Box>
 );
 
 export default EmptyState;

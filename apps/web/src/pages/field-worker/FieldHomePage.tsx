@@ -4,6 +4,7 @@ import { IconArrowBackUp, IconBuildingFactory2 } from '@tabler/icons-react';
 import { useMyFieldProjects, useMyFieldReports } from '@/api/queries';
 import { Callout, EmptyState, LoadState } from '@/components/common';
 import { MyProjectCard } from '@/components/field';
+import { WeatherStrip } from '@/components/terreni';
 import { FIELD_REPORT_DEADLINE_HOUR, FIELD_TEXT } from '@/config';
 import { lastDraftPhase } from '@/hooks';
 import { FieldReportStatus } from '@/interfaces';
@@ -43,8 +44,8 @@ const FieldHomePage = () => {
           tone='danger'
           title={
             returned === 1
-              ? 'Rroni ka kthyer 1 raport'
-              : `Rroni ka kthyer ${returned} raporte`
+              ? 'Inxhinieri ka kthyer 1 raport'
+              : `Inxhinieri ka kthyer ${returned} raporte`
           }
         >
           <Button
@@ -69,18 +70,20 @@ const FieldHomePage = () => {
         empty={
           list.length === 0 ? (
             <EmptyState icon={IconBuildingFactory2} title='Asnjë projekt'>
-              Ende nuk je caktuar në ndonjë projekt. Fol me Rronin.
+              Ende nuk je caktuar në ndonjë projekt. Fol me inxhinierin.
             </EmptyState>
           ) : null
         }
       >
         <div className='flex flex-col gap-4'>
           {list.map((project) => (
-            <MyProjectCard
-              key={project.projectId}
-              project={project}
-              hasDraft={lastDraftPhase(project.projectId, today) !== null}
-            />
+            <div key={project.projectId} className='flex flex-col gap-3'>
+              <MyProjectCard
+                project={project}
+                hasDraft={lastDraftPhase(project.projectId, today) !== null}
+              />
+              <WeatherStrip projectId={project.projectId} mine />
+            </div>
           ))}
         </div>
       </LoadState>

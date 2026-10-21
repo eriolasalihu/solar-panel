@@ -1,9 +1,7 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import {
-  advanceEngineerPhase,
   confirmMaterialPickup,
-  createAgendaItem,
   addEngineerNotePhotos,
   createEngineerNote,
   deleteEngineerNote,
@@ -18,14 +16,13 @@ import {
   getEngineerStock,
   getEngineerToday,
   getSolarCatalog,
-  requestMaterial,
   reserveFromCalculation,
   saveCalcSettings,
   saveCalculation,
   updateEngineerNote,
   updateEngineerTask,
 } from '@/api/services';
-import { ENGINEER_TEXT, PHASE_LABELS } from '@/config';
+import { ENGINEER_TEXT } from '@/config';
 import type {
   FieldReportPayload,
   ISolarCalculation,
@@ -80,16 +77,6 @@ export const useCalculations = (projectId: number) =>
 export const useUpdateEngineerTask = () =>
   useApiMutation({ mutationFn: updateEngineerTask, invalidate: ENGINEER });
 
-export const useAdvanceEngineerPhase = () =>
-  useApiMutation({
-    mutationFn: advanceEngineerPhase,
-    invalidate: ENGINEER,
-    successMessage: (project) =>
-      project.finished
-        ? `${project.name} u dorëzua. Projekti u mbyll.`
-        : `${project.name} kaloi te «${PHASE_LABELS[project.phase]}».`,
-  });
-
 /** The field report's upload, with its progress (0–100, null when idle). */
 export function useCreateFieldReport() {
   const { progress, setProgress, reset } = useUploadProgress();
@@ -103,26 +90,12 @@ export function useCreateFieldReport() {
   return { ...mutation, progress };
 }
 
-export const useRequestMaterial = () =>
-  useApiMutation({
-    mutationFn: requestMaterial,
-    invalidate: ENGINEER_AND_STOCK,
-    successMessage: (requests) => requestsSent(requests.length),
-  });
-
 export const useConfirmMaterialPickup = () =>
   useApiMutation({
     mutationFn: confirmMaterialPickup,
     invalidate: ENGINEER_AND_STOCK,
     successMessage: (request) =>
       `${request.itemName} u shkarkua nga depoja${forProject(request)}.`,
-  });
-
-export const useCreateAgendaItem = () =>
-  useApiMutation({
-    mutationFn: createAgendaItem,
-    invalidate: ENGINEER,
-    successMessage: (item) => `«${item.title}» u shtua në agjendë.`,
   });
 
 export const useSaveCalcSettings = () =>

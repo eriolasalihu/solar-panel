@@ -32,7 +32,7 @@
 //   and the calculator settings as they were before
 // - without a manifest (lost, or a failed first run): the fixed names in
 //   this file (client names, project titles, SKUs, roles, shipment names)
-// Existing data (Eriola's user, Edon, Blerta, Dren, Vesa, their roles, the
+// Existing data (Eriola's user, Edon, Blerta, their roles, the
 // existing partner, supplier, products and requests) is never changed.
 //
 // Field execution ("Puna në terren"): the ground-mounted "Parku solar,
@@ -492,9 +492,9 @@ const PEOPLE = {
     email: `vigan${DEMO_DOMAIN}`,
     phone: '+383 44 210 340',
     department: Department.MANAGEMENT,
-    role: 'Menaxher',
+    role: 'Pronar',
     responsibilities:
-      'Mbikëqyr të gjitha projektet, afatet dhe ekipet; miraton ofertat mbi kufi.',
+      'Pronar bashkë me Edonin; mbikëqyr të gjitha projektet, afatet dhe ekipet; miraton ofertat mbi kufi.',
   },
 };
 type PersonKey = keyof typeof PEOPLE;
@@ -1179,7 +1179,7 @@ async function backdate(c: Ctx, start: Date, when: Date) {
 
 interface Ids {
   users: Record<PersonKey | 'eriola' | 'bekim', number>;
-  employees: Record<PersonKey | 'edon' | 'dren' | 'vesa', number | null>;
+  employees: Record<PersonKey | 'edon', number | null>;
   products: Record<string, number>;
   warehouses: Record<string, number>;
   suppliers: Record<SupplierKey, number>;
@@ -1219,8 +1219,6 @@ async function createDemo(c: Ctx) {
     users: { eriola: ADMIN_USER_ID } as Ids['users'],
     employees: {
       edon: await existingEmployee('Edon'),
-      dren: await existingEmployee('Dren'),
-      vesa: await existingEmployee('Vesa'),
     } as Ids['employees'],
     products: {},
     warehouses: {},
@@ -1478,7 +1476,7 @@ async function createDemo(c: Ctx) {
       capacityKw?: number;
       batteryKwh?: number;
       valueEur?: number;
-      manager: 'rroni' | 'agoni' | 'dren';
+      manager: 'rroni' | 'agoni';
       dueIn: number;
       monthlyConsumptionKwh?: number;
       contactName?: string;
@@ -1894,7 +1892,7 @@ async function createDemo(c: Ctx) {
     siteDescription: 'fabrikë mobiljesh, çati llamarinë',
     capacityKw: 120,
     valueEur: 78400,
-    manager: 'dren',
+    manager: 'rroni',
     dueIn: -62,
     monthlyConsumptionKwh: 14000,
     contactName: 'Menaxheri teknik',
@@ -2000,13 +1998,16 @@ async function createDemo(c: Ctx) {
     'KEDS, 11 ditë vonesë',
   );
   t.add(at(-1, '17:10'), 'Ferizaj: detyra', async () => {
-    await c.workService.createTask({
-      title: 'Thirr KEDS për statusin e aplikimit për kyçje',
-      notes: 'Aplikimi u dorëzua para më shumë se 3 javësh.',
-      dueDate: dayStr(0),
-      assigneeId: ids.employees.vigan,
-      projectId: proj('ferizaj'),
-    });
+    await c.workService.createTask(
+      {
+        title: 'Thirr KEDS për statusin e aplikimit për kyçje',
+        notes: 'Aplikimi u dorëzua para më shumë se 3 javësh.',
+        dueDate: dayStr(0),
+        assigneeId: ids.employees.vigan,
+        projectId: proj('ferizaj'),
+      },
+      ids.users.eriola,
+    );
   });
 
   // ======================= Shtëpi private, Gjilan (HANDOVER) ================
@@ -2447,7 +2448,7 @@ async function createDemo(c: Ctx) {
     'Invertori kryesor i halës',
   );
 
-  // ======================= Restorant, Prizren (MATERIAL, pret Vesën) ========
+  // ======================= Restorant, Prizren (MATERIAL, pret Edonin) ========
   createProject('prizren', at(-18, '12:00'), {
     siteType: SiteType.BUSINESS,
     siteDescription: 'restorant me kuzhinë',
@@ -2492,23 +2493,26 @@ async function createDemo(c: Ctx) {
     'Kërkesa për material u dërgua',
   ]);
   tick('prizren', S.MATERIAL, at(-5, '10:05'), B, ['Materiali u miratua']);
-  t.add(at(-2, '11:00'), 'Prizren: pret Vesën', async () => {
+  t.add(at(-2, '11:00'), 'Prizren: pret Edonin', async () => {
     await c.workService.createDependency({
-      waitingFor: 'Vesa',
+      waitingFor: 'Edon',
       detail: 'Konfirmimi i paradhënies',
       type: DependencyType.INTERNAL,
       since: at(-2, '11:00').toISOString(),
       projectId: proj('prizren'),
       ownerId: ids.employees.rroni,
     });
-    if (ids.employees.vesa) {
-      await c.workService.createTask({
-        title: 'Konfirmo paradhënien e Restorantit në Prizren',
-        notes: 'Klienti thotë se e ka paguar me bankë.',
-        dueDate: dayStr(0),
-        assigneeId: ids.employees.vesa,
-        projectId: proj('prizren'),
-      });
+    if (ids.employees.edon) {
+      await c.workService.createTask(
+        {
+          title: 'Konfirmo paradhënien e Restorantit në Prizren',
+          notes: 'Klienti thotë se e ka paguar me bankë.',
+          dueDate: dayStr(0),
+          assigneeId: ids.employees.edon,
+          projectId: proj('prizren'),
+        },
+        ids.users.eriola,
+      );
     }
   });
 
@@ -2607,12 +2611,15 @@ async function createDemo(c: Ctx) {
   );
   t.add(at(-1, '16:00'), 'Podujevë: detyra', async () => {
     if (!ids.employees.edon) return;
-    await c.workService.createTask({
-      title: 'Kontrollo ofertën e Podujevës para dërgimit',
-      dueDate: `${dayStr(0)}T14:00:00`,
-      assigneeId: ids.employees.edon,
-      projectId: proj('podujeve'),
-    });
+    await c.workService.createTask(
+      {
+        title: 'Kontrollo ofertën e Podujevës para dërgimit',
+        dueDate: `${dayStr(0)}T14:00:00`,
+        assigneeId: ids.employees.edon,
+        projectId: proj('podujeve'),
+      },
+      ids.users.eriola,
+    );
   });
 
   // ======================= Pikë karburanti, Mitrovicë (VISIT) =================
@@ -3045,7 +3052,7 @@ async function createDemo(c: Ctx) {
         ...(day === 6 && { refusals: 2 }),
       },
       zone: { block, rowsFrom: from, rowsTo: to },
-      workDone: `${n} shtylla të ngulura (nga 576), blloku ${block} rreshtat ${from}–${to}.`,
+      workDone: `${n} shtylla të ngulura, blloku ${block} rreshtat ${from}–${to}.`,
       ...(day === 6 && {
         problems: '2 shtylla me gur në rreshtin 6; u bë shpim paraprak.',
         needs: '2 konstruksione rezervë nga magazina.',
@@ -3128,7 +3135,7 @@ async function createDemo(c: Ctx) {
       },
     },
     zone: { block: 'B', rowsFrom: 1, rowsTo: 4 },
-    workDone: '86 shtylla të ngulura (nga 576), blloku B rreshtat 1–4.',
+    workDone: '86 shtylla të ngulura, blloku B rreshtat 1–4.',
     problems: '2 shtylla me gur në rreshtin 4',
     needs: 'Makinë shpimi nesër; 2 shtylla rezervë nga magazina',
     planTomorrow: 'Rreshtat 5–8 të bllokut B',
@@ -3355,7 +3362,7 @@ async function createDemo(c: Ctx) {
       userId: ADMIN_USER_ID,
       type: 'FIELD_REPORT_SUBMITTED',
       title: `${FIELD_WORKER.fullName} dërgoi raportin: ${TITLES.gjakove}`,
-      body: 'Faza 3 · Shtyllat · 86 shtylla të ngulura (nga 576), blloku B rreshtat 1–4.',
+      body: 'Faza 3 · Shtyllat · 86 shtylla të ngulura, blloku B rreshtat 1–4.',
       link: `/engineer/field/${proj('gjakove')}`,
       createdAt: recent(at(0, '15:40')),
     },

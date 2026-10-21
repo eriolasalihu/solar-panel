@@ -29,7 +29,7 @@ const GRID = 'rgb(var(--c-line))';
 const BAND = 'rgb(var(--c-surface-hover) / 0.8)';
 const MAX_BAR = 24;
 const GAP = 2;
-const RADIUS = 4;
+const RADIUS = 6;
 
 const niceMax = (max: number) => {
   if (max <= 0) return 4;

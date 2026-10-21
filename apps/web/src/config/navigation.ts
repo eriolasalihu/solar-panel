@@ -1,14 +1,17 @@
 import {
   IconBriefcase,
   IconBuildingFactory2,
+  IconCalculator,
   IconCalendarEvent,
   IconHelmet,
   IconLayoutDashboard,
+  IconNotes,
   IconPackages,
   IconReceipt2,
   IconReportAnalytics,
-  IconRoute,
   IconSitemap,
+  IconSun,
+  IconTrash,
   IconUserCircle,
   IconUserPlus,
   IconUsers,
@@ -23,9 +26,9 @@ interface NavItem {
 }
 
 /**
- * Pages that are built but not released yet: their menu item shows
- * "Së shpejti" and the route opens the coming-soon page instead. Remove a
- * path from here to bring its page back.
+ * Pages that are built but not released yet: their menu item is hidden
+ * and the route opens the coming-soon page instead. Remove a path from
+ * here to bring its page (and its menu item) back.
  */
 export const COMING_SOON_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.FINANCE,
@@ -34,6 +37,12 @@ export const COMING_SOON_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.SUPPLIERS,
 ]);
 
+/**
+ * The menu: one place per job. "Pasqyra" is the company's numbers (the
+ * first page), "Sot" everyone's work of the day,
+ * "Projektet" every project (one project page), "Terreni" the field work,
+ * "Kalkulo" the offers, "Stoku" the material (Besi approves).
+ */
 export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Përmbledhje',
@@ -43,30 +52,32 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
         path: ROUTE_PATHS.DASHBOARD,
         icon: IconLayoutDashboard,
       },
+      { label: 'Sot', path: ROUTE_PATHS.TODAY, icon: IconSun },
+      {
+        label: 'Raporti javor',
+        path: ROUTE_PATHS.REPORT,
+        icon: IconReportAnalytics,
+      },
     ],
   },
   {
-    title: 'Operacionet',
+    title: 'Puna',
     items: [
       { label: 'Projektet', path: ROUTE_PATHS.PROJECTS, icon: IconBriefcase },
-      { label: 'Inxhinieri', path: ROUTE_PATHS.ENGINEER, icon: IconHelmet },
-      { label: 'Financa', path: ROUTE_PATHS.FINANCE, icon: IconReceipt2 },
+      { label: 'Terreni', path: ROUTE_PATHS.ENGINEER_FIELD, icon: IconHelmet },
       {
-        label: 'Fazat e Projektit',
-        path: ROUTE_PATHS.PROCESS,
-        icon: IconRoute,
+        label: 'Kalkulo',
+        path: ROUTE_PATHS.ENGINEER_CALC,
+        icon: IconCalculator,
       },
       { label: 'Stoku', path: ROUTE_PATHS.STOCK, icon: IconPackages },
+      { label: 'Financa', path: ROUTE_PATHS.FINANCE, icon: IconReceipt2 },
       {
         label: 'Takimet',
         path: ROUTE_PATHS.MEETINGS,
         icon: IconCalendarEvent,
       },
-      {
-        label: 'Raport',
-        path: ROUTE_PATHS.REPORT,
-        icon: IconReportAnalytics,
-      },
+      { label: 'Shënime', path: ROUTE_PATHS.ENGINEER_NOTES, icon: IconNotes },
     ],
   },
   {
@@ -93,10 +104,41 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Llogaria',
     items: [
       { label: 'Profili', path: ROUTE_PATHS.PROFILE, icon: IconUserCircle },
+      { label: 'Koshi', path: ROUTE_PATHS.TRASH, icon: IconTrash },
     ],
   },
 ];
 
+/** The menu as shown: unreleased pages left out, then empty sections. */
+export const VISIBLE_NAV_SECTIONS = NAV_SECTIONS.map((section) => ({
+  ...section,
+  items: section.items.filter((item) => !COMING_SOON_PATHS.has(item.path)),
+})).filter((section) => section.items.length > 0);
+
 /** The menu item for a path, e.g. to title the coming-soon page. */
 export const navItemByPath = (path: string) =>
   NAV_SECTIONS.flatMap((s) => s.items).find((item) => item.path === path);
+
+/**
+ * The pages the stock manager's (LOGISTICS_ROLE, config/roles.ts) menu
+ * keeps. Everyone else (and admins) sees the whole menu.
+ */
+export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
+  ROUTE_PATHS.TODAY,
+  ROUTE_PATHS.REPORT,
+  ROUTE_PATHS.STOCK,
+  ROUTE_PATHS.PROFILE,
+]);
+
+/**
+ * Every address the stock manager may open (LogisticsGuard): his menu
+ * pages with whatever sits under them (a product's page under Stoku), one
+ * project's page (Sot and the stock link to it, the projects list stays
+ * closed) and the search page (products only, see SearchPage). Anything
+ * else opens "Sot". An allow-list, so a page added later stays closed to
+ * him until it is added here.
+ */
+export const isLogisticsPath = (pathname: string) =>
+  [...LOGISTICS_PATHS, ROUTE_PATHS.SEARCH].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  ) || /^\/projects\/\d+\/?$/.test(pathname);

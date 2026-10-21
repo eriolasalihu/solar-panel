@@ -80,11 +80,3 @@ export const PHASES: {
 export const PHASE_BY_KEY = Object.fromEntries(
   PHASES.map((p) => [p.phase, p]),
 ) as Record<DealPhase, (typeof PHASES)[number]>;
-
-/** "8. Lejet dhe rrjeti" */
-export const phaseName = (phase: DealPhase) =>
-  `${PHASE_BY_KEY[phase].number}. ${PHASE_BY_KEY[phase].label}`;
-
-/** The block's tone for a phase (its TagPill), e.g. CLIENT phases are 'warning'. */
-export const phaseTone = (phase: DealPhase) =>
-  BLOCK_BY_KEY[PHASE_BY_KEY[phase].block].tone;

@@ -1,8 +1,8 @@
 import { Box, Button, Text, Title } from '@mantine/core';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { IconArchive, IconArrowLeft } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import { useStockProduct } from '@/api/queries';
-import { Card, LoadState, StatusPill } from '@/components/common';
+import { Callout, Card, LoadState, StatusPill } from '@/components/common';
 import {
   ProductActions,
   ProductFigures,
@@ -19,9 +19,7 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
-
-/** How many recent movements the overview shows; Historiku has them all. */
-const RECENT = 8;
+import { formatDayLabel } from '@/utils';
 
 // One product's page: a sticky card on the left (photo, name, status, the
 // actions), the numbers and the product's tabs on the right.
@@ -67,23 +65,35 @@ const StockProductPage = () => {
                 component='aside'
                 className='flex flex-col gap-3 lg:sticky lg:top-20'
               >
-                <ProductImage
-                  imageUrl={product.imageUrl}
-                  name={product.name}
-                  category={product.category}
-                  size='cover'
-                  credit={product.imageCredit}
-                  zoomable
-                />
-                <Box className='flex flex-col gap-1'>
+                {/* The photo, its two buttons on the corner, the credit
+                    small underneath. */}
+                <Box>
+                  <Box className='relative'>
+                    <ProductImage
+                      imageUrl={product.imageUrl}
+                      name={product.name}
+                      category={product.category}
+                      size='banner'
+                      credit={product.imageCredit}
+                      zoomable
+                    />
+                    <Box className='absolute right-2 top-2'>
+                      <ProductPhotoActions product={product} />
+                    </Box>
+                  </Box>
                   <ProductPhotoCredit
                     credit={product.imageCredit}
-                    className='!text-xs'
+                    className='mt-1 truncate !text-[11px] !text-tertiary'
                   />
-                  <ProductPhotoActions product={product} />
                 </Box>
 
                 <Box className='border-t border-line pt-3'>
+                  {product.archivedAt && (
+                    <Callout tone='neutral' icon={IconArchive} className='mb-3'>
+                      Arkivuar {formatDayLabel(product.archivedAt)}: nuk shfaqet
+                      në lista dhe nuk mund të kërkohet. Historia mbetet.
+                    </Callout>
+                  )}
                   <Title
                     order={2}
                     className='text-lg font-semibold leading-snug text-default'
@@ -113,12 +123,7 @@ const StockProductPage = () => {
 
               <Box className='flex min-w-0 flex-col gap-4'>
                 <ProductFigures product={product} />
-                <Card padding='none' className='overflow-hidden'>
-                  <ProductTabs
-                    product={product}
-                    activity={product.activity.slice(0, RECENT)}
-                  />
-                </Card>
+                <ProductTabs product={product} />
               </Box>
             </Box>
           )}

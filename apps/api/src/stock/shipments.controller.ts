@@ -13,6 +13,7 @@ import { ShipmentStatus } from '@prisma/client';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { parseEnum } from '../common/query';
 import {
+  CancelShipmentDto,
   CreateShipmentDto,
   ReceiveShipmentDto,
   UpdateShipmentDto,
@@ -32,25 +33,28 @@ export class ShipmentsController {
     return this.shipments.findAll(parseEnum('status', status, ShipmentStatus));
   }
 
+  // Shipments are the owners' (admins'): they order from abroad and mark
+  // the arrival; the stock manager is told at every step.
   @Post()
-  @StockRoles('MANAGER')
+  @StockRoles('ADMIN')
   create(@Body() dto: CreateShipmentDto, @CurrentUserId() userId: number) {
     return this.shipments.create(dto, userId);
   }
 
   // Only while in transit; `lines` replaces all lines.
   @Patch(':id')
-  @StockRoles('MANAGER')
+  @StockRoles('ADMIN')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateShipmentDto,
+    @CurrentUserId() userId: number,
   ) {
-    return this.shipments.update(id, dto);
+    return this.shipments.update(id, dto, userId);
   }
 
   // Adds every line to stock.
   @Post(':id/receive')
-  @StockRoles('MANAGER')
+  @StockRoles('ADMIN')
   @HttpCode(200)
   receive(
     @Param('id', ParseIntPipe) id: number,
@@ -61,9 +65,13 @@ export class ShipmentsController {
   }
 
   @Post(':id/cancel')
-  @StockRoles('MANAGER')
+  @StockRoles('ADMIN')
   @HttpCode(200)
-  cancel(@Param('id', ParseIntPipe) id: number) {
-    return this.shipments.cancel(id);
+  cancel(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CancelShipmentDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.shipments.cancel(id, dto.confirm, userId);
   }
 }

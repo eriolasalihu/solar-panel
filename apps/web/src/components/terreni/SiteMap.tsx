@@ -35,7 +35,7 @@ const ROW_TONE: Record<RowState, Tone> = {
 
 const LEGEND: { state: RowState; label: string }[] = [
   { state: 'done', label: 'E kryer (raport i pranuar)' },
-  { state: 'pending', label: 'Raportuar, pret Rronin' },
+  { state: 'pending', label: 'Raportuar, pret shqyrtimin' },
   { state: 'todo', label: 'Ende jo' },
 ];
 

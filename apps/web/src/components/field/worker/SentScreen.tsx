@@ -12,7 +12,7 @@ import { ROUTE_PATHS } from '@/routes/paths';
 import PhaseSketch from '../PhaseSketch';
 
 /**
- * After "Dërgo": a big check, "U dërgua. Rroni do ta shohë tani.", and
+ * After "Dërgo": a big check, "U dërgua. Inxhinieri do ta shohë tani.", and
  * the report's status, which turns into "U pranua" (or "U kthye") live
  * when Rroni reviews it.
  */
@@ -33,7 +33,7 @@ const SentScreen = ({ report }: { report: FieldReport }) => {
           U dërgua.
         </Text>
         <Text className='mt-1 text-xl text-default'>
-          Rroni do ta shohë tani.
+          Inxhinieri do ta shohë tani.
         </Text>
       </div>
       <Card

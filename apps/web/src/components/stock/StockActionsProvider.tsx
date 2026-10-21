@@ -9,6 +9,7 @@ import { ProductFormModal } from '@/components/products';
 import { StockActionsContext } from '@/hooks';
 import type { StockDialog } from '@/interfaces';
 import { damageWhat, requestWhat } from '@/utils';
+import ApproveRequestModal from './ApproveRequestModal';
 import DamageDetailDrawer from './DamageDetailDrawer';
 import ReceiveShipmentModal from './ReceiveShipmentModal';
 import RejectRequestModal from './RejectRequestModal';
@@ -75,6 +76,15 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
         product={dialog?.kind === 'product' ? dialog.product : undefined}
         onClose={close}
       />
+      <ApproveRequestModal
+        request={dialog?.kind === 'approve' ? dialog.request : null}
+        onClose={close}
+      />
+      <ApproveRequestModal
+        mode='issue'
+        request={dialog?.kind === 'issue' ? dialog.request : null}
+        onClose={close}
+      />
       <RejectRequestModal
         request={dialog?.kind === 'reject' ? dialog.request : null}
         onClose={close}
@@ -107,7 +117,7 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
             ? `Të anulohet kërkesa e ${cancellingRequest.requestedBy.fullName} për ${requestWhat(cancellingRequest)}? Nëse materiali ishte i zënë, lirohet përsëri. Kjo nuk kthehet mbrapsht.`
             : ''
         }
-        confirmLabel='Po, anuloje kërkesën'
+        submitLabel='Po, anuloje kërkesën'
         cancelLabel='Jo, kthehu'
         loading={decide.isPending}
         onClose={close}
@@ -123,7 +133,7 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
         opened={Boolean(cancellingShipment)}
         title='Anulo dërgesën'
         message={`Të anulohet "${cancellingShipment?.name ?? ''}"? Produktet e saj nuk do të shfaqen më si «Po vjen». Kjo nuk kthehet mbrapsht.`}
-        confirmLabel='Po, anuloje dërgesën'
+        submitLabel='Po, anuloje dërgesën'
         cancelLabel='Jo, kthehu'
         loading={cancelShipment.isPending}
         onClose={close}
@@ -141,10 +151,10 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
                 deletingDamage.affectsStock
                   ? 'Copat mund të merren përsëri nga depoja. '
                   : ''
-              }Kjo nuk kthehet mbrapsht.`
+              }Mund ta rikthesh nga Koshi brenda 30 ditëve.`
             : ''
         }
-        confirmLabel='Po, fshije raportin'
+        submitLabel='Po, fshije raportin'
         cancelLabel='Jo, kthehu'
         loading={deleteDamage.isPending}
         onClose={close}

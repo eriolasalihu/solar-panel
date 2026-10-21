@@ -30,7 +30,7 @@ export function useUndoActions() {
  * Refetches the list whenever a response carried a new "X-Undo-Id" (the
  * axios interceptor records it), so the header dot shows up right after a
  * change. The QueryClient lives in React state, out of the interceptor's
- * reach, hence this hook; mount it once (UndoButton).
+ * reach, hence this hook; mount it once (UserMenu).
  */
 export function useRefreshUndoOnChange() {
   const queryClient = useQueryClient();

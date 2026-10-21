@@ -10,14 +10,14 @@ import {
 } from '@mantine/core';
 import { TimeInput } from '@mantine/dates';
 import { IconTrash } from '@tabler/icons-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   useDeleteProjectEvent,
   useProjects,
   useSaveProjectEvent,
 } from '@/api/queries';
-import { DayInput, FormModal } from '@/components/common';
+import { ConfirmModal, DayInput, FormModal } from '@/components/common';
 import {
   EVENT_KIND_LABELS,
   EVENT_KIND_OPTIONS,
@@ -68,6 +68,7 @@ const EventFormModal = ({
   const { data: projects = [] } = useProjects();
   const save = useSaveProjectEvent();
   const remove = useDeleteProjectEvent();
+  const [removing, setRemoving] = useState(false);
 
   const {
     control,
@@ -111,124 +112,140 @@ const EventFormModal = ({
     );
 
   return (
-    <FormModal
-      opened={opened}
-      onClose={onClose}
-      title={event ? 'Dita në plan' : 'Shto ditë në plan'}
-      onSubmit={(e) => void handleSubmit(onSubmit)(e)}
-      submitLabel={event ? 'Ruaj' : 'Shto në plan'}
-      summary={summary}
-      loading={save.isPending}
-    >
-      {askProject && (
+    <>
+      <FormModal
+        opened={opened}
+        onClose={onClose}
+        title={event ? 'Dita në plan' : 'Shto ditë në plan'}
+        onSubmit={(e) => void handleSubmit(onSubmit)(e)}
+        submitLabel={event ? 'Ruaj' : 'Shto në plan'}
+        summary={summary}
+        loading={save.isPending}
+      >
+        {askProject && (
+          <Controller
+            control={control}
+            name='projectId'
+            render={({ field }) => (
+              <Select
+                size='md'
+                label='Për cilin projekt?'
+                withAsterisk
+                searchable
+                placeholder='Zgjidhni projektin'
+                nothingFoundMessage='Nuk u gjet asnjë projekt'
+                data={projects
+                  .filter((p) => p.outcome === DealOutcome.OPEN)
+                  .map((p) => ({ value: String(p.id), label: p.title }))}
+                value={field.value || null}
+                onChange={(value) => field.onChange(value ?? '')}
+                error={errors.projectId?.message}
+              />
+            )}
+          />
+        )}
+        {event && (
+          <Controller
+            control={control}
+            name='status'
+            render={({ field }) => (
+              <Box>
+                <Text
+                  id='event-status-label'
+                  className='pb-1 text-base font-medium text-default'
+                >
+                  Si shkoi?
+                </Text>
+                <SegmentedControl
+                  aria-labelledby='event-status-label'
+                  fullWidth
+                  size='md'
+                  data={EVENT_STATUS_OPTIONS}
+                  value={field.value}
+                  onChange={(value) => field.onChange(value)}
+                />
+              </Box>
+            )}
+          />
+        )}
         <Controller
           control={control}
-          name='projectId'
+          name='date'
           render={({ field }) => (
-            <Select
-              size='md'
-              label='Për cilin projekt?'
+            <DayInput
+              label='Cilën ditë?'
               withAsterisk
-              searchable
-              placeholder='Zgjidhni projektin'
-              nothingFoundMessage='Nuk u gjet asnjë projekt'
-              data={projects
-                .filter((p) => p.outcome === DealOutcome.OPEN)
-                .map((p) => ({ value: String(p.id), label: p.title }))}
-              value={field.value || null}
-              onChange={(value) => field.onChange(value ?? '')}
-              error={errors.projectId?.message}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.date?.message}
             />
           )}
         />
-      )}
-      {event && (
+        <TimeInput
+          size='md'
+          label='Në çfarë ore? (nuk është e detyrueshme)'
+          {...register('time')}
+          error={errors.time?.message}
+        />
         <Controller
           control={control}
-          name='status'
+          name='kind'
           render={({ field }) => (
-            <Box>
-              <Text
-                id='event-status-label'
-                className='pb-1 text-base font-medium text-default'
-              >
-                Si shkoi?
-              </Text>
-              <SegmentedControl
-                aria-labelledby='event-status-label'
-                fullWidth
-                size='md'
-                data={EVENT_STATUS_OPTIONS}
-                value={field.value}
-                onChange={(value) => field.onChange(value)}
-              />
-            </Box>
+            <Select
+              size='md'
+              label='Çfarë pune?'
+              allowDeselect={false}
+              data={EVENT_KIND_OPTIONS}
+              value={field.value}
+              onChange={(value) => value && field.onChange(value)}
+            />
           )}
         />
-      )}
-      <Controller
-        control={control}
-        name='date'
-        render={({ field }) => (
-          <DayInput
-            label='Cilën ditë?'
-            withAsterisk
-            value={field.value}
-            onChange={field.onChange}
-            error={errors.date?.message}
-          />
-        )}
-      />
-      <TimeInput
-        size='md'
-        label='Në çfarë ore? (nuk është e detyrueshme)'
-        {...register('time')}
-        error={errors.time?.message}
-      />
-      <Controller
-        control={control}
-        name='kind'
-        render={({ field }) => (
-          <Select
-            size='md'
-            label='Çfarë pune?'
-            allowDeselect={false}
-            data={EVENT_KIND_OPTIONS}
-            value={field.value}
-            onChange={(value) => value && field.onChange(value)}
-          />
-        )}
-      />
-      <TextInput
-        size='md'
-        label='Çka do të bëhet?'
-        placeholder='p.sh. Montimi i paneleve, dita 2'
-        withAsterisk
-        {...register('title')}
-        error={errors.title?.message}
-      />
-      <Textarea
-        size='md'
-        label='Shënim (nuk është e detyrueshme)'
-        autosize
-        minRows={2}
-        {...register('note')}
-        error={errors.note?.message}
-      />
-      {event && (
-        <Button
+        <TextInput
           size='md'
-          variant='subtle'
-          color='danger'
-          leftSection={<IconTrash size={20} aria-hidden />}
-          loading={remove.isPending}
-          onClick={() => remove.mutate(event.id, { onSuccess: onClose })}
-          className='self-start'
-        >
-          Hiq nga plani
-        </Button>
-      )}
-    </FormModal>
+          label='Çka do të bëhet?'
+          placeholder='p.sh. Montimi i paneleve, dita 2'
+          withAsterisk
+          {...register('title')}
+          error={errors.title?.message}
+        />
+        <Textarea
+          size='md'
+          label='Shënim (nuk është e detyrueshme)'
+          autosize
+          minRows={2}
+          {...register('note')}
+          error={errors.note?.message}
+        />
+        {event && (
+          <Button
+            size='md'
+            variant='subtle'
+            color='danger'
+            leftSection={<IconTrash size={20} aria-hidden />}
+            onClick={() => setRemoving(true)}
+            className='self-start'
+          >
+            Hiq nga plani
+          </Button>
+        )}
+      </FormModal>
+      <ConfirmModal
+        opened={removing && Boolean(event)}
+        title='Hiq nga plani'
+        message={`Të hiqet «${event?.title ?? ''}» (${event ? formatDayLabel(event.date) : ''}) nga plani i projektit? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
+        submitLabel='Po, hiqe'
+        loading={remove.isPending}
+        onClose={() => setRemoving(false)}
+        onConfirm={() =>
+          event &&
+          remove.mutate(event.id, {
+            onSuccess: onClose,
+            onSettled: () => setRemoving(false),
+          })
+        }
+      />
+    </>
   );
 };
 

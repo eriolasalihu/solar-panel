@@ -10,6 +10,9 @@ import {
   getDependencies,
   getFollowUpDraft,
   getMeetings,
+  getGivenTasks,
+  getMyTasks,
+  getTaskAssignees,
   getTasks,
   logFollowUp,
   updateDependency,
@@ -28,6 +31,19 @@ export const useTasks = (params?: { open?: boolean; projectId?: number }) =>
   useQuery({
     queryKey: ['tasks', params ?? {}],
     queryFn: () => getTasks(params),
+  });
+
+export const useMyTasks = (enabled = true) =>
+  useQuery({ queryKey: ['tasks', 'mine'], queryFn: getMyTasks, enabled });
+
+export const useGivenTasks = (enabled = true) =>
+  useQuery({ queryKey: ['tasks', 'given'], queryFn: getGivenTasks, enabled });
+
+export const useTaskAssignees = (enabled = true) =>
+  useQuery({
+    queryKey: ['tasks', 'assignees'],
+    queryFn: getTaskAssignees,
+    enabled,
   });
 
 export const useCreateTask = () =>

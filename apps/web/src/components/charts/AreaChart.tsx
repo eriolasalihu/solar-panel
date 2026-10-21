@@ -1,7 +1,8 @@
 import { useElementSize } from '@mantine/hooks';
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { niceScale, smoothPath } from './geometry';
 
-interface AreaPoint {
+export interface AreaPoint {
   label: string;
   tooltipTitle: string;
   value: number;
@@ -9,74 +10,80 @@ interface AreaPoint {
 
 type AreaChartProps = {
   data: AreaPoint[];
+  /** What the line is, in the tooltip: "Projekte të reja". */
+  name: string;
+  /** The line's colour (validated against both surfaces). */
   color: string;
-  /** Singular and plural noun for the tooltip, e.g. ['partner', 'partnerë']. */
-  unit: [string, string];
+  /** Full value in the tooltip, e.g. "3 projekte". */
+  formatValue: (v: number) => string;
+  /** Short value on the y-axis, e.g. "15 mijë". */
+  formatTick: (v: number) => string;
+  /** Counts: whole-number steps on the axis. */
+  integer?: boolean;
   height?: number;
 };
 
-const PAD = { top: 16, right: 12, bottom: 26, left: 32 };
-// Recessive chart chrome: hairline grid, crosshair, ring around the dot.
-// Theme variables, so the chart chrome follows light/dark mode.
+const PAD = { top: 16, right: 14, bottom: 28, left: 44 };
 const GRID = 'rgb(var(--c-line))';
-const CROSSHAIR = 'rgb(var(--c-line-strong))';
-const SURFACE = 'rgb(var(--c-surface))';
+const AXIS_TEXT = 'fill-tertiary text-[11px]';
 
-/** Round up to a tidy axis maximum with whole-number ticks. */
-const niceMax = (max: number) => {
-  if (max <= 4) return 4;
-  const magnitude = 10 ** Math.floor(Math.log10(max));
-  const step = [1, 2, 2.5, 5, 10].find((s) => max <= s * magnitude * 4)!;
-  return Math.ceil(max / (step * magnitude)) * step * magnitude;
-};
-
-// Single-series area chart: 2px line, 10% wash, hairline grid, and a
-// crosshair + tooltip on hover (arrow keys move it when focused).
-const AreaChart = ({ data, color, unit, height = 220 }: AreaChartProps) => {
+/**
+ * One measure over time as a smooth line on a soft gradient (as in a
+ * modern cash-flow card): dashed hairline grid, the scale on the left,
+ * the months under it. Hover or arrow keys show a crosshair, a dot on the
+ * line and a tooltip with the month and its value.
+ */
+const AreaChart = ({
+  data,
+  name,
+  color,
+  formatValue,
+  formatTick,
+  integer = false,
+  height = 240,
+}: AreaChartProps) => {
   const { ref, width } = useElementSize();
   const [active, setActive] = useState<number | null>(null);
+  const gradientId = useId();
 
   const innerW = Math.max(width - PAD.left - PAD.right, 0);
   const innerH = height - PAD.top - PAD.bottom;
-  const yMax = niceMax(Math.max(...data.map((d) => d.value), 0));
-  const ticks = [0, yMax / 4, yMax / 2, (yMax * 3) / 4, yMax];
-  const x = (i: number) =>
-    PAD.left +
-    (data.length > 1 ? (i * innerW) / (data.length - 1) : innerW / 2);
+  const { yMax, ticks } = niceScale(
+    Math.max(0, ...data.map((d) => d.value)),
+    integer,
+  );
   const y = (v: number) => PAD.top + innerH - (v / yMax) * innerH;
+  const step = data.length > 1 ? innerW / (data.length - 1) : 0;
+  const x = (i: number) => PAD.left + i * step;
 
-  const line = data.map((d, i) => `${x(i)},${y(d.value)}`).join(' ');
-  const area = `${x(0)},${y(0)} ${line} ${x(data.length - 1)},${y(0)}`;
-  // Thin out month labels when the chart is narrow so they never collide.
-  const labelEvery = innerW / data.length < 34 ? 2 : 1;
+  const pts = data.map((d, i) => ({ x: x(i), y: y(d.value) }));
+  const line = smoothPath(pts);
+  const area =
+    pts.length > 1
+      ? `${line} L${x(data.length - 1)},${y(0)} L${x(0)},${y(0)} Z`
+      : '';
+  const labelEvery = step < 40 ? 2 : 1;
 
-  const nearest = (clientX: number, rect: DOMRect) => {
-    const px = clientX - rect.left - PAD.left;
-    const i = Math.round((px / innerW) * (data.length - 1));
-    return Math.min(Math.max(i, 0), data.length - 1);
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
+    const left = e.currentTarget.getBoundingClientRect().left;
+    const i = Math.round((e.clientX - left - PAD.left) / (step || 1));
+    setActive(Math.min(Math.max(i, 0), data.length - 1));
   };
-
-  const onMove = (e: PointerEvent<SVGRectElement>) => {
-    const svg = e.currentTarget.ownerSVGElement;
-    if (svg) setActive(nearest(e.clientX, svg.getBoundingClientRect()));
-  };
-
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     const last = data.length - 1;
-    setActive((i) => {
-      const from = i ?? last;
-      return Math.min(
-        Math.max(from + (e.key === 'ArrowRight' ? 1 : -1), 0),
+    setActive((i) =>
+      Math.min(
+        Math.max((i ?? last) + (e.key === 'ArrowRight' ? 1 : -1), 0),
         last,
-      );
-    });
+      ),
+    );
   };
 
   const point = active === null ? null : data[active];
-  const tooltipLeft =
-    active === null ? 0 : Math.min(Math.max(x(active), 70), width - 70);
+  const tipLeft =
+    active === null ? 0 : Math.min(Math.max(x(active), 80), width - 80);
 
   return (
     <div ref={ref} className='relative w-full' style={{ height }}>
@@ -84,13 +91,23 @@ const AreaChart = ({ data, color, unit, height = 220 }: AreaChartProps) => {
         <svg
           width={width}
           height={height}
-          className='block outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-primary'
+          className='block touch-pan-y outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-primary'
           role='img'
-          aria-label={`${unit[1]} në muaj: ${data.map((d) => `${d.tooltipTitle} ${d.value}`).join(', ')}`}
+          aria-label={`${name}: ${data.map((d) => `${d.tooltipTitle} ${formatValue(d.value)}`).join(', ')}`}
           tabIndex={0}
           onKeyDown={onKey}
+          onPointerMove={onMove}
+          onPointerDown={onMove}
+          onPointerLeave={() => setActive(null)}
           onBlur={() => setActive(null)}
         >
+          <defs>
+            <linearGradient id={gradientId} x1='0' y1='0' x2='0' y2='1'>
+              <stop offset='0%' stopColor={color} stopOpacity={0.24} />
+              <stop offset='100%' stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+
           {ticks.map((t) => (
             <g key={t}>
               <line
@@ -100,88 +117,87 @@ const AreaChart = ({ data, color, unit, height = 220 }: AreaChartProps) => {
                 y2={y(t)}
                 stroke={GRID}
                 strokeWidth={1}
+                strokeDasharray={t === 0 ? undefined : '3 5'}
               />
               <text
-                x={PAD.left - 8}
+                x={PAD.left - 10}
                 y={y(t)}
                 textAnchor='end'
                 dominantBaseline='middle'
-                className='fill-tertiary text-[11px]'
+                className={AXIS_TEXT}
               >
-                {Number.isInteger(t) ? t : t.toFixed(1)}
+                {formatTick(t)}
               </text>
             </g>
           ))}
-          {data.map((d, i) =>
-            i % labelEvery === (data.length - 1) % labelEvery ? (
-              <text
-                key={d.tooltipTitle}
-                x={x(i)}
-                y={height - 6}
-                textAnchor='middle'
-                className='fill-tertiary text-[11px]'
-              >
-                {d.label}
-              </text>
-            ) : null,
-          )}
 
-          <polygon points={area} fill={color} fillOpacity={0.1} />
-          <polyline
-            points={line}
+          {area && <path d={area} fill={`url(#${gradientId})`} />}
+          <path
+            d={line}
             fill='none'
             stroke={color}
-            strokeWidth={2}
-            strokeLinejoin='round'
+            strokeWidth={2.5}
             strokeLinecap='round'
+            strokeLinejoin='round'
           />
 
-          {point && active !== null && (
+          {data.map(
+            (d, i) =>
+              i % labelEvery === (data.length - 1) % labelEvery && (
+                <text
+                  key={d.tooltipTitle}
+                  x={x(i)}
+                  y={height - 6}
+                  textAnchor='middle'
+                  className={AXIS_TEXT}
+                >
+                  {d.label}
+                </text>
+              ),
+          )}
+
+          {active !== null && point && (
             <g pointerEvents='none'>
               <line
                 x1={x(active)}
                 x2={x(active)}
                 y1={PAD.top}
                 y2={y(0)}
-                stroke={CROSSHAIR}
+                stroke='rgb(var(--c-line-strong))'
                 strokeWidth={1}
               />
               <circle
                 cx={x(active)}
                 cy={y(point.value)}
-                r={5}
-                fill={color}
-                stroke={SURFACE}
-                strokeWidth={2}
+                r={5.5}
+                fill='rgb(var(--c-surface))'
+                stroke={color}
+                strokeWidth={2.5}
               />
             </g>
           )}
-
-          {/* Hit area bigger than the line itself. */}
-          <rect
-            x={PAD.left}
-            y={0}
-            width={innerW}
-            height={height}
-            fill='transparent'
-            onPointerMove={onMove}
-            onPointerLeave={() => setActive(null)}
-          />
         </svg>
       )}
 
-      {point && active !== null && (
+      {point && (
         <div
-          className='pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-lg bg-surface px-3 py-2 text-xs shadow-lg ring-1 ring-line'
-          style={{ left: tooltipLeft, top: Math.max(y(point.value) - 64, 0) }}
+          className='pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-xl bg-surface px-3 py-2 text-xs shadow-lg ring-1 ring-line'
+          style={{ left: tipLeft }}
         >
-          <div className='text-secondary'>{point.tooltipTitle}</div>
-          <div className='flex items-center gap-1.5 font-semibold text-default'>
-            <span
-              className='inline-block h-2 w-2 rounded-full'
-              style={{ background: color }}
-            />
-            {point.value} {point.value === 1 ? unit[0] : unit[1]}
+          <div className='mb-1 font-semibold text-default'>
+            {point.tooltipTitle}
+          </div>
+          <div className='flex items-center justify-between gap-4 text-secondary'>
+            <span className='flex items-center gap-1.5'>
+              <span
+                className='inline-block h-2 w-2 rounded-full'
+                style={{ background: color }}
+              />
+              {name}
+            </span>
+            <span className='font-semibold text-default'>
+              {formatValue(point.value)}
+            </span>
           </div>
         </div>
       )}

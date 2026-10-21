@@ -7,8 +7,9 @@ import { projectPath } from '@/routes/paths';
 import ProjectCard from './ProjectCard';
 
 /**
- * "Të gjitha projektet": cards on a phone (nothing scrolls sideways), a
- * table from a tablet up. A row or card opens the profile.
+ * "Të gjitha projektet": compact cards on a phone (nothing scrolls
+ * sideways), the admin table (ItemCell, small pills) from a tablet up. A
+ * row or card opens the profile.
  */
 const ProjectsOverviewList = ({
   projects,
@@ -18,12 +19,13 @@ const ProjectsOverviewList = ({
   const navigate = useNavigate();
   return (
     <>
-      <Box className='flex flex-col gap-3 md:hidden'>
+      <Box className='flex flex-col gap-2 md:hidden'>
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </Box>
-      <Box className='-mt-4 hidden md:block [&_td]:text-base'>
+      {/* The table is its own surface: no card around it. */}
+      <Box className='hidden overflow-hidden rounded-xl bg-surface ring-1 ring-line md:block [&>*]:mt-0'>
         <DpTable
           headers={projectHeaders}
           data={projects}

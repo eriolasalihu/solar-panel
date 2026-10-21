@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
-  Group,
   Modal,
   Select,
   SimpleGrid,
   Textarea,
   TextInput,
 } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useCreatePartner, useUpdatePartner } from '@/api/queries';
@@ -130,7 +130,7 @@ const PartnerFormModal = ({
           {...register('notes')}
         />
 
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -140,7 +140,7 @@ const PartnerFormModal = ({
           >
             {isEdit ? 'Ruaj ndryshimet' : 'Krijo partnerin'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

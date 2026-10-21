@@ -1,16 +1,22 @@
 import { Box } from '@mantine/core';
-import { Outlet } from 'react-router-dom';
-import { EngineerNav } from '@/components/engineer';
+import { Outlet, useMatch } from 'react-router-dom';
+import { cx } from '@/components/common/cx';
+import { ROUTE_PATHS } from '@/routes/paths';
 
-// The engineer's workspace ("Inxhinieri") inside the admin shell. The
-// screens are designed for an iPhone: one centered column, and on a phone
-// a fixed bar of six buttons at the bottom, so the content keeps room
-// for it (and for the home indicator) at the end.
-const EngineerLayout = () => (
-  <Box className='mx-auto w-full max-w-[720px] pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0'>
-    <EngineerNav />
-    <Outlet />
-  </Box>
-);
+// Kalkulo, Terreni and Shënime inside the admin shell. The screens are
+// designed for a phone: one centred column. The Terreni hub and a field
+// project (phases beside the phase) use the full width from `lg` up.
+const EngineerLayout = () => {
+  const hub = useMatch(ROUTE_PATHS.ENGINEER_FIELD) !== null;
+  const project = useMatch(ROUTE_PATHS.ENGINEER_FIELD_PROJECT);
+  const wide = hub || /^\d+$/.test(project?.params.projectId ?? '');
+  return (
+    <Box
+      className={cx('mx-auto w-full max-w-[720px]', wide && 'lg:max-w-none')}
+    >
+      <Outlet />
+    </Box>
+  );
+};
 
 export default EngineerLayout;

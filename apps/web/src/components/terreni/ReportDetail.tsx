@@ -15,6 +15,7 @@ import {
   FIELD_REPORT_STATUS_LOOKS,
   FIELD_TEXT,
   fieldPhaseName,
+  STOCK_REQUEST_STATUS_LOOKS,
 } from '@/config';
 import { useFieldTemplate } from '@/hooks';
 import {
@@ -27,12 +28,16 @@ import { engineerFieldProjectPath } from '@/routes/paths';
 import {
   apiFileUrl,
   fieldAuthorText,
+  fieldReopenedBy,
   fieldValueText,
   fieldZoneText,
   formatDayLabel,
   formatDuration,
   formatNumber,
+  formatQuantity,
 } from '@/utils';
+import FieldReportHistory from './FieldReportHistory';
+import ReopenReportButton from './ReopenReportButton';
 import ReviewActions from './ReviewActions';
 
 const Section = ({
@@ -59,26 +64,22 @@ const Paragraph = ({ children }: { children: ReactNode }) => (
   </Text>
 );
 
-const HISTORY_WORDS: Record<FieldReportStatus, string> = {
-  [FieldReportStatus.SUBMITTED]: 'U dërgua',
-  [FieldReportStatus.APPROVED]: 'U pranua',
-  [FieldReportStatus.RETURNED]: 'U kthye',
-};
-
 type ReportDetailProps = {
   report: FieldReport;
   /** The phase's target, for "86 (nga 640)". */
   total?: number | null;
-  /** After an approval or a return. */
+  /** After an approval, a return or a reopen. */
   onReviewed?: () => void;
   /** Hide the link to the project (already on it). */
   inProject?: boolean;
 };
 
 /**
- * A daily report in full: what was done, the photos, the phase's own
- * fields, problems, needs, tomorrow's plan, the voice message and files,
- * Rroni's notes and the history; "Prano" / "Kthe me shënim" while it waits.
+ * A daily report in full, each fact said once: the phase with the zone
+ * and who reported under it (the day is in the drawer's title), what was
+ * done, the photos, the phase's own numbers, problems, needs, tomorrow's
+ * plan, the voice message and files, the reviewer's note and the history;
+ * "Prano" / "Kthe me shënim" while it waits.
  */
 const ReportDetail = ({
   report,
@@ -91,9 +92,12 @@ const ReportDetail = ({
   const labelOf = new Map(fields.map((f) => [f.key, f.label]));
 
   const valueRows = fields
+    // The zone is said once, under the title; photos and files below.
     .filter(
       (f) =>
-        f.type !== ReportFieldType.PHOTO && f.type !== ReportFieldType.FILE,
+        f.type !== ReportFieldType.PHOTO &&
+        f.type !== ReportFieldType.FILE &&
+        f.type !== ReportFieldType.ZONE,
     )
     .map((f) => ({
       label: f.label,
@@ -108,6 +112,7 @@ const ReportDetail = ({
   }));
   const zone = fieldZoneText(report.zone);
   const staff = report.submittedBy.kind === UserKind.STAFF;
+  const reopenedBy = fieldReopenedBy(report);
 
   const facts = [
     ...(inProject
@@ -126,9 +131,6 @@ const ReportDetail = ({
             ),
           },
         ]),
-    { label: 'Dita', value: formatDayLabel(report.date) },
-    ...(zone ? [{ label: 'Zona', value: zone }] : []),
-    { label: 'Raportoi', value: fieldAuthorText(report) },
     {
       label: 'Dërguar',
       value: formatDayLabel(report.createdAt, { time: true }),
@@ -146,6 +148,9 @@ const ReportDetail = ({
           <Text className='text-base font-semibold leading-snug text-default'>
             {fieldPhaseName(report.phase)}
           </Text>
+          <Text className='text-sm text-secondary'>
+            {[zone, fieldAuthorText(report)].filter(Boolean).join(' · ')}
+          </Text>
           <Box className='mt-1 flex flex-wrap gap-1.5'>
             <StatusPill
               look={FIELD_REPORT_STATUS_LOOKS[report.status]}
@@ -162,7 +167,12 @@ const ReportDetail = ({
       </Box>
 
       {report.status === FieldReportStatus.RETURNED && report.reviewNote && (
-        <Callout tone='danger' title='Shënimi i Rronit'>
+        <Callout
+          tone='danger'
+          title={
+            reopenedBy ? `U rihap nga ${reopenedBy}` : 'Shënimi i inxhinierit'
+          }
+        >
           {report.reviewNote}
         </Callout>
       )}
@@ -219,6 +229,38 @@ const ReportDetail = ({
         </Section>
       )}
 
+      {report.stockRequests && report.stockRequests.length > 0 && (
+        <Section title='Kërkesat për stok'>
+          <Box component='ul' className='flex flex-col gap-2'>
+            {report.stockRequests.map((q) => (
+              <Box
+                component='li'
+                key={q.id}
+                className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'
+              >
+                <Box className='min-w-0'>
+                  <Text className='text-base text-default'>
+                    <span className='font-semibold tabular-nums'>
+                      {formatQuantity(q.quantity, q.product.unit)}
+                    </span>{' '}
+                    {q.product.name}
+                  </Text>
+                  {q.rejectReason && (
+                    <Text className='text-sm text-danger-fg'>
+                      {q.rejectReason}
+                    </Text>
+                  )}
+                </Box>
+                <StatusPill
+                  look={STOCK_REQUEST_STATUS_LOOKS[q.status]}
+                  size='sm'
+                />
+              </Box>
+            ))}
+          </Box>
+        </Section>
+      )}
+
       {report.planTomorrow && (
         <Section title='Plani për nesër'>
           <Paragraph>{report.planTomorrow}</Paragraph>
@@ -270,31 +312,20 @@ const ReportDetail = ({
         </Section>
       )}
 
-      <DetailRows title='Të dhënat e raportit' rows={facts} />
+      <DetailRows title='Dërgimi' rows={facts} />
 
       {report.history.length > 0 && (
-        <Section title='Historia'>
-          <Box component='ol' className='flex flex-col gap-2'>
-            {report.history.map((h, i) => (
-              <Text
-                component='li'
-                key={`${h.at}-${i}`}
-                className='text-sm text-secondary'
-              >
-                <span className='font-semibold text-default'>
-                  {HISTORY_WORDS[h.status]}
-                </span>{' '}
-                {formatDayLabel(h.at, { time: true })}
-                {h.by ? ` · ${h.by.fullName}` : ''}
-                {h.note ? ` — ${h.note}` : ''}
-              </Text>
-            ))}
-          </Box>
+        <Section title='Historiku i ndryshimeve'>
+          <FieldReportHistory history={report.history} />
         </Section>
       )}
 
+      {report.status === FieldReportStatus.APPROVED && (
+        <ReopenReportButton report={report} onDone={onReviewed} />
+      )}
+
       {report.status === FieldReportStatus.SUBMITTED && (
-        <Box className='sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3'>
+        <Box className='sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3'>
           <ReviewActions report={report} onDone={onReviewed} />
         </Box>
       )}

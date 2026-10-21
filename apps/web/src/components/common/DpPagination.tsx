@@ -65,7 +65,7 @@ const DpPagination = ({
   return (
     <Box
       className={cx(
-        'flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3 py-1.5 ring-1 ring-line',
+        'flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-1.5 shadow-card ring-1 ring-line/60',
         className,
       )}
     >

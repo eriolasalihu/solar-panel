@@ -23,6 +23,7 @@ const ProductPhotoViewer = ({
     opened={opened}
     onClose={onClose}
     fullScreen
+    className='modal-cover'
     withCloseButton={false}
     padding={0}
     title={name}

@@ -1,6 +1,5 @@
 import {
   Button,
-  Group,
   Modal,
   SegmentedControl,
   Select,
@@ -8,6 +7,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
+import { SheetFooter } from '@/components/common';
 import { DateInput } from '@mantine/dates';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
@@ -121,7 +121,7 @@ const DependencyFormModal = ({
             placeholder={
               type === DependencyType.EXTERNAL
                 ? 'p.sh. Operatori i rrjetit'
-                : 'p.sh. Vesa'
+                : 'p.sh. Besi'
             }
             value={waitingFor}
             onChange={(e) => setWaitingFor(e.currentTarget.value)}
@@ -170,7 +170,7 @@ const DependencyFormModal = ({
           Qëndron në listën Në pritje, pritja më e gjatë në krye, derisa ta
           shënosh si të zgjidhur.
         </Text>
-        <Group justify='flex-end' mt='lg'>
+        <SheetFooter>
           <Button variant='default' onClick={onClose}>
             Anulo
           </Button>
@@ -180,7 +180,7 @@ const DependencyFormModal = ({
           >
             {dependency ? 'Ruaj' : 'Shto'}
           </Button>
-        </Group>
+        </SheetFooter>
       </form>
     </Modal>
   );

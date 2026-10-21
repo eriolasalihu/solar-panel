@@ -45,9 +45,13 @@ export function useProjectStageMove(project: IProjectDetail) {
         { onSuccess },
       );
     },
-    back: () => {
+    /** Asked first (ProjectMoreMenu's ConfirmModal); `onSettled` closes it. */
+    back: (onSettled?: () => void) => {
       if (!previous) return;
-      change.mutate({ id: project.id, payload: { stage: previous.stage } });
+      change.mutate(
+        { id: project.id, payload: { stage: previous.stage } },
+        { onSettled },
+      );
     },
   };
 }

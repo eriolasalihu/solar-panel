@@ -67,6 +67,7 @@ const PhotoViewer = ({ photos, index, onIndexChange }: PhotoViewerProps) => {
       opened={Boolean(photo)}
       onClose={close}
       fullScreen
+      className='modal-cover'
       withCloseButton={false}
       padding={0}
       classNames={{ content: 'keep-colors bg-black', body: 'h-full' }}

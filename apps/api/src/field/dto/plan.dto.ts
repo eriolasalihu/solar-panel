@@ -135,6 +135,11 @@ export class UpdatePhaseDto {
   @IsString()
   @MaxLength(500)
   reason?: string | null;
+
+  // Required with done: true (from the app's confirmation dialog).
+  @IsOptional()
+  @IsBoolean()
+  confirm?: boolean;
 }
 
 // PATCH …/subphases/:code and …/checks/:phase/:index
@@ -146,4 +151,10 @@ export class TickDto {
   @IsString()
   @MaxLength(1000)
   note?: string | null;
+}
+
+// POST /field/projects/:projectId/start
+export class StartPlanDto {
+  @IsBoolean()
+  closeDone: boolean;
 }

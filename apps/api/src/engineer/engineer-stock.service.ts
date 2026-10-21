@@ -269,11 +269,18 @@ export class EngineerStockService {
   async saveSettings(dto: UpdateCalcSettingsDto, userId: number) {
     const cableProductId = dto.cableProductId ?? null;
     const mountingProductId = dto.mountingProductId ?? null;
-    await this.assertCategory(cableProductId, ProductCategory.CABLE, 'kabllo');
+    const saved = await this.settingsData();
+    await this.assertCategory(
+      cableProductId,
+      ProductCategory.CABLE,
+      'kabllo',
+      saved.cableProductId,
+    );
     await this.assertCategory(
       mountingProductId,
       ProductCategory.MOUNTING,
       'konstruksion',
+      saved.mountingProductId,
     );
     const seen = new Set<string>();
     const cityYields = dto.cityYields.map((c) => ({
@@ -317,18 +324,26 @@ export class EngineerStockService {
     return this.settings();
   }
 
+  /** `saved`: the one chosen before, kept even if archived since. */
   private async assertCategory(
     id: number | null,
     category: ProductCategory,
     word: string,
+    saved: number | null,
   ) {
     if (id === null) return;
     const product = await this.prisma.product.findUnique({
       where: { id },
-      select: { category: true },
+      select: { category: true, name: true, archivedAt: true },
     });
     if (!product || product.category !== category) {
       throw new BadRequestException(`Produkti ${id} nuk është ${word} në stok`);
+    }
+    // The calculator would price with a product nobody stocks any more.
+    if (product.archivedAt !== null && id !== saved) {
+      throw new BadRequestException(
+        `${product.name} është arkivuar dhe nuk mund të zgjidhet.`,
+      );
     }
   }
 }

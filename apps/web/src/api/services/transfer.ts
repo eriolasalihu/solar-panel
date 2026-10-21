@@ -29,3 +29,18 @@ export async function getFile(
     fileName: /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallbackName,
   };
 }
+
+/**
+ * Hands a fetched file to the browser as a download under `filename`
+ * (a temporary link, clicked, then freed). Returns the name, for the
+ * "U ruajt …" toast.
+ */
+export function saveFile(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+  return filename;
+}

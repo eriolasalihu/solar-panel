@@ -1,6 +1,7 @@
-import { Skeleton, Stack, Text } from '@mantine/core';
+import { Skeleton, Stack } from '@mantine/core';
 import type { ReactNode } from 'react';
 import Callout from './Callout';
+import EmptyState from './EmptyState';
 
 type LoadStateProps = {
   loading?: boolean;
@@ -42,7 +43,7 @@ const LoadState = ({
   }
   if (empty) {
     return typeof empty === 'string' ? (
-      <Text className='py-2 text-base text-secondary'>{empty}</Text>
+      <EmptyState compact>{empty}</EmptyState>
     ) : (
       empty
     );

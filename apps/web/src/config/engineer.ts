@@ -1,63 +1,27 @@
 import {
   IconAlertTriangle,
-  IconBuildingWarehouse,
-  IconCalculator,
   IconCircleCheck,
-  IconCircleX,
-  IconClock,
   IconFileText,
   IconFlag,
   IconHammer,
-  IconListDetails,
   IconMapPin,
-  IconNotebook,
-  IconSun,
-  IconTruckDelivery,
   type Icon,
 } from '@tabler/icons-react';
 import {
-  AgendaKind,
   EngineerPhase,
   EngineerProjectStatus,
-  MaterialRequestStatus,
   RoofType,
   StockKind,
   WaitingAction,
-  type EngineerProjectsFilter,
   type ICalcParams,
   type ICityYield,
 } from '@/interfaces';
-import { ROUTE_PATHS } from '@/routes/paths';
 import { optionsOf } from './options';
-import type { StatusLook, Tone } from './tones';
+import type { StatusLook } from './tones';
 
 // One word for one thing in the engineer's workspace ("Inxhinieri"),
 // after the client's PDF "Hapësira e Rronit". Names, labels and
 // sentences only; the data comes from nestjs-api's /engineer.
-
-/** The five buttons at the bottom of the phone. */
-export const ENGINEER_NAV: {
-  label: string;
-  path: string;
-  icon: Icon;
-  /** Active only on this exact path (the index screen). */
-  end?: boolean;
-}[] = [
-  { label: 'Sot', path: ROUTE_PATHS.ENGINEER, icon: IconSun, end: true },
-  {
-    label: 'Projektet',
-    path: ROUTE_PATHS.ENGINEER_PROJECTS,
-    icon: IconListDetails,
-  },
-  { label: 'Kalkulo', path: ROUTE_PATHS.ENGINEER_CALC, icon: IconCalculator },
-  {
-    label: 'Stoku',
-    path: ROUTE_PATHS.ENGINEER_STOCK,
-    icon: IconBuildingWarehouse,
-  },
-  { label: 'Terreni', path: ROUTE_PATHS.ENGINEER_FIELD, icon: IconMapPin },
-  { label: 'Shënime', path: ROUTE_PATHS.ENGINEER_NOTES, icon: IconNotebook },
-];
 
 /** The 7 phases, in order, each with its line from the PDF (p.6). */
 export const ENGINEER_PHASES: {
@@ -157,47 +121,21 @@ export const ENGINEER_STATUS_LOOKS: Record<EngineerProjectStatus, StatusLook> =
     },
   };
 
-/** "Projektet"'s filter chips. */
-export const ENGINEER_PROJECT_FILTERS: {
-  value: EngineerProjectsFilter;
+/** A project card's one button: where the work of now gets done. */
+export type ProjectCardAction = {
   label: string;
-}[] = [
-  { value: 'ALL', label: 'Të gjitha' },
-  { value: 'LATE', label: 'Vonohen' },
-  { value: 'TODAY', label: 'Sot' },
-];
-
-/** An agenda row's left bar: navy for visits and work, sun yellow for offers and deadlines. */
-export const AGENDA_ACCENT_CLASSES: Record<AgendaKind, string> = {
-  [AgendaKind.VISIT]: 'bg-navy',
-  [AgendaKind.WORK]: 'bg-navy',
-  [AgendaKind.OFFER]: 'bg-accent',
-  [AgendaKind.DEADLINE]: 'bg-accent',
+  icon: Icon;
+  to: (projectId: number) => string;
 };
 
-export const MATERIAL_REQUEST_LOOKS: Record<MaterialRequestStatus, StatusLook> =
-  {
-    [MaterialRequestStatus.PENDING]: {
-      label: 'Pret miratimin e Besit',
-      tone: 'warning',
-      icon: IconClock,
-    },
-    [MaterialRequestStatus.APPROVED]: {
-      label: 'Miratuar nga Besi',
-      tone: 'success',
-      icon: IconCircleCheck,
-    },
-    [MaterialRequestStatus.PICKED_UP]: {
-      label: 'U shkarkua nga depoja',
-      tone: 'neutral',
-      icon: IconTruckDelivery,
-    },
-    [MaterialRequestStatus.REJECTED]: {
-      label: 'Refuzuar nga Besi',
-      tone: 'danger',
-      icon: IconCircleX,
-    },
-  };
+/** The card's "what now" line. */
+export const PROJECT_CARD_TEXT = {
+  nextStep: 'Hapi i radhës',
+  /** Design closes by itself when a calculation is saved for the project. */
+  designNext: 'Ruaj një kalkulim te «Kalkulo»',
+  closeHandover: 'Mbyll dorëzimin',
+  late: 'faza aktuale vonohet',
+} as const;
 
 /** The one button on a "Pret nga ty" card. */
 export const WAITING_ACTION_LABELS: Record<WaitingAction, string> = {
@@ -216,20 +154,6 @@ export const LOW_STOCK_BY_KIND: Record<StockKind, number> = {
   [StockKind.CABLE]: 100,
   [StockKind.MOUNTING]: 26,
 };
-
-/** How much is free, as a Tone: the dot and the number take its colour. */
-export const STOCK_LEVEL_TONES = {
-  enough: 'success',
-  little: 'warning',
-  none: 'danger',
-} as const satisfies Record<string, Tone>;
-
-/** The dot in words, for screen readers. */
-export const STOCK_LEVEL_WORDS = {
-  enough: 'mjafton',
-  little: 'pak',
-  none: 'nuk ka',
-} as const;
 
 // ---------- Calculator ----------
 
@@ -391,7 +315,6 @@ export const ENGINEER_TEXT = {
     'Lirë = gjendja minus ajo që është rezervuar për projekte të tjera dhe ajo që është raportuar e dëmtuar.',
   requestsEmpty:
     'Nuk ke asnjë kërkesë të hapur. Besi i miraton kërkesat, pastaj ti konfirmon shkarkimin këtu.',
-  stockSearchEmpty: 'Asnjë artikull me këtë emër. Provo një fjalë tjetër.',
   calcFootnote:
     'Çmimet e paneleve dhe inverterëve janë kostot nga Stoku; puna, transporti dhe marzha nga «Cilësimet».',
   reserveAsksProject:

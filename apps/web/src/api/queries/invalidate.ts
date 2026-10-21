@@ -12,6 +12,8 @@ const OPERATION_KEYS = [
   'reports',
   // Won projects and their value feed the finance summary.
   'finance',
+  // A stage moved by hand closes the field phases behind it.
+  'field',
 ];
 
 export const invalidateOperations = (queryClient: QueryClient) =>

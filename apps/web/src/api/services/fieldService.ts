@@ -1,6 +1,8 @@
 import { apiClient } from '@/api/client';
 import type {
   FieldApprovePayload,
+  FieldReportPage,
+  FieldReportPageQuery,
   FieldContractor,
   FieldContractorPayload,
   FieldMyProject,
@@ -9,15 +11,18 @@ import type {
   FieldPhasePatch,
   FieldPhaseTemplate,
   FieldPlanPayload,
-  FieldProduct,
   FieldProcess,
+  FieldProduct,
   FieldProjectDetail,
   FieldReport,
+  FieldReportDraftPayload,
   FieldReportFilters,
   FieldReportSubmission,
   FieldTickPatch,
+  FieldWeather,
   FieldWorker,
   FieldWorkerPayload,
+  IFieldReportDraft,
   PinLoginPayload,
   PinLoginResponse,
   UploadProgress,
@@ -70,7 +75,37 @@ export async function getFieldProject(
   return toDetail(data);
 }
 
+/** The site's next 3 days; `mine` for the field worker's copy. */
+export async function getFieldWeather(
+  projectId: number,
+  mine = false,
+): Promise<FieldWeather> {
+  const base = mine ? '/field/my/projects' : '/field/projects';
+  const { data } = await apiClient.get<FieldWeather>(
+    `${base}/${projectId}/weather`,
+  );
+  return data;
+}
+
 // ---------- Plan, phases, sub-phases, checks ----------
+
+/**
+ * A late project's first plan (it is at "Kyçja" or "Testimi"): `closeDone`
+ * marks the field phases behind its stage done; false starts from phase 0.
+ */
+export async function startFieldPlan({
+  projectId,
+  closeDone,
+}: {
+  projectId: number;
+  closeDone: boolean;
+}): Promise<FieldProjectDetail> {
+  const { data } = await apiClient.post<FieldProjectDetailWire>(
+    `/field/projects/${projectId}/start`,
+    { closeDone },
+  );
+  return toDetail(data);
+}
 
 export async function saveFieldPlan({
   projectId,
@@ -141,6 +176,27 @@ export async function getFieldReports(
   return data;
 }
 
+/** One project's reports, a page at a time, with a search. */
+export async function getProjectFieldReports(
+  projectId: number,
+  query: FieldReportPageQuery,
+  cursor: number | null,
+): Promise<FieldReportPage> {
+  const { data } = await apiClient.get<FieldReportPage>(
+    `/field/projects/${projectId}/reports`,
+    {
+      params: {
+        phase: query.phase,
+        status: query.status,
+        q: query.q || undefined,
+        cursor: cursor ?? undefined,
+        limit: 20,
+      },
+    },
+  );
+  return data;
+}
+
 export async function getFieldReportById(id: number): Promise<FieldReport> {
   const { data } = await apiClient.get<FieldReport>(`/field/reports/${id}`);
   return data;
@@ -167,6 +223,24 @@ export async function returnFieldReport({
   const { data } = await apiClient.post<FieldReport>(
     `/field/reports/${id}/return`,
     { note },
+  );
+  return data;
+}
+
+/**
+ * Staff only: an APPROVED report goes back to RETURNED with `reason` as
+ * the note, so its author can fix it and send it again.
+ */
+export async function reopenFieldReport({
+  id,
+  reason,
+}: {
+  id: number;
+  reason: string;
+}): Promise<FieldReport> {
+  const { data } = await apiClient.post<FieldReport>(
+    `/field/reports/${id}/reopen`,
+    { reason },
   );
   return data;
 }
@@ -350,6 +424,29 @@ export async function updateMyFieldReport(
     { onUploadProgress: toPercent(onProgress) },
   );
   return data;
+}
+
+// ---------- Server drafts (/field/my/drafts) ----------
+// The text of a report being written, mirrored from the phone every few
+// seconds (useFieldReportDraft). Staff may call these too (their own).
+
+export async function getMyFieldDrafts(): Promise<IFieldReportDraft[]> {
+  const { data } = await apiClient.get<IFieldReportDraft[]>('/field/my/drafts');
+  return data;
+}
+
+export async function saveMyFieldDraft(
+  payload: FieldReportDraftPayload,
+): Promise<IFieldReportDraft> {
+  const { data } = await apiClient.put<IFieldReportDraft>(
+    '/field/my/drafts',
+    payload,
+  );
+  return data;
+}
+
+export async function deleteMyFieldDraft(key: string): Promise<void> {
+  await apiClient.delete(`/field/my/drafts/${encodeURIComponent(key)}`);
 }
 
 // ---------- Login and live events ----------

@@ -1,13 +1,23 @@
 import { Anchor, Box, Button, Text } from '@mantine/core';
-import { IconTrash } from '@tabler/icons-react';
+import {
+  IconArrowRight,
+  IconBriefcase,
+  IconCalendar,
+  IconMapPin,
+  IconQuote,
+  IconTrash,
+  IconTruckDelivery,
+  IconUser,
+  type Icon,
+} from '@tabler/icons-react';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DetailRows, SectionLabel, StatusPill } from '@/components/common';
+import { IconTile, SectionLabel, StatusPill } from '@/components/common';
 import { DAMAGE_LOCATIONS, DAMAGE_TEXT, STOCK_ACTIONS } from '@/config';
 import { useDamageReportView } from '@/hooks';
 import type { IDamageReport } from '@/interfaces';
 import { projectPath, stockProductPath } from '@/routes/paths';
-import { formatDayLabel, formatQuantity } from '@/utils';
+import { formatDayLabel } from '@/utils';
 import DamageDecisionPanel from './DamageDecisionPanel';
 import DamageGallery from './DamageGallery';
 import DamageImpact from './DamageImpact';
@@ -38,86 +48,111 @@ type DamageDetailsProps = {
 };
 
 /**
- * A damage report in full: photos, the decision while it waits, the
- * description, the facts and the history. Used in the drawer and in the
- * damaged tab's side panel.
+ * A damage report, short: its state, who reported it, when and for which
+ * project in one line; the damage photos (only when there are some); what
+ * happened in the reporter's words; the decision while it waits, or the
+ * history once decided.
  */
 const DamageDetails = ({ report, wide = false }: DamageDetailsProps) => {
   const view = useDamageReportView(report);
   const { product } = report;
+  const waiting = view.canDecide || report.decidedAt === null;
 
-  const rows = [
-    {
-      label: 'Produkti',
-      value: (
-        <Anchor component={Link} to={stockProductPath(product.id)} inherit>
-          {product.name}
-        </Anchor>
-      ),
-    },
-    { label: 'Kodi', value: <span className='font-mono'>{product.sku}</span> },
-    { label: 'Sasia', value: formatQuantity(report.quantity, product.unit) },
-    { label: 'Ku u gjet', value: DAMAGE_LOCATIONS[report.location].label },
-    ...(report.shipment
-      ? [{ label: 'Dërgesa', value: report.shipment.name }]
-      : []),
-    ...(report.project
-      ? [
-          {
-            label: 'Projekti',
-            value: (
+  // Who, when, where and for which project: four small labelled facts.
+  const fact = (icon: Icon, label: string, value: ReactNode) => (
+    <Box className='flex min-w-0 items-start gap-2.5'>
+      <IconTile icon={icon} tone='neutral' size='sm' round />
+      <Box className='min-w-0'>
+        <Text className='text-[11px] font-medium uppercase tracking-wide text-tertiary'>
+          {label}
+        </Text>
+        <Text className='truncate text-sm font-medium text-default'>
+          {value}
+        </Text>
+      </Box>
+    </Box>
+  );
+
+  const facts = (
+    <Box className='flex flex-col gap-4'>
+      <Box className='flex flex-wrap items-center justify-between gap-2'>
+        <Box className='flex flex-wrap items-center gap-2'>
+          <StatusPill look={view.look} size='sm' />
+          {report.affectsStock && view.impact && (
+            <DamageImpact look={view.impact} />
+          )}
+        </Box>
+        <Button
+          component={Link}
+          to={stockProductPath(product.id)}
+          variant='subtle'
+          size='compact-sm'
+          radius='xl'
+          rightSection={<IconArrowRight size={14} aria-hidden />}
+        >
+          Produkti
+        </Button>
+      </Box>
+      <Box className='grid grid-cols-2 gap-x-3 gap-y-3 rounded-2xl p-3 ring-1 ring-line'>
+        {fact(IconUser, 'Raportoi', report.reportedBy.fullName)}
+        {fact(
+          IconCalendar,
+          'Kur',
+          formatDayLabel(report.createdAt, { time: true }),
+        )}
+        {fact(IconMapPin, 'Ku u gjet', DAMAGE_LOCATIONS[report.location].label)}
+        {report.project
+          ? fact(
+              IconBriefcase,
+              'Projekti',
               <Anchor
                 component={Link}
                 to={projectPath(report.project.id)}
                 inherit
               >
                 {report.project.title}
-              </Anchor>
-            ),
-          },
-        ]
-      : []),
-    { label: 'Raportoi', value: report.reportedBy.fullName },
-    {
-      label: 'Raportuar',
-      value: formatDayLabel(report.createdAt, { time: true }),
-    },
-  ];
-
-  const status = (
-    <Box className='flex flex-wrap items-center gap-2'>
-      <StatusPill look={view.look} size='sm' />
-      {view.impact && <DamageImpact look={view.impact} />}
+              </Anchor>,
+            )
+          : report.shipment
+            ? fact(IconTruckDelivery, 'Dërgesa', report.shipment.name)
+            : null}
+      </Box>
     </Box>
   );
+
   const story = (
     <>
-      <DamageGallery key={report.id} report={report} />
-      <Section title={DAMAGE_TEXT.description}>
+      {report.photos.length > 0 && (
+        <DamageGallery key={report.id} report={report} />
+      )}
+      <Box className='flex gap-2.5 rounded-2xl border-l-4 border-l-warning-solid bg-warning-soft/60 px-3 py-3'>
+        <IconQuote size={18} aria-hidden className='shrink-0 text-warning-fg' />
         <Text className='whitespace-pre-line break-words text-sm text-default'>
           {report.description}
         </Text>
-      </Section>
+      </Box>
       {view.canDecide && (
-        <Box className='rounded-xl bg-surface-muted p-3 ring-1 ring-line'>
+        <Box className='rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line'>
           <DamageDecisionPanel report={report} />
         </Box>
       )}
     </>
   );
+
   const record = (
     <>
-      <DetailRows title={DAMAGE_TEXT.drawerFacts} rows={rows} size='sm' />
-      <Section title={DAMAGE_TEXT.timeline}>
-        <DamageTimeline report={report} />
-      </Section>
+      {!waiting && (
+        <Section title={DAMAGE_TEXT.timeline}>
+          <DamageTimeline report={report} />
+        </Section>
+      )}
       {view.canDelete && (
-        <Box className='border-t border-line pt-4'>
+        <Box>
           <Button
             variant='subtle'
             color='danger'
-            className='max-sm:h-11'
-            leftSection={<IconTrash size={16} aria-hidden />}
+            size='xs'
+            leftSection={<IconTrash size={14} aria-hidden />}
             onClick={view.remove}
           >
             {STOCK_ACTIONS.deleteDamage}
@@ -130,15 +165,18 @@ const DamageDetails = ({ report, wide = false }: DamageDetailsProps) => {
   if (wide) {
     return (
       <Box className='grid gap-6 xl:grid-cols-2'>
-        <Box className='flex min-w-0 flex-col gap-5'>{story}</Box>
-        <Box className='flex min-w-0 flex-col gap-5'>{record}</Box>
+        <Box className='flex min-w-0 flex-col gap-4'>
+          {facts}
+          {story}
+        </Box>
+        <Box className='flex min-w-0 flex-col gap-4'>{record}</Box>
       </Box>
     );
   }
 
   return (
-    <Box className='flex flex-col gap-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>
-      {status}
+    <Box className='flex flex-col gap-4 pb-[max(1rem,env(safe-area-inset-bottom))]'>
+      {facts}
       {story}
       {record}
     </Box>

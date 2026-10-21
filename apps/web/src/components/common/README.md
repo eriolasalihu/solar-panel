@@ -63,7 +63,7 @@ the 3D scene and illustrations only.
 `color=` takes only: `brand` (primary), `navy`, `accent`, `success`,
 `warning`, `danger`, `info`, `neutral` (10 shades each, index 6 = the base),
 plus `dark` (Mantine's dark-scheme surfaces) — also in `submitColor`,
-`confirmColor` and any other `*Color` prop. Never `red`/`green`/`gray`/
+`submitColor` and any other `*Color` prop. Never `red`/`green`/`gray`/
 `yellow`/`orange`/`blue`. From a Tone: `toneToMantine(tone)`. `autoContrast`
 is on, so filled `accent`/`warning` get dark text. Defaults: Button radius md
 fw 600; ActionIcon/Menu radius md; Badge radius sm, normal case; Modal/Drawer
@@ -110,7 +110,7 @@ All from `@/components/common`. Signatures are exact.
 - **StatCard** — every KPI / stat tile.
   `{ label: ReactNode; value: ReactNode; icon?: Icon | ReactElement; note?: ReactNode; tone?: Tone = 'primary'; highlight?: boolean (tint + edge); colorValue?: boolean (number in tone colour); layout?: 'stack'|'inline'|'compact' = 'stack'; to?: string (route or '#id'); onClick?: () => void; linkLabel?: string; className?: string }`
   `stack`: label row, big number, note (dashboard KPIs). `inline`: icon left, small label over the number. `compact`: the number over a short label, minimal padding, for a narrow row of three tiles on a phone (Inxhinieri "Sot": `<StatCard layout='compact' value label to tone colorValue />`).
-- **KpiStrip** — the numbers of an admin list in one bordered strip (dot + small label, number under it; 2 columns on a phone, 4 from `sm`). A cell with `onClick` becomes a filter button (`active` = on). Use it above admin tables (Malli i dëmtuar, Fazat e Projektit); StatCard stays for dashboards and the Inxhinieri.
+- **KpiStrip** — the numbers of an admin list in one bordered strip (dot + small label, number under it; 2 columns on a phone, 4 from `sm`). A cell with `onClick` becomes a filter button (`active` = on). Use it above admin tables (Malli i dëmtuar); StatCard stays for dashboards and the Inxhinieri.
   `{ items: { label: string; value: ReactNode; tone: Tone; onClick?: () => void; active?: boolean }[]; label?: string = 'Përmbledhje' }`
 - **StatusPill** — THE status chip (icon + word on the tone's tint). Never wider than its container: a long label wraps onto a second line.
   `{ look: StatusLook; size?: 'sm'|'md' = 'md' }`
@@ -120,12 +120,12 @@ All from `@/components/common`. Signatures are exact.
   `{ icon: Icon | ReactElement; tone?: Tone = 'primary'; size?: 'sm'|'md'|'lg'|'xl' = 'md' (32/40/48/64px); round?: boolean; ringed?: boolean; label?: string (makes it role="img"); className?: string }`
 - **Callout** — tinted message box (Kujdes, Mungon në stok, assistant card, missing data, errors).
   `{ tone?: Tone = 'info'; icon?: Icon | null (null = none; default per tone); title?: ReactNode; children?: ReactNode; action?: ReactNode; role?: 'alert'|'status'; titleComponent?: 'p'|'h2'|'h3'|'h4' = 'p'; id?: string; className?: string }`
-- **EmptyState** — the one empty state. `{ icon?: Icon; title?: ReactNode; children: ReactNode (the sentence); action?: ReactNode (the button(s)); className?: string }`
+- **EmptyState** — the one empty state. `{ icon?: Icon; title?: ReactNode; children: ReactNode (the sentence); action?: ReactNode (the button(s)); compact?: boolean (admin size: small icon, text-sm); className?: string }`
 - **LoadState** — loading skeleton / error Callout / empty / content. `{ loading?; error?: string | null; empty: ReactNode | null; rows?: number = 3; children }`
 - **ListRow** — tappable list row (agenda, project picker, notifications, meetings).
   `{ leading?: ReactNode; title: ReactNode; meta?: ReactNode; trailing?: ReactNode (default chevron when interactive); to?: string (route or '#id'); onClick?: () => void; tone?: Tone (left edge); 'aria-label'?: string; className?: string }`
 - **ConfirmModal** — "are you sure?" for any action.
-  `{ opened: boolean; onClose: () => void; onConfirm: () => void; title: string; message: ReactNode; confirmLabel?: string = 'Konfirmo'; cancelLabel?: string = 'Anulo'; tone?: Tone = 'danger'; confirmColor?: MantineColor (overrides tone, e.g. the Inxhinieri navy `ENGINEER_BUTTON.ink.color`); loading?: boolean }`
+  `{ opened: boolean; onClose: () => void; onConfirm: () => void; title: string; message: ReactNode; submitLabel?: string = 'Konfirmo'; cancelLabel?: string = 'Anulo'; tone?: Tone = 'danger'; submitColor?: MantineColor (overrides tone, e.g. the Inxhinieri navy `ENGINEER_BUTTON.ink.color`); loading?: boolean }`
 - **FormModal** / **Sheet** / **SheetFooter** — form shell (full screen on phones). `submitColor?: MantineColor` takes `toneToMantine(tone)` or a CSS colour (`ENGINEER_BUTTON.ink.color`). `summaryInFooter` puts the live summary in the footer, which then sticks on every screen (long forms); `SheetFooter` takes the same `summary`.
 - **DpTable** extras — `stickyHeader` (header stays under the app bar; hide minor columns per breakpoint via header `className` instead of side-scrolling), `mobileRow(row)` (phones: one compact tappable line with a chevron instead of the label/value card).
 - **InfoCard** / **InfoGrid** / **InfoSection** — "Detajet": a card of facts. InfoSection = a title with a brand bar, then rows (icon + label 40% left, value right). `InfoSection { title; rows: { label, value, icon? }[]; empty? }`
@@ -135,7 +135,8 @@ All from `@/components/common`. Signatures are exact.
 - **MasterDetail** / **SelectList** / **DetailPanel** — THE list/detail screen (stock products, damaged goods): a full-width DpTable first; a row click opens the item, the list narrows to the left and the detail fills the right. Keep the open id in the URL with `useOpenParam('product')`.
   `MasterDetail { detail: ReactNode (null = show children); listTitle: string; filters?: ReactNode; list: ReactNode; children (the table view) }` (one card split in two, screen-high, each side scrolls) · `SelectList { items; getKey; selectedKey; onSelect; row: (item) => { media?, title, subtitle?, value?, status?: { label, tone } }; empty? }` · `DetailPanel { media?; title; titleTo?; meta?; actions?; onClose; children }` · **CardTabs** — tabs inside a card (DetailPanel, a product's page): `{ tabs: { value, label, icon, content }[] }`, only the open tab renders
 - **PhotoViewer** — photos full screen (swipe/arrows); `{ photos: ViewerPhoto[]; index: number | null; onIndexChange }`. **PhotoDrafts** takes `trailing` (an extra square, e.g. an add-photo tile).
-- **DpTable**, **FilterPills**, **DetailRows**, **NumberedSteps**, **PersonAvatar**, **DayInput**, **PhotoDrafts**, **ReportPhotos**, **UploadProgress**, **VoicePlayer** — restyled with tokens.
+- **NumberedSteps** — `{ steps: ReactNode[]; compact?: boolean (admin size: 28px circles, text-sm) }`.
+- **DpTable**, **FilterPills**, **DetailRows**, **PersonAvatar**, **DayInput**, **PhotoDrafts**, **ReportPhotos** (`compact`: smaller thumbnails for admin lists), **UploadProgress**, **VoicePlayer** — restyled with tokens.
 
 Conventions: every component has a JSDoc saying when to use it; the same
 names mean the same thing everywhere (`tone`, `size`, `action` for the

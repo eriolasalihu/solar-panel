@@ -1,3 +1,4 @@
+import { IconInfoCircle } from '@tabler/icons-react';
 import { Box, Button, Text, type MantineColor } from '@mantine/core';
 import type { FormEvent, ReactNode } from 'react';
 import { Sheet, SheetFooter } from './Sheet';
@@ -57,22 +58,26 @@ const FormModal = ({
 }: FormModalProps) => (
   <Sheet opened={opened} onClose={onClose} title={title} size={size}>
     <form onSubmit={onSubmit} noValidate>
-      <Box className='flex flex-col gap-5'>{children}</Box>
+      <Box className='flex flex-col gap-4'>{children}</Box>
+      {/* What will happen, one quiet line above the buttons. */}
       {summary && !summaryInFooter && (
-        <Text
+        <Box
           aria-live='polite'
-          className='mt-6 rounded-xl bg-primary-soft p-4 text-lg font-medium text-default ring-1 ring-primary/30'
+          className='mt-4 flex items-start gap-2 text-sm text-secondary'
         >
-          {summary}
-        </Text>
+          <IconInfoCircle size={16} aria-hidden className='mt-0.5 shrink-0' />
+          <Text component='div' className='min-w-0 text-sm'>
+            {summary}
+          </Text>
+        </Box>
       )}
       <SheetFooter summary={summaryInFooter ? summary : undefined}>
-        <Button size='lg' variant='default' onClick={onClose}>
+        <Button size='md' variant='default' onClick={onClose}>
           {cancelLabel}
         </Button>
         <Button
           type='submit'
-          size='lg'
+          size='md'
           color={submitColor}
           loading={loading}
           disabled={disabled}

@@ -27,7 +27,8 @@ const PADDING: Record<CardPadding, string> = {
 };
 
 /**
- * THE surface: every white rounded box with a hairline ring is a Card.
+ * THE surface: every white rounded box (24px corners, a soft shadow and
+ * a faint ring, floating on the warm page) is a Card.
  * Use it instead of hand-written `rounded-2xl bg-white ring-1 ring-slate-200`.
  * Polymorphic: `<Card component={Link} to='/x' interactive>`.
  */
@@ -48,18 +49,18 @@ const CardBase = forwardRef<HTMLDivElement, CardProps>(
       tone && tinted
         ? TONE_SURFACE_CLASSES[tone]
         : muted
-          ? 'bg-surface-muted ring-line'
-          : 'bg-surface ring-line';
+          ? 'bg-surface-muted/80 ring-line/70'
+          : 'bg-surface shadow-card ring-line/60';
     return (
       <Box
         ref={ref}
         className={cx(
-          'block min-w-0 rounded-2xl text-left ring-1',
+          'block min-w-0 rounded-3xl text-left ring-1',
           surface,
           PADDING[padding],
           tone && `border-l-4 ${TONE_EDGE_CLASSES[tone]}`,
           interactive &&
-            'cursor-pointer transition-shadow hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            'cursor-pointer transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
           className,
         )}
         {...others}

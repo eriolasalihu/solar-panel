@@ -12,9 +12,7 @@ import {
   IconClock,
   IconGavel,
   IconHandFinger,
-  IconHelpCircle,
   IconHistory,
-  IconHome,
   IconHomeBolt,
   IconLock,
   IconPackageImport,
@@ -25,7 +23,6 @@ import {
   IconTrashX,
   IconTruck,
   IconTruckDelivery,
-  IconUsers,
   type Icon,
 } from '@tabler/icons-react';
 import {
@@ -43,6 +40,7 @@ import {
   type ImportAction,
   type ImportNumberField,
   type ImportTextField,
+  type IStockProduct,
   type ListFilter,
   type StockTab,
 } from '@/interfaces';
@@ -530,44 +528,40 @@ export const IMPORT_ACTION_LOOKS: Record<ImportAction, StatusLook> = {
   SKIP: { label: 'Pa ndryshim', tone: 'neutral', icon: IconBan },
 };
 
+/**
+ * The stock page's five tabs, one per kind of thing: the products, the
+ * requests, what is coming, what is damaged and the history. The day's
+ * to-dos are on "Sot"; the guide and the roles open from the header.
+ */
 export const STOCK_TABS: {
   value: StockTab;
   label: string;
   icon: Icon;
   /** One sentence under the page title while the tab is open. */
   intro: string;
-  admin?: true;
 }[] = [
-  {
-    value: 'overview',
-    label: 'Fillimi',
-    icon: IconHome,
-    intro: 'Këtu shihni çka duhet bërë sot dhe si qëndron depoja.',
-  },
   {
     value: 'products',
     label: 'Produktet',
     icon: IconPackages,
     intro:
-      'Këtu janë të gjitha produktet: sa ka në depo dhe sa mund të merren.',
+      'Sa ka në depo dhe sa mund të merren. Klikoni një produkt për ta hapur.',
   },
   {
     value: 'requests',
-    label: 'Kërkesat për material',
+    label: 'Kërkesat',
     icon: IconHandFinger,
-    intro:
-      'Këtu shihni kush ka kërkuar material, për cilin projekt dhe çka u vendos.',
+    intro: 'Kush kërkoi material, për cilin projekt dhe çka u vendos.',
   },
   {
     value: 'shipments',
-    label: 'Malli që po vjen',
+    label: 'Malli që vjen',
     icon: IconTruckDelivery,
-    intro:
-      'Këtu shihni porositë që janë rrugës për në depo dhe kur pritet të arrijnë.',
+    intro: 'Porositë që janë rrugës dhe kur pritet të arrijnë.',
   },
   {
     value: 'damaged',
-    label: 'Malli i dëmtuar',
+    label: 'Dëmtuar',
     icon: IconAlertOctagon,
     intro: DAMAGE_INTRO,
   },
@@ -575,45 +569,12 @@ export const STOCK_TABS: {
     value: 'movements',
     label: 'Historiku',
     icon: IconHistory,
-    intro:
-      'Këtu shihni çdo gjë që ka hyrë ose ka dalë nga depoja: kur, sa dhe kush.',
-  },
-  {
-    value: 'how',
-    label: 'Ndihmë',
-    icon: IconHelpCircle,
-    intro: 'Këtu shpjegohet, hap pas hapi, si punohet me stokun.',
-  },
-  {
-    value: 'roles',
-    label: 'Kush çka mund të bëjë',
-    icon: IconUsers,
-    intro:
-      'Këtu caktoni çka mund të bëjë secili person në stok. Ndryshimi ruhet menjëherë.',
-    admin: true,
+    intro: 'Çdo gjë që hyri ose doli nga depoja: kur, sa dhe kush.',
   },
 ];
 
 /** How often the header bell asks for new notifications. */
 export const NOTIFICATIONS_POLL_MS = 30_000;
-
-/** "Çka duhet bërë sot" lists shipments expected within this many days. */
-export const RECEIVE_SOON_DAYS = 7;
-
-/** A requester's own rejections stay on their to-do list this long. */
-export const REJECTED_VISIBLE_DAYS = 7;
-
-/** How a requester's own request ends its sentence on "Fillimi". */
-export const OWN_REQUEST_PHRASES: Partial<Record<StockRequestStatus, string>> =
-  {
-    [StockRequestStatus.PENDING]: 'pret përgjigje nga menaxheri i stokut.',
-    [StockRequestStatus.APPROVED]:
-      'u miratua. Materiali është i zënë për ju – merreni në depo.',
-    [StockRequestStatus.REJECTED]: 'u refuzua.',
-  };
-
-/** Rows shown in the overview's recent history. */
-export const RECENT_ACTIVITY_LIMIT = 10;
 
 // Spreadsheet import. Headers are matched without case or accents, so
 // "Njësia", "njesia" and "Unit" all land on `unit`.
@@ -725,7 +686,7 @@ export const STOCK_HELP_GUIDES: {
     title: 'Si t’i përgjigjeni një kërkese',
     who: 'Për menaxherin e stokut.',
     steps: [
-      `Hapni ${q('Fillimi')}. Te ${q('Çka duhet bërë sot')} shihni kërkesat e reja.`,
+      `Hapni ${q('Sot')} ose tabin ${q('Kërkesat')}: aty janë kërkesat e reja.`,
       `Nëse jeni dakord, shtypni ${q(A.approve)}. Materiali zihet për atë projekt.`,
       `Nëse nuk jeni dakord, shtypni ${q(A.reject)} dhe shkruani arsyen.`,
       `Kur personi e merr materialin nga depoja, shtypni ${q(A.issue)}.`,
@@ -735,8 +696,8 @@ export const STOCK_HELP_GUIDES: {
     title: 'Kur arrin mall i ri në depo',
     who: 'Për menaxherin e stokut.',
     steps: [
-      `Nëse malli ishte te ${q('Malli që po vjen')}, shtypni ${q(A.receive)}. Gjithçka hyn në depo vetë.`,
-      `Përndryshe shtypni ${q(A.stockIn)}.`,
+      `Malli që vjen nga jashtë (${q('Malli që vjen')}) e shënon admini me ${q(A.receive)}; ju merrni njoftim dhe malli hyn në depo vetë.`,
+      `Për mall tjetër shtypni ${q(A.stockIn)}.`,
       'Zgjidhni produktin dhe shkruani sa erdhën.',
       `Shtypni ${q('Shto në stok')}.`,
     ],
@@ -811,6 +772,24 @@ export const STOCK_GLOSSARY: { term: string; meaning: string }[] = [
   },
 ];
 
+/**
+ * How long a request may wait before it shows: amber from `warnDays`,
+ * red from `lateDays`. Sot's "Për miratim" tile counts the red ones, so
+ * the tile and the rows always agree.
+ */
+export const REQUEST_AGE = { warnDays: 5, lateDays: 10 } as const;
+
+/** Ran out or below its minimum: listed under "Mungesat", counted on Sot. */
+export const isShort = (product: Pick<IStockProduct, 'status'>) =>
+  product.status !== StockStatus.OK;
+
+/**
+ * Whether the free stock covers `quantity`. Unknown (products not loaded)
+ * counts as enough: the API refuses it anyway when it isn't.
+ */
+export const isEnough = (free: number | null | undefined, quantity: number) =>
+  free == null || free >= quantity;
+
 const API_HINT = 'Kontrolloni internetin dhe rifreskoni faqen.';
 
 /** What each block says when its request fails. */
@@ -824,4 +803,5 @@ export const STOCK_LOAD_ERRORS = {
   users: `Personat nuk u ngarkuan. ${API_HINT}`,
   notifications: `Njoftimet nuk u ngarkuan. ${API_HINT}`,
   damage: `Raportet për mallin e dëmtuar nuk u ngarkuan. ${API_HINT}`,
+  movements: `Lëvizjet e stokut nuk u ngarkuan. ${API_HINT}`,
 } as const;

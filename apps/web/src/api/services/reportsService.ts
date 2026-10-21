@@ -1,6 +1,6 @@
 import { apiClient } from '@/api/client';
 import type { ICompanyReport, IWeeklyReport, MailStatus } from '@/interfaces';
-import { getFile } from './transfer';
+import { getFile, saveFile } from './transfer';
 
 export async function getWeeklyReport(date?: string): Promise<IWeeklyReport> {
   const { data } = await apiClient.get<IWeeklyReport>('/reports/weekly', {
@@ -17,20 +17,38 @@ export async function getCompanyReport(date: string): Promise<ICompanyReport> {
   return data;
 }
 
+/**
+ * The stock manager's "Raporti javor": only the week and its stock, the
+ * company report's same fields (he may not read the rest of it).
+ */
+export async function getStockWeekReport(
+  date: string,
+): Promise<Pick<ICompanyReport, 'week' | 'stock'>> {
+  const { data } = await apiClient.get<Pick<ICompanyReport, 'week' | 'stock'>>(
+    '/reports/stock',
+    { params: { date } },
+  );
+  return data;
+}
+
 /** Downloads the PDF and hands it to the browser as a file. */
 export async function downloadWeeklyReportPdf(date?: string) {
-  const { blob, fileName: filename } = await getFile(
+  const { blob, fileName } = await getFile(
     '/reports/weekly/pdf',
     'weekly-report.pdf',
     date ? { date } : undefined,
   );
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-  return filename;
+  return saveFile(blob, fileName);
+}
+
+/** The stock manager's week as a PDF, saved by the browser. */
+export async function downloadStockWeekPdf(date?: string) {
+  const { blob, fileName } = await getFile(
+    '/stock/weekly-report/pdf',
+    'stoku-java.pdf',
+    date ? { date } : undefined,
+  );
+  return saveFile(blob, fileName);
 }
 
 export async function sendWeeklyReport(employeeIds: number[], date?: string) {
