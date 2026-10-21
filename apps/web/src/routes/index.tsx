@@ -9,6 +9,7 @@ import {
   FieldGuestOnly,
   GuestOnly,
   LogisticsGuard,
+  RequireAdmin,
   RequireAuth,
   RequireFieldWorker,
 } from './guards';
@@ -93,10 +94,6 @@ export const router = createBrowserRouter([
       {
         path: ROUTE_PATHS.LOGIN,
         lazy: page(() => import('@/pages/auth/LoginPage')),
-      },
-      {
-        path: ROUTE_PATHS.REGISTER,
-        lazy: page(() => import('@/pages/auth/RegisterPage')),
       },
     ],
   },
@@ -225,6 +222,21 @@ export const router = createBrowserRouter([
       {
         path: ROUTE_PATHS.PROFILE,
         lazy: page(() => import('@/pages/profile/ProfilePage')),
+      },
+      {
+        // Admins create the team's logins; there is no public sign-up.
+        path: ROUTE_PATHS.REGISTER,
+        element: (
+          <RequireAdmin>
+            <Outlet />
+          </RequireAdmin>
+        ),
+        children: [
+          {
+            index: true,
+            lazy: page(() => import('@/pages/auth/RegisterPage')),
+          },
+        ],
       },
       {
         path: ROUTE_PATHS.SEARCH,

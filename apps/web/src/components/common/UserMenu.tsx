@@ -18,11 +18,13 @@ import {
   IconMoon,
   IconSun,
   IconUserCircle,
+  IconUserPlus,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRefreshUndoOnChange, useUndoActions } from '@/api/queries';
 import { UndoModal } from '@/components/undo';
+import { useRoles } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 import { initials } from '@/utils';
@@ -30,6 +32,7 @@ import { initials } from '@/utils';
 /** The signed-in person's menu in the header (profile, undo, light/dark, log out). */
 const UserMenu = () => {
   const user = useAuthStore((s) => s.user);
+  const { isAdmin } = useRoles();
   const clearSession = useAuthStore((s) => s.clearSession);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -102,6 +105,15 @@ const UserMenu = () => {
           >
             Profili
           </Menu.Item>
+          {isAdmin && (
+            <Menu.Item
+              component={Link}
+              to={ROUTE_PATHS.REGISTER}
+              leftSection={<IconUserPlus size={16} />}
+            >
+              Shto një llogari
+            </Menu.Item>
+          )}
           <Menu.Item
             leftSection={<IconArrowBackUp size={16} />}
             rightSection={

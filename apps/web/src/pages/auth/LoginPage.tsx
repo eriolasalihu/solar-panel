@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  Anchor,
   Box,
   Button,
   PasswordInput,
@@ -10,10 +9,9 @@ import {
 } from '@mantine/core';
 import { IconAt, IconLock } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, type Location } from 'react-router-dom';
+import { useLocation, type Location } from 'react-router-dom';
 import { useLogin } from '@/api/queries';
 import { AuthFormError } from '@/components/auth';
-import { ROUTE_PATHS } from '@/routes/paths';
 import { loginSchema, type LoginFormValues } from '@/schema';
 
 const LoginPage = () => {
@@ -82,14 +80,7 @@ const LoginPage = () => {
       </form>
 
       <Text className='mt-5 text-center text-sm text-secondary'>
-        I ri në ACSOLAR?{' '}
-        <Anchor
-          component={Link}
-          to={ROUTE_PATHS.REGISTER}
-          className='font-medium text-primary-fg'
-        >
-          Regjistrohu
-        </Anchor>
+        Nuk keni llogari? Kërkojeni nga administratori.
       </Text>
     </Box>
   );

@@ -34,6 +34,7 @@ export const ROUTE_PATHS = {
   TERREN_REPORT: '/terren/raporto/:projectId',
   TERREN_REPORTS: '/terren/raportet',
   LOGIN: '/login',
+  /** Admins only: create a login for someone on the team. */
   REGISTER: '/register',
 } as const;
 

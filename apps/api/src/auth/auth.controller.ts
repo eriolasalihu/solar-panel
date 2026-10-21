@@ -23,10 +23,14 @@ import { Public } from './public.decorator';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Public()
+  // Admins only: there is no public sign-up. The admin stays logged in as
+  // themselves; the new account logs in on its own with the password given.
   @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  register(
+    @Req() req: Request & { user: JwtPayload },
+    @Body() dto: RegisterDto,
+  ) {
+    return this.authService.register(req.user.sub, dto);
   }
 
   // 200 instead of Nest's default 201: logging in doesn't create anything.

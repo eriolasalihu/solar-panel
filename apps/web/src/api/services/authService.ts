@@ -13,13 +13,9 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   return data;
 }
 
-export async function register(
-  payload: RegisterPayload,
-): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>(
-    '/auth/register',
-    payload,
-  );
+/** Admins only: creates another person's login, returns that user. */
+export async function register(payload: RegisterPayload): Promise<IAuthUser> {
+  const { data } = await apiClient.post<IAuthUser>('/auth/register', payload);
   return data;
 }
 

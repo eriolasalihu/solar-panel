@@ -44,7 +44,13 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<AuthResponse> {
+  async register(adminId: number, dto: RegisterDto): Promise<PublicUser> {
+    const admin = await this.findUser(adminId);
+    if (admin.stockRole !== StockRole.ADMIN) {
+      throw new ForbiddenException(
+        'Vetëm administratori mund të krijojë llogari',
+      );
+    }
     const email = normalizeEmail(dto.email);
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -52,9 +58,9 @@ export class AuthService {
       throw new ConflictException('Ekziston tashmë një llogari me këtë email');
     }
 
-    // Everyone who signs up is a Stock admin: the company asked that each
-    // new account can add, change and delete from the start. Roles can still
-    // be lowered per person in Stoku → «Kush çka mund të bëjë».
+    // Every new account is a Stock admin: the company asked that each one
+    // can add, change and delete from the start. Roles can still be lowered
+    // per person in Stoku → «Kush çka mund të bëjë».
     const user = await this.prisma.user.create({
       data: {
         fullName: dto.fullName.trim(),
@@ -62,8 +68,9 @@ export class AuthService {
         passwordHash: await bcrypt.hash(dto.password, SALT_ROUNDS),
         stockRole: StockRole.ADMIN,
       },
+      include: withEmployee,
     });
-    return this.createSession(user);
+    return toPublicUser(user);
   }
 
   async login(dto: LoginDto): Promise<AuthResponse> {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { ENV_VARIABLES, isLogisticsPath } from '@/config';
-import { useIsLogistics } from '@/hooks';
+import { useIsLogistics, useRoles } from '@/hooks';
 import { UserKind } from '@/interfaces';
 import { useAuthStore } from '@/stores';
 import { ROUTE_PATHS } from './paths';
@@ -30,7 +30,14 @@ export const RequireAuth = ({ children }: { children: ReactNode }) => {
   return children;
 };
 
-/** Login/register: no point showing them to someone already logged in. */
+/** Admin-only pages (creating logins): everyone else goes home. */
+export const RequireAdmin = ({ children }: { children: ReactNode }) => {
+  const { isAdmin } = useRoles();
+  if (!isAdmin) return <Navigate to={ROUTE_PATHS.DASHBOARD} replace />;
+  return children;
+};
+
+/** Login: no point showing them to someone already logged in. */
 export const GuestOnly = ({ children }: { children: ReactNode }) => {
   const token = useAuthStore((s) => s.token);
   const fieldWorker = useIsFieldWorker();

@@ -17,14 +17,7 @@ export function useLogin(redirectTo: string = ROUTE_PATHS.DASHBOARD) {
   });
 }
 
+/** An admin creates someone else's login; the admin stays logged in. */
 export function useRegister() {
-  const setSession = useAuthStore((s) => s.setSession);
-  const navigate = useNavigate();
-  return useMutation({
-    mutationFn: register,
-    onSuccess: (session) => {
-      setSession(session);
-      void navigate(ROUTE_PATHS.DASHBOARD, { replace: true });
-    },
-  });
+  return useMutation({ mutationFn: register });
 }

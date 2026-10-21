@@ -56,15 +56,14 @@ apiClient.interceptors.response.use(
   },
   (error: unknown) => {
     // An expired or revoked token: drop the session so the guard sends the
-    // user back to /login. A 401 from login/register/pin-login is just wrong
+    // user back to /login. A 401 from login/pin-login is just wrong
     // credentials and must not clear anything.
     const url = axios.isAxiosError(error) ? error.config?.url : undefined;
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       url !== '/auth/login' &&
-      url !== '/auth/pin-login' &&
-      url !== '/auth/register'
+      url !== '/auth/pin-login'
     ) {
       useAuthStore.getState().clearSession();
     }

@@ -7,8 +7,9 @@ export const ENV_VARIABLES = {
   API_BASE_URL: import.meta.env.VITE_API_BASE_URL ?? '/api',
   APP_NAME: import.meta.env.VITE_APP_NAME ?? 'ACE Solar Energy',
   /**
-   * When true, every admin page requires a login (VITE_AUTH_ENABLED=true in
-   * .env.local). Leave it off to work on the UI without logging in.
+   * Every admin page requires a login. Only VITE_AUTH_ENABLED=false (in
+   * .env.local, for UI work) turns it off, so a deploy that forgets the
+   * variable is still locked.
    */
-  AUTH_ENABLED: import.meta.env.VITE_AUTH_ENABLED === 'true',
+  AUTH_ENABLED: import.meta.env.VITE_AUTH_ENABLED !== 'false',
 } as const;
