@@ -10,16 +10,13 @@ import {
   endOfISOWeek,
   format,
   getISOWeek,
+  getISOWeekYear,
   parseISO,
   startOfISOWeek,
 } from 'date-fns';
 import { sq } from 'date-fns/locale';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  buildStockWeekPdf,
-  type StockWeekPdfData,
-  type StockWeekRow,
-} from './stock-week-pdf';
+import { buildStockWeekPdf, type StockWeekPdfData } from './stock-week-pdf';
 import { DAY, DAY_MESSAGE, qty, StockStatus, toDay } from './stock.utils';
 import { StockService } from './stock.service';
 
@@ -98,7 +95,7 @@ export class StockWeekReportService {
     const weekNo = getISOWeek(start);
     const label = `Java ${weekNo}, ${format(start, 'd')}–${format(end, 'd MMMM yyyy', { locale: sq }).toLowerCase()}`;
 
-    const [movements, damages, products, shipments, requests] =
+    const [movements, damages, products, shipments, requests, waitingDecision] =
       await Promise.all([
         this.prisma.stockMovement.findMany({
           where: { occurredAt: { gte: toDay(from), lte: toDay(to) } },
@@ -142,6 +139,10 @@ export class StockWeekReportService {
           where: { createdAt: { gte: start, lte: end } },
           _count: { _all: true },
         }),
+        // Damage still waiting for a decision, whatever week it came in.
+        this.prisma.damageReport.count({
+          where: { status: DamageStatus.REPORTED },
+        }),
       ]);
 
     const used = byProduct(
@@ -162,11 +163,6 @@ export class StockWeekReportService {
           Number(a.status === StockStatus.OUT),
       );
     const requestsTotal = requests.reduce((n, r) => n + r._count._all, 0);
-    const waitingDecision = await this.prisma.damageReport.count({
-      where: { status: DamageStatus.REPORTED },
-    });
-
-    const row = (r: StockWeekRow) => r;
     const data: StockWeekPdfData = {
       weekLabel: label,
       generatedAt: format(new Date(), 'dd.MM.yyyy HH:mm'),
@@ -200,79 +196,69 @@ export class StockWeekReportService {
         {
           title: 'Çka u harxhua',
           empty: 'Asgjë nuk doli nga depoja këtë javë.',
-          rows: used.map((u) =>
-            row({
-              text: u.name,
-              detail: u.where.length ? u.where.join(', ') : `${u.times} dalje`,
-              right: qty(u.quantity, u.unit),
-            }),
-          ),
+          rows: used.map((u) => ({
+            text: u.name,
+            detail: u.where.length ? u.where.join(', ') : `${u.times} dalje`,
+            right: qty(u.quantity, u.unit),
+          })),
         },
         {
           title: 'Çka hyri në depo',
           empty: 'Asgjë nuk hyri në depo këtë javë.',
-          rows: received.map((r) =>
-            row({
-              text: r.name,
-              detail: r.where.length ? r.where.join(', ') : `${r.times} hyrje`,
-              right: `+${qty(r.quantity, r.unit)}`,
-              tone: 'ok',
-            }),
-          ),
+          rows: received.map((r) => ({
+            text: r.name,
+            detail: r.where.length ? r.where.join(', ') : `${r.times} hyrje`,
+            right: `+${qty(r.quantity, r.unit)}`,
+            tone: 'ok',
+          })),
         },
         {
           title: 'Çka u dëmtua',
           empty: 'Asgjë nuk u dëmtua këtë javë.',
-          rows: damages.map((d) =>
-            row({
-              text: `${qty(d.quantity, d.product.unit)} ${d.product.name}`,
-              detail: [
-                LOCATION[d.location],
-                d.project?.title,
-                format(d.createdAt, 'dd.MM.yyyy'),
-              ]
-                .filter(Boolean)
-                .join(' · '),
-              right: DAMAGE_STATUS[d.status].label,
-              tone: DAMAGE_STATUS[d.status].tone,
-            }),
-          ),
+          rows: damages.map((d) => ({
+            text: `${qty(d.quantity, d.product.unit)} ${d.product.name}`,
+            detail: [
+              LOCATION[d.location],
+              d.project?.title,
+              format(d.createdAt, 'dd.MM.yyyy'),
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            right: DAMAGE_STATUS[d.status].label,
+            tone: DAMAGE_STATUS[d.status].tone,
+          })),
         },
         {
           title: 'Mungesat',
           empty: 'Asgjë nuk mungon në depo.',
-          rows: short.map((p) =>
-            row({
-              text: p.name,
-              detail: `${qty(p.free, p.unit)} në depo · minimumi ${qty(p.minQuantity, p.unit)}`,
-              right: p.status === StockStatus.OUT ? 'Mbaroi' : 'Nën minimum',
-              tone: p.status === StockStatus.OUT ? 'bad' : 'warn',
-            }),
-          ),
+          rows: short.map((p) => ({
+            text: p.name,
+            detail: `${qty(p.free, p.unit)} në depo · minimumi ${qty(p.minQuantity, p.unit)}`,
+            right: p.status === StockStatus.OUT ? 'Mbaroi' : 'Nën minimum',
+            tone: p.status === StockStatus.OUT ? 'bad' : 'warn',
+          })),
         },
         {
           title: 'Malli që vjen',
           empty: 'Asnjë dërgesë në rrugë.',
-          rows: shipments.map((s) =>
-            row({
-              text: s.name,
-              detail:
-                s.lines
-                  .map(
-                    (l) =>
-                      `${qty(l.quantity, l.product.unit)} ${l.product.name}`,
-                  )
-                  .join(', ') || null,
-              right: `pritet ${format(s.expectedAt, 'dd.MM.yyyy')}`,
-            }),
-          ),
+          rows: shipments.map((s) => ({
+            text: s.name,
+            detail:
+              s.lines
+                .map(
+                  (l) => `${qty(l.quantity, l.product.unit)} ${l.product.name}`,
+                )
+                .join(', ') || null,
+            right: `pritet ${format(s.expectedAt, 'dd.MM.yyyy')}`,
+          })),
         },
       ],
     };
 
     return {
       buffer: await buildStockWeekPdf(data),
-      filename: `stoku-java-${weekNo}-${format(start, 'yyyy')}.pdf`,
+      // The ISO week's own year: week 1 can start in late December.
+      filename: `stoku-java-${weekNo}-${getISOWeekYear(start)}.pdf`,
     };
   }
 }

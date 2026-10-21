@@ -6,17 +6,19 @@ import {
   IconTruckDelivery,
 } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
-import {
-  useShipments,
-  useStockProducts,
-  useStockRequests,
-} from '@/api/queries';
+import { useShipments, useStockProducts } from '@/api/queries';
 import { DpPageHeader, StatCard } from '@/components/common';
 import { MyTasks } from '@/components/dashboard';
 import { StockActionsProvider } from '@/components/stock';
-import { ShipmentStatus, StockRequestStatus, StockStatus } from '@/interfaces';
+import { isShort, REQUEST_AGE } from '@/config';
+import { useRequestQueues } from '@/hooks';
+import {
+  ShipmentStatus,
+  StockStatus,
+  type StockRequestQueue,
+} from '@/interfaces';
 import { formatLongDate } from '@/utils';
-import RequestQueue, { type Queue } from './RequestQueue';
+import RequestQueue from './RequestQueue';
 import ShortagesPanel from './ShortagesPanel';
 import StockArrivals from './StockArrivals';
 
@@ -25,10 +27,22 @@ const Alert = ({ children }: { children: ReactNode }) => (
   <span className='font-medium text-danger-fg'>{children}</span>
 );
 
-const scrollTo = (id: string) =>
-  document
-    .getElementById(id)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+// 'nearest' for the request list: no jump when it is already on screen.
+const scrollToId = (id: string, block: ScrollLogicalPosition = 'start') =>
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block });
+
+/**
+ * A tile's number and note before its data is in: a dash, not a "0" that
+ * reads as "all clear" while loading or after a failed load.
+ */
+const unknown = (query: { isLoading: boolean; isError: boolean }) =>
+  query.isLoading || query.isError
+    ? {
+        value: '–',
+        note: query.isError ? 'nuk u ngarkua' : 'duke u ngarkuar…',
+        tone: 'neutral' as const,
+      }
+    : null;
 
 /**
  * Sot for the stock manager (Besi): four numbers (what waits for him,
@@ -37,35 +51,30 @@ const scrollTo = (id: string) =>
  * shortages. Nothing about projects or the field.
  */
 const LogisticsToday = () => {
-  const { data: requests = [] } = useStockRequests();
-  const { data: products = [] } = useStockProducts();
-  const { data: shipments = [] } = useShipments();
-  const [queue, setQueue] = useState<Queue>('pending');
+  const lists = useRequestQueues();
+  const productsQuery = useStockProducts();
+  const shipmentsQuery = useShipments();
+  const products = productsQuery.data ?? [];
+  const shipments = shipmentsQuery.data ?? [];
+  const [queue, setQueue] = useState<StockRequestQueue>('pending');
   // A tile opens its tab and brings the list into view (on a phone it
   // is below the tiles).
-  const showQueue = (q: Queue) => {
+  const showQueue = (q: StockRequestQueue) => {
     setQueue(q);
-    // 'nearest': no jump when the list is already on screen.
-    document
-      .getElementById('sot-kerkesat')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    scrollToId('sot-kerkesat', 'nearest');
   };
-  const pending = requests.filter(
-    (r) => r.status === StockRequestStatus.PENDING,
-  );
-  const toPickUp = requests.filter(
-    (r) => r.status === StockRequestStatus.APPROVED,
-  ).length;
-  // Waiting a week or more: the only thing on the first card worth red.
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const old = pending.filter(
-    (r) => new Date(r.createdAt).getTime() <= weekAgo,
-  ).length;
+  const pending = lists.pending.length;
+  // Waiting REQUEST_AGE.lateDays or more (the rows' red): the only thing
+  // on the first card worth red.
+  const old = lists.oldPending.length;
   const out = products.filter((p) => p.status === StockStatus.OUT).length;
-  const short = products.filter((p) => p.status !== StockStatus.OK).length;
+  const short = products.filter(isShort).length;
   const coming = shipments.filter(
     (s) => s.status === ShipmentStatus.IN_TRANSIT,
   ).length;
+  const requestsUnknown = unknown(lists);
+  const productsUnknown = unknown(productsQuery);
+  const shipmentsUnknown = unknown(shipmentsQuery);
 
   return (
     <StockActionsProvider>
@@ -79,47 +88,54 @@ const LogisticsToday = () => {
             layout='tile'
             icon={IconHandFinger}
             label='Për miratim'
-            value={pending.length}
+            value={requestsUnknown?.value ?? pending}
             note={
-              old > 0 ? (
-                <Alert>{old} presin mbi një javë</Alert>
-              ) : pending.length > 0 ? (
+              requestsUnknown?.note ??
+              (old > 0 ? (
+                <Alert>
+                  {old} presin {REQUEST_AGE.lateDays}+ ditë
+                </Alert>
+              ) : pending > 0 ? (
                 'presin përgjigjen tuaj'
               ) : (
                 'asnjë nuk pret'
-              )
+              ))
             }
-            tone={old > 0 ? 'danger' : 'primary'}
+            tone={requestsUnknown?.tone ?? (old > 0 ? 'danger' : 'primary')}
             onClick={() => showQueue('pending')}
           />
           <StatCard
             layout='tile'
             icon={IconPackageExport}
             label='Ende në depo'
-            value={toPickUp}
-            note='të miratuara, pa u marrë'
-            tone='primary'
+            value={requestsUnknown?.value ?? lists.approved.length}
+            note={requestsUnknown?.note ?? 'të miratuara, pa u marrë'}
+            tone={requestsUnknown?.tone ?? 'primary'}
             onClick={() => showQueue('approved')}
           />
           <StatCard
             layout='tile'
             icon={IconAlertTriangle}
             label='Mungesa'
-            value={short}
+            value={productsUnknown?.value ?? short}
             note={
-              out > 0 ? <Alert>{out} kanë mbaruar fare</Alert> : 'nën minimum'
+              productsUnknown?.note ??
+              (out > 0 ? <Alert>{out} kanë mbaruar fare</Alert> : 'nën minimum')
             }
-            tone={out > 0 ? 'danger' : short > 0 ? 'warning' : 'neutral'}
-            onClick={() => scrollTo('sot-mungesat')}
+            tone={
+              productsUnknown?.tone ??
+              (out > 0 ? 'danger' : short > 0 ? 'warning' : 'neutral')
+            }
+            onClick={() => scrollToId('sot-mungesat')}
           />
           <StatCard
             layout='tile'
             icon={IconTruckDelivery}
             label='Malli që vjen'
-            value={coming}
-            note='dërgesa në rrugë'
-            tone='info'
-            onClick={() => scrollTo('sot-malli')}
+            value={shipmentsUnknown?.value ?? coming}
+            note={shipmentsUnknown?.note ?? 'dërgesa në rrugë'}
+            tone={shipmentsUnknown?.tone ?? 'info'}
+            onClick={() => scrollToId('sot-malli')}
           />
         </Box>
         <Box className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]'>
@@ -129,7 +145,7 @@ const LogisticsToday = () => {
           <Box className='flex min-w-0 flex-col gap-4'>
             <MyTasks />
             <Box id='sot-malli' className='scroll-mt-20'>
-              <StockArrivals compact />
+              <StockArrivals />
             </Box>
             <Box id='sot-mungesat' className='scroll-mt-20'>
               <ShortagesPanel />

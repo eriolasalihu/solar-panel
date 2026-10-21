@@ -83,7 +83,7 @@ const ProjectMoreMenu = () => {
         opened={goingBack && Boolean(move.previous)}
         title='Kthe një fazë mbrapa'
         message={`Projekti «${project.title}» kthehet nga «${move.current.label}» te «${move.previous?.label ?? ''}». Afati i fazës hiqet. Nëse ndryshon mendje, shtyp «Zhbëj» te njoftimi.`}
-        confirmLabel={`Po, kthe te «${move.previous?.label ?? ''}»`}
+        submitLabel={`Po, kthe te «${move.previous?.label ?? ''}»`}
         tone='warning'
         loading={move.pending}
         onClose={() => setGoingBack(false)}

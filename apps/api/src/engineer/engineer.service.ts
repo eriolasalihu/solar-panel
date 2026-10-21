@@ -13,7 +13,7 @@ import {
   ProjectFileKind,
   StockRequestStatus,
 } from '@prisma/client';
-import { format, subDays } from 'date-fns';
+import { subDays } from 'date-fns';
 import { STAGE_BY_KEY } from '../common/phases';
 import { PrismaService } from '../prisma/prisma.service';
 import { byTime } from '../projects/project-insights';
@@ -221,17 +221,11 @@ export class EngineerService {
     const todayStr = today();
     const projects = await this.loadProjects(this.scope());
     const ids = projects.map((p) => p.id);
-    const [events, user] = await Promise.all([
-      this.prisma.projectEvent.findMany({
-        where: { date: toDay(todayStr), projectId: { in: ids } },
-        orderBy: { id: 'asc' },
-        include: { project: { select: { title: true } } },
-      }),
-      this.prisma.user.findUnique({
-        where: { id: userId },
-        select: { employeeId: true },
-      }),
-    ]);
+    const events = await this.prisma.projectEvent.findMany({
+      where: { date: toDay(todayStr), projectId: { in: ids } },
+      orderBy: { id: 'asc' },
+      include: { project: { select: { title: true } } },
+    });
 
     const agenda: AgendaItem[] = events.map((e) =>
       toAgendaItem(e, e.project.title),
@@ -254,70 +248,33 @@ export class EngineerService {
     );
     return {
       agenda: byTime(agenda),
-      waiting: await this.waiting(userId, user?.employeeId ?? null, todayStr),
+      waiting: await this.waiting(userId),
       activeCount: open.length,
       lateCount: open.filter((p) => p.status === EngineerProjectStatus.LATE)
         .length,
     };
   }
 
-  /** What others wait for from this user: pickups to confirm, open tasks. */
-  private async waiting(
-    userId: number,
-    employeeId: number | null,
-    todayStr: string,
-  ) {
-    const [requests, tasks] = await Promise.all([
-      this.prisma.stockRequest.findMany({
-        where: {
-          requestedById: userId,
-          status: StockRequestStatus.APPROVED,
-          projectId: { not: null },
-        },
-        orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
-        include: {
-          product: { select: { name: true, unit: true } },
-          project: { select: { title: true } },
-          decidedBy: { select: { fullName: true } },
-        },
-      }),
-      employeeId === null
-        ? []
-        : this.prisma.task.findMany({
-            where: {
-              assigneeId: employeeId,
-              doneAt: null,
-              projectId: { not: null },
-            },
-            orderBy: [
-              { dueDate: { sort: 'asc', nulls: 'last' } },
-              { id: 'asc' },
-            ],
-            include: {
-              project: {
-                select: {
-                  title: true,
-                  stage: true,
-                  checklistItems: {
-                    select: {
-                      id: true,
-                      stage: true,
-                      label: true,
-                      position: true,
-                      state: true,
-                    },
-                  },
-                },
-              },
-              meeting: {
-                select: { createdBy: { select: { fullName: true } } },
-              },
-              createdBy: { select: { fullName: true } },
-            },
-          }),
-    ]);
-
-    const items = requests.map((r) => ({
+  /**
+   * What others wait for from this user: approved material to confirm as
+   * picked up. Tasks are not here: they have their own list ("Detyrat e
+   * mia" on Sot), so the web stopped showing them in this card.
+   */
+  private async waiting(userId: number) {
+    const requests = await this.prisma.stockRequest.findMany({
+      where: {
+        requestedById: userId,
+        status: StockRequestStatus.APPROVED,
+        projectId: { not: null },
+      },
+      orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
+      include: {
+        product: { select: { name: true, unit: true } },
+        project: { select: { title: true } },
+        decidedBy: { select: { fullName: true } },
+      },
+    });
+    return requests.map((r) => ({
       id: r.id,
       from: r.decidedBy ? firstName(r.decidedBy.fullName) : 'Stoku',
       title: `konfirmo shkarkimin e ${r.product.name.toLowerCase()}`,
@@ -326,31 +283,6 @@ export class EngineerService {
       projectId: r.projectId!,
       requestId: r.id as number | null,
     }));
-    for (const t of tasks) {
-      const project = t.project!;
-      const phase = engineerPhase(project.stage, project.checklistItems);
-      items.push({
-        // Negative, so it never collides with a request's id.
-        id: -t.id,
-        // Who gave it; else who held the meeting it came from.
-        from: t.createdBy
-          ? firstName(t.createdBy.fullName)
-          : t.meeting?.createdBy
-            ? firstName(t.meeting.createdBy.fullName)
-            : 'Ekipi',
-        title: t.title,
-        detail: [project.title, t.dueDate && dueText(t.dueDate, todayStr)]
-          .filter(Boolean)
-          .join(' · '),
-        action:
-          phase === EngineerPhase.DESIGN || phase === EngineerPhase.OFFER
-            ? WaitingAction.OPEN_OFFER
-            : WaitingAction.OPEN_PROJECT,
-        projectId: t.projectId!,
-        requestId: null,
-      });
-    }
-    return items;
   }
 
   // ---------- Checklist ----------
@@ -572,10 +504,9 @@ export class EngineerService {
 
 // ---------- Shapes and words ----------
 
+/** Only material pickups wait here now (tasks have their own list). */
 export const WaitingAction = {
   CONFIRM_PICKUP: 'CONFIRM_PICKUP',
-  OPEN_OFFER: 'OPEN_OFFER',
-  OPEN_PROJECT: 'OPEN_PROJECT',
 } as const;
 export type WaitingAction = (typeof WaitingAction)[keyof typeof WaitingAction];
 
@@ -611,13 +542,6 @@ const toAgendaItem = (
 /** "40 m" / "40" (no unit). */
 const amount = (n: number, unit: string | null) =>
   unit ? `${decimalText(n)} ${unit}` : decimalText(n);
-
-/** A task's due date: "Para orës 14:00" today with a time, else "Sot" / "09.10.2026". */
-const dueText = (due: Date, todayStr: string) => {
-  if (format(due, 'yyyy-MM-dd') !== todayStr) return format(due, 'dd.MM.yyyy');
-  const time = format(due, 'HH:mm');
-  return time === '00:00' ? 'Sot' : `Para orës ${time}`;
-};
 
 const reportActivity = (photos: number, voice: boolean) => {
   const parts = [

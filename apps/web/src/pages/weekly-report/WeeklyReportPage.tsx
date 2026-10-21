@@ -5,6 +5,7 @@ import {
   useCompanyReport,
   useDownloadReportPdf,
   useDownloadStockWeekPdf,
+  useStockWeekReport,
 } from '@/api/queries';
 import { Callout, DpPageHeader } from '@/components/common';
 import {
@@ -40,19 +41,19 @@ const ReportSkeleton = () => (
 // own pages. The PDF and the email still come from the weekly endpoint.
 const WeeklyReportPage = () => {
   const week = useWeekPicker();
-  const {
-    data: report,
-    isLoading,
-    isFetching,
-    refetch,
-    isError,
-  } = useCompanyReport(week.date);
+  // The stock manager's week is the stock alone, without the company's
+  // PDF and email: he fetches only the week's stock (the API refuses him
+  // the company report), everyone else the whole report.
+  const logistics = useIsLogistics();
+  const company = useCompanyReport(week.date, !logistics);
+  const stockWeek = useStockWeekReport(week.date, logistics);
+  const { isLoading, isFetching, refetch, isError } = logistics
+    ? stockWeek
+    : company;
+  const label = (logistics ? stockWeek.data : company.data)?.week.label;
   const downloadPdf = useDownloadReportPdf();
   const downloadStockPdf = useDownloadStockWeekPdf();
   const [sending, setSending] = useState(false);
-  // The stock manager's week is the stock alone, without the company's
-  // PDF and email.
-  const logistics = useIsLogistics();
 
   return (
     <>
@@ -107,7 +108,7 @@ const WeeklyReportPage = () => {
           }
         />
         <WeekPicker
-          label={report?.week.label ?? null}
+          label={label ?? null}
           isThisWeek={week.isThisWeek}
           onPrevious={week.previous}
           onNext={week.next}
@@ -121,21 +122,21 @@ const WeeklyReportPage = () => {
         </Callout>
       )}
 
-      {report ? (
-        logistics ? (
-          <ReportStockWeek report={report} />
-        ) : (
-          <ReportWeek report={report} />
-        )
+      {logistics && stockWeek.data ? (
+        <ReportStockWeek report={stockWeek.data} />
+      ) : !logistics && company.data ? (
+        <ReportWeek report={company.data} />
       ) : (
         isLoading && <ReportSkeleton />
       )}
 
-      <SendReportModal
-        opened={sending}
-        date={week.date}
-        onClose={() => setSending(false)}
-      />
+      {!logistics && (
+        <SendReportModal
+          opened={sending}
+          date={week.date}
+          onClose={() => setSending(false)}
+        />
+      )}
     </>
   );
 };

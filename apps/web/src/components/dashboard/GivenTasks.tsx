@@ -8,6 +8,7 @@ import type { ITask } from '@/interfaces';
 import { isOverdue, pluralize } from '@/utils';
 import AssignTaskModal from './AssignTaskModal';
 import TaskRow from './TaskRow';
+import TaskToggleConfirm from './TaskToggleConfirm';
 
 /**
  * "Detyrat që keni dhënë" on the owners' Sot (Edon, Vigan): every task
@@ -24,6 +25,7 @@ const GivenTasks = () => {
     null,
   );
   const [deleting, setDeleting] = useState<ITask | null>(null);
+  const [asking, setAsking] = useState<ITask | null>(null);
   if (!canAssign) return null;
 
   // One group per person, the one with most open tasks first.
@@ -50,7 +52,7 @@ const GivenTasks = () => {
         title='Detyrat që keni dhënë'
         description={
           tasks.length === 0
-            ? 'Jepini detyra Rronit, Agonit ose Besit; secili i sheh te «Sot».'
+            ? 'Jepni një detyrë dikujt nga ekipi; secili i sheh te «Sot».'
             : `${pluralize(openCount, 'e hapur', 'të hapura')}${lateCount ? ` · ${lateCount} me vonesë` : ''}`
         }
         compact
@@ -107,8 +109,9 @@ const GivenTasks = () => {
                       <TaskRow
                         key={task.id}
                         task={task}
-                        onToggle={(done) =>
-                          update.mutate({ id: task.id, payload: { done } })
+                        onToggle={setAsking}
+                        pending={
+                          update.isPending && update.variables?.id === task.id
                         }
                         action={
                           <ActionIcon
@@ -135,11 +138,21 @@ const GivenTasks = () => {
         assigneeId={giving?.assigneeId}
         onClose={() => setGiving(null)}
       />
+      {/* The owner ticks his own task: nobody to tell (the creator hears
+          only when the assignee completes it). */}
+      <TaskToggleConfirm
+        task={asking}
+        notifiesCreator={false}
+        onClose={() => setAsking(null)}
+        onConfirm={(task, done) =>
+          update.mutate({ id: task.id, payload: { done } })
+        }
+      />
       <ConfirmModal
         opened={deleting !== null}
         title='Fshi detyrën'
         message={`Të fshihet «${deleting?.title ?? ''}»? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={remove.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

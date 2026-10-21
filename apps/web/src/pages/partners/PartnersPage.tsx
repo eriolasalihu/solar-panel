@@ -67,7 +67,7 @@ const PartnersPage = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi partnerin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={`Të fshihet "${deleting?.name}"? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deletePartner.isPending}
         onClose={() => setDeleting(undefined)}

@@ -31,16 +31,13 @@ export const Sheet = ({
       onClose={onClose}
       title={title}
       size={size}
-      centered
-      radius={12}
       fullScreen={isMobile}
-      // DP-Admin's dialogs: slide up on a phone, fade up elsewhere.
-      transitionProps={{
-        transition: isMobile ? 'slide-up' : 'fade-up',
-        duration: 300,
-      }}
+      // Corners, centring, the fade-up and the title's look come from the
+      // theme's Modal defaults; a phone gets the full screen sliding up.
+      transitionProps={
+        isMobile ? { transition: 'slide-up', duration: 300 } : undefined
+      }
       classNames={{
-        title: 'text-base font-medium text-default',
         header: 'pt-[max(1rem,env(safe-area-inset-top))]',
         body: 'pb-0',
       }}

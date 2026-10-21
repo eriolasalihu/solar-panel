@@ -8,6 +8,7 @@ import ErrorPage from '@/pages/errors/ErrorPage';
 import {
   FieldGuestOnly,
   GuestOnly,
+  LogisticsGuard,
   RequireAuth,
   RequireFieldWorker,
 } from './guards';
@@ -104,8 +105,11 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     HydrateFallback: PageLoader,
     element: (
+      // The stock manager only opens his own pages (LogisticsGuard).
       <RequireAuth>
-        <AdminLayout />
+        <LogisticsGuard>
+          <AdminLayout />
+        </LogisticsGuard>
       </RequireAuth>
     ),
     children: [

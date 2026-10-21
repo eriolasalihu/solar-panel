@@ -1,4 +1,3 @@
-import { getApiErrorMessage, formatQuantity } from '@/utils';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   adjustStock,
@@ -36,12 +35,14 @@ import type {
   DamageReportPayload,
   DamageStatus,
   ImportRow,
+  IStockProduct,
   MovementFilters,
   ShipmentPayload,
   StockProfilePayload,
   StockRole,
 } from '@/interfaces';
 import { useAuthStore } from '@/stores';
+import { formatQuantity, getApiErrorMessage } from '@/utils';
 import { useApiMutation } from './useApiMutation';
 import { useUploadProgress } from './useUploadProgress';
 
@@ -65,11 +66,26 @@ const PRODUCT_PHOTO = [['stock'], ['products'], ['engineer']] as const;
 export const useStockOverview = () =>
   useQuery({ queryKey: ['stock', 'overview'], queryFn: getStockOverview });
 
-export const useStockProducts = () =>
-  useQuery({
-    queryKey: ['stock', 'products'],
-    queryFn: () => getStockProducts(),
-  });
+const STOCK_PRODUCTS_QUERY = {
+  queryKey: ['stock', 'products'],
+  queryFn: () => getStockProducts(),
+} as const;
+
+export const useStockProducts = () => useQuery(STOCK_PRODUCTS_QUERY);
+
+// Module-level, so react-query keeps the map until the list changes.
+const toProductMap = (products: IStockProduct[]) =>
+  new Map(products.map((p) => [p.id, p]));
+
+/** The same products, by id (one lookup per row, e.g. each request's free stock). */
+export const useStockProductMap = () =>
+  useQuery({ ...STOCK_PRODUCTS_QUERY, select: toProductMap });
+
+/** One product from the shared list (free, in stock, category); undefined until loaded. */
+export const useStockProductById = (id: number | null | undefined) => {
+  const { data } = useStockProductMap();
+  return id == null ? undefined : data?.get(id);
+};
 
 /** The archived products (the products tab's "Të arkivuarat"). */
 export const useArchivedStockProducts = (enabled: boolean) =>
@@ -229,6 +245,8 @@ export const useDecideStockRequests = () =>
       return ids.length;
     },
     invalidate: STOCK_AND_PRODUCTS,
+    // A partial failure still saved some rows: refresh either way.
+    invalidateOnError: true,
     successMessage: (n, { action }) =>
       action === 'approve'
         ? `${n} kërkesa u miratuan`

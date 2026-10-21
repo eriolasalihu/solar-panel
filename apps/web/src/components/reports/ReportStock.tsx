@@ -1,12 +1,16 @@
 import { Box, Text } from '@mantine/core';
 import { Panel, SectionLabel, StatusPill } from '@/components/common';
-import { reportLook } from '@/config';
+import { reportLook, STOCK_TABS } from '@/config';
 import type { ICompanyReport } from '@/interfaces';
 import { stockProductPath, stockTabPath } from '@/routes/paths';
 import { formatDayLabel, pluralize } from '@/utils';
 import ReportList, { ReportListItem } from './ReportList';
 
+/** Lines per list in the company's report; the rest are on Stoku. */
 const STOCK_SHOWN = 5;
+
+/** The damaged tab's name as the stock page shows it ("Dëmtuar"). */
+const DAMAGED_TAB = STOCK_TABS.find((t) => t.value === 'damaged')?.label;
 
 /**
  * "Stoku: çka duhet ditur" of the weekly report: what is missing or low,
@@ -15,14 +19,18 @@ const STOCK_SHOWN = 5;
  */
 const ReportStock = ({
   stock,
-  shown = STOCK_SHOWN,
+  all = false,
   title = 'Stoku: çka duhet ditur',
 }: {
   stock: ICompanyReport['stock'];
-  /** How many lines per list; the stock manager's report shows them all. */
-  shown?: number;
+  /**
+   * Every line of each list: the stock manager's report (it is his job).
+   * Otherwise the first STOCK_SHOWN, the rest are on Stoku.
+   */
+  all?: boolean;
   title?: string;
 }) => {
+  const shown = all ? undefined : STOCK_SHOWN;
   const stockNews =
     stock.attention.length + stock.incoming.length + stock.damagedWaiting;
   return (
@@ -82,7 +90,7 @@ const ReportStock = ({
             <ReportList empty={null}>
               <ReportListItem
                 title={`${pluralize(stock.damagedWaiting, 'dëmtim pret', 'dëmtime presin')} vendim`}
-                meta='Hap «Malli i dëmtuar» te Stoku'
+                meta={`Hap «${DAMAGED_TAB ?? 'Dëmtuar'}» te Stoku`}
                 to={stockTabPath('damaged')}
               />
             </ReportList>

@@ -95,7 +95,12 @@ const Empty = ({ children }: { children: ReactNode }) => (
  * got damaged, and what is short now with what is on its way. Four tiles
  * on top in the company report's style.
  */
-const ReportStockWeek = ({ report }: { report: ICompanyReport }) => {
+const ReportStockWeek = ({
+  report,
+}: {
+  /** The week and its stock (GET /reports/stock), not the whole report. */
+  report: Pick<ICompanyReport, 'week' | 'stock'>;
+}) => {
   const from = format(parseISO(report.week.start), 'yyyy-MM-dd');
   const to = format(parseISO(report.week.end), 'yyyy-MM-dd');
   const movements = useStockMovements({ from, to });
@@ -147,7 +152,8 @@ const ReportStockWeek = ({ report }: { report: ICompanyReport }) => {
           layout='tile'
           icon={IconAlertOctagon}
           label='Të dëmtuara'
-          value={damagedThisWeek.length}
+          // No count until the damages are in: a 0 would be a guess.
+          value={damages.data ? damagedThisWeek.length : '–'}
           note={
             stock.damagedWaiting > 0
               ? `${stock.damagedWaiting} presin vendim`
@@ -213,32 +219,41 @@ const ReportStockWeek = ({ report }: { report: ICompanyReport }) => {
             description='Dëmtimet e raportuara këtë javë dhe vendimi.'
             compact
           >
-            {damagedThisWeek.length === 0 ? (
-              <Empty>Asgjë nuk u dëmtua këtë javë.</Empty>
-            ) : (
-              <Box component='ul' className='-my-2.5 divide-y divide-line'>
-                {damagedThisWeek.map((d) => (
-                  <ProductLine
-                    key={d.id}
-                    product={d.product}
-                    detail={[
-                      formatQuantity(d.quantity, d.product.unit),
-                      DAMAGE_LOCATIONS[d.location].short,
-                      d.project?.title,
-                      formatDayLabel(d.createdAt),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    trailing={
-                      <StatusPill
-                        look={DAMAGE_STATUS_LOOKS[d.status]}
-                        size='sm'
-                      />
-                    }
-                  />
-                ))}
-              </Box>
-            )}
+            {/* Its own list, so it waits for (or fails on) its own data
+                and never says "nothing" before it knows. */}
+            <LoadState
+              loading={damages.isLoading}
+              error={damages.isError ? STOCK_LOAD_ERRORS.damage : null}
+              empty={null}
+              rows={2}
+            >
+              {damagedThisWeek.length === 0 ? (
+                <Empty>Asgjë nuk u dëmtua këtë javë.</Empty>
+              ) : (
+                <Box component='ul' className='-my-2.5 divide-y divide-line'>
+                  {damagedThisWeek.map((d) => (
+                    <ProductLine
+                      key={d.id}
+                      product={d.product}
+                      detail={[
+                        formatQuantity(d.quantity, d.product.unit),
+                        DAMAGE_LOCATIONS[d.location].short,
+                        d.project?.title,
+                        formatDayLabel(d.createdAt),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      trailing={
+                        <StatusPill
+                          look={DAMAGE_STATUS_LOOKS[d.status]}
+                          size='sm'
+                        />
+                      }
+                    />
+                  ))}
+                </Box>
+              )}
+            </LoadState>
           </Panel>
 
           <Panel
@@ -271,11 +286,7 @@ const ReportStockWeek = ({ report }: { report: ICompanyReport }) => {
             )}
           </Panel>
 
-          <ReportStock
-            stock={stock}
-            shown={50}
-            title='Mungesat dhe malli që vjen'
-          />
+          <ReportStock stock={stock} all title='Mungesat dhe malli që vjen' />
         </Box>
       </LoadState>
     </Box>

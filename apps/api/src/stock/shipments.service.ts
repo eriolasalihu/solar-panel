@@ -89,27 +89,32 @@ export class ShipmentsService {
   async create(dto: CreateShipmentDto, userId: number) {
     if (dto.supplierId != null) await this.assertSupplierExists(dto.supplierId);
     await this.assertProductsExist(dto.lines);
-    const shipment = await this.prisma.shipment.create({
-      data: {
-        name: dto.name.trim(),
-        origin: trimToNull(dto.origin) ?? null,
-        supplierId: dto.supplierId ?? null,
-        expectedAt: toDay(dto.expectedAt),
-        notes: trimToNull(dto.notes) ?? null,
-        createdById: userId,
-        lines: {
-          create: dto.lines.map((l) => ({
-            productId: l.productId,
-            quantity: l.quantity,
-          })),
+    // The shipment and its notification are written together, as in
+    // receive(): either both are there or neither.
+    const shipment = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.shipment.create({
+        data: {
+          name: dto.name.trim(),
+          origin: trimToNull(dto.origin) ?? null,
+          supplierId: dto.supplierId ?? null,
+          expectedAt: toDay(dto.expectedAt),
+          notes: trimToNull(dto.notes) ?? null,
+          createdById: userId,
+          lines: {
+            create: dto.lines.map((l) => ({
+              productId: l.productId,
+              quantity: l.quantity,
+            })),
+          },
         },
-      },
-      include,
-    });
-    await this.tellStock(shipment, userId, {
-      type: 'SHIPMENT_NEW',
-      title: `Po vjen mall: ${shipment.name}`,
-      body: `pritet ${format(shipment.expectedAt, 'dd.MM.yyyy')}${this.linesText(shipment)}`,
+        include,
+      });
+      await this.tellStock(tx, userId, {
+        type: 'SHIPMENT_NEW',
+        title: `Po vjen mall: ${created.name}`,
+        body: `pritet ${format(created.expectedAt, 'dd.MM.yyyy')}${this.linesText(created)}`,
+      });
+      return created;
     });
     return this.view(shipment);
   }
@@ -152,19 +157,24 @@ export class ShipmentsService {
           })),
         });
       }
-      return tx.shipment.findUniqueOrThrow({ where: { id }, include });
-    });
-    // A new arrival day, or what it brings, is news for the warehouse.
-    const moved = shipment.expectedAt.getTime() !== before.expectedAt.getTime();
-    if (moved || dto.lines) {
-      await this.tellStock(shipment, userId, {
-        type: 'SHIPMENT_CHANGED',
-        title: moved
-          ? `${shipment.name}: tani pritet ${format(shipment.expectedAt, 'dd.MM.yyyy')}`
-          : `${shipment.name}: ndryshoi çka sjell`,
-        body: this.linesText(shipment).replace(/^ · /, '') || null,
+      const updated = await tx.shipment.findUniqueOrThrow({
+        where: { id },
+        include,
       });
-    }
+      // A new arrival day, or what it brings, is news for the warehouse.
+      const moved =
+        updated.expectedAt.getTime() !== before.expectedAt.getTime();
+      if (moved || dto.lines) {
+        await this.tellStock(tx, userId, {
+          type: 'SHIPMENT_CHANGED',
+          title: moved
+            ? `${updated.name}: tani pritet ${format(updated.expectedAt, 'dd.MM.yyyy')}`
+            : `${updated.name}: ndryshoi çka sjell`,
+          body: this.linesText(updated).replace(/^ · /, '') || null,
+        });
+      }
+      return updated;
+    });
     return this.view(shipment);
   }
 
@@ -226,35 +236,44 @@ export class ShipmentsService {
   async cancel(id: number, confirm: boolean | undefined, userId: number) {
     assertConfirmed(confirm);
     await this.getInTransit(id, 'Vetëm dërgesat në rrugë mund të anulohen');
-    const { count } = await this.prisma.shipment.updateMany({
-      where: { id, status: ShipmentStatus.IN_TRANSIT },
-      data: { status: ShipmentStatus.CANCELLED },
-    });
-    if (count === 0) {
-      throw new BadRequestException('Vetëm dërgesat në rrugë mund të anulohen');
-    }
-    const cancelled = await this.prisma.shipment.findUniqueOrThrow({
-      where: { id },
-      include,
-    });
-    await this.tellStock(cancelled, userId, {
-      type: 'SHIPMENT_CANCELLED',
-      title: `U anulua dërgesa: ${cancelled.name}`,
-      body: null,
+    const cancelled = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.shipment.updateMany({
+        where: { id, status: ShipmentStatus.IN_TRANSIT },
+        data: { status: ShipmentStatus.CANCELLED },
+      });
+      if (count === 0) {
+        throw new BadRequestException(
+          'Vetëm dërgesat në rrugë mund të anulohen',
+        );
+      }
+      const row = await tx.shipment.findUniqueOrThrow({
+        where: { id },
+        include,
+      });
+      await this.tellStock(tx, userId, {
+        type: 'SHIPMENT_CANCELLED',
+        title: `U anulua dërgesa: ${row.name}`,
+        body: null,
+      });
+      return row;
     });
     return this.view(cancelled);
   }
 
   // ---------- Helpers ----------
 
-  /** The stock manager (and the other admins) hear of a shipment's news. */
+  /**
+   * The stock manager (and the other admins) hear of a shipment's news.
+   * Called inside the write's transaction, so no news is sent for a change
+   * that was rolled back.
+   */
   private tellStock(
-    shipment: { name: string },
+    tx: Prisma.TransactionClient,
     actorId: number,
     input: { type: string; title: string; body: string | null },
   ) {
     return this.notifications.notifyStockManagers(
-      this.prisma,
+      tx,
       { ...input, link: '/stock?tab=shipments' },
       actorId,
     );
@@ -292,12 +311,19 @@ export class ShipmentsService {
     const ids = [...new Set(lines.map((l) => l.productId))];
     const found = await this.prisma.product.findMany({
       where: { id: { in: ids } },
-      select: { id: true },
+      select: { id: true, name: true, archivedAt: true },
     });
     const missing = ids.filter((id) => !found.some((p) => p.id === id));
     if (missing.length > 0) {
       throw new BadRequestException(
         `Produkti ${missing.join(', ')} nuk ekziston`,
+      );
+    }
+    // An archived product is no longer stocked: nothing new is ordered for it.
+    const archived = found.filter((p) => p.archivedAt !== null);
+    if (archived.length > 0) {
+      throw new BadRequestException(
+        `Produkti ${archived.map((p) => `"${p.name}"`).join(', ')} është arkivuar dhe nuk mund të porositet. Riktheni nga arkivi nëse duhet sërish.`,
       );
     }
   }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { ENV_VARIABLES } from '@/config';
+import { ENV_VARIABLES, isLogisticsPath } from '@/config';
+import { useIsLogistics } from '@/hooks';
 import { UserKind } from '@/interfaces';
 import { useAuthStore } from '@/stores';
 import { ROUTE_PATHS } from './paths';
@@ -67,6 +68,23 @@ export const FieldGuestOnly = ({ children }: { children: ReactNode }) => {
         replace
       />
     );
+  }
+  return children;
+};
+
+/**
+ * The stock manager's pages: his menu (Sot, Raporti javor, Stoku with its
+ * product pages, Profili), one project's page and the search; every other
+ * address (an old link, a typed one, "/" itself) opens "Sot". One
+ * allow-list (isLogisticsPath) instead of hiding pages one by one, so a
+ * new page stays closed to him until it is added there. Everyone else
+ * passes through.
+ */
+export const LogisticsGuard = ({ children }: { children: ReactNode }) => {
+  const logistics = useIsLogistics();
+  const { pathname } = useLocation();
+  if (logistics && !isLogisticsPath(pathname)) {
+    return <Navigate to={ROUTE_PATHS.TODAY} replace />;
   }
   return children;
 };

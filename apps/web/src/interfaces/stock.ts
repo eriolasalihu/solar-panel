@@ -434,3 +434,6 @@ export type StockDialog =
 /** The tabs of the stock page, kept in `?tab=` so links can open one. */
 export type StockTab =
   'products' | 'requests' | 'shipments' | 'damaged' | 'movements';
+
+/** The stock manager's two request lists on Sot: to answer, or to hand out. */
+export type StockRequestQueue = 'pending' | 'approved';

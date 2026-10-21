@@ -37,10 +37,9 @@ import {
 } from '@/api/queries';
 import { PasswordStrength } from '@/components/auth';
 import { Callout, Card, DpPageHeader } from '@/components/common';
-import { STOCK_ROLE_LABELS } from '@/config';
-import { useIsLogistics } from '@/hooks';
-import { OWNER_ROLE } from '@/hooks/useTaskAccess';
-import { ProjectStatus, StockRole, type IAuthUser } from '@/interfaces';
+import { OWNER_ROLE, STOCK_ROLE_LABELS } from '@/config';
+import { useRoles } from '@/hooks';
+import { ProjectStatus, type IAuthUser } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import {
   changePasswordSchema,
@@ -81,12 +80,14 @@ const Chip = ({
  * see how many are active or late, with the way to them.
  */
 const ProfileHero = ({ user }: { user: IAuthUser }) => {
-  const logistics = useIsLogistics();
-  const { data: projects = [] } = useProjects();
-  const mine =
-    user.employee && !logistics
-      ? projects.filter((p) => p.manager?.id === user.employee?.id)
-      : [];
+  // Only people who can lead projects: the stock manager leads none, and
+  // a login without an employee record has nothing to match.
+  const { isLogistics } = useRoles();
+  const leads = user.employee !== null && !isLogistics;
+  const { data: projects = [] } = useProjects({}, leads);
+  const mine = leads
+    ? projects.filter((p) => p.manager?.id === user.employee?.id)
+    : [];
   const active = mine.filter((p) => p.status !== ProjectStatus.DONE);
   const late = active.filter((p) => p.status === ProjectStatus.LATE).length;
 
@@ -277,7 +278,7 @@ const PersonalDetailsForm = ({ user }: { user: IAuthUser }) => {
 const CompanyLinkForm = ({ user }: { user: IAuthUser }) => {
   const { data: employees = [] } = useEmployees();
   const updateProfile = useUpdateProfile();
-  const isAdmin = user.stockRole === StockRole.ADMIN;
+  const { isAdmin } = useRoles();
 
   if (user.employee && !isAdmin) {
     return (

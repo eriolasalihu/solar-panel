@@ -97,7 +97,7 @@ const ProductPhotoActions = ({ product }: { product: IStockProduct }) => {
         }
         title='Të hiqet fotoja?'
         message={`Fotoja e "${product.name}" do të hiqet. Në vend të saj do të shfaqet ikona e kategorisë.`}
-        confirmLabel='Po, hiqe foton'
+        submitLabel='Po, hiqe foton'
         loading={remove.isPending}
       />
     </Box>

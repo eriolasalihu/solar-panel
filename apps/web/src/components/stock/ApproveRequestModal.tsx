@@ -1,5 +1,5 @@
 import { Box, Text } from '@mantine/core';
-import { useDecideStockRequest, useStockProducts } from '@/api/queries';
+import { useDecideStockRequest, useStockProductById } from '@/api/queries';
 import { FormModal, TagPill } from '@/components/common';
 import { toneToMantine } from '@/config';
 import type { IStockRequest } from '@/interfaces';
@@ -30,18 +30,11 @@ const ApproveRequestModal = ({
 }: ApproveRequestModalProps) => {
   const issue = mode === 'issue';
   const decide = useDecideStockRequest();
-  const { data: products } = useStockProducts();
-  const product = request
-    ? products?.find((p) => p.id === request.product.id)
-    : undefined;
-  const free = product?.free;
+  const product = useStockProductById(request?.product.id);
   // Approving takes from what is free; taking it out lowers the stock
   // itself (it was already reserved, so "free" stays).
-  const inStock = product?.inStock;
-  const left =
-    request && (issue ? inStock !== undefined : free !== undefined)
-      ? (issue ? inStock! : free!) - request.quantity
-      : null;
+  const base = issue ? product?.inStock : product?.free;
+  const left = request && base != null ? base - request.quantity : null;
   const unit = request?.product.unit;
 
   return (
@@ -74,10 +67,10 @@ const ApproveRequestModal = ({
       {request && unit && (
         <Box className='flex flex-col gap-4'>
           <RequestSummaryCard request={request} category={product?.category} />
-          {left !== null && (
+          {left !== null && base != null && (
             <Box className='flex flex-wrap items-center gap-2'>
               <TagPill
-                label={`Në depo ${formatQuantity((issue ? inStock : free) ?? 0, unit)}`}
+                label={`Në depo ${formatQuantity(base, unit)}`}
                 tone='neutral'
               />
               <Text className='text-sm text-secondary'>→</Text>

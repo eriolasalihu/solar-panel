@@ -148,7 +148,7 @@ const RolesModal = ({
         opened={deleting !== null}
         title='Fshi rolin'
         message={`Të fshihet roli «${deleting?.name ?? ''}»? Hiqet edhe nga fazat ku ishte caktuar. Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={deleteRole.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

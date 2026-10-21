@@ -221,7 +221,7 @@ const InvoiceDrawer = ({
         opened={confirming?.kind === 'cancel'}
         title='Anulo faturën'
         message={`Të anulohet fatura ${invoice?.number ?? ''}? Ajo nuk llogaritet më në shumat e projektit. Mund ta rihapësh më vonë me «Rihape».`}
-        confirmLabel='Po, anuloje faturën'
+        submitLabel='Po, anuloje faturën'
         cancelLabel='Jo, kthehu'
         loading={setCancelled.isPending}
         onClose={closeConfirm}
@@ -241,7 +241,7 @@ const InvoiceDrawer = ({
             ? `Të fshihet pagesa prej ${formatEur(confirming.payment.amountEur)} më ${formatDate(confirming.payment.paidAt, 'd MMM yyyy')}? Mund ta rikthesh nga Koshi brenda 30 ditëve.`
             : ''
         }
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={deletePayment.isPending}
         onClose={closeConfirm}
         onConfirm={() =>

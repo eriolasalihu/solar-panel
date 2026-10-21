@@ -9,8 +9,9 @@ import {
 import { IconCircleCheck, IconPlus } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useDamageReports, useStockProducts } from '@/api/queries';
-import { Callout, Panel } from '@/components/common';
+import { Callout, LoadState, Panel } from '@/components/common';
 import { ProductImage } from '@/components/stock';
+import { isShort, STOCK_LOAD_ERRORS } from '@/config';
 import { useStockActions } from '@/hooks';
 import { DamageStatus, StockStatus } from '@/interfaces';
 import { stockProductPath, stockTabPath } from '@/routes/paths';
@@ -20,25 +21,37 @@ import { formatQuantity, pluralize } from '@/utils';
  * "Mungesat": products that ran out or run low (out first). Each row: the
  * photo, the name (whole, it may wrap), a small bar of what is left
  * against the minimum with "0 / 4 copë · Mbaroi", and a round "+" that
- * adds stock. Then damages waiting for a decision, as one link.
+ * adds stock. Then damages waiting for a decision, as one link. While
+ * loading or after a failed load it says so, never "Asgjë nuk mungon".
  */
 const ShortagesPanel = () => {
   const open = useStockActions();
-  const { data: products = [] } = useStockProducts();
+  const { data: products = [], isLoading, isError } = useStockProducts();
   const { data: damages = [] } = useDamageReports({
     status: DamageStatus.REPORTED,
   });
-  const short = [StockStatus.OUT, StockStatus.LOW].flatMap((status) =>
-    products.filter((p) => p.status === status),
-  );
+  // Out first, then low.
+  const short = products
+    .filter(isShort)
+    .sort(
+      (a, b) =>
+        Number(b.status === StockStatus.OUT) -
+        Number(a.status === StockStatus.OUT),
+    );
 
   return (
     <Panel title='Mungesat' compact>
-      {short.length === 0 ? (
-        <Callout tone='success' icon={IconCircleCheck}>
-          Asgjë nuk mungon në depo.
-        </Callout>
-      ) : (
+      <LoadState
+        loading={isLoading}
+        error={isError ? STOCK_LOAD_ERRORS.products : null}
+        empty={
+          short.length === 0 && (
+            <Callout tone='success' icon={IconCircleCheck}>
+              Asgjë nuk mungon në depo.
+            </Callout>
+          )
+        }
+      >
         <Box component='ul' className='-my-2 divide-y divide-line'>
           {short.map((p) => {
             const out = p.status === StockStatus.OUT;
@@ -106,7 +119,7 @@ const ShortagesPanel = () => {
             );
           })}
         </Box>
-      )}
+      </LoadState>
       {damages.length > 0 && (
         <Anchor
           component={Link}

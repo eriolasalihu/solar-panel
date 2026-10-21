@@ -67,7 +67,7 @@ const ProductActions = ({
             ? `«${product.name}» kthehet në lista dhe mund të kërkohet përsëri.`
             : `Të arkivohet «${product.name}»? Largohet nga listat dhe nuk mund të kërkohet më; historia mbetet dhe mund ta riktheni kur të doni.`
       }
-      confirmLabel={
+      submitLabel={
         confirm === 'delete'
           ? 'Po, fshije'
           : confirm === 'restore'

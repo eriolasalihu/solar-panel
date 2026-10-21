@@ -50,7 +50,7 @@ const ChecklistList = ({ projectId, stage, items }: ChecklistListProps) => {
         opened={removing !== null}
         title='Hiq pikën'
         message={`Të hiqet «${removing?.label ?? ''}» nga lista? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, hiqe'
+        submitLabel='Po, hiqe'
         loading={checklist.removing}
         onClose={() => setRemoving(null)}
         onConfirm={() =>

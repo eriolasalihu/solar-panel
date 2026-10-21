@@ -1,5 +1,5 @@
 import { Chip, Group, Select, Text, Textarea, TextInput } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useCreateTask, useProjects, useTaskAssignees } from '@/api/queries';
 import { DayInput, FormModal } from '@/components/common';
 import { DealOutcome } from '@/interfaces';
@@ -13,7 +13,7 @@ type AssignTaskModalProps = {
 };
 
 /**
- * "Jep detyrë": the owners give a task to Rroni, Agoni or Besi — to whom,
+ * "Jep detyrë": the owners give a task to someone in the team — to whom,
  * what, a note, by when (today unless changed) and, if it belongs to one,
  * the project. It lands on that person's "Sot" and they get notified.
  */
@@ -23,7 +23,10 @@ const AssignTaskModal = ({
   assigneeId: preset = null,
 }: AssignTaskModalProps) => {
   const { data: people = [] } = useTaskAssignees(opened);
-  const { data: projects = [] } = useProjects();
+  // Fetched only once the modal opens, like the people.
+  const { data: projects = [] } = useProjects({}, opened);
+  const labelId = useId();
+  const errorId = useId();
   const create = useCreateTask();
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -44,6 +47,7 @@ const AssignTaskModal = ({
 
   const person = people.find((p) => String(p.id) === assigneeId);
   const ready = assigneeId !== null && title.trim() !== '';
+  const showPersonError = tried && assigneeId === null;
 
   const submit = () => {
     setTried(true);
@@ -77,16 +81,28 @@ const AssignTaskModal = ({
           : undefined
       }
     >
+      {/* The chips are one choice: a radio group named by "Kujt?", its
+          error read out with it. */}
       <div>
-        <Text className='mb-1.5 text-sm font-medium text-default'>
-          Kujt? <span className='text-danger-fg'>*</span>
+        <Text id={labelId} className='mb-1.5 text-sm font-medium text-default'>
+          Kujt?{' '}
+          <span aria-hidden className='text-danger-fg'>
+            *
+          </span>
         </Text>
         <Chip.Group
           multiple={false}
           value={assigneeId ?? ''}
           onChange={(v) => setAssigneeId(v || null)}
         >
-          <Group gap='xs'>
+          <Group
+            gap='xs'
+            role='radiogroup'
+            aria-labelledby={labelId}
+            aria-required
+            aria-invalid={showPersonError || undefined}
+            aria-describedby={showPersonError ? errorId : undefined}
+          >
             {people.map((p) => (
               <Chip key={p.id} value={String(p.id)} size='md'>
                 {p.fullName}
@@ -94,8 +110,8 @@ const AssignTaskModal = ({
             ))}
           </Group>
         </Chip.Group>
-        {tried && assigneeId === null && (
-          <Text className='mt-1 text-xs text-danger-fg'>
+        {showPersonError && (
+          <Text id={errorId} className='mt-1 text-xs text-danger-fg'>
             Zgjidhni personin.
           </Text>
         )}

@@ -193,7 +193,7 @@ const FinancePage = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi faturën'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={`Të fshihet fatura ${deleting?.number ?? ''}? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deleteInvoice.isPending}
         onClose={() => setDeleting(undefined)}

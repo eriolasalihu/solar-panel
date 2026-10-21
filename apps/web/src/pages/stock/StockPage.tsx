@@ -52,21 +52,41 @@ const StockPage = () => {
   const current = tabs.find((t) => t.value === tab);
   // What needs someone, on the tab: low stock, waiting requests, shipments
   // on the way, damage waiting for a decision.
-  const counts: Partial<Record<StockTab, { n: number; urgent: boolean }>> =
-    overview
-      ? {
-          products: { n: overview.belowMinimumCount, urgent: true },
-          requests: { n: overview.pendingRequestCount, urgent: true },
-          shipments: { n: overview.inTransitShipmentCount, urgent: false },
-          damaged: { n: overview.damagedReportCount, urgent: true },
-        }
-      : {};
+  // `says`: what the badge reads out, not a bare number.
+  const counts: Partial<
+    Record<StockTab, { n: number; urgent: boolean; says: string }>
+  > = overview
+    ? {
+        products: {
+          n: overview.belowMinimumCount,
+          urgent: true,
+          says: `${overview.belowMinimumCount} nën minimum`,
+        },
+        requests: {
+          n: overview.pendingRequestCount,
+          urgent: true,
+          says: `${overview.pendingRequestCount} presin miratim`,
+        },
+        shipments: {
+          n: overview.inTransitShipmentCount,
+          urgent: false,
+          says: `${overview.inTransitShipmentCount} në rrugë`,
+        },
+        damaged: {
+          n: overview.damagedReportCount,
+          urgent: true,
+          says: `${overview.damagedReportCount} presin vendim`,
+        },
+      }
+    : {};
 
   return (
     <StockActionsProvider>
+      {/* Only the open tab mounts, so only it fetches. */}
       <Tabs
         value={tab}
         onChange={(value) => value && setTab(value as StockTab)}
+        keepMounted={false}
       >
         {/* The page's band: title, what the open tab is for, the actions,
             then the tabs, above the content. */}
@@ -108,7 +128,7 @@ const StockPage = () => {
                         circle
                         variant='light'
                         color={count.urgent ? 'warning' : 'info'}
-                        aria-label={`${count.n}`}
+                        aria-label={count.says}
                       >
                         {count.n}
                       </Badge>

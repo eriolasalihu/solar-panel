@@ -38,8 +38,8 @@ const ConfirmPickupModal = ({ request, onClose }: ConfirmPickupModalProps) => {
           </>
         )
       }
-      confirmLabel='Konfirmo shkarkimin'
-      confirmColor={ENGINEER_BUTTON.ink.color}
+      submitLabel='Konfirmo shkarkimin'
+      submitColor={ENGINEER_BUTTON.ink.color}
       loading={confirm.isPending}
     />
   );

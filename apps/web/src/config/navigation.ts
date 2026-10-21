@@ -120,13 +120,9 @@ export const navItemByPath = (path: string) =>
   NAV_SECTIONS.flatMap((s) => s.items).find((item) => item.path === path);
 
 /**
- * Company structure's title for the stock manager (Besi): logistics, so
- * the menu keeps only what that job needs. Everyone else (and admins) sees
- * the whole menu.
+ * The pages the stock manager's (LOGISTICS_ROLE, config/roles.ts) menu
+ * keeps. Everyone else (and admins) sees the whole menu.
  */
-export const LOGISTICS_ROLE = 'Menaxher i stokut';
-
-/** The pages the stock manager's menu keeps. */
 export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.TODAY,
   ROUTE_PATHS.REPORT,
@@ -134,7 +130,15 @@ export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.PROFILE,
 ]);
 
-/** Menu pages the stock manager doesn't get; their addresses open "Sot". */
-export const LOGISTICS_HIDDEN_PATHS = NAV_SECTIONS.flatMap((s) => s.items)
-  .map((item) => item.path)
-  .filter((path) => !LOGISTICS_PATHS.has(path) && path !== '/');
+/**
+ * Every address the stock manager may open (LogisticsGuard): his menu
+ * pages with whatever sits under them (a product's page under Stoku), one
+ * project's page (Sot and the stock link to it, the projects list stays
+ * closed) and the search page (products only, see SearchPage). Anything
+ * else opens "Sot". An allow-list, so a page added later stays closed to
+ * him until it is added here.
+ */
+export const isLogisticsPath = (pathname: string) =>
+  [...LOGISTICS_PATHS, ROUTE_PATHS.SEARCH].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  ) || /^\/projects\/\d+\/?$/.test(pathname);

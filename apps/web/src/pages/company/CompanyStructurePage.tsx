@@ -194,7 +194,7 @@ const CompanyStructurePage = () => {
         opened={Boolean(removingPerson)}
         title='Hiq personin'
         message={`Të hiqet ${removingPerson?.fullName}? Rolet e tij/saj mbeten vakante dhe projektet, detyrat dhe çështjet në pritje mbeten pa përgjegjës.`}
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         loading={deleteEmployee.isPending}
         onClose={() => setRemovingPerson(undefined)}
         onConfirm={() =>
@@ -208,7 +208,7 @@ const CompanyStructurePage = () => {
         opened={Boolean(removingParty)}
         title='Fshi palën e jashtme'
         message={`Të fshihet "${removingParty?.name}"? Hiqet edhe nga fazat ku ishte caktuar.`}
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         loading={deleteParty.isPending}
         onClose={() => setRemovingParty(undefined)}
         onConfirm={() =>

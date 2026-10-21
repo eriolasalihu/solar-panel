@@ -1,8 +1,8 @@
 import { Box, Button, Tooltip } from '@mantine/core';
 import { IconCheck, IconPackageExport, IconX } from '@tabler/icons-react';
-import { useDecideStockRequest, useStockProducts } from '@/api/queries';
+import { useStockProductById } from '@/api/queries';
 import { TagPill } from '@/components/common';
-import { STOCK_ACTIONS } from '@/config';
+import { isEnough, STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
 import { formatQuantity, requestWhat } from '@/utils';
@@ -27,21 +27,15 @@ const RequestActions = ({
 }: RequestActionsProps) => {
   const { canManage, canCancel } = useStockPermissions();
   const open = useStockActions();
-  const decide = useDecideStockRequest();
   // How many are free now, so a manager sees before approving whether the
   // warehouse has enough (the API refuses it anyway when it doesn't).
-  const { data: products } = useStockProducts();
-  const free = products?.find((p) => p.id === request.product.id)?.free;
-
-  const busy = (action: 'approve' | 'issue') =>
-    decide.isPending &&
-    decide.variables.id === request.id &&
-    decide.variables.action === action;
+  // Approve and issue only open their confirmation, so no loading here.
+  const free = useStockProductById(request.product.id)?.free;
   const what = requestWhat(request);
   const icon = size === 'lg' ? 22 : size === 'sm' ? 16 : 18;
 
   const pending = request.status === StockRequestStatus.PENDING;
-  const enough = free === undefined || free >= request.quantity;
+  const enough = isEnough(free, request.quantity);
   const approved = request.status === StockRequestStatus.APPROVED;
   // A manager answers a pending request with "Jo, refuzo" instead.
   const cancellable = canCancel(request) && !(canManage && pending);
@@ -80,7 +74,6 @@ const RequestActions = ({
                 color='success'
                 disabled={!enough}
                 leftSection={<IconCheck size={icon} aria-hidden />}
-                loading={busy('approve')}
                 aria-label={`${STOCK_ACTIONS.approve}: ${what} për ${request.requestedBy.fullName}`}
                 // Asks first (ApproveRequestModal): a tap alone never approves.
                 onClick={() => open({ kind: 'approve', request })}
@@ -106,7 +99,6 @@ const RequestActions = ({
           size={size}
           variant='light'
           leftSection={<IconPackageExport size={icon} aria-hidden />}
-          loading={busy('issue')}
           aria-label={`${STOCK_ACTIONS.issue}: ${what}`}
           // Asks first: the stock goes down.
           onClick={() => open({ kind: 'issue', request })}

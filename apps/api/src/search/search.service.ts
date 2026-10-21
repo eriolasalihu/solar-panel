@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, StockRole } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { isLogistics, roleUserSelect } from '../common/company-roles';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** What the header search looks in, in the order the groups are shown. */
@@ -13,8 +14,6 @@ export const SEARCH_MODULES = [
 ] as const;
 export type SearchModule = (typeof SEARCH_MODULES)[number];
 
-/** Company structure's title for the stock manager (the web's LOGISTICS_ROLE). */
-const LOGISTICS_ROLE = 'Menaxher i stokut';
 /** What the stock manager searches: products only, like his menu. */
 const LOGISTICS_MODULES: readonly SearchModule[] = ['PRODUCT'];
 
@@ -341,12 +340,9 @@ export class SearchService {
   private async allowed(userId: number): Promise<readonly SearchModule[]> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { stockRole: true, employee: { select: { role: true } } },
+      select: roleUserSelect,
     });
-    return user?.stockRole !== StockRole.ADMIN &&
-      user?.employee?.role === LOGISTICS_ROLE
-      ? LOGISTICS_MODULES
-      : SEARCH_MODULES;
+    return isLogistics(user) ? LOGISTICS_MODULES : SEARCH_MODULES;
   }
 
   /** The header's preview: the first `limit` of every module that has any. */

@@ -113,7 +113,7 @@ const StageNotes = ({ projectId, stage, notes }: StageNotesProps) => {
         opened={deleting !== null}
         title='Fshi shënimin'
         message='Të fshihet ky shënim? Mund ta rikthesh nga Koshi brenda 30 ditëve.'
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={remove.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

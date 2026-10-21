@@ -15,7 +15,7 @@ const SendReportModal = ({
   onClose: () => void;
 }) => {
   const isMobile = useIsMobile();
-  const { data: mail } = useMailStatus();
+  const { data: mail } = useMailStatus(opened);
   const { data: employees = [] } = useEmployees();
   const sendReport = useSendReport();
   const withEmail = employees.filter((e) => e.email);

@@ -95,7 +95,7 @@ const ProjectDocumentsSection = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi dokumentin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={`Të fshihet «${deleting?.name ?? ''}»? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={remove.isPending}
         onClose={() => setDeleting(null)}

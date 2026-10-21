@@ -247,7 +247,7 @@ const NoteFormModal = ({ opened, onClose, note }: NoteFormModalProps) => {
         }
         title='Të fshihet shënimi?'
         message='Shënimi fshihet bashkë me fotot. Mund ta rikthesh nga Koshi brenda 30 ditëve.'
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={remove.isPending}
       />
       <ConfirmModal
@@ -266,7 +266,7 @@ const NoteFormModal = ({ opened, onClose, note }: NoteFormModalProps) => {
         }
         title='Të hiqet fotoja?'
         message={`Fotoja ${removingPhoto?.n ?? ''} hiqet nga shënimi. Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, hiqe'
+        submitLabel='Po, hiqe'
         loading={removePhoto.isPending}
       />
     </>

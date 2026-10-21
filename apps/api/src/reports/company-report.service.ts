@@ -131,6 +131,22 @@ const rangeOf = (start: Date): Range => {
     },
   };
 };
+/** The ISO week holding `date` (any day of it; today if not given). */
+const weekRange = (date?: string) => {
+  const ref = date ? new Date(date) : new Date();
+  if (Number.isNaN(ref.getTime())) {
+    throw new BadRequestException('date duhet të jetë një datë si 2026-10-06');
+  }
+  return rangeOf(startOfISOWeek(ref));
+};
+
+const weekInfo = (week: Range): CompanyReport['week'] => ({
+  number: getISOWeek(week.start),
+  start: week.start,
+  end: week.end,
+  label: weekLabel(week.start, week.end),
+});
+
 const inRange = (d: Date, r: Range) => d >= r.start && d <= r.end;
 
 const projectLink = (id: number | null) => (id ? `/projects/${id}` : null);
@@ -149,14 +165,8 @@ export class CompanyReportService {
   ) {}
 
   async report(date?: string): Promise<CompanyReport> {
-    const ref = date ? new Date(date) : new Date();
-    if (Number.isNaN(ref.getTime())) {
-      throw new BadRequestException(
-        'date duhet të jetë një datë si 2026-10-06',
-      );
-    }
     const now = new Date();
-    const week = rangeOf(startOfISOWeek(ref));
+    const week = weekRange(date);
     const ctx: Ctx = {
       now,
       today: today(),
@@ -174,7 +184,7 @@ export class CompanyReportService {
         this.sales(ctx),
         this.projects(ctx),
         this.money(ctx),
-        this.stockSection(ctx),
+        this.stockSection(ctx.week),
         this.waitsAndTasks(ctx),
         this.nextWeek(ctx),
       ]);
@@ -202,12 +212,7 @@ export class CompanyReportService {
 
     return {
       company: this.config.get<string>('COMPANY_NAME') ?? 'ACSOLAR',
-      week: {
-        number: getISOWeek(week.start),
-        start: week.start,
-        end: week.end,
-        label: weekLabel(week.start, week.end),
-      },
+      week: weekInfo(week),
       generatedAt: now,
       overview: {
         summary: [
@@ -659,16 +664,28 @@ export class CompanyReportService {
     };
   }
 
+  /**
+   * GET /reports/stock: the week and the stock tab only, without building
+   * the rest of the report (the stock manager's report).
+   */
+  async stockReport(
+    date?: string,
+  ): Promise<Pick<CompanyReport, 'week' | 'stock'>> {
+    const week = weekRange(date);
+    const { section } = await this.stockSection(week);
+    return { week: weekInfo(week), stock: section };
+  }
+
   // ---------- Stock ----------
 
-  private async stockSection(ctx: Ctx) {
+  private async stockSection(week: Range) {
     const [products, warehouses, requests, shipments, damagedWaiting] =
       await Promise.all([
         this.stock.stockProducts(),
         this.prisma.warehouse.count(),
         this.prisma.stockRequest.groupBy({
           by: ['status'],
-          where: { createdAt: { gte: ctx.week.start, lte: ctx.week.end } },
+          where: { createdAt: { gte: week.start, lte: week.end } },
           _count: { _all: true },
         }),
         this.prisma.shipment.findMany({

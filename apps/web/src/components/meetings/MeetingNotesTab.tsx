@@ -128,7 +128,7 @@ const MeetingNotesTab = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi takimin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={`Të fshihet "${deleting?.title}"? Detyrat e tij mbeten.`}
         loading={deleteMeeting.isPending}
         onClose={() => setDeleting(undefined)}

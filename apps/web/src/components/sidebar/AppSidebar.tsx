@@ -1,9 +1,7 @@
 import { Box, NavLink, Text } from '@mantine/core';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { BrandLogo } from '@/components/common';
-import { useNavSections } from '@/hooks';
-import { StockRole } from '@/interfaces';
-import { useAuthStore } from '@/stores';
+import { useNavSections, useRoles } from '@/hooks';
 
 /**
  * The admin navigation: navy from the tokens (`keep-colors` pins it to the
@@ -13,7 +11,7 @@ const AppSidebar = () => {
   const { pathname } = useLocation();
   // The stock manager's menu is shorter (useNavSections).
   const sections = useNavSections();
-  const isAdmin = useAuthStore((s) => s.user?.stockRole) === StockRole.ADMIN;
+  const { isAdmin } = useRoles();
 
   const isActive = (path: string) =>
     path === '/'

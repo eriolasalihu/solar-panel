@@ -200,7 +200,7 @@ const EngineerFieldWorkersPage = () => {
         opened={deactivating !== null}
         title='Çaktivizo punëtorin'
         message={`${deactivating?.fullName ?? ''} nuk do të mund të hyjë më te /terren dhe nuk dërgon raporte. Raportet e tij mbeten. Mund ta aktivizosh përsëri kur të duash.`}
-        confirmLabel='Po, çaktivizoje'
+        submitLabel='Po, çaktivizoje'
         loading={update.isPending}
         onClose={() => setDeactivating(null)}
         onConfirm={() =>

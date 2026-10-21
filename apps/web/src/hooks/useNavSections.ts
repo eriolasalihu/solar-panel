@@ -1,23 +1,12 @@
-import {
-  LOGISTICS_PATHS,
-  LOGISTICS_ROLE,
-  VISIBLE_NAV_SECTIONS,
-} from '@/config';
-import { StockRole } from '@/interfaces';
-import { useAuthStore } from '@/stores';
+import { LOGISTICS_PATHS, VISIBLE_NAV_SECTIONS } from '@/config';
+import { useRoles } from './useRoles';
 
 /**
  * Whether the signed-in person gets the stock manager's short menu
- * (Sot, Raporti javor, Stoku, Profili): by
- * their title in Company structure. Admins always get the whole menu.
+ * (Sot, Raporti javor, Stoku, Profili): by their title in Company
+ * structure (useRoles). Admins always get the whole menu.
  */
-export const useIsLogistics = () => {
-  const user = useAuthStore((s) => s.user);
-  return (
-    user?.stockRole !== StockRole.ADMIN &&
-    user?.employee?.role === LOGISTICS_ROLE
-  );
-};
+export const useIsLogistics = () => useRoles().isLogistics;
 
 /** The menu for the signed-in person (see useIsLogistics). */
 export function useNavSections() {

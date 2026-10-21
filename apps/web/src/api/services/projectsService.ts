@@ -24,7 +24,7 @@ import type {
   StageChangePayload,
   UploadProgress,
 } from '@/interfaces';
-import { getFile, toPercent } from './transfer';
+import { getFile, saveFile, toPercent } from './transfer';
 
 // ---------- Projects ----------
 
@@ -136,13 +136,7 @@ export async function downloadStagePdf(projectId: number, stage: ProjectStage) {
     'faza.pdf',
     { stage },
   );
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-  return fileName;
+  return saveFile(blob, fileName);
 }
 
 // ---------- Stage notes ----------

@@ -151,7 +151,7 @@ const FieldWorkerLayout = () => {
         onConfirm={logout}
         title='Dil nga llogaria?'
         message='Raportet që nuk i ke dërguar mbeten në këtë telefon.'
-        confirmLabel='Dil'
+        submitLabel='Dil'
         tone='neutral'
       />
     </Box>

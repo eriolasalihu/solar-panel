@@ -59,11 +59,15 @@ export const useProjectsOverview = () =>
     queryFn: getProjectsOverview,
   });
 
-/** Late first, then by deadline; every project without filters. */
-export const useProjects = (filters: ProjectFilters = {}) =>
+/**
+ * Late first, then by deadline; every project without filters. Idle while
+ * `enabled` is false, e.g. a modal that isn't open yet.
+ */
+export const useProjects = (filters: ProjectFilters = {}, enabled = true) =>
   useQuery({
     queryKey: ['projects', 'list', filters],
     queryFn: () => getProjects(filters),
+    enabled,
   });
 
 /** One project's whole profile; idle while `id` is null. */

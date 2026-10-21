@@ -63,7 +63,7 @@ const ProjectReportsSection = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi raportin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message='Të fshihet ky raport bashkë me fotot e tij? Mund ta rikthesh nga Koshi brenda 30 ditëve.'
         loading={remove.isPending}
         onClose={() => setDeleting(null)}

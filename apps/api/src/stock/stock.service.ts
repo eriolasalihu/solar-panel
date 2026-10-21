@@ -153,6 +153,9 @@ function toStockProduct(p: ProductRow, c: Computed, image: ProductImageFields) {
   };
 }
 
+/** Which products stockProducts() returns, by their archived state. */
+export type ArchivedFilter = 'exclude' | 'only' | 'any';
+
 @Injectable()
 export class StockService {
   constructor(
@@ -165,16 +168,21 @@ export class StockService {
 
   /**
    * Products with their stock numbers: a fixed number of queries, whatever
-   * the count. Archived products are left out (lists, pickers, alerts,
-   * reports) unless `where` names them: one by `id`, or `archivedAt`.
+   * the count. Archived products are left out by default (lists, pickers,
+   * alerts, reports); `archived: 'only'` lists just them (the archive tab)
+   * and `'any'` both (one product opened by id, archived or not).
    */
-  async stockProducts(where: Prisma.ProductWhereInput = {}) {
-    const filter =
-      'id' in where || 'archivedAt' in where
-        ? where
-        : { ...where, archivedAt: null };
+  async stockProducts(
+    where: Prisma.ProductWhereInput = {},
+    { archived = 'exclude' }: { archived?: ArchivedFilter } = {},
+  ) {
+    const archivedWhere: Record<ArchivedFilter, Prisma.ProductWhereInput> = {
+      exclude: { archivedAt: null },
+      only: { archivedAt: { not: null } },
+      any: {},
+    };
     const products = await this.prisma.product.findMany({
-      where: filter,
+      where: { AND: [where, archivedWhere[archived]] },
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
       include: productInclude,
     });
@@ -253,7 +261,7 @@ export class StockService {
   }
 
   async stockProduct(id: number) {
-    const [product] = await this.stockProducts({ id });
+    const [product] = await this.stockProducts({ id }, { archived: 'any' });
     if (!product) throw new NotFoundException(`Produkti ${id} nuk u gjet`);
     return product;
   }

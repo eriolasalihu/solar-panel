@@ -72,7 +72,7 @@ const SuppliersPage = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi furnitorin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={`Të fshihet "${deleting?.name}"? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
         loading={deleteSupplier.isPending}
         onClose={() => setDeleting(undefined)}

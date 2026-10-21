@@ -63,7 +63,7 @@ the 3D scene and illustrations only.
 `color=` takes only: `brand` (primary), `navy`, `accent`, `success`,
 `warning`, `danger`, `info`, `neutral` (10 shades each, index 6 = the base),
 plus `dark` (Mantine's dark-scheme surfaces) — also in `submitColor`,
-`confirmColor` and any other `*Color` prop. Never `red`/`green`/`gray`/
+`submitColor` and any other `*Color` prop. Never `red`/`green`/`gray`/
 `yellow`/`orange`/`blue`. From a Tone: `toneToMantine(tone)`. `autoContrast`
 is on, so filled `accent`/`warning` get dark text. Defaults: Button radius md
 fw 600; ActionIcon/Menu radius md; Badge radius sm, normal case; Modal/Drawer
@@ -125,7 +125,7 @@ All from `@/components/common`. Signatures are exact.
 - **ListRow** — tappable list row (agenda, project picker, notifications, meetings).
   `{ leading?: ReactNode; title: ReactNode; meta?: ReactNode; trailing?: ReactNode (default chevron when interactive); to?: string (route or '#id'); onClick?: () => void; tone?: Tone (left edge); 'aria-label'?: string; className?: string }`
 - **ConfirmModal** — "are you sure?" for any action.
-  `{ opened: boolean; onClose: () => void; onConfirm: () => void; title: string; message: ReactNode; confirmLabel?: string = 'Konfirmo'; cancelLabel?: string = 'Anulo'; tone?: Tone = 'danger'; confirmColor?: MantineColor (overrides tone, e.g. the Inxhinieri navy `ENGINEER_BUTTON.ink.color`); loading?: boolean }`
+  `{ opened: boolean; onClose: () => void; onConfirm: () => void; title: string; message: ReactNode; submitLabel?: string = 'Konfirmo'; cancelLabel?: string = 'Anulo'; tone?: Tone = 'danger'; submitColor?: MantineColor (overrides tone, e.g. the Inxhinieri navy `ENGINEER_BUTTON.ink.color`); loading?: boolean }`
 - **FormModal** / **Sheet** / **SheetFooter** — form shell (full screen on phones). `submitColor?: MantineColor` takes `toneToMantine(tone)` or a CSS colour (`ENGINEER_BUTTON.ink.color`). `summaryInFooter` puts the live summary in the footer, which then sticks on every screen (long forms); `SheetFooter` takes the same `summary`.
 - **DpTable** extras — `stickyHeader` (header stays under the app bar; hide minor columns per breakpoint via header `className` instead of side-scrolling), `mobileRow(row)` (phones: one compact tappable line with a chevron instead of the label/value card).
 - **InfoCard** / **InfoGrid** / **InfoSection** — "Detajet": a card of facts. InfoSection = a title with a brand bar, then rows (icon + label 40% left, value right). `InfoSection { title; rows: { label, value, icon? }[]; empty? }`

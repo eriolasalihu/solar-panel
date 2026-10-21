@@ -1,6 +1,5 @@
 import { Box, Button, Text, Title } from '@mantine/core';
 import { IconArchive, IconArrowLeft } from '@tabler/icons-react';
-import { formatDayLabel } from '@/utils';
 import { Link, useParams } from 'react-router-dom';
 import { useStockProduct } from '@/api/queries';
 import { Callout, Card, LoadState, StatusPill } from '@/components/common';
@@ -20,6 +19,7 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
+import { formatDayLabel } from '@/utils';
 
 // One product's page: a sticky card on the left (photo, name, status, the
 // actions), the numbers and the product's tabs on the right.

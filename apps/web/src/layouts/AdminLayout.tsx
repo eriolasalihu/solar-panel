@@ -1,15 +1,13 @@
 import { AppShell, Burger, Group } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useEffect } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { AssistantWidget } from '@/components/assistant';
 import { ApiStatus, UserMenu } from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
 import { GlobalSearch } from '@/components/search';
 import { AppSidebar } from '@/components/sidebar';
-import { LOGISTICS_HIDDEN_PATHS } from '@/config';
-import { useAppBar, useIsLogistics } from '@/hooks';
-import { ROUTE_PATHS } from '@/routes/paths';
+import { useAppBar } from '@/hooks';
 
 // Same shell as DP-Admin's AdminLayout ('alt': the sidebar runs full height),
 // with the sidebar turning into a drawer below the `sm` breakpoint. On an
@@ -19,21 +17,6 @@ const AdminLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname } = useLocation();
   const headerRef = useAppBar<HTMLElement>('top');
-  // A page left out of the stock manager's menu opens "Sot" instead, so
-  // an old link or a typed address lands somewhere useful. One project's
-  // page (/projects/7) stays open: "Sot" and the stock link to it.
-  const logistics = useIsLogistics();
-  const hidden =
-    logistics &&
-    LOGISTICS_HIDDEN_PATHS.some(
-      (path) =>
-        pathname === path ||
-        (pathname.startsWith(`${path}/`) &&
-          !(
-            path === ROUTE_PATHS.PROJECTS && /^\/projects\/\d+/.test(pathname)
-          )),
-    );
-
   // Picking a page on mobile should dismiss the drawer.
   useEffect(() => {
     close();
@@ -80,7 +63,7 @@ const AdminLayout = () => {
 
       <AppShell.Main className='app-canvas'>
         <div className='mx-auto max-w-[1920px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:px-5 lg:py-6'>
-          {hidden ? <Navigate to={ROUTE_PATHS.TODAY} replace /> : <Outlet />}
+          <Outlet />
         </div>
         <AssistantWidget />
       </AppShell.Main>

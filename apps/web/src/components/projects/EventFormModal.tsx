@@ -234,7 +234,7 @@ const EventFormModal = ({
         opened={removing && Boolean(event)}
         title='Hiq nga plani'
         message={`Të hiqet «${event?.title ?? ''}» (${event ? formatDayLabel(event.date) : ''}) nga plani i projektit? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, hiqe'
+        submitLabel='Po, hiqe'
         loading={remove.isPending}
         onClose={() => setRemoving(false)}
         onConfirm={() =>

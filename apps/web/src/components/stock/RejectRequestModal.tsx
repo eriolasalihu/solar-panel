@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Textarea } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useRejectStockRequest, useStockProducts } from '@/api/queries';
+import { useRejectStockRequest, useStockProductById } from '@/api/queries';
 import { toneToMantine } from '@/config';
 import type { IStockRequest } from '@/interfaces';
 import { rejectRequestSchema, type RejectRequestFormValues } from '@/schema';
@@ -18,7 +18,7 @@ type RejectRequestModalProps = {
 // A rejection always carries a reason; the requester is notified with it.
 const RejectRequestModal = ({ request, onClose }: RejectRequestModalProps) => {
   const reject = useRejectStockRequest();
-  const { data: products } = useStockProducts();
+  const product = useStockProductById(request?.product.id);
   const {
     register,
     handleSubmit,
@@ -56,12 +56,7 @@ const RejectRequestModal = ({ request, onClose }: RejectRequestModalProps) => {
       loading={reject.isPending}
     >
       {request && (
-        <RequestSummaryCard
-          request={request}
-          category={
-            products?.find((p) => p.id === request.product.id)?.category
-          }
-        />
+        <RequestSummaryCard request={request} category={product?.category} />
       )}
       <Textarea
         size='md'

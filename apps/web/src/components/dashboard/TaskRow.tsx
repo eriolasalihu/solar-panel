@@ -1,13 +1,13 @@
 import { Anchor, Box, Checkbox, Text } from '@mantine/core';
 import { differenceInCalendarDays, isToday, parseISO } from 'date-fns';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ConfirmModal, TagPill } from '@/components/common';
+import { TagPill } from '@/components/common';
 import type { ITask } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 import { formatDayLabel, isOverdue } from '@/utils';
 
-/** "Vonuar 2 ditë" (red), "Afati sot" (amber), "Afati e enjte, 22 tetor". */
+/** "Vonuar 2 ditë" (red), "Sot" (amber), "e enjte, 22 tetor". */
 const dueText = (task: ITask) => {
   if (!task.dueDate) return null;
   const due = parseISO(task.dueDate);
@@ -23,7 +23,13 @@ const dueText = (task: ITask) => {
 
 type TaskRowProps = {
   task: ITask;
-  onToggle: (done: boolean) => void;
+  /**
+   * The box was ticked (or unticked): the list asks first, in its one
+   * TaskToggleConfirm, then saves.
+   */
+  onToggle: (task: ITask) => void;
+  /** Its change is being saved: the box waits, so it can't go twice. */
+  pending?: boolean;
   /** A small line before the due date, e.g. "Nga Edon". */
   from?: string | null;
   /** On the right, e.g. a delete button. */
@@ -34,34 +40,23 @@ type TaskRowProps = {
  * One task on "Sot": a checkbox to tick it off, what to do, the note, then
  * who gave it, when it is due (late in red, today in amber) and its project.
  */
-const TaskRow = ({ task, onToggle, from, action }: TaskRowProps) => {
+const TaskRow = ({
+  task,
+  onToggle,
+  pending = false,
+  from,
+  action,
+}: TaskRowProps) => {
   const done = task.doneAt !== null;
   const due = dueText(task);
-  // A tick asks first: marking it done tells whoever gave it.
-  const [asking, setAsking] = useState(false);
   return (
     <Box component='li' className='flex items-start gap-3 py-2.5'>
-      <ConfirmModal
-        opened={asking}
-        title={done ? 'Rihap detyrën?' : 'Shëno si të kryer?'}
-        message={
-          done
-            ? `«${task.title}» kthehet te detyrat e hapura.`
-            : `«${task.title}» shënohet e kryer${task.createdBy ? ` dhe ${task.createdBy.fullName} njoftohet` : ''}.`
-        }
-        confirmLabel={done ? 'Po, rihape' : 'Po, u krye'}
-        tone={done ? 'primary' : 'success'}
-        onClose={() => setAsking(false)}
-        onConfirm={() => {
-          onToggle(!done);
-          setAsking(false);
-        }}
-      />
       <Checkbox
         mt={2}
         size='md'
         checked={done}
-        onChange={() => setAsking(true)}
+        disabled={pending}
+        onChange={() => onToggle(task)}
         aria-label={`${done ? 'Rihap' : 'Shëno të kryer'}: ${task.title}`}
       />
       <Box className='min-w-0 flex-1'>

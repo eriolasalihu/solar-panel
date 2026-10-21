@@ -308,7 +308,17 @@ export class FieldReportsService {
     uploads: ReportUploads,
   ) {
     const parsed = this.parseForm(dto);
-    await this.assertProducts(parsed.needLines);
+    // A product archived after the report was written may stay on it.
+    const saved = await this.prisma.fieldReport.findUnique({
+      where: { id },
+      select: { needLines: true },
+    });
+    await this.assertProducts(
+      parsed.needLines,
+      ((saved?.needLines as unknown as NeedLine[] | null) ?? []).map(
+        (l) => l.productId,
+      ),
+    );
     return this.write(actor, uploads, false, async (tx) => {
       const current = await this.get(tx, id);
       await lockProject(tx, current.projectId);
@@ -1101,16 +1111,32 @@ export class FieldReportsService {
     };
   }
 
-  private async assertProducts(lines: NeedLine[] | null | undefined) {
+  /**
+   * Every needed product must exist and not be archived (no longer
+   * stocked, so nobody would send it). `keep`: ids already on the report,
+   * allowed even if archived since, so an older report can still be edited.
+   */
+  private async assertProducts(
+    lines: NeedLine[] | null | undefined,
+    keep: number[] = [],
+  ) {
     if (!lines?.length) return;
     const ids = lines.map((l) => l.productId);
     const found = await this.prisma.product.findMany({
       where: { id: { in: ids } },
-      select: { id: true },
+      select: { id: true, name: true, archivedAt: true },
     });
     const missing = ids.find((pid) => !found.some((p) => p.id === pid));
     if (missing !== undefined) {
       throw new BadRequestException(`Produkti ${missing} nuk ekziston`);
+    }
+    const archived = found.find(
+      (p) => p.archivedAt !== null && !keep.includes(p.id),
+    );
+    if (archived) {
+      throw new BadRequestException(
+        `${archived.name} është arkivuar dhe nuk mund të kërkohet.`,
+      );
     }
   }
 

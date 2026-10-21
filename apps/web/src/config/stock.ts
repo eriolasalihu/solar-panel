@@ -40,6 +40,7 @@ import {
   type ImportAction,
   type ImportNumberField,
   type ImportTextField,
+  type IStockProduct,
   type ListFilter,
   type StockTab,
 } from '@/interfaces';
@@ -770,6 +771,24 @@ export const STOCK_GLOSSARY: { term: string; meaning: string }[] = [
     meaning: 'Stoku u rregullua sipas numërimit me dorë.',
   },
 ];
+
+/**
+ * How long a request may wait before it shows: amber from `warnDays`,
+ * red from `lateDays`. Sot's "Për miratim" tile counts the red ones, so
+ * the tile and the rows always agree.
+ */
+export const REQUEST_AGE = { warnDays: 5, lateDays: 10 } as const;
+
+/** Ran out or below its minimum: listed under "Mungesat", counted on Sot. */
+export const isShort = (product: Pick<IStockProduct, 'status'>) =>
+  product.status !== StockStatus.OK;
+
+/**
+ * Whether the free stock covers `quantity`. Unknown (products not loaded)
+ * counts as enough: the API refuses it anyway when it isn't.
+ */
+export const isEnough = (free: number | null | undefined, quantity: number) =>
+  free == null || free >= quantity;
 
 const API_HINT = 'Kontrolloni internetin dhe rifreskoni faqen.';
 

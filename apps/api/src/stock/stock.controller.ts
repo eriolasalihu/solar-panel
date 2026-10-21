@@ -88,7 +88,7 @@ export class StockController {
   @StockRoles('VIEWER')
   products(@Query('archived') archived?: string) {
     return archived === '1'
-      ? this.stock.stockProducts({ archivedAt: { not: null } })
+      ? this.stock.stockProducts({}, { archived: 'only' })
       : this.stock.stockProducts();
   }
 

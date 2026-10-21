@@ -144,7 +144,7 @@ const LeadsPage = () => {
       <ConfirmModal
         opened={Boolean(deleting)}
         title='Fshi klientin'
-        confirmLabel='Fshi'
+        submitLabel='Fshi'
         message={
           deleting?.status === LeadStatus.CONVERTED
             ? `Të fshihet klienti "${deleting.fullName}"? Partneri që u krijua prej tij mbetet. Mund ta rikthesh nga Koshi brenda 30 ditëve.`

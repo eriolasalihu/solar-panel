@@ -4,6 +4,7 @@ import {
   downloadWeeklyReportPdf,
   getCompanyReport,
   getMailStatus,
+  getStockWeekReport,
   getWeeklyReport,
   sendWeeklyReport,
 } from '@/api/services';
@@ -16,16 +17,32 @@ export const useWeeklyReport = (date: string) =>
   });
 
 // Stepping weeks keeps the last week on screen until the next one arrives,
-// so the page doesn't flash back to skeletons.
-export const useCompanyReport = (date: string) =>
+// so the page doesn't flash back to skeletons. Off for the stock manager,
+// who may not read it (useStockWeekReport is his).
+export const useCompanyReport = (date: string, enabled = true) =>
   useQuery({
     queryKey: ['reports', 'company', date],
     queryFn: () => getCompanyReport(date),
     placeholderData: keepPreviousData,
+    enabled,
   });
 
-export const useMailStatus = () =>
-  useQuery({ queryKey: ['reports', 'mail-status'], queryFn: getMailStatus });
+/** The stock manager's week: the week and its stock only. */
+export const useStockWeekReport = (date: string, enabled = true) =>
+  useQuery({
+    queryKey: ['reports', 'stock', date],
+    queryFn: () => getStockWeekReport(date),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+/** Whether email is set up; asked only once "Dërgoje te ekipi" opens. */
+export const useMailStatus = (enabled = true) =>
+  useQuery({
+    queryKey: ['reports', 'mail-status'],
+    queryFn: getMailStatus,
+    enabled,
+  });
 
 export const useDownloadReportPdf = () =>
   useApiMutation({

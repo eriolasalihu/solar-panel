@@ -12,7 +12,7 @@ import { Prisma, StockRole, User, UserKind } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
-import { OWNER_ROLE } from '../work/task-access';
+import { isOwner } from '../common/company-roles';
 import { AuthResponse, JwtPayload, PublicUser } from './auth.types';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { normalizePhone } from '../field/field-progress';
@@ -183,7 +183,11 @@ export class AuthService {
       if (!employee) {
         throw new NotFoundException(`Punonjësi ${dto.employeeId} nuk u gjet`);
       }
-      if (relinking && !isAdmin && employee.role === OWNER_ROLE) {
+      if (
+        relinking &&
+        !isAdmin &&
+        isOwner({ stockRole: current.stockRole, employee })
+      ) {
         throw new ForbiddenException(
           'Pronarët lidhen me llogarinë e tyre vetëm nga administratori.',
         );

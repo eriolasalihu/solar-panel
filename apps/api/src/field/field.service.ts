@@ -685,9 +685,13 @@ export class FieldService {
     });
   }
 
-  /** GET /field/my/products: the catalogue for "Çka nevojitet" (no prices). */
+  /**
+   * GET /field/my/products: the catalogue for "Çka nevojitet" (no prices).
+   * Archived products are left out: they are no longer stocked.
+   */
   async products() {
     const rows = await this.prisma.product.findMany({
+      where: { archivedAt: null },
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
       select: {
         id: true,

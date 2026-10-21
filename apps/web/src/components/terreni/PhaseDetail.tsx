@@ -365,8 +365,8 @@ const PhaseDetail = ({
         onClose={() => setClosing(false)}
         onConfirm={() => markDone()}
         title='Mbyll fazën'
-        confirmLabel='Po, mbyll fazën'
-        confirmColor={ENGINEER_BUTTON.ink.color}
+        submitLabel='Po, mbyll fazën'
+        submitColor={ENGINEER_BUTTON.ink.color}
         loading={updatePhase.isPending}
         message={`Faza ${fieldPhaseNumber(phase.phase)} · ${FIELD_PHASE_TITLES[phase.phase]} shënohet e kryer. Ekipi nuk raporton më për të. Nëse ndryshon mendje, shtyp «Zhbëj» te njoftimi.`}
       />
@@ -376,7 +376,7 @@ const PhaseDetail = ({
         onConfirm={() => reason.trim() && markDone(true)}
         title='Disa nënfaza nuk janë shënuar'
         tone='warning'
-        confirmLabel='Mbyll fazën'
+        submitLabel='Mbyll fazën'
         loading={updatePhase.isPending}
         message={
           <Box className='flex flex-col gap-3'>

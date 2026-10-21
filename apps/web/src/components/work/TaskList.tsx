@@ -189,7 +189,7 @@ const TaskList = ({
         opened={deleting !== null}
         title='Fshi detyrën'
         message={`Të fshihet detyra «${deleting?.title ?? ''}»? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        confirmLabel='Po, fshije'
+        submitLabel='Po, fshije'
         loading={deleteTask.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={() =>

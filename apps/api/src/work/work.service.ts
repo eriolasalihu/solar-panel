@@ -19,7 +19,16 @@ import {
 import { CreateMeetingDto, UpdateMeetingDto } from './dto/meeting.dto';
 import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
 import { draftMeeting } from './meeting-draft';
-import { canAssignTasks, NOT_OWNER_MESSAGE, OWNER_ROLE } from './task-access';
+import { OWNER_ROLE, roleUserSelect } from '../common/company-roles';
+import { kosovoDaysAgo, startOfKosovoDay } from '../common/kosovo-time';
+import {
+  canAssignTasks,
+  TaskActor,
+  taskAssignDecision,
+  TaskDecision,
+  taskDeleteDecision,
+  taskEditDecision,
+} from './task-access';
 import { toDate, trimToNull } from '../common/normalize';
 
 /** Used when no "Letër rikujtimi" (or old "Follow-up letter") template exists yet. */
@@ -101,8 +110,8 @@ export class WorkService {
   async myTasks(userId: number) {
     const user = await this.actor(userId);
     if (!user.employeeId) return [];
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // "Today" on Kosovo time, whatever the server's clock zone.
+    const startOfToday = startOfKosovoDay();
     return this.prisma.task.findMany({
       where: {
         assigneeId: user.employeeId,
@@ -118,7 +127,8 @@ export class WorkService {
    * others, open ones and those done in the last 7 days.
    */
   async givenTasks(userId: number) {
-    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    // Done since the start of the Kosovo day a week ago.
+    const weekAgo = kosovoDaysAgo(7);
     const user = await this.actor(userId);
     return this.prisma.task.findMany({
       where: {
@@ -146,26 +156,37 @@ export class WorkService {
       projectId: dto.projectId,
     });
     const user = await this.actor(userId);
-    const forSomeoneElse =
-      dto.assigneeId != null && dto.assigneeId !== user.employeeId;
-    if (forSomeoneElse && !canAssignTasks(user)) {
-      throw new ForbiddenException(NOT_OWNER_MESSAGE);
-    }
-    return this.prisma.$transaction(async (tx) => {
-      const task = await tx.task.create({
-        data: {
-          title: dto.title.trim(),
-          notes: trimToNull(dto.notes) ?? null,
-          dueDate: toDate(dto.dueDate) ?? null,
-          assigneeId: dto.assigneeId ?? null,
-          projectId: dto.projectId ?? null,
-          createdById: userId,
-        },
-        include: taskInclude,
-      });
-      if (forSomeoneElse) await this.notifyAssignee(tx, task, user.fullName);
-      return task;
+    return this.prisma.$transaction((tx) =>
+      this.giveTask(tx, user, {
+        title: dto.title.trim(),
+        notes: trimToNull(dto.notes) ?? null,
+        dueDate: toDate(dto.dueDate) ?? null,
+        assigneeId: dto.assigneeId ?? null,
+        projectId: dto.projectId ?? null,
+      }),
+    );
+  }
+
+  /**
+   * Creates one task the way every new task is made (the Sot form and a
+   * meeting's action items): giving it to someone else is the owners' call,
+   * it remembers who gave it, and the assignee hears of it.
+   */
+  private async giveTask(
+    tx: Prisma.TransactionClient,
+    user: Actor,
+    data: Omit<Prisma.TaskUncheckedCreateInput, 'createdById'>,
+  ) {
+    const assigneeId = data.assigneeId ?? null;
+    assertAllowed(taskAssignDecision(taskActor(user), assigneeId));
+    const task = await tx.task.create({
+      data: { ...data, createdById: user.id },
+      include: taskInclude,
     });
+    if (assigneeId !== null && assigneeId !== user.employeeId) {
+      await this.notifyAssignee(tx, task, user.fullName);
+    }
+    return task;
   }
 
   async updateTask(id: number, dto: UpdateTaskDto, userId: number) {
@@ -176,40 +197,56 @@ export class WorkService {
       projectId: dto.projectId,
     });
     const user = await this.actor(userId);
-    // Giving it to someone else is the owners' call, like creating one.
-    if (
+    const dueDate = toDate(dto.dueDate);
+    assertAllowed(
+      taskEditDecision(taskActor(user), task, {
+        assigneeId: dto.assigneeId,
+        dueDate,
+        projectId: dto.projectId,
+      }),
+    );
+    // Given to someone new (not taken by yourself): they hear of it.
+    const reassigned =
       dto.assigneeId != null &&
       dto.assigneeId !== task.assigneeId &&
-      dto.assigneeId !== user.employeeId &&
-      !canAssignTasks(user)
-    ) {
-      throw new ForbiddenException(NOT_OWNER_MESSAGE);
-    }
-    const finished = dto.done === true && task.doneAt === null;
-    const updated = await this.prisma.task.update({
-      where: { id },
-      data: {
-        ...(dto.title !== undefined && { title: dto.title.trim() }),
-        notes: trimToNull(dto.notes),
-        dueDate: toDate(dto.dueDate),
-        assigneeId: dto.assigneeId,
-        projectId: dto.projectId,
-        ...(dto.done !== undefined && {
-          doneAt: dto.done ? (task.doneAt ?? new Date()) : null,
-        }),
-      },
-      include: taskInclude,
-    });
-    // The one who gave it hears it is done (not when they did it).
-    if (finished && updated.createdById && updated.createdById !== userId) {
-      await this.notifications.notify(this.prisma, [updated.createdById], {
-        type: 'TASK_DONE',
-        title: `${firstName(user.fullName)} e kreu: ${updated.title}`,
-        body: updated.project?.title ?? null,
-        link: TODAY_LINK,
+      dto.assigneeId !== user.employeeId;
+
+    return this.prisma.$transaction(async (tx) => {
+      // Done only once: of two "done" at the same moment, the row lock lets
+      // one through and the other then finds doneAt set, so the giver is
+      // told once.
+      const finished =
+        dto.done === true &&
+        (
+          await tx.task.updateMany({
+            where: { id, doneAt: null },
+            data: { doneAt: new Date() },
+          })
+        ).count === 1;
+      const updated = await tx.task.update({
+        where: { id },
+        data: {
+          ...(dto.title !== undefined && { title: dto.title.trim() }),
+          notes: trimToNull(dto.notes),
+          dueDate,
+          assigneeId: dto.assigneeId,
+          projectId: dto.projectId,
+          ...(dto.done === false && { doneAt: null }),
+        },
+        include: taskInclude,
       });
-    }
-    return updated;
+      if (reassigned) await this.notifyAssignee(tx, updated, user.fullName);
+      // The one who gave it hears it is done (not when they did it).
+      if (finished && updated.createdById && updated.createdById !== userId) {
+        await this.notifications.notify(tx, [updated.createdById], {
+          type: 'TASK_DONE',
+          title: `${firstName(user.fullName)} e kreu: ${updated.title}`,
+          body: updated.project?.title ?? null,
+          link: TODAY_LINK,
+        });
+      }
+      return updated;
+    });
   }
 
   private async actor(userId: number) {
@@ -218,9 +255,8 @@ export class WorkService {
       select: {
         id: true,
         fullName: true,
-        stockRole: true,
         employeeId: true,
-        employee: { select: { role: true } },
+        ...roleUserSelect,
       },
     });
     if (!user) throw new NotFoundException('Përdoruesi nuk u gjet');
@@ -253,10 +289,22 @@ export class WorkService {
     });
   }
 
-  async removeTask(id: number) {
+  async removeTask(id: number, userId: number) {
     const task = await this.prisma.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException(`Detyra ${id} nuk u gjet`);
+    const user = await this.actor(userId);
+    assertAllowed(taskDeleteDecision(taskActor(user), task));
     return this.prisma.task.delete({ where: { id } });
+  }
+
+  /** 403 unless the signed-in person may give tasks (owners, admins). */
+  async assertCanAssign(userId: number) {
+    const user = await this.actor(userId);
+    if (!canAssignTasks(user)) {
+      throw new ForbiddenException(
+        'Vetëm Edon dhe Vigan mund ta shohin listën e personave për detyra.',
+      );
+    }
   }
 
   // ---------- Waiting on ----------
@@ -423,7 +471,10 @@ export class WorkService {
     );
   }
 
-  /** Saves the confirmed record and creates its action items as tasks. */
+  /**
+   * Saves the confirmed record and creates its action items as tasks, with
+   * the same rule as any new task (see giveTask).
+   */
   async createMeeting(dto: CreateMeetingDto, userId: number) {
     await this.assertLinks({ projectId: dto.projectId });
     const people = [
@@ -433,30 +484,42 @@ export class WorkService {
         .filter((x): x is number => x != null),
     ];
     await this.assertEmployees(people);
+    const user = await this.actor(userId);
+    // Checked before anything is written, so one wrong item saves nothing.
+    for (const t of dto.tasks ?? []) {
+      assertAllowed(taskAssignDecision(taskActor(user), t.assigneeId));
+    }
 
-    const meeting = await this.prisma.meeting.create({
-      data: {
-        title: dto.title.trim(),
-        heldAt: new Date(dto.heldAt),
-        rawNotes: dto.rawNotes,
-        summary: trimToNull(dto.summary) ?? null,
-        decisions: (dto.decisions ?? []).map((d) => d.trim()).filter(Boolean),
-        projectId: dto.projectId ?? null,
-        createdById: userId,
-        attendees: { connect: (dto.attendeeIds ?? []).map((id) => ({ id })) },
-        tasks: {
-          create: (dto.tasks ?? []).map((t) => ({
-            title: t.title.trim(),
-            assigneeId: t.assigneeId ?? null,
-            dueDate: t.dueDate ? new Date(t.dueDate) : null,
-            // Tasks from a deal's meeting belong to that deal too.
-            projectId: dto.projectId ?? null,
-          })),
+    const { id } = await this.prisma.$transaction(async (tx) => {
+      const meeting = await tx.meeting.create({
+        data: {
+          title: dto.title.trim(),
+          heldAt: new Date(dto.heldAt),
+          rawNotes: dto.rawNotes,
+          summary: trimToNull(dto.summary) ?? null,
+          decisions: (dto.decisions ?? []).map((d) => d.trim()).filter(Boolean),
+          projectId: dto.projectId ?? null,
+          createdById: userId,
+          attendees: {
+            connect: (dto.attendeeIds ?? []).map((aid) => ({ id: aid })),
+          },
         },
-      },
-      include: meetingInclude,
+      });
+      // One at a time, in order, so the items keep the order they were
+      // written in (the meeting lists its tasks by id).
+      for (const t of dto.tasks ?? []) {
+        await this.giveTask(tx, user, {
+          title: t.title.trim(),
+          assigneeId: t.assigneeId ?? null,
+          dueDate: t.dueDate ? new Date(t.dueDate) : null,
+          // Tasks from a deal's meeting belong to that deal too.
+          projectId: dto.projectId ?? null,
+          meetingId: meeting.id,
+        });
+      }
+      return meeting;
     });
-    return meeting;
+    return this.findMeeting(id);
   }
 
   async updateMeeting(id: number, dto: UpdateMeetingDto) {
@@ -523,6 +586,19 @@ export class WorkService {
     }
   }
 }
+
+type Actor = Awaited<ReturnType<WorkService['actor']>>;
+
+const taskActor = (user: Actor): TaskActor => ({
+  userId: user.id,
+  employeeId: user.employeeId,
+  canAssign: canAssignTasks(user),
+});
+
+/** A "no" from the task rules (task-access.ts) as a 403. */
+const assertAllowed = (decision: TaskDecision) => {
+  if ('message' in decision) throw new ForbiddenException(decision.message);
+};
 
 /** Adds daysWaiting (still open: until today; resolved: until resolved). */
 const withDays = <T extends { since: Date; resolvedAt: Date | null }>(

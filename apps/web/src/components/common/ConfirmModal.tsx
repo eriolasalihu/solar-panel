@@ -9,6 +9,7 @@ import {
 import {
   IconAlertTriangle,
   IconCircleCheck,
+  IconInfoCircle,
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -23,7 +24,7 @@ type ConfirmModalProps = {
   /** The question, as a full sentence saying what will happen. */
   message: ReactNode;
   /** Repeats the action, e.g. "Po, anuloje dërgesën"; "Konfirmo" by default. */
-  confirmLabel?: string;
+  submitLabel?: string;
   /** The button that closes without doing anything; "Anulo" by default. */
   cancelLabel?: string;
   /** Colour of the confirm button: 'danger' (default) for what can't be undone. */
@@ -33,10 +34,26 @@ type ConfirmModalProps = {
    * Inxhinieri's navy (`ENGINEER_BUTTON.ink.color`, var(--ds-navy): white
    * text ≥ 4.5:1 in both schemes). Same as FormModal's `submitColor`.
    */
-  confirmColor?: MantineColor;
-  /** The round icon on top; by tone (a warning for danger) unless given. */
+  submitColor?: MantineColor;
+  /** The round icon on top; by tone (TONE_ICONS) unless given. */
   icon?: Icon;
   loading?: boolean;
+  /** Greys out the confirm button, as on FormModal. */
+  disabled?: boolean;
+};
+
+/**
+ * The round icon by the action's tone: a warning for what is risky or
+ * can't be undone, a check for what simply goes ahead.
+ */
+const TONE_ICONS: Record<Tone, Icon> = {
+  danger: IconAlertTriangle,
+  warning: IconAlertTriangle,
+  success: IconCircleCheck,
+  primary: IconCircleCheck,
+  accent: IconCircleCheck,
+  info: IconInfoCircle,
+  neutral: IconInfoCircle,
 };
 
 /**
@@ -51,30 +68,32 @@ const ConfirmModal = ({
   onConfirm,
   title,
   message,
-  confirmLabel = 'Konfirmo',
+  submitLabel = 'Konfirmo',
   cancelLabel = 'Anulo',
   tone = 'danger',
-  confirmColor,
+  submitColor,
   icon,
   loading,
+  disabled,
 }: ConfirmModalProps) => {
   const isMobile = useIsMobile();
-  const TopIcon =
-    icon ?? (tone === 'danger' ? IconAlertTriangle : IconCircleCheck);
+  const TopIcon = icon ?? TONE_ICONS[tone];
+  // Corners, centring and the fade-up come from the theme's Modal
+  // defaults; only the phone's full screen sliding up is set here.
   return (
     <Modal
       opened={opened}
       onClose={onClose}
-      centered
       size='sm'
-      radius={12}
       fullScreen={isMobile}
-      transitionProps={{
-        transition: isMobile ? 'slide-up' : 'fade-up',
-        duration: 300,
-      }}
+      transitionProps={
+        isMobile ? { transition: 'slide-up', duration: 300 } : undefined
+      }
       withCloseButton={false}
-      aria-label={title}
+      // The title names the dialog (Mantine points the dialog's
+      // aria-labelledby at it); its header stays hidden, since the same
+      // words show centred under the icon.
+      title={title}
       classNames={{
         header: 'hidden',
         content: isMobile ? 'flex flex-col' : undefined,
@@ -102,12 +121,13 @@ const ConfirmModal = ({
               {cancelLabel}
             </Button>
             <Button
-              color={confirmColor ?? toneToMantine(tone)}
+              color={submitColor ?? toneToMantine(tone)}
               loading={loading}
+              disabled={disabled}
               onClick={onConfirm}
               data-autofocus
             >
-              {confirmLabel}
+              {submitLabel}
             </Button>
           </Box>
         </Box>
