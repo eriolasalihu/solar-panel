@@ -7,7 +7,8 @@ import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { createReadStream, mkdirSync } from 'fs';
 import { mkdir, open, readdir, rename, rm, stat, unlink } from 'fs/promises';
-import { basename, extname, join, relative, resolve, sep } from 'path';
+import { basename, extname, join, posix, relative, resolve, sep } from 'path';
+import { R2Store } from '../uploads/r2-store';
 import { UrlSigner } from '../uploads/url-signer';
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per file
@@ -173,7 +174,10 @@ export interface StoredFile {
   storagePath: string; // relative to the uploads root
 }
 
-// Files live on disk under UPLOADS_DIR:
+// Files live on disk under UPLOADS_DIR, or in the R2 bucket when R2_* are
+// set (production: Render's disk is wiped on every restart), with the same
+// paths as keys. tmp/ is always on disk: multer writes there, and the
+// content check reads it before the file goes to its place.
 //   tmp/{uuid}                       multer writes here first
 //   projects/{projectId}/{uuid}.ext  after the content check
 //   products/{productId}/{uuid}.ext  product photos (see ProductImagesService)
@@ -184,6 +188,7 @@ export interface StoredFile {
 export class ProjectFilesStorage {
   readonly root: string;
   readonly tmpDir: string;
+  private readonly r2: R2Store | null;
 
   constructor(
     config: ConfigService,
@@ -192,6 +197,7 @@ export class ProjectFilesStorage {
     this.root = resolve(config.get<string>('UPLOADS_DIR') || './uploads');
     this.tmpDir = join(this.root, 'tmp');
     mkdirSync(this.tmpDir, { recursive: true });
+    this.r2 = R2Store.fromConfig(config);
   }
 
   /**
@@ -288,14 +294,26 @@ export class ProjectFilesStorage {
       throw new BadRequestException(message);
     }
     const { size } = await stat(tmpPath);
-    await mkdir(this.absolute(dir), { recursive: true });
-    const storagePath = join(dir, `${randomUUID()}.${detected.ext}`);
-    await rename(tmpPath, join(this.root, storagePath));
+    const storagePath = join(dir, `${randomUUID()}.${detected.ext}`)
+      .split(sep)
+      .join('/');
+    if (this.r2) {
+      await this.r2.putFile(
+        this.key(storagePath),
+        tmpPath,
+        detected.mimeType,
+        size,
+      );
+      await this.discard(tmpPath);
+    } else {
+      await mkdir(this.absolute(dir), { recursive: true });
+      await rename(tmpPath, join(this.root, storagePath));
+    }
     return {
       name: displayName(file.originalname),
       mimeType: detected.mimeType,
       size,
-      storagePath: storagePath.split(sep).join('/'),
+      storagePath,
     };
   }
 
@@ -321,6 +339,7 @@ export class ProjectFilesStorage {
 
   /** Moves a file or folder into a new trash folder, keeping its path. */
   async toTrash(path: string) {
+    if (this.r2) return this.toTrashR2(this.r2, path);
     const from = this.absolute(path);
     try {
       await stat(from);
@@ -343,6 +362,7 @@ export class ProjectFilesStorage {
    * Returns false when it is not in the trash (and not in place either).
    */
   async restoreFromTrash(storagePath: string): Promise<boolean> {
+    if (this.r2) return this.restoreFromTrashR2(this.r2, storagePath);
     const target = this.absolute(storagePath);
     if (await this.exists(target)) return true;
     const trash = join(this.root, TRASH_DIR);
@@ -362,14 +382,47 @@ export class ProjectFilesStorage {
 
   /** Deletes trash folders older than TRASH_KEEP_DAYS for good. */
   async emptyOldTrash() {
-    const trash = join(this.root, TRASH_DIR);
     const limit = Date.now() - TRASH_KEEP_DAYS * 24 * 60 * 60 * 1000;
+    if (this.r2) {
+      const old = (await this.r2.list(`${TRASH_DIR}/`)).filter(
+        (o) => trashTime(o.key) < limit,
+      );
+      await this.r2.delete(old.map((o) => o.key));
+      return;
+    }
+    const trash = join(this.root, TRASH_DIR);
     for (const folder of await readdir(trash).catch(() => [] as string[])) {
       const time = Number(folder.split('-')[0]);
       if (Number.isFinite(time) && time < limit) {
         await rm(join(trash, folder), { recursive: true, force: true });
       }
     }
+  }
+
+  // The same trash as on disk, as key prefixes: .trash/{time}-{uuid}/{path}.
+
+  private async toTrashR2(r2: R2Store, path: string) {
+    const key = this.key(path);
+    const objects = (await r2.list(key)).filter(
+      (o) => o.key === key || o.key.startsWith(`${key}/`),
+    );
+    if (objects.length === 0) return; // already gone
+    const folder = `${TRASH_DIR}/${Date.now()}-${randomUUID()}`;
+    for (const o of objects) await r2.move(o.key, `${folder}/${o.key}`);
+  }
+
+  private async restoreFromTrashR2(r2: R2Store, storagePath: string) {
+    const key = this.key(storagePath);
+    if (await r2.exists(key)) return true;
+    // Newest trash folder first, as on disk.
+    const match = (await r2.list(`${TRASH_DIR}/`))
+      .map((o) => o.key)
+      .filter((k) => k.split('/').slice(2).join('/') === key)
+      .sort()
+      .reverse()[0];
+    if (!match) return false;
+    await r2.move(match, key);
+    return true;
   }
 
   private async exists(path: string) {
@@ -389,6 +442,11 @@ export class ProjectFilesStorage {
   }
 
   async open(storagePath: string) {
+    if (this.r2) {
+      const object = await this.r2.get(this.key(storagePath));
+      if (!object) throw new NotFoundException('Skedari nuk u gjet');
+      return object;
+    }
     const path = this.absolute(storagePath);
     try {
       const { size } = await stat(path);
@@ -419,6 +477,16 @@ export class ProjectFilesStorage {
     return this.inside(join(this.root, storagePath));
   }
 
+  // A bucket key: the stored path, never reaching outside it (no "..",
+  // no leading "/") — the same rule as inside() for the disk.
+  private key(storagePath: string) {
+    const key = posix.normalize(storagePath.split(sep).join('/'));
+    if (!key || key === '.' || key.startsWith('/') || key.startsWith('..')) {
+      throw new BadRequestException('Shtegu i skedarit nuk është i vlefshëm');
+    }
+    return key;
+  }
+
   // Never touch anything outside the uploads folder.
   private inside(path: string) {
     const full = resolve(path);
@@ -437,3 +505,6 @@ export class ProjectFilesStorage {
     }
   }
 }
+
+/** The time a trash key was trashed: ".trash/{time}-{uuid}/…" → time. */
+const trashTime = (key: string) => Number(key.split('/')[1]?.split('-')[0]);

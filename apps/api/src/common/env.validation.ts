@@ -18,6 +18,21 @@ export function validateEnv(env: Record<string, unknown>) {
     );
   }
 
+  // R2 (uploads in the bucket instead of on disk): all four or none, so a
+  // half-filled setup fails at startup, not on the first upload.
+  const r2 = [
+    'R2_ACCOUNT_ID',
+    'R2_ACCESS_KEY_ID',
+    'R2_SECRET_ACCESS_KEY',
+    'R2_BUCKET',
+  ];
+  const r2Set = r2.filter((key) => text(key));
+  if (r2Set.length > 0 && r2Set.length < r2.length) {
+    problems.push(
+      `R2 needs all of ${r2.join(', ')}; missing: ${r2.filter((key) => !text(key)).join(', ')}`,
+    );
+  }
+
   const port = (key: string, fallback: number) => {
     const raw = text(key);
     if (!raw) return fallback;
