@@ -20,6 +20,7 @@ import { ACCOUNT_INACTIVE } from './auth.guard';
 import { LoginDto } from './dto/login.dto';
 import { PinLoginDto } from './dto/pin-login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 // How much work bcrypt does per hash. 10 takes ~100ms: slow for an attacker
@@ -45,12 +46,10 @@ export class AuthService {
   ) {}
 
   async register(adminId: number, dto: RegisterDto): Promise<PublicUser> {
-    const admin = await this.findUser(adminId);
-    if (admin.stockRole !== StockRole.ADMIN) {
-      throw new ForbiddenException(
-        'Vetëm administratori mund të krijojë llogari',
-      );
-    }
+    await this.requireAdmin(
+      adminId,
+      'Vetëm administratori mund të krijojë llogari',
+    );
     const email = normalizeEmail(dto.email);
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -238,6 +237,36 @@ export class AuthService {
       where: { id: userId },
       data: { passwordHash: await bcrypt.hash(dto.newPassword, SALT_ROUNDS) },
     });
+  }
+
+  // The person keeps any session already open on their devices; the old
+  // password simply stops working for the next login.
+  async resetPassword(
+    adminId: number,
+    userId: number,
+    dto: ResetPasswordDto,
+  ): Promise<void> {
+    await this.requireAdmin(
+      adminId,
+      'Vetëm administratori mund të ndryshojë fjalëkalimin e dikujt tjetër',
+    );
+    const user = await this.findUser(userId);
+    // Field workers log in with a PIN, which is reset in Terreni.
+    if (user.kind !== UserKind.STAFF) {
+      throw new BadRequestException(
+        'Punëtorët e terrenit hyjnë me PIN; ndryshojeni te Terreni.',
+      );
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await bcrypt.hash(dto.newPassword, SALT_ROUNDS) },
+    });
+  }
+
+  private async requireAdmin(userId: number, message: string): Promise<void> {
+    const user = await this.findUser(userId);
+    if (user.stockRole !== StockRole.ADMIN)
+      throw new ForbiddenException(message);
   }
 
   private async findUser(userId: number): Promise<User> {

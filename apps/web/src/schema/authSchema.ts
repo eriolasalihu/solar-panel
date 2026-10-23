@@ -46,7 +46,16 @@ export const changePasswordSchema = z
     path: ['newPassword'],
   });
 
+/** An admin sets a new password for someone on the team. */
+export const resetPasswordSchema = z
+  .object({ newPassword, confirmPassword: z.string() })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: 'Fjalëkalimet nuk përputhen',
+    path: ['confirmPassword'],
+  });
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;

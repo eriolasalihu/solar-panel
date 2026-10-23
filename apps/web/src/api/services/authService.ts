@@ -36,3 +36,11 @@ export async function changePassword(
 ): Promise<void> {
   await apiClient.patch('/auth/me/password', payload);
 }
+
+/** Admins only: a new password for someone else (who forgot theirs). */
+export async function resetUserPassword(
+  id: number,
+  newPassword: string,
+): Promise<void> {
+  await apiClient.patch(`/auth/users/${id}/password`, { newPassword });
+}

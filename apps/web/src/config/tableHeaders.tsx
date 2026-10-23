@@ -10,6 +10,7 @@ import {
   RequestStatusBadge,
   StockStatusBadge,
 } from '@/components/stock/StockBadges';
+import ResetPasswordButton from '@/components/stock/ResetPasswordButton';
 import StockRoleSelect from '@/components/stock/StockRoleSelect';
 import {
   StockRequestStatus,
@@ -447,5 +448,10 @@ export const stockUserHeaders: TableHeader<IStockUser>[] = [
     key: 'stockRole',
     label: 'Çka mund të bëjë',
     render: (u) => <StockRoleSelect user={u} />,
+  },
+  {
+    key: 'password',
+    label: 'Fjalëkalimi',
+    render: (u) => <ResetPasswordButton user={u} />,
   },
 ];

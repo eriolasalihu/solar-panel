@@ -1,5 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { changePassword, getMe, updateProfile } from '@/api/services';
+import {
+  changePassword,
+  getMe,
+  resetUserPassword,
+  updateProfile,
+} from '@/api/services';
 import { useAuthStore } from '@/stores';
 import { useApiMutation } from './useApiMutation';
 
@@ -27,4 +32,18 @@ export const useChangePassword = () =>
   useApiMutation({
     mutationFn: changePassword,
     successMessage: 'Fjalëkalimi u ndryshua',
+  });
+
+/** Admins only: sets someone else's password (Stoku → Kush çka mund të bëjë). */
+export const useResetUserPassword = () =>
+  useApiMutation({
+    mutationFn: ({
+      id,
+      newPassword,
+    }: {
+      id: number;
+      newPassword: string;
+      fullName: string;
+    }) => resetUserPassword(id, newPassword),
+    successMessage: (_, { fullName }) => `Fjalëkalimi i ${fullName} u ndryshua`,
   });
