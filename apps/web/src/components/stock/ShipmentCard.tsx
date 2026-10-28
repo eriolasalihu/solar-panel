@@ -1,8 +1,10 @@
-import { Box, Text } from '@mantine/core';
-import { IconCalendarEvent } from '@tabler/icons-react';
+import { Anchor, Box, Text } from '@mantine/core';
+import { IconCalendarEvent, IconMapPin } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
 import { Card, IconTile, StatusPill } from '@/components/common';
 import { SHIPMENT_STATUS_LOOKS, TONE_TEXT_CLASSES } from '@/config';
 import type { IShipment } from '@/interfaces';
+import { projectPath } from '@/routes/paths';
 import { daysUntil, formatDayLabel, formatQuantity, timeAgo } from '@/utils';
 import ProductImage from './ProductImage';
 import ShipmentActions from './ShipmentActions';
@@ -12,8 +14,9 @@ const shipmentFrom = (s: IShipment) =>
   [s.origin, s.supplier?.name].filter(Boolean).join(' · ');
 
 /**
- * One shipment on its way: where from, when it should arrive (and how
- * soon), each product it carries, then "Malli arriti".
+ * One shipment on its way: where from, where to (a project's site, when it
+ * skips the depot), when it should arrive (and how soon), each product it
+ * carries, then "Malli arriti" / "Arriti në terren".
  */
 const ShipmentCard = ({ shipment }: { shipment: IShipment }) => {
   const look = SHIPMENT_STATUS_LOOKS[shipment.status];
@@ -29,6 +32,19 @@ const ShipmentCard = ({ shipment }: { shipment: IShipment }) => {
             {shipment.name}
           </Text>
           {from && <Text className='text-xs text-secondary'>{from}</Text>}
+          {shipment.project && (
+            <Text className='mt-0.5 flex items-center gap-1 text-xs text-secondary'>
+              <IconMapPin size={14} aria-hidden className='shrink-0' />
+              Drejt e në terren:{' '}
+              <Anchor
+                component={Link}
+                to={projectPath(shipment.project.id)}
+                className='truncate text-xs font-medium'
+              >
+                {shipment.project.title}
+              </Anchor>
+            </Text>
+          )}
         </Box>
         <StatusPill look={look} size='sm' />
       </Box>

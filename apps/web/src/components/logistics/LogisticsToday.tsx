@@ -69,8 +69,9 @@ const LogisticsToday = () => {
   const old = lists.oldPending.length;
   const out = products.filter((p) => p.status === StockStatus.OUT).length;
   const short = products.filter(isShort).length;
+  // To the depot: a site's goods never pass through it.
   const coming = shipments.filter(
-    (s) => s.status === ShipmentStatus.IN_TRANSIT,
+    (s) => s.status === ShipmentStatus.IN_TRANSIT && s.project === null,
   ).length;
   const requestsUnknown = unknown(lists);
   const productsUnknown = unknown(productsQuery);

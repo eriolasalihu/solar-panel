@@ -81,39 +81,80 @@ export const warehouseSchema = z.object({
 
 export type WarehouseFormValues = z.infer<typeof warehouseSchema>;
 
-export const shipmentSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Shkruani emrin e dërgesës')
-    .max(200, 'Maksimumi 200 karaktere'),
-  origin: optionalText(200),
-  supplierId: z.string(),
-  expectedAt: requiredDate('Zgjidhni datën e pritshme të mbërritjes'),
-  notes: optionalText(1000),
-  lines: z
-    .array(z.object({ productId, quantity: count(1) }))
-    .min(1, 'Shtoni të paktën një produkt')
-    // One line per product: the same product twice is a typo.
-    .superRefine((lines, ctx) => {
-      const seen = new Set<string>();
-      lines.forEach((line, index) => {
-        if (line.productId && seen.has(line.productId)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'Ky produkt është tashmë në listë',
-            path: [index, 'productId'],
-          });
-        }
-        seen.add(line.productId);
+export const shipmentSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Shkruani emrin e dërgesës')
+      .max(200, 'Maksimumi 200 karaktere'),
+    origin: optionalText(200),
+    supplierId: z.string(),
+    // The (customs) depot, or straight to a project's site (never stock).
+    destination: z.enum(['depot', 'site']),
+    projectId: z.string(),
+    expectedAt: requiredDate('Zgjidhni datën e pritshme të mbërritjes'),
+    notes: optionalText(1000),
+    lines: z
+      .array(z.object({ productId, quantity: count(1) }))
+      .min(1, 'Shtoni të paktën një produkt')
+      // One line per product: the same product twice is a typo.
+      .superRefine((lines, ctx) => {
+        const seen = new Set<string>();
+        lines.forEach((line, index) => {
+          if (line.productId && seen.has(line.productId)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Ky produkt është tashmë në listë',
+              path: [index, 'productId'],
+            });
+          }
+          seen.add(line.productId);
+        });
+      }),
+  })
+  .superRefine((v, ctx) => {
+    if (v.destination === 'site' && !v.projectId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Zgjidhni projektin ku shkon malli',
+        path: ['projectId'],
       });
-    }),
-});
+    }
+  });
 
 export type ShipmentFormValues = z.infer<typeof shipmentSchema>;
 
 export const receiveShipmentSchema = z.object({
   receivedAt: requiredDate('Zgjidhni datën e pranimit'),
+  // Parts sent on straight to project sites; `quantities` follow the
+  // shipment's lines in order ("" = none). The rest enters the depot (the
+  // modal checks no more is sent on than arrived).
+  sites: z
+    .array(
+      z.object({
+        projectId: z.string().min(1, 'Zgjidhni projektin'),
+        quantities: z
+          .array(z.string().regex(/^\d*$/, 'Vetëm numër i plotë'))
+          .refine((qs) => qs.some((q) => Number(q) > 0), {
+            message: 'Shkruani sa shkon në këtë projekt',
+          }),
+      }),
+    )
+    // One block per project: the same project twice is a typo.
+    .superRefine((sites, ctx) => {
+      const seen = new Set<string>();
+      sites.forEach((site, index) => {
+        if (site.projectId && seen.has(site.projectId)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Ky projekt është zgjedhur tashmë',
+            path: [index, 'projectId'],
+          });
+        }
+        seen.add(site.projectId);
+      });
+    }),
 });
 
 export type ReceiveShipmentFormValues = z.infer<typeof receiveShipmentSchema>;

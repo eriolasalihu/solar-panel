@@ -86,7 +86,8 @@ const StockHeaderActions = ({ onRoles }: { onRoles?: () => void }) => {
             ? [
                 {
                   label: STOCK_ACTIONS.newShipment,
-                  description: 'Një porosi që është nisur dhe po vjen në depo.',
+                  description:
+                    'Një porosi që është nisur: për në depo ose drejt e në terren.',
                   icon: IconTruckDelivery,
                   onClick: () => open({ kind: 'shipment' }),
                 },

@@ -28,8 +28,9 @@ const StockArrivals = () => {
   // Only admins mark a shipment as arrived; the stock manager is told.
   const { isAdmin } = useStockPermissions();
   const { data = [], isLoading, isError } = useShipments();
+  // To the depot only: goods straight to a site never pass through it.
   const coming = data
-    .filter((s) => s.status === ShipmentStatus.IN_TRANSIT)
+    .filter((s) => s.status === ShipmentStatus.IN_TRANSIT && s.project === null)
     .sort((a, b) => a.expectedAt.localeCompare(b.expectedAt));
 
   return (

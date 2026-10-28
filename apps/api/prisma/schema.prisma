@@ -239,6 +239,7 @@ model Project {
   invoices              Invoice[]
   stockRequests         StockRequest[]
   stockMovements        StockMovement[]
+  shipments             Shipment[] // straight to this site
   damageReports         DamageReport[]
   solarCalculations     SolarCalculation[]
   engineerNotes         EngineerNote[]
@@ -366,7 +367,8 @@ model User {
   stockMovements    StockMovement[]
   damageReported    DamageReport[]         @relation("DamageReportReportedBy")
   damageDecided     DamageReport[]         @relation("DamageReportDecidedBy")
-  createdShipments  Shipment[]
+  createdShipments  Shipment[]             @relation("ShipmentCreatedBy")
+  receivedShipments Shipment[]             @relation("ShipmentReceivedBy")
   notifications     Notification[]
   // Projects workspace (who did what)
   checklistDone     ProjectChecklistItem[]
@@ -731,26 +733,42 @@ model StockMovement {
 }
 
 /// Goods on the way, e.g. a container from China.
+/// Without a project it goes to the (customs) depot and becomes stock when
+/// received. With a project it goes straight to that project's site: it
+/// never enters the depot, so it is never stock, and the project's manager
+/// confirms the arrival.
 model Shipment {
   id            Int             @id @default(autoincrement())
   name          String // e.g. "Kontejner 40' nga Kina"
   origin        String?
   supplierId    Int?
   supplier      Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  projectId     Int? // set: straight to this project's site
+  project       Project?        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  // Set: the part of that shipment sent on to a site when it arrived
+  // (the rest went into the depot).
+  splitFromId   Int?
+  splitFrom     Shipment?       @relation("ShipmentSplit", fields: [splitFromId], references: [id], onDelete: SetNull)
+  splitTo       Shipment[]      @relation("ShipmentSplit")
   expectedAt    DateTime        @db.Date
   status        ShipmentStatus  @default(IN_TRANSIT)
   receivedAt    DateTime?       @db.Date
+  receivedById  Int?
+  receivedBy    User?           @relation("ShipmentReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
   notes         String?
   lines         ShipmentLine[]
   movements     StockMovement[]
   damageReports DamageReport[]
   createdById   Int?
-  createdBy     User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy     User?           @relation("ShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
   @@index([status, expectedAt])
   @@index([supplierId])
+  @@index([projectId])
+  @@index([splitFromId])
+  @@index([receivedById])
   @@index([createdById])
 }
 

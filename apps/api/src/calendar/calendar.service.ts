@@ -64,6 +64,7 @@ const invoiceInclude = {
 } satisfies Prisma.InvoiceInclude;
 const shipmentInclude = {
   supplier: { select: { name: true } },
+  project: projectRef, // set: straight to this site
 } satisfies Prisma.ShipmentInclude;
 const fieldInclude = {
   project: projectRef,
@@ -277,10 +278,11 @@ export const fromShipment = (s: ShipmentRow, clock: Clock) => {
     key: `shipment-${s.id}`,
     source: 'SHIPMENT',
     category: CalendarCategory.DELIVERY,
-    title: `Arrin: ${s.name}`,
+    title: s.project ? `Arrin në terren: ${s.name}` : `Arrin: ${s.name}`,
     date,
     detail: line(s.supplier?.name, s.origin),
-    link: '/stock?tab=shipments',
+    project: s.project,
+    link: s.project ? '/stock?tab=site' : '/stock?tab=shipments',
     done: received,
     late: s.status === ShipmentStatus.IN_TRANSIT && date < clock.today,
   });

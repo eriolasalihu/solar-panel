@@ -25,6 +25,7 @@ import ProjectHeader from './ProjectHeader';
 import ProjectHistorySection from './ProjectHistorySection';
 import ProjectIssuesSection from './ProjectIssuesSection';
 import ProjectMaterialSection from './ProjectMaterialSection';
+import ProjectSiteShipmentsSection from './ProjectSiteShipmentsSection';
 import ProjectPaymentsSection from './ProjectPaymentsSection';
 import ProjectPlanSection from './ProjectPlanSection';
 import ProjectReportsSection from './ProjectReportsSection';
@@ -66,7 +67,12 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
     </>
   ),
   field: FieldTab,
-  material: ProjectMaterialSection,
+  material: () => (
+    <>
+      <ProjectSiteShipmentsSection />
+      <ProjectMaterialSection />
+    </>
+  ),
   documents: () => (
     <>
       <ProjectOffersSection />

@@ -198,9 +198,11 @@ export class StockService {
         _sum: { quantity: true },
       }),
       // Earliest first, so the first one seen per product is its next arrival.
+      // Only those coming to the depot: a site's goods are never stock.
       this.prisma.shipment.findMany({
         where: {
           status: ShipmentStatus.IN_TRANSIT,
+          projectId: null,
           lines: { some: { productId: inIds } },
         },
         orderBy: [{ expectedAt: 'asc' }, { id: 'asc' }],
@@ -524,6 +526,7 @@ export class StockService {
       warehouseCount,
       pendingRequestCount,
       inTransitShipmentCount,
+      siteShipmentCount,
       next,
       damagedReportCount,
     ] = await Promise.all([
@@ -532,11 +535,15 @@ export class StockService {
       this.prisma.stockRequest.count({
         where: { status: StockRequestStatus.PENDING },
       }),
+      // To the depot, and straight to a site: two tabs, two counts.
       this.prisma.shipment.count({
-        where: { status: ShipmentStatus.IN_TRANSIT },
+        where: { status: ShipmentStatus.IN_TRANSIT, projectId: null },
+      }),
+      this.prisma.shipment.count({
+        where: { status: ShipmentStatus.IN_TRANSIT, projectId: { not: null } },
       }),
       this.prisma.shipment.findFirst({
-        where: { status: ShipmentStatus.IN_TRANSIT },
+        where: { status: ShipmentStatus.IN_TRANSIT, projectId: null },
         orderBy: [{ expectedAt: 'asc' }, { id: 'asc' }],
         select: { id: true, name: true, origin: true, expectedAt: true },
       }),
@@ -554,6 +561,7 @@ export class StockService {
         .length,
       pendingRequestCount,
       inTransitShipmentCount,
+      siteShipmentCount,
       // Every report waiting for a decision (any location)…
       damagedReportCount,
       // …and the units of those that hold stock back (in the warehouse).

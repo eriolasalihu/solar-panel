@@ -43,20 +43,24 @@ const StockRequestsTab = () => {
 
   return (
     <Box>
-      <Box className='flex flex-col gap-3'>
+      {/* As on "Produktet": the status pills left, the search right. */}
+      <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+        <Box className='min-w-0'>
+          <FilterPills
+            value={filter}
+            onChange={setFilter}
+            options={STOCK_REQUEST_FILTERS.map((f) => ({
+              ...f,
+              count: countOf(f.value),
+            }))}
+          />
+        </Box>
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder='Kërko: produkti, personi, projekti…'
           label='Kërko kërkesën'
-        />
-        <FilterPills
-          value={filter}
-          onChange={setFilter}
-          options={STOCK_REQUEST_FILTERS.map((f) => ({
-            ...f,
-            count: countOf(f.value),
-          }))}
+          className='w-full sm:w-72'
         />
       </Box>
       <StockTable

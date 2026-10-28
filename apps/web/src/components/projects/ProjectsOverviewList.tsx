@@ -24,8 +24,9 @@ const ProjectsOverviewList = ({
           <ProjectCard key={project.id} project={project} />
         ))}
       </Box>
-      {/* The table is its own surface: no card around it. */}
-      <Box className='hidden overflow-hidden rounded-xl bg-surface ring-1 ring-line md:block [&>*]:mt-0'>
+      {/* DpTable draws its own card; this box only hides it on phones (the
+          cards above stand in) and drops its top margin. */}
+      <Box className='hidden md:block [&>*]:mt-0'>
         <DpTable
           headers={projectHeaders}
           data={projects}

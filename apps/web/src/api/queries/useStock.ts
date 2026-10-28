@@ -3,6 +3,7 @@ import {
   adjustStock,
   cancelShipment,
   createShipment,
+  deliverShipment,
   createStockRequest,
   createDamageReport,
   createWarehouse,
@@ -11,6 +12,7 @@ import {
   deleteDamageReport,
   deleteStockProductImage,
   getDamageReports,
+  getProjectShipments,
   getShipments,
   getStockActivity,
   getStockMovements,
@@ -37,12 +39,13 @@ import type {
   ImportRow,
   IStockProduct,
   MovementFilters,
+  ReceiveShipmentPayload,
   ShipmentPayload,
   StockProfilePayload,
   StockRole,
 } from '@/interfaces';
 import { useAuthStore } from '@/stores';
-import { formatQuantity, getApiErrorMessage } from '@/utils';
+import { formatQuantity, getApiErrorMessage, pluralize } from '@/utils';
 import { useApiMutation } from './useApiMutation';
 import { useUploadProgress } from './useUploadProgress';
 
@@ -127,6 +130,13 @@ export const useStockRequests = (projectId?: number) =>
 
 export const useShipments = () =>
   useQuery({ queryKey: ['stock', 'shipments'], queryFn: getShipments });
+
+/** What is coming straight to this project's site (none: an empty list). */
+export const useProjectShipments = (projectId: number) =>
+  useQuery({
+    queryKey: ['stock', 'shipments', 'project', projectId],
+    queryFn: () => getProjectShipments(projectId),
+  });
 
 export const useWarehouses = () =>
   useQuery({ queryKey: ['stock', 'warehouses'], queryFn: getWarehouses });
@@ -272,11 +282,24 @@ export const useSaveShipment = () =>
 
 export const useReceiveShipment = () =>
   useApiMutation({
-    mutationFn: ({ id, receivedAt }: { id: number; receivedAt: string }) =>
-      receiveShipment(id, receivedAt),
+    mutationFn: ({ id, ...payload }: { id: number } & ReceiveShipmentPayload) =>
+      receiveShipment(id, payload),
     invalidate: STOCK_AND_PRODUCTS,
     successMessage: (shipment) =>
-      `Malli arriti: "${shipment.name}" u shtua në depo`,
+      shipment.sentToSites.length > 0
+        ? `Malli arriti: "${shipment.name}" · ${pluralize(shipment.sentToSites.length, 'pjesë shkon', 'pjesë shkojnë')} drejt e në terren, pjesa tjetër në depo`
+        : `Malli arriti: "${shipment.name}" u shtua në depo`,
+  });
+
+// Straight to a site: no stock changes, but the project's history does
+// (STOCK refreshes the projects too).
+export const useDeliverShipment = () =>
+  useApiMutation({
+    mutationFn: ({ id, receivedAt }: { id: number; receivedAt: string }) =>
+      deliverShipment(id, receivedAt),
+    invalidate: STOCK,
+    successMessage: (shipment) =>
+      `Malli arriti në terren: "${shipment.name}"${shipment.project ? ` · ${shipment.project.title}` : ''}`,
   });
 
 export const useCancelShipment = () =>

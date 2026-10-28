@@ -1,5 +1,4 @@
 import { Box } from '@mantine/core';
-import { useState } from 'react';
 import { useStockMovements } from '@/api/queries';
 import {
   DpPagination,
@@ -10,7 +9,6 @@ import {
 import { MOVEMENT_TYPE_FILTERS, STOCK_LOAD_ERRORS } from '@/config';
 import { useListFilter, usePagination } from '@/hooks';
 import type { IStockMovement } from '@/interfaces';
-import ProductSelect from './ProductSelect';
 import MovementTimeline from './MovementTimeline';
 
 const listOptions = {
@@ -25,39 +23,20 @@ const listOptions = {
   ],
 };
 
-/** "Historiku": everything that came in or went out, newest first, as a timeline. */
+/**
+ * "Historiku": everything that came in or went out, newest first, as a
+ * timeline. The type pills and one search (product, code, project, person,
+ * note) filter it.
+ */
 const StockMovementsTab = () => {
-  const [productId, setProductId] = useState('');
-  // The product narrows the request; type and text filter what came back.
-  const {
-    data: movements = [],
-    isLoading,
-    isError,
-  } = useStockMovements(productId ? { productId: Number(productId) } : {});
+  const { data: movements = [], isLoading, isError } = useStockMovements({});
   const { filter, setFilter, search, setSearch, results, countOf } =
     useListFilter(movements, listOptions);
   const page = usePagination(results);
 
   return (
     <Box>
-      <Box className='flex flex-col gap-3'>
-        <Box className='grid items-end gap-4 sm:grid-cols-2'>
-          <ProductSelect
-            label='Vetëm një produkt'
-            description='Lëreni bosh për t’i parë të gjitha produktet.'
-            placeholder='Të gjitha produktet'
-            clearable
-            value={productId}
-            onChange={setProductId}
-          />
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder='Kërko: projekti, personi, shënimi…'
-            label='Kërko lëvizjen'
-            className='w-full'
-          />
-        </Box>
+      <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
         <FilterPills
           value={filter}
           onChange={setFilter}
@@ -65,6 +44,13 @@ const StockMovementsTab = () => {
             ...f,
             count: countOf(f.value),
           }))}
+        />
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder='Kërko: produkti, projekti, personi…'
+          label='Kërko lëvizjen'
+          className='w-full lg:max-w-[360px]'
         />
       </Box>
       {/* Everything that moved, on the shared history timeline. */}
@@ -80,7 +66,7 @@ const StockMovementsTab = () => {
           }
           rows={5}
         >
-          <MovementTimeline rows={page.pageItems} withProduct={!productId} />
+          <MovementTimeline rows={page.pageItems} withProduct />
           <DpPagination pagination={page} />
         </LoadState>
       </Box>

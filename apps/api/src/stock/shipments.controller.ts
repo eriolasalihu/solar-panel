@@ -11,10 +11,11 @@ import {
 } from '@nestjs/common';
 import { ShipmentStatus } from '@prisma/client';
 import { CurrentUserId } from '../auth/current-user.decorator';
-import { parseEnum } from '../common/query';
+import { parseEnum, parseWholeNumber } from '../common/query';
 import {
   CancelShipmentDto,
   CreateShipmentDto,
+  DeliverShipmentDto,
   ReceiveShipmentDto,
   UpdateShipmentDto,
 } from './dto/shipment.dto';
@@ -26,11 +27,18 @@ import { StockRoles } from './stock-roles.decorator';
 export class ShipmentsController {
   constructor(private readonly shipments: ShipmentsService) {}
 
-  // Optional filter: /stock/shipments?status=IN_TRANSIT
+  // Optional filters: /stock/shipments?status=IN_TRANSIT&projectId=12
   @Get()
   @StockRoles('VIEWER')
-  findAll(@Query('status') status?: string) {
-    return this.shipments.findAll(parseEnum('status', status, ShipmentStatus));
+  findAll(
+    @CurrentUserId() userId: number,
+    @Query('status') status?: string,
+    @Query('projectId') projectId?: string,
+  ) {
+    return this.shipments.findAll(userId, {
+      status: parseEnum('status', status, ShipmentStatus),
+      projectId: parseWholeNumber('projectId', projectId),
+    });
   }
 
   // Shipments are the owners' (admins'): they order from abroad and mark
@@ -52,7 +60,22 @@ export class ShipmentsController {
     return this.shipments.update(id, dto, userId);
   }
 
-  // Adds every line to stock.
+  // Straight to a project's site: its manager (or an admin) confirms the
+  // arrival. Nothing enters stock. Any stock role may call; the service
+  // checks it is the project's manager.
+  @Post(':id/deliver')
+  @StockRoles('VIEWER')
+  @HttpCode(200)
+  deliver(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: DeliverShipmentDto,
+    @CurrentUserId() userId: number,
+  ) {
+    return this.shipments.deliverToSite(id, dto, userId);
+  }
+
+  // To the depot: adds every line to stock, less what `toSites` sends on
+  // to project sites (each such part becomes a shipment to that site).
   @Post(':id/receive')
   @StockRoles('ADMIN')
   @HttpCode(200)

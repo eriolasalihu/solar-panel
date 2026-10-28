@@ -224,14 +224,33 @@ export interface IShipmentLine {
   product: StockProductRef;
 }
 
+export interface IShipmentSitePart {
+  id: number;
+  status: ShipmentStatus;
+  project: { id: number; title: string } | null;
+  lines: {
+    quantity: number;
+    product: { id: number; name: string; unit: StockUnit };
+  }[];
+}
+
 export interface IShipment {
   id: number;
   name: string;
   origin: string | null;
   supplier: { id: number; name: string } | null;
+  /** Set: straight to this project's site, never into the depot (never stock). */
+  project: { id: number; title: string } | null;
   expectedAt: string;
   status: ShipmentStatus;
   receivedAt: string | null;
+  receivedBy: { id: number; fullName: string } | null;
+  /** A site's part of this shipment, split off when it arrived. */
+  splitFrom: { id: number; name: string } | null;
+  /** Where its parts went when it arrived (the rest entered the depot). */
+  sentToSites: IShipmentSitePart[];
+  /** The server's answer: may the person looking mark it as arrived? */
+  canReceive: boolean;
   notes: string | null;
   lines: IShipmentLine[];
   createdAt: string;
@@ -260,6 +279,8 @@ export interface IStockOverview {
   outOfStockCount: number;
   pendingRequestCount: number;
   inTransitShipmentCount: number;
+  /** On the way straight to a project's site (not stock). */
+  siteShipmentCount: number;
   nextArrival: {
     shipmentId: number;
     name: string;
@@ -348,10 +369,21 @@ export interface ShipmentPayload {
   name: string;
   origin?: string | null;
   supplierId?: number | null;
+  /** Set: straight to this project's site. Null: to the depot. */
+  projectId?: number | null;
   expectedAt: string;
   notes?: string | null;
   /** On PATCH these replace all the shipment's lines. */
   lines: { productId: number; quantity: number }[];
+}
+
+/** POST /stock/shipments/:id/receive: the parts sent on to sites, the rest to the depot. */
+export interface ReceiveShipmentPayload {
+  receivedAt: string;
+  toSites?: {
+    projectId: number;
+    lines: { productId: number; quantity: number }[];
+  }[];
 }
 
 /** Sent as multipart with up to six photos (already resized). */
@@ -422,7 +454,8 @@ export type StockDialog =
   | { kind: 'issue'; request: IStockRequest }
   | { kind: 'reject'; request: IStockRequest }
   | { kind: 'cancelRequest'; request: IStockRequest }
-  | { kind: 'shipment'; shipment?: IShipment }
+  // toSite: a new one starts as "Drejt e në terren".
+  | { kind: 'shipment'; shipment?: IShipment; toSite?: boolean }
   | { kind: 'receive'; shipment: IShipment }
   | { kind: 'cancelShipment'; shipment: IShipment }
   | { kind: 'import' }
@@ -433,7 +466,7 @@ export type StockDialog =
 
 /** The tabs of the stock page, kept in `?tab=` so links can open one. */
 export type StockTab =
-  'products' | 'requests' | 'shipments' | 'damaged' | 'movements';
+  'products' | 'requests' | 'shipments' | 'site' | 'damaged' | 'movements';
 
 /** The stock manager's two request lists on Sot: to answer, or to hand out. */
 export type StockRequestQueue = 'pending' | 'approved';

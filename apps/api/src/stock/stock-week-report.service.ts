@@ -121,7 +121,8 @@ export class StockWeekReportService {
         }),
         this.stock.stockProducts(),
         this.prisma.shipment.findMany({
-          where: { status: ShipmentStatus.IN_TRANSIT },
+          // Coming to the depot (a site's goods are never stock).
+          where: { status: ShipmentStatus.IN_TRANSIT, projectId: null },
           orderBy: { expectedAt: 'asc' },
           select: {
             name: true,

@@ -382,7 +382,13 @@ export const shipmentHistoryHeaders: TableHeader<IShipment>[] = [
     key: 'name',
     label: 'Ngarkesa',
     render: (s) => {
-      const from = [s.origin, s.supplier?.name].filter(Boolean).join(' · ');
+      const from = [
+        s.origin,
+        s.supplier?.name,
+        s.project && `në terren: ${s.project.title}`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       const look = SHIPMENT_STATUS_LOOKS[s.status];
       return (
         <ItemCell
@@ -414,15 +420,29 @@ export const shipmentHistoryHeaders: TableHeader<IShipment>[] = [
       const [first, ...rest] = s.lines;
       if (!first) return '—';
       return (
-        <Text className='text-sm text-default'>
-          <span className='font-semibold tabular-nums'>
-            {formatQuantity(first.quantity, first.product.unit)}
-          </span>{' '}
-          {first.product.name}
-          {rest.length > 0 && (
-            <span className='text-secondary'> +{rest.length} të tjera</span>
-          )}
-        </Text>
+        <>
+          <Text className='text-sm text-default'>
+            <span className='font-semibold tabular-nums'>
+              {formatQuantity(first.quantity, first.product.unit)}
+            </span>{' '}
+            {first.product.name}
+            {rest.length > 0 && (
+              <span className='text-secondary'> +{rest.length} të tjera</span>
+            )}
+          </Text>
+          {/* The parts sent on to sites when it arrived; the rest is in the depot. */}
+          {s.sentToSites.map((part) => (
+            <Text key={part.id} className='text-xs text-secondary'>
+              → në terren, {part.project?.title ?? 'projekt i fshirë'}:{' '}
+              {part.lines
+                .map(
+                  (l) =>
+                    `${formatQuantity(l.quantity, l.product.unit)} ${l.product.name}`,
+                )
+                .join(', ')}
+            </Text>
+          ))}
+        </>
       );
     },
   },

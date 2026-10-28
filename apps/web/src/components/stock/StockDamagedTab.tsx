@@ -44,15 +44,26 @@ const StockDamagedTab = () => {
   const [openId, setOpen] = useOpenParam('damage');
   const openReport = tab.reports.find((r) => r.id === openId) ?? null;
 
-  // Wide: in a row with the count. Beside an open report: stacked.
+  // On the right of the status row, as on "Produktet". Hidden on a phone
+  // while a report is open (it shows the report alone).
   const filterFields = (
-    <Box className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+    <Box
+      className={`flex flex-col gap-2 sm:flex-row sm:items-center ${
+        openReport ? 'max-lg:hidden' : ''
+      }`}
+    >
+      <Text
+        aria-live='polite'
+        className='order-last text-[13px] text-secondary sm:order-first'
+      >
+        {pluralize(tab.shown.length, 'raport', 'raporte')}
+      </Text>
       <SearchInput
         value={tab.search}
         onChange={tab.setSearch}
         placeholder={DAMAGE_TEXT.search}
         label={DAMAGE_TEXT.searchLabel}
-        className='sm:w-80'
+        className='sm:w-72'
       />
       <Select
         size='sm'
@@ -66,12 +77,6 @@ const StockDamagedTab = () => {
         value={tab.location}
         onChange={(v) => tab.setLocation(v as DamageLocation | null)}
       />
-      <Text
-        aria-live='polite'
-        className='text-[13px] text-secondary sm:ml-auto'
-      >
-        {pluralize(tab.shown.length, 'raport', 'raporte')}
-      </Text>
     </Box>
   );
 
@@ -100,6 +105,7 @@ const StockDamagedTab = () => {
               }}
             />
           </Box>
+          {filterFields}
         </Box>
       </Box>
 
@@ -114,7 +120,6 @@ const StockDamagedTab = () => {
         }
         listTitle='Raportet'
         listFooter={<DpPagination pagination={page} compact />}
-        toolbar={filterFields}
         list={
           <SelectList
             items={page.pageItems}

@@ -6,7 +6,12 @@ import {
   Popover,
   Tooltip,
 } from '@mantine/core';
-import { IconFilter, IconInfoCircle, IconPlus } from '@tabler/icons-react';
+import {
+  IconFilter,
+  IconInfoCircle,
+  IconPlus,
+  IconX,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectBoard } from '@/hooks';
@@ -16,7 +21,8 @@ import StatusLegend from './StatusLegend';
 
 /**
  * The board's buttons, up in the page header beside the title (as in
- * DP-Admin): "Filtro" with how many filters are on, the legend
+ * DP-Admin): "Filtro" with how many filters are on (and a × beside it that
+ * clears them all while any is on), the legend
  * ("Si lexohet tabela") and "Projekt i ri". The filters live in the URL,
  * so the board below shows what is picked here.
  */
@@ -48,6 +54,19 @@ const ProjectsBoardActions = () => {
           Filtro
         </Button>
       </Indicator>
+      {board.activeCount > 0 && (
+        <Tooltip label='Pastro filtrat'>
+          <ActionIcon
+            variant='default'
+            size={36}
+            radius='md'
+            onClick={board.reset}
+            aria-label='Pastro filtrat'
+          >
+            <IconX size={18} />
+          </ActionIcon>
+        </Tooltip>
+      )}
       <Popover position='bottom-end' width={360} shadow='md' withArrow>
         <Popover.Target>
           <Tooltip label='Si lexohet tabela'>

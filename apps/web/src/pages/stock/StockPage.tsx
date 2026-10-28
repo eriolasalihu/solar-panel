@@ -22,6 +22,7 @@ import {
   StockRequestsTab,
   StockRolesTab,
   StockShipmentsTab,
+  StockSiteTab,
 } from '@/components/stock';
 import { useStockPermissions, useStockTab } from '@/hooks';
 import type { StockTab } from '@/interfaces';
@@ -30,6 +31,7 @@ const TAB_CONTENT: Record<StockTab, ComponentType> = {
   products: StockProductsTab,
   requests: StockRequestsTab,
   shipments: StockShipmentsTab,
+  site: StockSiteTab,
   damaged: StockDamagedTab,
   movements: StockMovementsTab,
 };
@@ -37,8 +39,9 @@ const TAB_CONTENT: Record<StockTab, ComponentType> = {
 /** The side panels opened from the header: the guide, the roles (admin). */
 type SidePanel = 'help' | 'roles' | null;
 
-// The stock workspace: five tabs, each one kind of thing (products,
-// requests, what is coming, what is damaged, history), with how many need
+// The stock workspace: six tabs, each one kind of thing (products,
+// requests, what is coming to the depot, what goes straight to a site,
+// what is damaged, history), with how many need
 // attention on the tab itself. Every action is in the header, once; the
 // guide ("?") and, for admins, who may do what open on the side. Each tab
 // loads its own data when opened; dialogs are shared through
@@ -71,6 +74,11 @@ const StockPage = () => {
           n: overview.inTransitShipmentCount,
           urgent: false,
           says: `${overview.inTransitShipmentCount} në rrugë`,
+        },
+        site: {
+          n: overview.siteShipmentCount,
+          urgent: false,
+          says: `${overview.siteShipmentCount} në rrugë për në terren`,
         },
         damaged: {
           n: overview.damagedReportCount,

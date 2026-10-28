@@ -45,6 +45,12 @@ export class CreateShipmentDto {
   @IsInt()
   supplierId?: number | null;
 
+  // Set: the goods go straight to this project's site and never enter the
+  // depot (never stock). Null or left out: they go to the depot.
+  @IsOptional()
+  @IsInt()
+  projectId?: number | null;
+
   @Matches(DAY, { message: DAY_MESSAGE })
   @IsDateString({ strict: true })
   expectedAt: string;
@@ -74,11 +80,36 @@ export class CancelShipmentDto {
   confirm?: boolean;
 }
 
-// POST /stock/shipments/:id/receive
-export class ReceiveShipmentDto {
+// The part of an arriving shipment sent on to one project's site.
+export class SiteSplitDto {
+  @IsInt()
+  projectId: number;
+
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Shkruani sa shkon në këtë projekt' })
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ShipmentLineDto)
+  lines: ShipmentLineDto[];
+}
+
+// POST /stock/shipments/:id/deliver (on the project's site)
+export class DeliverShipmentDto {
   // Default: today.
   @IsOptionalNotNull()
   @Matches(DAY, { message: DAY_MESSAGE })
   @IsDateString({ strict: true })
   receivedAt?: string;
+}
+
+// POST /stock/shipments/:id/receive (into the depot)
+export class ReceiveShipmentDto extends DeliverShipmentDto {
+  // Parts sent on straight to project sites; the rest enters the depot.
+  // Each becomes its own shipment on its way to that site.
+  @IsOptionalNotNull()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => SiteSplitDto)
+  toSites?: SiteSplitDto[];
 }

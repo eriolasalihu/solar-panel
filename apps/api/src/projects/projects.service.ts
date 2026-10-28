@@ -900,6 +900,13 @@ export class ProjectsService {
         'Projekti ka fatura dhe nuk mund të fshihet.',
       );
     }
+    // So do shipments sent straight to its site: without the project they
+    // would read as goods for the depot.
+    if (await this.prisma.shipment.count({ where: { projectId: id } })) {
+      throw new ConflictException(
+        'Projekti ka mall të dërguar drejt e në terren dhe nuk mund të fshihet.',
+      );
+    }
     const [item] = await this.toListItems([row]);
     // Field reports go with the project; their files live in field/{reportId}/.
     const fieldReports = await this.prisma.fieldReport.findMany({

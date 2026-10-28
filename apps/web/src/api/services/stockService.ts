@@ -16,6 +16,7 @@ import type {
   IStockUser,
   IWarehouse,
   MovementFilters,
+  ReceiveShipmentPayload,
   ShipmentPayload,
   StockAdjustPayload,
   StockInPayload,
@@ -196,12 +197,34 @@ export async function updateShipment(
 
 export async function receiveShipment(
   id: number,
-  receivedAt: string,
+  payload: ReceiveShipmentPayload,
 ): Promise<IShipment> {
   const { data } = await apiClient.post<IShipment>(
     `/stock/shipments/${id}/receive`,
+    payload,
+  );
+  return data;
+}
+
+/** Straight to a site: its manager confirms it arrived. Nothing enters stock. */
+export async function deliverShipment(
+  id: number,
+  receivedAt: string,
+): Promise<IShipment> {
+  const { data } = await apiClient.post<IShipment>(
+    `/stock/shipments/${id}/deliver`,
     { receivedAt },
   );
+  return data;
+}
+
+/** A project's shipments straight to its site, for its profile. */
+export async function getProjectShipments(
+  projectId: number,
+): Promise<IShipment[]> {
+  const { data } = await apiClient.get<IShipment[]>('/stock/shipments', {
+    params: { projectId },
+  });
   return data;
 }
 
