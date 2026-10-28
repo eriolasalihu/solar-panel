@@ -62,7 +62,7 @@ const StockHowTab = () => (
 
     <Panel
       title='Kush çka mund të bëjë'
-      description='Administratori e cakton këtë për secilin person.'
+      description='Administratori e cakton rolin për secilin person te Përdoruesit.'
     >
       <Box className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
         {Object.values(StockRole).map((role) => (

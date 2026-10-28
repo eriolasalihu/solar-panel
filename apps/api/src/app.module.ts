@@ -13,6 +13,7 @@ import { PartnersModule } from './partners/partners.module';
 import { SuppliersModule } from './suppliers/suppliers.module';
 import { ContactsModule } from './contacts/contacts.module';
 import { LeadsModule } from './leads/leads.module';
+import { UsersModule } from './users/users.module';
 import { ProductsModule } from './products/products.module';
 import { ProjectsModule } from './projects/projects.module';
 import { FinanceModule } from './finance/finance.module';
@@ -34,6 +35,7 @@ import { SearchModule } from './search/search.module';
     ContactsModule,
     ProjectsModule,
     LeadsModule,
+    UsersModule,
     ProductsModule,
     MailModule,
     CompanyModule,

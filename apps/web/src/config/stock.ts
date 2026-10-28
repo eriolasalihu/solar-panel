@@ -504,19 +504,25 @@ export const SHIPMENT_STATUS_LOOKS: Record<ShipmentStatus, StatusLook> = {
   },
 };
 
+/**
+ * A login's role (set on "Përdoruesit"): it decides the menu and what one
+ * may do, in the whole app, not only in the stock.
+ */
 export const STOCK_ROLE_LABELS: Record<StockRole, string> = {
   [StockRole.ADMIN]: 'Administrator',
   [StockRole.MANAGER]: 'Menaxher i stokut',
-  [StockRole.REQUESTER]: 'Kërkon material',
-  [StockRole.VIEWER]: 'Vetëm shikon',
+  [StockRole.REQUESTER]: 'Punonjës',
+  [StockRole.VIEWER]: 'Vetëm shikim',
 };
 
 export const STOCK_ROLE_DESCRIPTIONS: Record<StockRole, string> = {
-  [StockRole.ADMIN]: 'Bën gjithçka dhe cakton çka mund të bëjë secili.',
+  [StockRole.ADMIN]:
+    'Bën gjithçka: projektet, stoku, financat, dhe shton përdorues.',
   [StockRole.MANAGER]:
-    'Miraton kërkesat, shton mall në stok dhe numëron stokun.',
-  [StockRole.REQUESTER]: 'Shikon stokun dhe kërkon material për projektet.',
-  [StockRole.VIEWER]: 'Vetëm shikon stokun, nuk ndryshon asgjë.',
+    'Sheh vetëm Sot, Raportin javor dhe Stokun. Miraton kërkesat, shton mall dhe numëron stokun.',
+  [StockRole.REQUESTER]:
+    'Sheh projektet dhe punën e ditës, kërkon material nga stoku.',
+  [StockRole.VIEWER]: 'Sheh, por nuk ndryshon asgjë në stok.',
 };
 
 export const STOCK_ROLE_OPTIONS = optionsOf(STOCK_ROLE_LABELS);

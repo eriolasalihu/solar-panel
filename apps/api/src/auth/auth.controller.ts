@@ -18,7 +18,6 @@ import { FieldWorkerAllowed } from './field-worker.decorator';
 import { LoginDto } from './dto/login.dto';
 import { LoginThrottlerGuard } from './login-throttler.guard';
 import { PinLoginDto } from './dto/pin-login.dto';
-import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { Public } from './public.decorator';
@@ -27,16 +26,6 @@ import { Public } from './public.decorator';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
-
-  // Admins only: there is no public sign-up. The admin stays logged in as
-  // themselves; the new account logs in on its own with the password given.
-  @Post('register')
-  register(
-    @Req() req: Request & { user: JwtPayload },
-    @Body() dto: RegisterDto,
-  ) {
-    return this.authService.register(req.user.sub, dto);
-  }
 
   // 200 instead of Nest's default 201: logging in doesn't create anything.
   @Public()

@@ -30,12 +30,10 @@ import {
 } from './dto/stock-movement.dto';
 import { UpdateStockProfileDto } from './dto/stock-product.dto';
 import { StockImportDto } from './dto/stock-import.dto';
-import { UpdateStockRoleDto } from './dto/stock-user.dto';
 import { ProductImageErrorsFilter } from './product-image-errors.filter';
 import { ProductImagesService } from './product-images.service';
 import { StockImportService } from './stock-import.service';
 import { StockRoles } from './stock-roles.decorator';
-import { StockUsersService } from './stock-users.service';
 import { StockWeekReportService } from './stock-week-report.service';
 import { StockService } from './stock.service';
 import { DAY, DAY_MESSAGE } from './stock.utils';
@@ -55,7 +53,6 @@ export class StockController {
   constructor(
     private readonly stock: StockService,
     private readonly importer: StockImportService,
-    private readonly users: StockUsersService,
     private readonly images: ProductImagesService,
     private readonly weekReport: StockWeekReportService,
   ) {}
@@ -218,22 +215,5 @@ export class StockController {
   @HttpCode(200)
   import(@Body() dto: StockImportDto, @CurrentUserId() userId: number) {
     return this.importer.import(dto, userId);
-  }
-
-  // ---------- Stock roles ----------
-
-  @Get('users')
-  @StockRoles('ADMIN')
-  findUsers() {
-    return this.users.findAll();
-  }
-
-  @Patch('users/:id')
-  @StockRoles('ADMIN')
-  updateUser(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateStockRoleDto,
-  ) {
-    return this.users.updateRole(id, dto);
   }
 }

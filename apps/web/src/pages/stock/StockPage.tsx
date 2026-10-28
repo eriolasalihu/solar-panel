@@ -8,7 +8,7 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core';
-import { IconHelpCircle, IconUsers } from '@tabler/icons-react';
+import { IconHelpCircle } from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
 import { useStockOverview } from '@/api/queries';
 import { DpPageHeader, IconTile } from '@/components/common';
@@ -20,11 +20,10 @@ import {
   StockMovementsTab,
   StockProductsTab,
   StockRequestsTab,
-  StockRolesTab,
   StockShipmentsTab,
   StockSiteTab,
 } from '@/components/stock';
-import { useStockPermissions, useStockTab } from '@/hooks';
+import { useStockTab } from '@/hooks';
 import type { StockTab } from '@/interfaces';
 
 const TAB_CONTENT: Record<StockTab, ComponentType> = {
@@ -36,21 +35,17 @@ const TAB_CONTENT: Record<StockTab, ComponentType> = {
   movements: StockMovementsTab,
 };
 
-/** The side panels opened from the header: the guide, the roles (admin). */
-type SidePanel = 'help' | 'roles' | null;
-
 // The stock workspace: six tabs, each one kind of thing (products,
 // requests, what is coming to the depot, what goes straight to a site,
 // what is damaged, history), with how many need
 // attention on the tab itself. Every action is in the header, once; the
-// guide ("?") and, for admins, who may do what open on the side. Each tab
+// guide ("?") opens on the side (who may do what is on "Përdoruesit"). Each tab
 // loads its own data when opened; dialogs are shared through
 // StockActionsProvider.
 const StockPage = () => {
-  const { isAdmin } = useStockPermissions();
   const { tabs, tab, setTab } = useStockTab();
   const { data: overview } = useStockOverview();
-  const [side, setSide] = useState<SidePanel>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const current = tabs.find((t) => t.value === tab);
   // What needs someone, on the tab: low stock, waiting requests, shipments
@@ -104,16 +99,14 @@ const StockPage = () => {
             description={current?.intro}
             action={
               <Group gap='xs' wrap='nowrap' align='flex-start'>
-                <StockHeaderActions
-                  onRoles={isAdmin ? () => setSide('roles') : undefined}
-                />
+                <StockHeaderActions />
                 <Tooltip label='Si punohet me stokun'>
                   <ActionIcon
                     size={36}
                     radius='xl'
                     variant='default'
                     aria-label='Ndihmë: si punohet me stokun'
-                    onClick={() => setSide('help')}
+                    onClick={() => setHelpOpen(true)}
                   >
                     <IconHelpCircle size={18} />
                   </ActionIcon>
@@ -160,8 +153,8 @@ const StockPage = () => {
       </Tabs>
 
       <Drawer
-        opened={side !== null}
-        onClose={() => setSide(null)}
+        opened={helpOpen}
+        onClose={() => setHelpOpen(false)}
         position='right'
         size='xl'
         // Full screen on a phone; the header stays on top while the guide
@@ -174,28 +167,19 @@ const StockPage = () => {
         }}
         title={
           <Box className='flex items-center gap-3'>
-            <IconTile
-              icon={side === 'roles' ? IconUsers : IconHelpCircle}
-              tone='primary'
-              size='md'
-            />
+            <IconTile icon={IconHelpCircle} tone='primary' size='md' />
             <Box>
               <Text className='text-lg font-semibold leading-tight text-default'>
-                {side === 'roles'
-                  ? 'Kush çka mund të bëjë'
-                  : 'Si punohet me stokun'}
+                Si punohet me stokun
               </Text>
               <Text className='text-sm text-secondary'>
-                {side === 'roles'
-                  ? 'Roli i secilit në stok. Ndryshimi ruhet menjëherë.'
-                  : 'Udhëzues i shkurtër, hap pas hapi.'}
+                Udhëzues i shkurtër, hap pas hapi.
               </Text>
             </Box>
           </Box>
         }
       >
-        {side === 'help' && <StockHowTab />}
-        {side === 'roles' && <StockRolesTab />}
+        <StockHowTab />
       </Drawer>
     </StockActionsProvider>
   );

@@ -19,7 +19,6 @@ import { normalizePhone } from '../field/field-progress';
 import { ACCOUNT_INACTIVE } from './auth.guard';
 import { LoginDto } from './dto/login.dto';
 import { PinLoginDto } from './dto/pin-login.dto';
-import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
@@ -44,33 +43,6 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
-
-  async register(adminId: number, dto: RegisterDto): Promise<PublicUser> {
-    await this.requireAdmin(
-      adminId,
-      'Vetëm administratori mund të krijojë llogari',
-    );
-    const email = normalizeEmail(dto.email);
-
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      throw new ConflictException('Ekziston tashmë një llogari me këtë email');
-    }
-
-    // Every new account is a Stock admin: the company asked that each one
-    // can add, change and delete from the start. Roles can still be lowered
-    // per person in Stoku → «Kush çka mund të bëjë».
-    const user = await this.prisma.user.create({
-      data: {
-        fullName: dto.fullName.trim(),
-        email,
-        passwordHash: await bcrypt.hash(dto.password, SALT_ROUNDS),
-        stockRole: StockRole.ADMIN,
-      },
-      include: withEmployee,
-    });
-    return toPublicUser(user);
-  }
 
   async login(dto: LoginDto): Promise<AuthResponse> {
     const user = await this.prisma.user.findUnique({
@@ -254,7 +226,7 @@ export class AuthService {
     // Field workers log in with a PIN, which is reset in Terreni.
     if (user.kind !== UserKind.STAFF) {
       throw new BadRequestException(
-        'Punëtorët e terrenit hyjnë me PIN; ndryshojeni te Terreni.',
+        'Punëtorët e terrenit hyjnë me PIN; ndryshojeni te Përdoruesit → «PIN i ri».',
       );
     }
     await this.prisma.user.update({
@@ -291,7 +263,7 @@ export class AuthService {
 }
 
 // "Arta@Example.com " and "arta@example.com" are the same account.
-const normalizeEmail = (email: string) => email.trim().toLowerCase();
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 const withEmployee = {
   employee: { select: { id: true, fullName: true, role: true } },

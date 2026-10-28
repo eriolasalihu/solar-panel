@@ -1,14 +1,13 @@
 import { StockRole } from '@prisma/client';
 
-// Access follows the job title in Company structure: a login linked to an
-// employee with one of these titles gets that person's rights. The titles
-// are matched exactly as written there (the web app has the same names).
+// Access follows the login's role (User.stockRole), set by an admin on
+// "Përdoruesit": Administrator (ADMIN), Menaxher i stokut (MANAGER),
+// Punonjës (REQUESTER), Vetëm shikim (VIEWER). Only the owners' right to
+// give tasks still follows the job title in Company structure, matched
+// exactly as written there (the web app has the same word).
 
 /** The owners (Edon, Vigan): they give tasks to the team. */
 export const OWNER_ROLE = 'Pronar';
-
-/** The stock manager: a short menu, stock only. */
-export const LOGISTICS_ROLE = 'Menaxher i stokut';
 
 /** What the checks below need of a login (as loaded with its employee). */
 export interface RoleUser {
@@ -29,9 +28,6 @@ export const isAdmin = (user: RoleUser | null | undefined) =>
 export const isOwner = (user: RoleUser | null | undefined) =>
   user?.employee?.role === OWNER_ROLE;
 
-/**
- * The stock manager, not an admin: an admin with that title still sees
- * everything (he runs the app).
- */
+/** The stock manager ("Menaxher i stokut"): a short menu, stock only. */
 export const isLogistics = (user: RoleUser | null | undefined) =>
-  !!user && !isAdmin(user) && user.employee?.role === LOGISTICS_ROLE;
+  user?.stockRole === StockRole.MANAGER;

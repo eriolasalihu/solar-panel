@@ -13,7 +13,6 @@ import type {
   IStockProduct,
   IStockProductDetail,
   IStockRequest,
-  IStockUser,
   IWarehouse,
   MovementFilters,
   ReceiveShipmentPayload,
@@ -22,7 +21,6 @@ import type {
   StockInPayload,
   StockProfilePayload,
   StockRequestPayload,
-  StockRole,
   UploadProgress,
   WarehousePayload,
 } from '@/interfaces';
@@ -260,21 +258,6 @@ export async function importStock(payload: {
     '/stock/import',
     payload,
   );
-  return data;
-}
-
-export async function getStockUsers(): Promise<IStockUser[]> {
-  const { data } = await apiClient.get<IStockUser[]>('/stock/users');
-  return data;
-}
-
-export async function updateStockUserRole(
-  id: number,
-  stockRole: StockRole,
-): Promise<IStockUser> {
-  const { data } = await apiClient.patch<IStockUser>(`/stock/users/${id}`, {
-    stockRole,
-  });
   return data;
 }
 

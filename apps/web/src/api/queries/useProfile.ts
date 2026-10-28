@@ -34,7 +34,7 @@ export const useChangePassword = () =>
     successMessage: 'Fjalëkalimi u ndryshua',
   });
 
-/** Admins only: sets someone else's password (Stoku → Kush çka mund të bëjë). */
+/** Admins only: sets someone else's password (Përdoruesit → Fjalëkalim i ri). */
 export const useResetUserPassword = () =>
   useApiMutation({
     mutationFn: ({

@@ -33,10 +33,6 @@ export interface LoginPayload {
   password: string;
 }
 
-export interface RegisterPayload extends LoginPayload {
-  fullName: string;
-}
-
 export type UpdateProfilePayload = Partial<
   Pick<IAuthUser, 'fullName' | 'email'>
 > & {

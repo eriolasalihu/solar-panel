@@ -19,7 +19,6 @@ import { StockLedgerService } from './stock-ledger.service';
 import { StockRequestsController } from './stock-requests.controller';
 import { StockRequestsService } from './stock-requests.service';
 import { StockRolesGuard } from './stock-roles.guard';
-import { StockUsersService } from './stock-users.service';
 import { StockWeekReportService } from './stock-week-report.service';
 import { StockController } from './stock.controller';
 import { StockService } from './stock.service';
@@ -65,7 +64,6 @@ import { WarehousesService } from './warehouses.service';
     ShipmentsService,
     WarehousesService,
     StockImportService,
-    StockUsersService,
     StockRolesGuard,
     ProductImagesService,
     DamageService,

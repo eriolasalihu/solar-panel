@@ -20,7 +20,6 @@ import {
   getStockProduct,
   getStockProducts,
   getStockRequests,
-  getStockUsers,
   getWarehouses,
   importStock,
   receiveShipment,
@@ -28,7 +27,6 @@ import {
   rejectStockRequest,
   updateShipment,
   updateStockProfile,
-  updateStockUserRole,
   uploadStockProductImage,
 } from '@/api/services';
 import { DAMAGE_STATUS_LOOKS } from '@/config';
@@ -42,9 +40,7 @@ import type {
   ReceiveShipmentPayload,
   ShipmentPayload,
   StockProfilePayload,
-  StockRole,
 } from '@/interfaces';
-import { useAuthStore } from '@/stores';
 import { formatQuantity, getApiErrorMessage, pluralize } from '@/utils';
 import { useApiMutation } from './useApiMutation';
 import { useUploadProgress } from './useUploadProgress';
@@ -142,12 +138,6 @@ export const useWarehouses = () =>
   useQuery({ queryKey: ['stock', 'warehouses'], queryFn: getWarehouses });
 
 /** Only admins may list them; idle for everyone else. */
-export const useStockUsers = (enabled: boolean) =>
-  useQuery({
-    queryKey: ['stock', 'users'],
-    queryFn: enabled ? getStockUsers : skipToken,
-  });
-
 export const useUpdateStockProfile = () =>
   useApiMutation({
     mutationFn: ({
@@ -329,23 +319,6 @@ export const useCommitImport = () =>
     successMessage: ({ created, updated }) =>
       `Importi përfundoi: ${created} të reja, ${updated} të përditësuara`,
   });
-
-export function useUpdateStockUserRole() {
-  const user = useAuthStore((s) => s.user);
-  const setUser = useAuthStore((s) => s.setUser);
-  return useApiMutation({
-    mutationFn: ({ id, stockRole }: { id: number; stockRole: StockRole }) =>
-      updateStockUserRole(id, stockRole),
-    invalidate: [['stock', 'users']],
-    successMessage: (u) => `U ndryshua çka mund të bëjë ${u.fullName}`,
-    onSuccess: (updated) => {
-      // Changing your own role changes what this page lets you do.
-      if (user && updated.id === user.id) {
-        setUser({ ...user, stockRole: updated.stockRole });
-      }
-    },
-  });
-}
 
 /**
  * Damage reports, all or filtered (by status, product or project); idle

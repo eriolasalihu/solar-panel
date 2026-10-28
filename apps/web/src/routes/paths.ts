@@ -35,7 +35,9 @@ export const ROUTE_PATHS = {
   TERREN_REPORTS: '/terren/raportet',
   LOGIN: '/login',
   /** Admins only: create a login for someone on the team. */
+  // Old "Shto një llogari" address: opens Përdoruesit.
   REGISTER: '/register',
+  USERS: '/users',
 } as const;
 
 /** A product's profile page in the stock workspace. */

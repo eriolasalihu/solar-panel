@@ -224,8 +224,9 @@ export const router = createBrowserRouter([
         lazy: page(() => import('@/pages/profile/ProfilePage')),
       },
       {
-        // Admins create the team's logins; there is no public sign-up.
-        path: ROUTE_PATHS.REGISTER,
+        // "Përdoruesit": admins add the team's logins and give their
+        // roles; there is no public sign-up.
+        path: ROUTE_PATHS.USERS,
         element: (
           <RequireAdmin>
             <Outlet />
@@ -234,9 +235,14 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            lazy: page(() => import('@/pages/auth/RegisterPage')),
+            lazy: page(() => import('@/pages/users/UsersPage')),
           },
         ],
+      },
+      {
+        // The old "Shto një llogari" address.
+        path: ROUTE_PATHS.REGISTER,
+        element: <Navigate to={ROUTE_PATHS.USERS} replace />,
       },
       {
         path: ROUTE_PATHS.SEARCH,

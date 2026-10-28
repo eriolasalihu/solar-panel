@@ -315,13 +315,6 @@ export interface IDamageReport {
   affectsStock: boolean;
 }
 
-export interface IStockUser {
-  id: number;
-  fullName: string;
-  email: string;
-  stockRole: StockRole;
-}
-
 export interface MovementFilters {
   productId?: number;
   type?: StockMovementType;

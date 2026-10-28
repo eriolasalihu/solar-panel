@@ -3,7 +3,6 @@ import {
   isAdmin,
   isLogistics,
   isOwner,
-  LOGISTICS_ROLE,
   OWNER_ROLE,
   RoleUser,
 } from './company-roles';
@@ -14,9 +13,8 @@ const user = (stockRole: StockRole, role: string | null): RoleUser => ({
 });
 
 describe('company roles', () => {
-  it('uses the titles written in Company structure', () => {
+  it('uses the owner title written in Company structure', () => {
     expect(OWNER_ROLE).toBe('Pronar');
-    expect(LOGISTICS_ROLE).toBe('Menaxher i stokut');
   });
 
   it('isAdmin: only the ADMIN stock role', () => {
@@ -33,12 +31,11 @@ describe('company roles', () => {
     expect(isOwner(undefined)).toBe(false);
   });
 
-  it('isLogistics: the stock manager title, unless an admin', () => {
-    expect(isLogistics(user(StockRole.MANAGER, LOGISTICS_ROLE))).toBe(true);
-    expect(isLogistics(user(StockRole.VIEWER, LOGISTICS_ROLE))).toBe(true);
-    expect(isLogistics(user(StockRole.ADMIN, LOGISTICS_ROLE))).toBe(false);
-    expect(isLogistics(user(StockRole.MANAGER, 'Inxhinier'))).toBe(false);
-    expect(isLogistics(user(StockRole.MANAGER, null))).toBe(false);
+  it('isLogistics: the stock manager role, whatever the title', () => {
+    expect(isLogistics(user(StockRole.MANAGER, null))).toBe(true);
+    expect(isLogistics(user(StockRole.MANAGER, 'Inxhinier'))).toBe(true);
+    expect(isLogistics(user(StockRole.ADMIN, null))).toBe(false);
+    expect(isLogistics(user(StockRole.REQUESTER, null))).toBe(false);
     expect(isLogistics(null)).toBe(false);
   });
 });

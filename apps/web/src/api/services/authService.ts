@@ -4,7 +4,6 @@ import type {
   ChangePasswordPayload,
   IAuthUser,
   LoginPayload,
-  RegisterPayload,
   UpdateProfilePayload,
 } from '@/interfaces';
 
@@ -14,11 +13,6 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
 }
 
 /** Admins only: creates another person's login, returns that user. */
-export async function register(payload: RegisterPayload): Promise<IAuthUser> {
-  const { data } = await apiClient.post<IAuthUser>('/auth/register', payload);
-  return data;
-}
-
 export async function getMe(): Promise<IAuthUser> {
   const { data } = await apiClient.get<IAuthUser>('/auth/me');
   return data;

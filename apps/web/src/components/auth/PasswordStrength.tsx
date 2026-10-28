@@ -19,7 +19,7 @@ const RULES = [
 /** Bar tone by how many rules pass (0–4). */
 const TONES: Tone[] = ['danger', 'danger', 'warning', 'warning', 'success'];
 
-// Live checklist under the password field; mirrors registerSchema's rules.
+// Live checklist under the password field; mirrors newUserSchema's rules.
 const PasswordStrength = ({ value }: { value: string }) => {
   const passed = RULES.filter((rule) => rule.test(value)).length;
 

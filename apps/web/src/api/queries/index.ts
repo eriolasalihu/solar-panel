@@ -19,3 +19,4 @@ export * from './useCalendar';
 export * from './useUndo';
 export * from './useTrash';
 export * from './useSearch';
+export * from './useUsers';

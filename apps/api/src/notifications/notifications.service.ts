@@ -92,6 +92,7 @@ export class NotificationsService {
     const managers = await db.user.findMany({
       where: {
         stockRole: { in: [StockRole.MANAGER, StockRole.ADMIN] },
+        active: true,
         ...(exceptUserId != null && { NOT: { id: exceptUserId } }),
       },
       select: { id: true },

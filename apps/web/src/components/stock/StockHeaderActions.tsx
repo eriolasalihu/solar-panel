@@ -9,16 +9,19 @@ import {
   IconTruckDelivery,
   IconUsers,
 } from '@tabler/icons-react';
+import { useNavigate } from 'react-router-dom';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
+import { ROUTE_PATHS } from '@/routes/paths';
 import MoreActionsMenu from './MoreActionsMenu';
 
 /**
  * The page header's buttons, by role — the only place each stock action
  * lives: the everyday ones large, the rarely used ones in "Më shumë
- * veprime" (with, for admins, who may do what).
+ * veprime" (with, for admins, a way to "Përdoruesit", where roles are set).
  */
-const StockHeaderActions = ({ onRoles }: { onRoles?: () => void }) => {
+const StockHeaderActions = () => {
+  const navigate = useNavigate();
   const { canRequest, canManage, isAdmin } = useStockPermissions();
   // The stock manager answers requests, he doesn't make them; admins
   // (the owners) still ask for material for their projects.
@@ -93,13 +96,13 @@ const StockHeaderActions = ({ onRoles }: { onRoles?: () => void }) => {
                 },
               ]
             : []),
-          ...(onRoles
+          ...(isAdmin
             ? [
                 {
                   label: 'Kush çka mund të bëjë',
-                  description: 'Caktoni rolin e secilit në stok.',
+                  description: 'Rolet caktohen te Përdoruesit.',
                   icon: IconUsers,
-                  onClick: onRoles,
+                  onClick: () => void navigate(ROUTE_PATHS.USERS),
                 },
               ]
             : []),

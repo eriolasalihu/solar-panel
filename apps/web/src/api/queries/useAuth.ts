@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { login, register } from '@/api/services';
+import { login } from '@/api/services';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 
@@ -15,9 +15,4 @@ export function useLogin(redirectTo: string = ROUTE_PATHS.DASHBOARD) {
       void navigate(redirectTo, { replace: true });
     },
   });
-}
-
-/** An admin creates someone else's login; the admin stays logged in. */
-export function useRegister() {
-  return useMutation({ mutationFn: register });
 }

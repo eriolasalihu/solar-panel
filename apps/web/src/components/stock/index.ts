@@ -7,7 +7,6 @@ export { StockSiteTab } from './StockShipmentsTab';
 export { default as StockDamagedTab } from './StockDamagedTab';
 export { default as StockMovementsTab } from './StockMovementsTab';
 export { default as StockHowTab } from './StockHowTab';
-export { default as StockRolesTab } from './StockRolesTab';
 export { default as ProductTabs } from './ProductTabs';
 export { default as ProductFigures } from './ProductFigures';
 export { default as ProductActions } from './ProductActions';

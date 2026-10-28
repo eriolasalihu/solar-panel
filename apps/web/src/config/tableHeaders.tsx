@@ -10,8 +10,6 @@ import {
   RequestStatusBadge,
   StockStatusBadge,
 } from '@/components/stock/StockBadges';
-import ResetPasswordButton from '@/components/stock/ResetPasswordButton';
-import StockRoleSelect from '@/components/stock/StockRoleSelect';
 import {
   StockRequestStatus,
   type IInvoice,
@@ -22,7 +20,6 @@ import {
   type IShipment,
   type IStockProduct,
   type IStockRequest,
-  type IStockUser,
   type ISupplier,
   type TableHeader,
 } from '@/interfaces';
@@ -454,24 +451,5 @@ export const shipmentHistoryHeaders: TableHeader<IShipment>[] = [
         {s.notes ?? '—'}
       </Text>
     ),
-  },
-];
-
-export const stockUserHeaders: TableHeader<IStockUser>[] = [
-  {
-    key: 'fullName',
-    label: 'Emri',
-    render: (u) => <span className='font-semibold'>{u.fullName}</span>,
-  },
-  { key: 'email', label: 'Email-i' },
-  {
-    key: 'stockRole',
-    label: 'Çka mund të bëjë',
-    render: (u) => <StockRoleSelect user={u} />,
-  },
-  {
-    key: 'password',
-    label: 'Fjalëkalimi',
-    render: (u) => <ResetPasswordButton user={u} />,
   },
 ];

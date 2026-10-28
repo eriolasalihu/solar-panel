@@ -15,6 +15,7 @@ import {
   IconUserCircle,
   IconUserPlus,
   IconUsers,
+  IconUserShield,
   type Icon,
 } from '@tabler/icons-react';
 import { ROUTE_PATHS } from '@/routes/paths';
@@ -23,6 +24,8 @@ interface NavItem {
   label: string;
   path: string;
   icon: Icon;
+  /** Shown to admins only (the page itself is behind RequireAdmin too). */
+  adminOnly?: true;
 }
 
 /**
@@ -92,6 +95,12 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
         path: ROUTE_PATHS.COMPANY,
         icon: IconSitemap,
       },
+      {
+        label: 'Përdoruesit',
+        path: ROUTE_PATHS.USERS,
+        icon: IconUserShield,
+        adminOnly: true,
+      },
       { label: 'Partnerët', path: ROUTE_PATHS.PARTNERS, icon: IconUsers },
       {
         label: 'Furnitorët',
@@ -120,7 +129,7 @@ export const navItemByPath = (path: string) =>
   NAV_SECTIONS.flatMap((s) => s.items).find((item) => item.path === path);
 
 /**
- * The pages the stock manager's (LOGISTICS_ROLE, config/roles.ts) menu
+ * The pages the stock manager's (the "Menaxher i stokut" role) menu
  * keeps. Everyone else (and admins) sees the whole menu.
  */
 export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([

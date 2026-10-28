@@ -18,3 +18,4 @@ export * from './calendarService';
 export * from './undoService';
 export * from './trashService';
 export * from './searchService';
+export * from './usersService';

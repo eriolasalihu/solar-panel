@@ -108,10 +108,10 @@ const UserMenu = () => {
           {isAdmin && (
             <Menu.Item
               component={Link}
-              to={ROUTE_PATHS.REGISTER}
+              to={ROUTE_PATHS.USERS}
               leftSection={<IconUserPlus size={16} />}
             >
-              Shto një llogari
+              Përdoruesit
             </Menu.Item>
           )}
           <Menu.Item
