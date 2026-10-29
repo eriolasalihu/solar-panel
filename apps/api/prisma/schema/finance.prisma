@@ -1,0 +1,49 @@
+// ---------- Finance: invoices and payments ----------
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CARD
+  OTHER
+}
+
+/// A bill sent to the client for (part of) a deal, e.g. the 30% advance.
+/// Its status (open / partial / paid / overdue / cancelled) is worked out in
+/// code from the payments, the due date and cancelledAt; it isn't stored.
+model Invoice {
+  id          Int       @id @default(autoincrement())
+  number      String    @unique // e.g. "2026-0001", numbered per year
+  issuedAt    DateTime  @db.Date
+  dueDate     DateTime  @db.Date
+  amountEur   Decimal   @db.Decimal(12, 2)
+  description String?
+  cancelledAt DateTime? // null = active
+  // Restrict: a deal with invoices can't be deleted, so no money record is
+  // ever lost silently.
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdById Int?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  payments    Payment[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([createdById])
+  @@index([dueDate])
+}
+
+/// Money received against an invoice (one instalment or part of one).
+model Payment {
+  id        Int           @id @default(autoincrement())
+  amountEur Decimal       @db.Decimal(12, 2)
+  paidAt    DateTime      @db.Date
+  method    PaymentMethod @default(BANK_TRANSFER)
+  note      String?
+  invoiceId Int
+  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@index([invoiceId])
+  @@index([paidAt])
+}

@@ -1,0 +1,55 @@
+// ---------- Enums ----------
+
+enum ProductCategory {
+  PANEL
+  INVERTER
+  BATTERY
+  MOUNTING
+  CABLE
+  OTHER
+}
+
+enum PartnerType {
+  BUSINESS
+  RESIDENTIAL
+  PUBLIC_INSTITUTION
+  RESELLER
+}
+
+// The 11 phases every deal passes through, in 3 blocks:
+// Supply (1-4), Client (5-8), Delivery (9-11). The block is derived in code.
+enum DealPhase {
+  PRODUCT_SELECTION // 1
+  SUPPLIER_SOURCING // 2
+  ORDER_CUSTOMS // 3
+  STOCK // 4
+  LEAD // 5
+  SURVEY_DESIGN // 6
+  QUOTE_CONTRACT // 7
+  PERMITS_GRID // 8
+  INSTALLATION // 9
+  COMMISSIONING // 10
+  AFTER_SALES // 11
+}
+
+// Whether a deal is still running or finished.
+enum DealOutcome {
+  OPEN
+  WON
+  LOST
+}
+
+// Who we are waiting on: someone in the company, or outside it.
+enum DependencyType {
+  INTERNAL
+  EXTERNAL
+}
+
+enum Department {
+  MANAGEMENT
+  SALES
+  PROCUREMENT
+  OPERATIONS
+  FINANCE
+  MARKETING
+}

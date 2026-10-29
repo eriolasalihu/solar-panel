@@ -1,0 +1,40 @@
+// ---------- Undo ("Zhbëj") ----------
+// Every data-changing request of a logged-in user is one ChangeSet. A
+// database trigger on every table (see the migration "undo") writes each
+// row it inserted, updated or deleted into ChangeRow, with the row before
+// and after, so the action can be put back exactly. These two tables have
+// no trigger themselves.
+
+/// One user action (one request), or the undo of one (kind UNDO).
+model ChangeSet {
+  id           Int         @id @default(autoincrement())
+  userId       Int?
+  method       String
+  path         String
+  kind         String      @default("ACTION") // ACTION | UNDO
+  // For kind UNDO: the action it undid.
+  undoOfId     Int?
+  undoneAt     DateTime?
+  undoneById   Int?
+  // Trash ("Koshi"): the deleted rows of this action were put back.
+  restoredAt   DateTime?
+  restoredById Int?
+  createdAt    DateTime    @default(now())
+  rows         ChangeRow[]
+
+  @@index([userId, createdAt])
+}
+
+/// One row an action touched: op I / U / D with the row before and after.
+model ChangeRow {
+  id          BigInt    @id @default(autoincrement())
+  changeSetId Int
+  changeSet   ChangeSet @relation(fields: [changeSetId], references: [id], onDelete: Cascade)
+  table       String
+  op          String
+  old         Json?
+  new         Json?
+
+  @@index([changeSetId])
+  @@index([table])
+}

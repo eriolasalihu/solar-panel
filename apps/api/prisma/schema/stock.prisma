@@ -1,0 +1,223 @@
+// ---------- Stock: warehouses, requests, movements, shipments ----------
+
+enum StockRole {
+  ADMIN // everything, incl. stock roles
+  MANAGER // sees, changes and approves
+  REQUESTER // sees and sends requests
+  VIEWER // read only
+}
+
+enum StockUnit {
+  PIECE // copë
+  METER // m
+  SET // set
+  PAIR // palë
+}
+
+enum StockRequestStatus {
+  PENDING // waiting for a manager
+  APPROVED // reserved, not yet out of the warehouse
+  REJECTED
+  ISSUED // left the warehouse (an OUT movement was written)
+  CANCELLED
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  ADJUSTMENT // after a physical count
+  DAMAGED // damaged goods returned to the supplier or written off (negative)
+}
+
+enum ShipmentStatus {
+  IN_TRANSIT
+  RECEIVED
+  CANCELLED
+}
+
+/// A place where stock is kept, e.g. "Depo A".
+model Warehouse {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  notes     String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// Someone asks for material (usually for a deal); a manager approves
+/// (reserves it), rejects, and later issues it out of the warehouse.
+model StockRequest {
+  id            Int                @id @default(autoincrement())
+  productId     Int
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  projectId     Int?
+  project       Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  note          String?
+  status        StockRequestStatus @default(PENDING)
+  requestedById Int
+  requestedBy   User               @relation("StockRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  decidedById   Int?
+  decidedBy     User?              @relation("StockRequestDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt     DateTime?
+  rejectReason  String?
+  issuedAt      DateTime?
+  issuedById    Int?
+  issuedBy      User?              @relation("StockRequestIssuedBy", fields: [issuedById], references: [id], onDelete: SetNull)
+  cancelledAt   DateTime?
+  movements     StockMovement[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([productId, status])
+  @@index([status])
+  @@index([projectId])
+  @@index([requestedById])
+  @@index([decidedById])
+  @@index([issuedById])
+}
+
+/// The stock ledger: every change of Product.stockQuantity is one row.
+model StockMovement {
+  id           Int               @id @default(autoincrement())
+  productId    Int
+  product      Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  type         StockMovementType
+  quantity     Int // signed: + in, - out
+  balanceAfter Int // stockQuantity right after this movement
+  occurredAt   DateTime          @db.Date
+  note         String?
+  projectId    Int?
+  project      Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  requestId    Int?
+  request      StockRequest?     @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  shipmentId   Int?
+  shipment     Shipment?         @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  userId       Int?
+  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+
+  @@index([productId, occurredAt])
+  @@index([occurredAt])
+  @@index([projectId])
+  @@index([requestId])
+  @@index([shipmentId])
+  @@index([userId])
+}
+
+/// Goods on the way, e.g. a container from China.
+/// Without a project it goes to the (customs) depot and becomes stock when
+/// received. With a project it goes straight to that project's site: it
+/// never enters the depot, so it is never stock, and the project's manager
+/// confirms the arrival.
+model Shipment {
+  id            Int             @id @default(autoincrement())
+  name          String // e.g. "Kontejner 40' nga Kina"
+  origin        String?
+  supplierId    Int?
+  supplier      Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  projectId     Int? // set: straight to this project's site
+  project       Project?        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  // Set: the part of that shipment sent on to a site when it arrived
+  // (the rest went into the depot).
+  splitFromId   Int?
+  splitFrom     Shipment?       @relation("ShipmentSplit", fields: [splitFromId], references: [id], onDelete: SetNull)
+  splitTo       Shipment[]      @relation("ShipmentSplit")
+  expectedAt    DateTime        @db.Date
+  status        ShipmentStatus  @default(IN_TRANSIT)
+  receivedAt    DateTime?       @db.Date
+  receivedById  Int?
+  receivedBy    User?           @relation("ShipmentReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+  notes         String?
+  lines         ShipmentLine[]
+  movements     StockMovement[]
+  damageReports DamageReport[]
+  createdById   Int?
+  createdBy     User?           @relation("ShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([status, expectedAt])
+  @@index([supplierId])
+  @@index([projectId])
+  @@index([splitFromId])
+  @@index([receivedById])
+  @@index([createdById])
+}
+
+/// One product and quantity in a shipment.
+model ShipmentLine {
+  id         Int      @id @default(autoincrement())
+  shipmentId Int
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity   Int
+
+  @@index([shipmentId])
+  @@index([productId])
+}
+
+// ---------- Damaged goods ("Malli i dëmtuar") ----------
+
+/// Where the damage was found. ARRIVAL and WAREHOUSE are in the warehouse's
+/// custody: while REPORTED those units are not free. TRANSPORT and SITE
+/// concern material that already left the warehouse (no stock change).
+enum DamageLocation {
+  ARRIVAL // në pranim (nga dërgesa)
+  WAREHOUSE // në depo
+  TRANSPORT // gjatë transportit
+  SITE // në objekt
+}
+
+enum DamageStatus {
+  REPORTED // pret vendimin
+  REPAIRED // u riparua: back to usable stock
+  RETURNED // kthehet te furnitori (DAMAGED movement if in the warehouse)
+  WRITTEN_OFF // shkruar si humbje (DAMAGED movement if in the warehouse)
+}
+
+/// Someone found damaged goods (with photos); a stock manager decides.
+model DamageReport {
+  id           Int            @id @default(autoincrement())
+  productId    Int
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity     Int
+  location     DamageLocation
+  description  String
+  projectId    Int?
+  project      Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  shipmentId   Int?
+  shipment     Shipment?      @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  status       DamageStatus   @default(REPORTED)
+  decisionNote String?
+  reportedById Int
+  reportedBy   User           @relation("DamageReportReportedBy", fields: [reportedById], references: [id], onDelete: Restrict)
+  decidedById  Int?
+  decidedBy    User?          @relation("DamageReportDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  photos       DamagePhoto[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([productId, status])
+  @@index([status, createdAt])
+  @@index([projectId])
+  @@index([shipmentId])
+  @@index([reportedById])
+  @@index([decidedById])
+}
+
+/// A photo of a damage report: UPLOADS_DIR/damage/{reportId}/{uuid}.ext.
+model DamagePhoto {
+  id          Int          @id @default(autoincrement())
+  reportId    Int
+  report      DamageReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  storagePath String // relative to the uploads root
+  mime        String // from the file's content
+  size        Int
+  createdAt   DateTime     @default(now())
+
+  @@index([reportId])
+}

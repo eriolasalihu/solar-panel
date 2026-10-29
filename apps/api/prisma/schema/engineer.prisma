@@ -1,0 +1,73 @@
+// ---------- Engineer workspace ("Inxhinieri") ----------
+
+enum RoofType {
+  PITCHED_TILE // pjerrët · tjegull
+  PITCHED_METAL // pjerrët · llamarinë
+  FLAT
+  GROUND
+}
+
+/// The calculator's settings, one row (id 1). `data` holds
+/// { params, cityYields, cableProductId, mountingProductId }.
+model EngineerSettings {
+  id          Int      @id @default(1)
+  data        Json
+  updatedById Int?
+  updatedBy   User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt
+
+  @@index([updatedById])
+}
+
+/// A saved run of the 13 formulas: what was typed and what came out
+/// (recomputed on the server). The offer PDF is built from it.
+model SolarCalculation {
+  id          Int      @id @default(autoincrement())
+  projectId   Int?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  clientName  String
+  city        String
+  roofType    RoofType
+  input       Json // ISolarCalcInput
+  result      Json // ISolarCalcResult
+  createdById Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([createdById])
+}
+
+/// The engineer's notebook ("Shënime"): everyday notes, private to whoever
+/// wrote them, optionally about one project. Pinned ones stay on top.
+model EngineerNote {
+  id        Int                 @id @default(autoincrement())
+  userId    Int
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  // Empty for a note that is only a photo.
+  body      String              @default("")
+  pinned    Boolean             @default(false)
+  projectId Int?
+  project   Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  photos    EngineerNotePhoto[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([userId, pinned, updatedAt])
+  @@index([projectId])
+}
+
+/// A photo in a note (taken with the camera or picked from the gallery),
+/// stored under engineer-notes/{noteId}/.
+model EngineerNotePhoto {
+  id          Int          @id @default(autoincrement())
+  noteId      Int
+  note        EngineerNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  storagePath String // relative to the uploads root
+  mime        String // from the file's content
+  size        Int
+  createdAt   DateTime     @default(now())
+
+  @@index([noteId])
+}

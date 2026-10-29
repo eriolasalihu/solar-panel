@@ -1,0 +1,14 @@
+// ACSOLAR database schema, split by area: one .prisma file per part of
+// the app (stock.prisma, projects.prisma, ...). Prisma reads the whole
+// folder as one schema, so a model can point at a model in another file.
+// Each `model` becomes a table in PostgreSQL; each `enum` is a fixed list
+// of allowed values. Changing it: see "Database" in apps/api/README.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

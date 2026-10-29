@@ -1,0 +1,35 @@
+// ---------- Calendar ("Takimet") ----------
+// The calendar shows the dated things that already live in their own tables
+// (meetings, project events, tasks, invoices, shipments, field plans). Only
+// what is added in the calendar itself is stored here.
+
+/// The calendar's colour groups.
+enum CalendarCategory {
+  MEETING // Takime: meetings and calls
+  SITE // Terren: visits, installation, field work
+  DEADLINE // Afate: tasks, stage deadlines, documents
+  MONEY // Para: invoices and payments
+  DELIVERY // Mall: deliveries and arrivals
+  OTHER
+}
+
+/// Something put on the company calendar by hand; everyone sees it.
+model CalendarEntry {
+  id          Int              @id @default(autoincrement())
+  title       String
+  date        DateTime         @db.Date
+  time        String? // "HH:mm"; null = all day
+  endTime     String? // "HH:mm"
+  category    CalendarCategory @default(MEETING)
+  note        String?
+  projectId   Int?
+  project     Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdById Int?
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([date])
+  @@index([projectId])
+  @@index([createdById])
+}

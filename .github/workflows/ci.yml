@@ -1,0 +1,90 @@
+# Quality checks on every push and pull request. Render deploys `main`, so a
+# red check here means: don't merge yet.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (types, lint, tests, migrations, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A throwaway PostgreSQL for this job only (17, as installed locally).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: acsolar_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci -d acsolar_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: npm
+
+      # postinstall generates the Prisma client.
+      - run: npm ci
+
+      - name: Type check
+        run: npm run -w nestjs-api type-check
+
+      - name: Lint
+        run: npm run -w nestjs-api lint:check
+
+      - name: Unit tests
+        run: npm run -w nestjs-api test
+
+      # Applies every migration to the empty database, checks they build
+      # exactly prisma/schema/, then runs the API against it.
+      - name: Integration tests (real PostgreSQL)
+        run: npm run -w nestjs-api test:integration
+        env:
+          TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/acsolar_test?schema=public
+
+      # Also verifies dist/ (scripts/verify-build.mjs).
+      - name: Build
+        run: npm run build:api
+
+  web:
+    name: Web (types, lint, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run -w solar-panel-company type-check
+
+      - name: Lint
+        run: npm run -w solar-panel-company lint
+
+      - name: Build
+        run: npm run build:web
