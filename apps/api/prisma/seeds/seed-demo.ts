@@ -49,6 +49,7 @@ import 'reflect-metadata';
 import { INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import {
+  CalendarCategory,
   ChecklistState,
   DamageLocation,
   FieldPhaseKey,
@@ -57,6 +58,8 @@ import {
   Department,
   GridConnection,
   IssueStatus,
+  LeadSource,
+  LeadStatus,
   PartnerType,
   PaymentMethod,
   Prisma,
@@ -80,6 +83,7 @@ import PDFDocument from 'pdfkit';
 import { deflateSync } from 'zlib';
 import { AppModule } from '../../src/app.module';
 import { STAGE_BY_KEY } from '../../src/common/phases';
+import { CalendarService } from '../../src/modules/calendar/calendar.service';
 import { CompanyService } from '../../src/modules/company/company.service';
 import { CalculationsService } from '../../src/modules/engineer/calculations.service';
 import { EngineerStockService } from '../../src/modules/engineer/engineer-stock.service';
@@ -92,6 +96,7 @@ import {
   isWorkingDay,
 } from '../../src/modules/field/field-progress';
 import { FinanceService } from '../../src/modules/finance/finance.service';
+import { LeadsService } from '../../src/modules/leads/leads.service';
 import { PartnersService } from '../../src/modules/partners/partners.service';
 import { PrismaService } from '../../src/database/prisma.service';
 import { ProductsService } from '../../src/modules/products/products.service';
@@ -115,6 +120,7 @@ const MANIFEST_NAME = '.demo-seed-manifest.json';
 /**
  * Eriola: the existing admin login. Read only; never changed. Another login
  * can play her: DEMO_ADMIN_EMAIL=diti@diti.com npm run seed:demo (main()).
+ * Without one, and with no user 3, the first active administrator does.
  */
 let ADMIN_USER_ID = 3;
 
@@ -456,10 +462,16 @@ const PHOTO_MIME: Record<string, string> = {
 const productPhotoDir = (productId: number) => `products/${productId}`;
 
 const SHIPMENT_IN_TRANSIT = "Kontejner 40' nga Kina";
+const SHIPMENT_SPLIT = "Kontejner 20' nga Kina · panele dhe konstruksion";
+const SHIPMENT_TO_SITE = 'Invertorë direkt për kantinën';
+const SHIPMENT_TO_PARK = 'Panele direkt për parkun solar';
 const SHIPMENT_NAMES = [
   "Kontejner 20' nga Kina · invertorë dhe kabllo",
   "Kontejner 40' nga Kina · panele 550 W",
   SHIPMENT_IN_TRANSIT,
+  SHIPMENT_SPLIT,
+  SHIPMENT_TO_SITE,
+  SHIPMENT_TO_PARK,
 ];
 
 const PEOPLE = {
@@ -490,6 +502,15 @@ const PEOPLE = {
     responsibilities:
       'Miraton kërkesat për material, regjistron mallin që hyn, inventari në fillim të muajit.',
   },
+  arta: {
+    fullName: 'Arta',
+    email: `arta${DEMO_DOMAIN}`,
+    phone: '+383 44 210 350',
+    department: Department.FINANCE,
+    role: 'Kontabiliste',
+    responsibilities:
+      'Faturat dhe pagesat; ndjek stokun dhe projektet pa i ndryshuar.',
+  },
   vigan: {
     fullName: 'Vigan',
     email: `vigan${DEMO_DOMAIN}`,
@@ -517,6 +538,8 @@ const LOGINS: { person: PersonKey; stockRole: StockRole }[] = [
   { person: 'besi', stockRole: StockRole.MANAGER },
   // Agoni writes field reports; a report needs an author login.
   { person: 'agoni', stockRole: StockRole.REQUESTER },
+  // Finance follows stock and projects without changing them.
+  { person: 'arta', stockRole: StockRole.VIEWER },
 ];
 
 /** New roles only: the 8 existing roles and their holders stay as they are. */
@@ -604,6 +627,26 @@ const PARTNERS = {
     phone: '+383 44 377 605',
     city: 'Lipjan',
   },
+  decan: {
+    name: 'Hotel «Bjeshka»',
+    type: PartnerType.BUSINESS,
+    contactName: 'Menaxherja e hotelit',
+    phone: '+383 49 455 120',
+    city: 'Deçan',
+  },
+  vushtrri: {
+    name: 'Blerim Hoxha',
+    type: PartnerType.RESIDENTIAL,
+    phone: '+383 44 588 017',
+    city: 'Vushtrri',
+  },
+  suhareke: {
+    name: 'Kantina «Rrushi i Artë»',
+    type: PartnerType.BUSINESS,
+    contactName: 'Pronari i kantinës',
+    phone: '+383 44 270 931',
+    city: 'Suharekë',
+  },
   gjakove: {
     name: 'Agro Energji Sh.p.k.',
     type: PartnerType.BUSINESS,
@@ -624,6 +667,9 @@ const TITLES: Record<ProjectKey, string> = {
   prishtine: 'Hala tregtare, Prishtinë',
   gjilan: 'Shtëpi private, Gjilan',
   lipjan: 'Ferma solare, Lipjan',
+  decan: 'Hotel, Deçan',
+  vushtrri: 'Shtëpi private, Vushtrri',
+  suhareke: 'Kantina e verës, Suharekë',
   gjakove: 'Parku solar, Gjakovë',
 };
 
@@ -662,6 +708,10 @@ interface Manifest {
   contractors?: number[];
   /** Eriola's demo notifications (the demo users' own go with them). */
   notifications: number[];
+  /** Leads, meetings and calendar entries. Older manifests lack them. */
+  leads?: number[];
+  meetings?: number[];
+  calendarEntries?: number[];
   /** Files written under the uploads root (relative paths). */
   files: string[];
   /** The calculator settings before the demo set cable/mounting. */
@@ -688,6 +738,9 @@ const emptyManifest = (): Manifest => ({
   calculations: [],
   contractors: [],
   notifications: [],
+  leads: [],
+  meetings: [],
+  calendarEntries: [],
   files: [],
   settings: null,
 });
@@ -717,6 +770,8 @@ class Ctx {
   readonly field: FieldService;
   readonly fieldReports: FieldReportsService;
   readonly fieldWorkers: FieldWorkersService;
+  readonly leads: LeadsService;
+  readonly calendar: CalendarService;
   readonly manifestPath: string;
   manifest: Manifest = emptyManifest();
 
@@ -741,6 +796,8 @@ class Ctx {
     this.field = app.get(FieldService);
     this.fieldReports = app.get(FieldReportsService);
     this.fieldWorkers = app.get(FieldWorkersService);
+    this.leads = app.get(LeadsService);
+    this.calendar = app.get(CalendarService);
     this.manifestPath = join(this.storage.root, MANIFEST_NAME);
   }
 
@@ -1115,6 +1172,30 @@ async function backdate(c: Ctx, start: Date, when: Date) {
     await shift(
       p.shipment,
       { id: { in: m.shipments } },
+      ['createdAt', 'updatedAt'],
+      start,
+      when,
+    );
+  }
+  for (const [model, rows] of [
+    [p.lead, m.leads],
+    [p.meeting, m.meetings],
+    [p.calendarEntry, m.calendarEntries],
+  ] as const) {
+    if (rows?.length) {
+      await shift(
+        model,
+        { id: { in: rows } },
+        ['createdAt', 'updatedAt'],
+        start,
+        when,
+      );
+    }
+  }
+  if (m.meetings?.length) {
+    await shift(
+      p.task,
+      { meetingId: { in: m.meetings } },
       ['createdAt', 'updatedAt'],
       start,
       when,
@@ -2825,7 +2906,12 @@ async function createDemo(c: Ctx) {
     });
   const phaseDone = (when: Date, phase: FieldPhaseKey) =>
     t.add(when, `Gjakovë: ${phase} e kryer`, async () => {
-      await c.field.updatePhase(proj('gjakove'), phase, { done: true }, R());
+      await c.field.updatePhase(
+        proj('gjakove'),
+        phase,
+        { done: true, confirm: true },
+        R(),
+      );
     });
 
   // Faza 0: the office work, before anyone goes on site.
@@ -3221,6 +3307,468 @@ async function createDemo(c: Ctx) {
       },
       B(),
     );
+  });
+
+  // ======================= Kantina e verës, Suharekë (INSTALLATION) =========
+  // Shows both ways goods reach a site without entering the depot: part of a
+  // container sent on to the site when it arrived ("ndarja"), and inverters
+  // ordered straight to the site, still on the way.
+  createProject('suhareke', at(-40, '10:00'), {
+    siteType: SiteType.BUSINESS,
+    siteDescription: 'kantinë me depo vere dhe sallë shijimi',
+    capacityKw: 60,
+    valueEur: 42000,
+    manager: 'rroni',
+    dueIn: -38,
+    monthlyConsumptionKwh: 7200,
+    contactName: 'Pronari i kantinës',
+    contactPhone: '+383 44 270 931',
+  });
+  pass('suhareke', S.REQUEST, S.VISIT, -38, R, -35);
+  event(
+    'suhareke',
+    at(-38, '16:30'),
+    -35,
+    '10:00',
+    'Vizita në kantinë',
+    ProjectEventKind.VISIT,
+    'Çatia e depos dhe e sallës, paneli elektrik',
+    { status: ProjectEventStatus.DONE, when: at(-35, '12:00') },
+  );
+  pass('suhareke', S.VISIT, S.OFFER, -33, R, -29);
+  calculation('suhareke', at(-32, '15:00'), {
+    annualKwh: 86400,
+    city: 'Suharekë',
+    roofAreaM2: 420,
+    distanceM: 35,
+    roofType: RoofType.FLAT,
+  });
+  pass('suhareke', S.OFFER, S.CONTRACT, -27, R, -22);
+  invoice('suhareke', -26, -19, 12600, 'Paradhënia 30%', { dayN: -24 });
+  pass('suhareke', S.CONTRACT, S.MATERIAL, -20, R, -4);
+
+  // The container arrives: 110 panels and 20 sets of mounting go straight
+  // on to the winery; the rest enters the depot.
+  const split = shipment(
+    SHIPMENT_SPLIT,
+    'panel',
+    at(-31, '09:00'),
+    -8,
+    null,
+    [
+      ['PNL-550', 200],
+      ['KON-PJ4', 40],
+    ],
+    'Ningbo → Durrës · një pjesë shkon direkt te kantina',
+  );
+  const splitPart = { id: 0 };
+  t.add(at(-8, '11:00'), `Pranimi ${SHIPMENT_SPLIT}`, async () => {
+    await c.shipments.receive(
+      split.id,
+      {
+        receivedAt: dayStr(-8),
+        toSites: [
+          {
+            projectId: proj('suhareke'),
+            lines: [
+              { productId: prod('PNL-550'), quantity: 110 },
+              { productId: prod('KON-PJ4'), quantity: 20 },
+            ],
+          },
+        ],
+      },
+      B(),
+    );
+    const parts = await p.shipment.findMany({
+      where: { splitFromId: split.id },
+      select: { id: true },
+    });
+    splitPart.id = parts[0]?.id ?? 0;
+    c.manifest.shipments.push(...parts.map((x) => x.id));
+    await c.saveManifest();
+  });
+  t.add(at(-6, '14:00'), 'Kantina: malli arriti në terren', async () => {
+    await c.shipments.deliverToSite(
+      splitPart.id,
+      { receivedAt: dayStr(-6) },
+      R(),
+    );
+  });
+
+  // Inverters ordered straight to the site: on the way, Rroni confirms
+  // them when they arrive (the "Direkt në terren" tab).
+  t.add(at(-15, '10:00'), `Dërgesa ${SHIPMENT_TO_SITE}`, async () => {
+    const s = await c.shipments.create(
+      {
+        name: SHIPMENT_TO_SITE,
+        origin: 'Kinë',
+        supplierId: ids.suppliers.inverter,
+        projectId: proj('suhareke'),
+        expectedAt: dayStr(2),
+        notes: 'Shkon direkt te kantina, nuk hyn në depo',
+        lines: [{ productId: prod('INV-G50'), quantity: 1 }],
+      },
+      E,
+    );
+    c.manifest.shipments.push(s.id);
+    await c.saveManifest();
+  });
+  pass('suhareke', S.MATERIAL, S.INSTALLATION, -3, R, 6);
+  event(
+    'suhareke',
+    at(-3, '17:00'),
+    -2,
+    '07:30',
+    'Fillon montimi i konstruksionit',
+    ProjectEventKind.INSTALL,
+    'Ekipi i Agonit, 3 ditë',
+    { status: ProjectEventStatus.DONE, when: at(-2, '16:00'), by: A },
+  );
+  event(
+    'suhareke',
+    at(-3, '17:05'),
+    3,
+    '08:00',
+    'Montimi i invertorit',
+    ProjectEventKind.INSTALL,
+    'Pas mbërritjes së invertorit',
+  );
+  fieldReport(
+    'suhareke',
+    at(-1, '17:30'),
+    A,
+    'Konstruksioni i depos u montua, 64 panele të vendosura. Nesër vazhdojmë me sallën.',
+    3,
+    2,
+    0.5,
+  );
+
+  // ======================= Shtëpi private, Vushtrri (CONTRACT) ===============
+  // The advance invoice is overdue, and the client wants the inverter moved.
+  createProject('vushtrri', at(-25, '09:30'), {
+    siteType: SiteType.HOME,
+    siteDescription: 'shtëpi dykatëshe',
+    capacityKw: 10,
+    batteryKwh: 10,
+    valueEur: 11200,
+    manager: 'agoni',
+    dueIn: -23,
+    monthlyConsumptionKwh: 1100,
+  });
+  pass('vushtrri', S.REQUEST, S.VISIT, -23, R, -20);
+  event(
+    'vushtrri',
+    at(-23, '16:00'),
+    -21,
+    '15:00',
+    'Vizita te klienti',
+    ProjectEventKind.VISIT,
+    'Çatia dhe garazhi për baterinë',
+    { status: ProjectEventStatus.DONE, when: at(-21, '16:30') },
+  );
+  pass('vushtrri', S.VISIT, S.OFFER, -19, R, -14);
+  pass('vushtrri', S.OFFER, S.CONTRACT, -12, R, 3);
+  invoice('vushtrri', -11, -4, 3360, 'Paradhënia 30%');
+  t.add(at(-2, '12:00'), 'Vushtrri: problem', async () => {
+    await c.work.addIssue(
+      proj('vushtrri'),
+      {
+        title: 'Klienti kërkon invertorin në garazh, jo në bodrum',
+        detail:
+          'Duhet kablli DC më i gjatë (rreth 15 m) dhe ndryshim i ofertës.',
+      },
+      R(),
+    );
+  });
+
+  // ======================= Hotel, Deçan (OFFER) ===============================
+  createProject('decan', at(-6, '11:00'), {
+    siteType: SiteType.BUSINESS,
+    siteDescription: 'hotel me 24 dhoma dhe restorant',
+    capacityKw: 25,
+    batteryKwh: 20,
+    manager: 'rroni',
+    dueIn: -5,
+    monthlyConsumptionKwh: 3100,
+    contactName: 'Menaxherja e hotelit',
+    contactPhone: '+383 49 455 120',
+    notes: 'Erdhi nga panairi i energjisë në Prishtinë.',
+  });
+  pass('decan', S.REQUEST, S.VISIT, -5, R, -3);
+  event(
+    'decan',
+    at(-5, '16:00'),
+    -3,
+    '11:00',
+    'Vizita në hotel',
+    ProjectEventKind.VISIT,
+    'Çatia, kuzhina (konsumi i madh), vendi për baterinë',
+    { status: ProjectEventStatus.DONE, when: at(-3, '13:00') },
+  );
+  pass('decan', S.VISIT, S.OFFER, -2, R, 2);
+  calculation('decan', at(-1, '14:00'), {
+    annualKwh: 37200,
+    city: 'Deçan',
+    roofAreaM2: 210,
+    distanceM: 25,
+    roofType: RoofType.PITCHED_TILE,
+  });
+
+  // ======================= Parku solar, Gjakovë: panele direkt në terren =====
+  t.add(at(-10, '09:00'), `Dërgesa ${SHIPMENT_TO_PARK}`, async () => {
+    const s = await c.shipments.create(
+      {
+        name: SHIPMENT_TO_PARK,
+        origin: 'Kinë',
+        supplierId: ids.suppliers.panel,
+        projectId: proj('gjakove'),
+        expectedAt: dayStr(5),
+        notes: 'Blloku B · shkarkohet direkt në park',
+        lines: [{ productId: prod('PNL-580B'), quantity: 300 }],
+      },
+      E,
+    );
+    c.manifest.shipments.push(s.id);
+    await c.saveManifest();
+  });
+
+  // ---------- Leads ("Leads": people interested, not clients yet) ----------
+
+  const LEADS: {
+    dayN: number;
+    lead: Parameters<LeadsService['create']>[0];
+  }[] = [
+    {
+      dayN: -28,
+      lead: {
+        fullName: 'Fitore Rexhepi',
+        phone: '+383 44 601 223',
+        city: 'Prishtinë',
+        partnerType: PartnerType.RESIDENTIAL,
+        source: LeadSource.WEBSITE,
+        status: LeadStatus.LOST,
+        estimatedKw: 6,
+        notes: 'Zgjodhi një ofertë më të lirë.',
+      },
+    },
+    {
+      dayN: -21,
+      lead: {
+        fullName: 'Driton Morina',
+        company: 'Pika e gomave «Morina»',
+        phone: '+383 45 210 877',
+        city: 'Rahovec',
+        partnerType: PartnerType.BUSINESS,
+        source: LeadSource.REFERRAL,
+        status: LeadStatus.QUALIFIED,
+        estimatedKw: 20,
+        notes:
+          'Rekomanduar nga Kantina «Rrushi i Artë». Do vizitë pas 10 ditësh.',
+      },
+    },
+    {
+      dayN: -14,
+      lead: {
+        fullName: 'Shkolla fillore «Naim Frashëri»',
+        phone: '+383 39 430 115',
+        city: 'Pejë',
+        partnerType: PartnerType.PUBLIC_INSTITUTION,
+        source: LeadSource.EVENT,
+        status: LeadStatus.CONTACTED,
+        estimatedKw: 50,
+        notes: 'Takim me komunën për buxhetin; tender i mundshëm.',
+      },
+    },
+    {
+      dayN: -9,
+      lead: {
+        fullName: 'Arben Shala',
+        phone: '+383 49 777 402',
+        city: 'Mitrovicë',
+        partnerType: PartnerType.RESIDENTIAL,
+        source: LeadSource.SOCIAL_MEDIA,
+        status: LeadStatus.CONTACTED,
+        estimatedKw: 8,
+        notes: 'Pyeti për bateri. I dërguam çmimet orientuese.',
+      },
+    },
+    {
+      dayN: -6,
+      lead: {
+        fullName: 'Merita Krasniqi',
+        company: 'Market «Krasniqi»',
+        phone: '+383 44 318 640',
+        city: 'Ferizaj',
+        partnerType: PartnerType.BUSINESS,
+        source: LeadSource.PHONE,
+        status: LeadStatus.QUALIFIED,
+        estimatedKw: 30,
+        notes: 'Frigoriferët punojnë 24 orë; fatura mujore rreth 900 €.',
+      },
+    },
+    {
+      dayN: -3,
+      lead: {
+        fullName: 'Valon Berisha',
+        phone: '+383 45 902 336',
+        city: 'Gjilan',
+        partnerType: PartnerType.RESIDENTIAL,
+        source: LeadSource.WALK_IN,
+        status: LeadStatus.NEW,
+        estimatedKw: 10,
+      },
+    },
+    {
+      dayN: -1,
+      lead: {
+        fullName: 'Elektro Servis «Volt»',
+        email: 'info@volt-servis.example',
+        city: 'Prizren',
+        partnerType: PartnerType.RESELLER,
+        source: LeadSource.WEBSITE,
+        status: LeadStatus.NEW,
+        notes: 'Duan të shesin panelet tona në rajonin e Prizrenit.',
+      },
+    },
+    {
+      dayN: 0,
+      lead: {
+        fullName: 'Lirie Hoti',
+        phone: '+383 44 115 980',
+        city: 'Deçan',
+        partnerType: PartnerType.RESIDENTIAL,
+        source: LeadSource.REFERRAL,
+        status: LeadStatus.NEW,
+        estimatedKw: 7,
+        notes: 'E rekomandoi Hotel «Bjeshka».',
+      },
+    },
+  ];
+  for (const { dayN, lead } of LEADS) {
+    t.add(at(dayN, '10:45'), `Lead ${lead.fullName}`, async () => {
+      const created = await c.leads.create(lead);
+      (c.manifest.leads ??= []).push(created.id);
+      await c.saveManifest();
+    });
+  }
+
+  // ---------- Meetings ("Takimet") ----------
+
+  const meeting = (
+    dayN: number,
+    hm: string,
+    input: Omit<Parameters<WorkService['createMeeting']>[0], 'heldAt'>,
+  ) =>
+    t.add(at(dayN, hm), `Takimi ${input.title}`, async () => {
+      const created = await c.workService.createMeeting(
+        { ...input, heldAt: `${dayStr(dayN)}T${hm}:00` },
+        E,
+      );
+      (c.manifest.meetings ??= []).push(created.id);
+      await c.saveManifest();
+    });
+  const team = () =>
+    [
+      ids.employees.rroni,
+      ids.employees.besi,
+      ids.employees.agoni,
+      ids.employees.edon,
+    ].filter((id): id is number => id !== null && id !== undefined);
+
+  meeting(-7, '09:00', {
+    title: 'Takimi javor i ekipit',
+    rawNotes:
+      'Kantina: kontejneri arrin të shtunën, 110 panele direkt në terren. ' +
+      'Vushtrri: paradhënia ende pa u paguar. Deçan: vizita e mërkurë.',
+    summary:
+      'Plani i javës: pranimi i kontejnerit, montimi në kantinë, ndjekja e pagesave.',
+    decisions: [
+      'Panelet e kantinës shkojnë direkt në terren, pa hyrë në depo',
+      'Arta e thërret klientin e Vushtrrisë për paradhënien',
+    ],
+    projectId: proj('suhareke'),
+    attendeeIds: team(),
+    tasks: [
+      {
+        title: 'Përgatit ekipin për montimin në kantinë',
+        assigneeId: ids.employees.agoni,
+        dueDate: `${dayStr(-4)}T16:00:00`,
+      },
+    ],
+  });
+  meeting(-2, '13:30', {
+    title: 'Takim me hotelin në Deçan',
+    rawNotes:
+      'Menaxherja do bateri për mbrëmjet (restoranti). Buxheti rreth 30 000 €.',
+    summary: 'Oferta me 25 kW dhe 20 kWh bateri; afati i ofertës 2 ditë.',
+    decisions: ['Oferta me dy variante: me dhe pa bateri'],
+    projectId: proj('decan'),
+    attendeeIds: [ids.employees.rroni].filter(
+      (id): id is number => id !== undefined,
+    ),
+    tasks: [
+      {
+        title: 'Dërgo ofertën me dy variante te hoteli',
+        assigneeId: ids.employees.rroni,
+        dueDate: `${dayStr(1)}T12:00:00`,
+      },
+    ],
+  });
+
+  // ---------- Calendar ("Kalendari"): the coming days ----------
+
+  const calendar = (
+    createdIn: number,
+    input: Parameters<CalendarService['createEntry']>[0],
+  ) =>
+    t.add(at(createdIn, '08:30'), `Kalendari ${input.title}`, async () => {
+      const created = await c.calendar.createEntry(input, E);
+      // The answer is the calendar item, keyed "entry-<id>".
+      const id = Number(created.key.replace('entry-', ''));
+      (c.manifest.calendarEntries ??= []).push(id);
+      await c.saveManifest();
+    });
+  calendar(-3, {
+    title: 'Takim me furnitorin e invertorëve (online)',
+    date: dayStr(1),
+    time: '10:00',
+    endTime: '11:00',
+    category: CalendarCategory.MEETING,
+    note: 'Çmimet për porosinë e dimrit',
+  });
+  calendar(-2, {
+    title: 'Montimi i invertorit, kantina',
+    date: dayStr(3),
+    time: '08:00',
+    endTime: '14:00',
+    category: CalendarCategory.SITE,
+    projectId: proj('suhareke'),
+  });
+  calendar(-2, {
+    title: 'Afati: oferta për hotelin në Deçan',
+    date: dayStr(2),
+    category: CalendarCategory.DEADLINE,
+    projectId: proj('decan'),
+  });
+  calendar(-1, {
+    title: 'Paradhënia e Vushtrrisë (e vonuar)',
+    date: dayStr(1),
+    category: CalendarCategory.MONEY,
+    projectId: proj('vushtrri'),
+    note: 'Arta e thërret klientin',
+  });
+  calendar(-1, {
+    title: 'Panelet për parkun solar arrijnë në Gjakovë',
+    date: dayStr(5),
+    category: CalendarCategory.DELIVERY,
+    projectId: proj('gjakove'),
+  });
+  calendar(0, {
+    title: 'Inventari mujor i depos',
+    date: dayStr(7),
+    time: '08:00',
+    category: CalendarCategory.OTHER,
+    note: 'Besi me ekipin',
   });
 
   // ---------- Run ----------
@@ -3773,6 +4321,30 @@ async function removeDemo(c: Ctx, { dryRun }: { dryRun: boolean }) {
       await tx.solarCalculation.deleteMany({
         where: { OR: [{ id: { in: d.calculations } }, { createdById: inU }] },
       });
+      // Leads, meetings and calendar entries: the ones the script made, and
+      // any left on a demo project (they would only lose the link).
+      const meetings = uniq([
+        ...(d.manifest?.meetings ?? []),
+        ...(
+          await tx.meeting.findMany({
+            where: { projectId: inP },
+            select: { id: true },
+          })
+        ).map((x) => x.id),
+      ]);
+      await tx.task.deleteMany({ where: { meetingId: { in: meetings } } });
+      await tx.meeting.deleteMany({ where: { id: { in: meetings } } });
+      await tx.calendarEntry.deleteMany({
+        where: {
+          OR: [
+            { id: { in: d.manifest?.calendarEntries ?? [] } },
+            { projectId: inP },
+          ],
+        },
+      });
+      await tx.lead.deleteMany({
+        where: { id: { in: d.manifest?.leads ?? [] } },
+      });
       await tx.dependency.deleteMany({ where: { projectId: inP } }); // follow-ups cascade
       await tx.task.deleteMany({ where: { projectId: inP } });
       // Checklists, events, reports, files, issues, history, phase changes cascade.
@@ -4045,6 +4617,23 @@ async function main() {
       });
       if (!admin) throw new Error(`Përdoruesi ${adminEmail} nuk u gjet`);
       ADMIN_USER_ID = admin.id;
+    } else if (
+      !(await c.prisma.user.findUnique({ where: { id: ADMIN_USER_ID } }))
+    ) {
+      // No Eriola (id 3) in this database: the first active administrator.
+      const admin = await c.prisma.user.findFirst({
+        where: {
+          stockRole: StockRole.ADMIN,
+          active: true,
+          kind: 'STAFF',
+          NOT: { email: { endsWith: DEMO_DOMAIN } },
+        },
+        orderBy: { id: 'asc' },
+        select: { id: true, fullName: true },
+      });
+      if (!admin) throw new Error('Nuk ka asnjë administrator aktiv');
+      ADMIN_USER_ID = admin.id;
+      console.log(`Administratori i demos: ${admin.fullName} (id ${admin.id})`);
     }
     const before = await nonDemoFieldSnapshot(c, await findDemo(c));
     const verify = async () => {
