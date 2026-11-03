@@ -1,5 +1,8 @@
 import { FieldPhaseKey, ProjectStage } from '@prisma/client';
-import { FIELD_PHASE_BY_KEY, SUBPHASE_BY_CODE } from '../field/field-process';
+import {
+  FIELD_PHASE_BY_KEY,
+  SUBPHASE_BY_CODE,
+} from '../modules/field/field-process';
 
 /**
  * Which field work ticks which line of a project stage's checklist, so the

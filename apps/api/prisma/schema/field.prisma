@@ -1,0 +1,219 @@
+// ---------- Field report drafts ----------
+
+/// A report being written (text only), saved every few seconds from the
+/// phone, so nothing is lost if the phone dies or the app closes. The key
+/// is the same one the app uses ("12:PILES:2026-10-09" or "report:45").
+/// Removed when the report is sent.
+model FieldReportDraft {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  projectId Int?
+  reportId  Int?
+  data      Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+// ---------- Field execution ("Puna në terren") ----------
+// The process itself (10 phases, 53 sub-phases, checks, report fields) is
+// code: src/modules/field/field-process.ts. These tables hold one project's state.
+
+enum UserKind {
+  STAFF
+  FIELD_WORKER
+}
+
+enum FieldPhaseKey {
+  OFFICE // 0 Puna në zyrë
+  SURVEY // 1 Matja e tokës – gjeodeti
+  SITE // 2 Organizimi i terrenit
+  PILES // 3 Vendosja e shtyllave
+  STRUCTURE // 4 Konstruksioni dhe profilet
+  TRENCHES // 5 Kanalet dhe kabllot
+  PANELS // 6 Montimi i paneleve
+  INVERTERS // 7 Inverterët dhe lidhja elektrike
+  TESTING // 8 Testimi dhe vënia në punë
+  HANDOVER // 9 Dorëzimi te klienti
+}
+
+enum FieldPhaseStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DONE
+}
+
+enum FieldReportStatus {
+  SUBMITTED
+  APPROVED
+  RETURNED
+}
+
+enum FieldFileKind {
+  PHOTO
+  PROBLEM_PHOTO
+  FILE
+  VOICE
+}
+
+/// A field worker may report on this project.
+model FieldAssignment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, projectId])
+  @@index([projectId])
+}
+
+/// One project's field plan: who builds it and how the site is laid out.
+/// layout = { blocks: [{ name, rows, tablesPerRow?, postsPerTable?, panelsPerRow? }] }
+model FieldPlan {
+  id           Int         @id @default(autoincrement())
+  projectId    Int         @unique
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  contractorId Int?
+  contractor   Contractor? @relation(fields: [contractorId], references: [id], onDelete: SetNull)
+  layout       Json        @default("{\"blocks\":[]}")
+  siteLat      Decimal?    @db.Decimal(9, 6)
+  siteLng      Decimal?    @db.Decimal(9, 6)
+  panelLengthM Decimal?    @db.Decimal(6, 2) // L (4.6 m = 2 panels vertical)
+  tiltDeg      Decimal?    @db.Decimal(5, 2) // β
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([contractorId])
+}
+
+model FieldPhase {
+  id           Int              @id @default(autoincrement())
+  projectId    Int
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phase        FieldPhaseKey
+  status       FieldPhaseStatus @default(NOT_STARTED)
+  plannedStart DateTime?        @db.Date
+  plannedEnd   DateTime?        @db.Date
+  startedAt    DateTime?
+  doneAt       DateTime?
+  doneById     Int?
+  doneBy       User?            @relation(fields: [doneById], references: [id], onDelete: SetNull)
+  doneReason   String? // marked done with open sub-phases: why
+  // Target for the phase's progress unit (shtylla, rreshta, panele…).
+  // Derived from the layout unless typed by hand (totalManual).
+  total        Decimal?         @db.Decimal(12, 2)
+  totalManual  Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([projectId, phase])
+  @@index([status])
+  @@index([doneById])
+}
+
+model FieldSubphase {
+  id        Int           @id @default(autoincrement())
+  projectId Int
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phase     FieldPhaseKey
+  code      String // "3.2"
+  done      Boolean       @default(false)
+  doneAt    DateTime?
+  doneById  Int?
+  doneBy    User?         @relation(fields: [doneById], references: [id], onDelete: SetNull)
+  note      String?
+
+  @@unique([projectId, code])
+  @@index([doneById])
+}
+
+/// "Kontrolli i Rronit": index = position in the phase's checks list.
+model FieldCheck {
+  id        Int           @id @default(autoincrement())
+  projectId Int
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phase     FieldPhaseKey
+  index     Int
+  done      Boolean       @default(false)
+  doneAt    DateTime?
+  doneById  Int?
+  doneBy    User?         @relation(fields: [doneById], references: [id], onDelete: SetNull)
+  note      String?
+
+  @@unique([projectId, phase, index])
+  @@index([doneById])
+}
+
+/// The daily report from the field. SUBMITTED -> APPROVED, or RETURNED (with
+/// a note) -> edited -> SUBMITTED again (revision + 1). Only APPROVED counts.
+model FieldReport {
+  id              Int               @id @default(autoincrement())
+  projectId       Int
+  project         Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phase           FieldPhaseKey
+  date            DateTime          @db.Date // Kosovo local date
+  zone            Json? // { block, rowsFrom, rowsTo }
+  workDone        String
+  progressQty     Decimal?          @db.Decimal(12, 2) // the phase's progress field
+  values          Json              @default("{}") // fieldKey -> value
+  problems        String?
+  needs           String?
+  needLines       Json? // [{ productId, quantity }]
+  planTomorrow    String?
+  status          FieldReportStatus @default(SUBMITTED)
+  revision        Int               @default(1)
+  reviewNote      String?
+  reviewedById    Int?
+  reviewedBy      User?             @relation("FieldReportReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  stockRequestIds Int[]             @default([]) // created from needLines on approval
+  submittedById   Int
+  submittedBy     User              @relation("FieldReportSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  history         Json              @default("[]") // [{ at, by, status, action, note }]
+  files           FieldReportFile[]
+  issue           ProjectIssue? // its problems, on the project's "Problemet"
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([projectId, phase, date])
+  @@index([projectId, date])
+  @@index([status])
+  @@index([submittedById, date])
+  @@index([reviewedById])
+}
+
+/// Stored under UPLOADS_DIR/field/{reportId}/, served by signed links.
+model FieldReportFile {
+  id          Int           @id @default(autoincrement())
+  reportId    Int
+  report      FieldReport   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  kind        FieldFileKind
+  fieldKey    String? // the report field it belongs to (e.g. "coveredSegments")
+  name        String? // the client's file name, for display
+  storagePath String // relative to the uploads root
+  mime        String // from the file's content
+  size        Int
+  takenAt     DateTime?
+  lat         Decimal?      @db.Decimal(9, 6)
+  lng         Decimal?      @db.Decimal(9, 6)
+  durationSec Int?
+  createdAt   DateTime      @default(now())
+
+  @@index([reportId])
+}
+
+/// "Raporti i sotëm mungon" was sent for this project and day (once a day).
+model FieldReminder {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, date])
+}

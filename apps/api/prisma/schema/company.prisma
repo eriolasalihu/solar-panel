@@ -1,0 +1,65 @@
+// ---------- How the company works (Process map, Company structure) ----------
+
+/// A hat someone wears, e.g. "Project Coordinator". One person can hold several.
+model CompanyRole {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String?
+  employeeId  Int? // who holds it now; null = vacant
+  employee    Employee?   @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  duties      PhaseDuty[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([employeeId])
+}
+
+/// Someone outside the company we depend on, e.g. the grid operator.
+model ExternalParty {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  managedById Int? // the employee who manages the relationship
+  managedBy   Employee?   @relation(fields: [managedById], references: [id], onDelete: SetNull)
+  duties      PhaseDuty[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([managedById])
+}
+
+/// What happens in a phase: its description and checklist.
+model PhaseInfo {
+  phase       DealPhase @id
+  description String
+  checklist   String[]
+  updatedAt   DateTime  @updatedAt
+}
+
+/// "Who does what" in a phase: a role or an outside party, leading or supporting.
+model PhaseDuty {
+  id              Int            @id @default(autoincrement())
+  phase           DealPhase
+  duty            String // e.g. "applications, tracking, client updates"
+  isLead          Boolean        @default(false)
+  sortOrder       Int            @default(0)
+  roleId          Int?
+  role            CompanyRole?   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  externalPartyId Int?
+  externalParty   ExternalParty? @relation(fields: [externalPartyId], references: [id], onDelete: Cascade)
+
+  @@index([phase])
+  @@index([roleId])
+  @@index([externalPartyId])
+}
+
+/// Reusable text (letters, applications). {{placeholders}} are filled per deal.
+model DocumentTemplate {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phase     DealPhase? // null = usable in any phase
+  subject   String?
+  body      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}

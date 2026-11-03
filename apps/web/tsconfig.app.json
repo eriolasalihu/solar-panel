@@ -19,9 +19,8 @@
         "forceConsistentCasingInFileNames": true,
 
         /* Paths / aliases */
-        "baseUrl": ".",
         "paths": {
-            "@/*": ["src/*"]
+            "@/*": ["./src/*"]
         },
 
         /* JSX settings */

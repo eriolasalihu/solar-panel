@@ -27,22 +27,8 @@
       media="(prefers-color-scheme: dark)"
     />
     <title>ACE Solar Energy</title>
-    <script>
-      // Apply the saved color scheme before the app loads, so a dark page
-      // doesn't flash white. Mantine stores it under this key.
-      try {
-        var scheme = localStorage.getItem('mantine-color-scheme-value');
-        if (scheme === 'auto') {
-          scheme = matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-        }
-        document.documentElement.setAttribute(
-          'data-mantine-color-scheme',
-          scheme === 'dark' ? 'dark' : 'light',
-        );
-      } catch (e) {}
-    </script>
+    <!-- Before the app: no white flash in dark mode (blocking on purpose). -->
+    <script src="/color-scheme.js"></script>
   </head>
   <body>
     <div id="root"></div>

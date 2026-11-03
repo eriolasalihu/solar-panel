@@ -1,4 +1,4 @@
-import { KOSOVO_TZ, kosovoDay } from '../field/field-progress';
+import { KOSOVO_TZ, kosovoDay } from '../modules/field/field-progress';
 
 // The offset of Kosovo time from UTC at a moment, as "GMT+2" / "GMT+1".
 const offsetFormat = new Intl.DateTimeFormat('en-US', {

@@ -1,0 +1,35 @@
+// ---------- Sales side: partners in Kosovo ----------
+
+/// A customer ACSOLAR has a partnership with.
+model Partner {
+  id          Int         @id @default(autoincrement())
+  name        String
+  type        PartnerType
+  contactName String?
+  email       String?
+  phone       String?
+  city        String?
+  notes       String?
+  projects    Project[]
+  contacts    Contact[]
+  leads       Lead[] // the lead(s) this partner was converted from
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+/// External company hired to do the physical installation work.
+model Contractor {
+  id          Int         @id @default(autoincrement())
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  city        String?
+  notes       String?
+  projects    Project[]
+  // Field execution: the subcontractor's site foremen and the field plans.
+  workers     User[]
+  fieldPlans  FieldPlan[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}

@@ -1,0 +1,43 @@
+// ---------- Leads: people interested, not customers yet ----------
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  SOCIAL_MEDIA
+  PHONE
+  WALK_IN
+  EVENT
+  OTHER
+}
+
+enum LeadStatus {
+  NEW // just came in
+  CONTACTED // we reached out
+  QUALIFIED // real interest, worth an offer
+  CONVERTED // became a Partner (see partnerId)
+  LOST // not interested / no answer
+}
+
+/// Someone who showed interest in solar but isn't a Partner yet.
+/// "Convert" turns them into a Partner (and optionally a Project).
+model Lead {
+  id          Int         @id @default(autoincrement())
+  fullName    String
+  company     String? // empty for homeowners
+  email       String?
+  phone       String?
+  city        String?
+  partnerType PartnerType @default(RESIDENTIAL) // what they'd be as a partner
+  source      LeadSource  @default(OTHER)
+  status      LeadStatus  @default(NEW)
+  estimatedKw Decimal?    @db.Decimal(10, 2) // rough system size they asked about
+  notes       String?
+  partnerId   Int? // set when converted
+  partner     Partner?    @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  convertedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([partnerId])
+  @@index([status])
+}

@@ -1,0 +1,17 @@
+// ---------- Notifications ----------
+
+/// A message for one user, shown under the bell in the app.
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // e.g. "STOCK_REQUEST_NEW"
+  title     String
+  body      String?
+  link      String? // frontend path, e.g. "/stock?tab=requests"
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}

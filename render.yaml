@@ -23,9 +23,9 @@ services:
       npm run -w nestjs-api prisma:deploy &&
       npm run build:api
     startCommand: npm run start:api
-    # AppController's public GET / returns "Hello World!" — same route the
-    # frontend's "API online" pill uses.
-    healthCheckPath: /
+    # GET /health answers 200 only when the database answers too, so a
+    # deploy that can't reach the database never replaces the working one.
+    healthCheckPath: /health
     # No `disk:` — persistent disks need a paid instance. Uploaded project
     # documents and field/engineer photos therefore land on the container's
     # own filesystem: they work while the service is up, and are lost on every
