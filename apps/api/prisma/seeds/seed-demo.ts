@@ -1596,25 +1596,63 @@ async function createDemo(c: Ctx) {
     });
   };
 
-  /** Ticks the given lines (all of the stage when none given). */
+  // The demo's story is told in the 9 stages the app had until November
+  // 2026; each is now a part of one of the 5 stages (its steps).
+  const OLD_STAGES = {
+    REQUEST: { stage: ProjectStage.REQUEST, codes: ['1.1'] },
+    VISIT: { stage: ProjectStage.REQUEST, codes: ['1.2'] },
+    OFFER: { stage: ProjectStage.OFFER, codes: ['2.1'] },
+    CONTRACT: { stage: ProjectStage.OFFER, codes: ['2.2'] },
+    MATERIAL: {
+      stage: ProjectStage.MATERIAL,
+      codes: ['3.1', '3.2', '3.3', '3.4'],
+    },
+    INSTALLATION: {
+      stage: ProjectStage.INSTALLATION,
+      codes: ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6'],
+    },
+    GRID: { stage: ProjectStage.HANDOVER, codes: ['5.1'] },
+    HANDOVER: { stage: ProjectStage.HANDOVER, codes: ['5.2', '5.3'] },
+    WARRANTY: { stage: ProjectStage.HANDOVER, codes: [] as string[] },
+  } as const;
+  type OldStage = keyof typeof OLD_STAGES;
+  // The old lines the story ticks one by one -> the step they are part of
+  // (none: the stock ticks it, or it has no step of its own).
+  const OLD_LINES: Record<string, string[]> = {
+    'Kontrata u nënshkrua': ['2.2'],
+    'Paradhënia u pagua': [],
+    'Skema elektrike': [],
+    'Aplikimi për kyçje u dorëzua në KEDS': [],
+    'Kërkesa për material u dërgua': [],
+    'Materiali u miratua': [],
+    'Materiali doli nga depoja': [],
+    'Konstruksioni i montuar në çati': ['4.2'],
+    'Panelet e montuara': ['4.3'],
+    'Matjet dhe testimi': ['5.2'],
+  };
+
+  /** Ticks the old stage's steps (or those of the given old lines). */
   const tick = (
     key: ProjectKey,
-    stage: ProjectStage,
+    stage: OldStage,
     when: Date,
     by: () => number,
     labels?: string[],
   ) =>
     t.add(when, `${TITLES[key]}: lista ${stage}`, async () => {
+      const codes = labels
+        ? labels.flatMap((l) => OLD_LINES[l] ?? [])
+        : [...OLD_STAGES[stage].codes];
+      if (codes.length === 0) return;
       const items = await p.projectChecklistItem.findMany({
         where: {
           projectId: proj(key),
-          stage,
+          code: { in: codes },
           state: { not: ChecklistState.DONE },
         },
         orderBy: [{ position: 'asc' }, { id: 'asc' }],
       });
       for (const item of items) {
-        if (labels && !labels.includes(item.label)) continue;
         await c.work.updateChecklistItem(
           item.id,
           { state: ChecklistState.DONE },
@@ -1623,14 +1661,41 @@ async function createDemo(c: Ctx) {
       }
     });
 
+  /** Into the old stage's (new) stage; already there: only its deadline. */
   const enter = (
     key: ProjectKey,
-    stage: ProjectStage,
+    old: OldStage,
     when: Date,
     by: () => number,
     dueIn: number | null,
   ) =>
-    t.add(when, `${TITLES[key]}: → ${stage}`, async () => {
+    t.add(when, `${TITLES[key]}: → ${old}`, async () => {
+      const stage = OLD_STAGES[old].stage;
+      const project = await p.project.findUniqueOrThrow({
+        where: { id: proj(key) },
+        select: { stage: true },
+      });
+      if (project.stage === stage && dueIn === null) return;
+      // In the old story, entering a later stage meant the current one was
+      // complete; steps it never mentions (e.g. 3.2 Porosia nga Kina for
+      // material all from stock) are ticked as the team would.
+      if (STAGE_BY_KEY[stage].number > STAGE_BY_KEY[project.stage].number) {
+        const open = await p.projectChecklistItem.findMany({
+          where: {
+            projectId: proj(key),
+            stage: project.stage,
+            state: { not: ChecklistState.DONE },
+          },
+          orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        });
+        for (const item of open) {
+          await c.work.updateChecklistItem(
+            item.id,
+            { state: ChecklistState.DONE },
+            by(),
+          );
+        }
+      }
       await c.projects.changeStage(
         proj(key),
         { stage, stageDueAt: dueIn === null ? null : dayStr(dueIn) },
@@ -1641,8 +1706,8 @@ async function createDemo(c: Ctx) {
   /** Done with `from` at `when`, then into the next stage a little later. */
   const pass = (
     key: ProjectKey,
-    from: ProjectStage,
-    to: ProjectStage,
+    from: OldStage,
+    to: OldStage,
     dayN: number,
     by: () => number,
     dueIn: number | null,
@@ -1866,7 +1931,9 @@ async function createDemo(c: Ctx) {
       c.manifest.calculations.push(calc.id);
     });
 
-  const S = ProjectStage;
+  const S = Object.fromEntries(Object.keys(OLD_STAGES).map((k) => [k, k])) as {
+    [K in OldStage]: K;
+  };
 
   // ======================= Ferma solare, Lipjan (WARRANTY) ==================
   createProject('lipjan', at(-84, '10:00'), {
@@ -2491,9 +2558,9 @@ async function createDemo(c: Ctx) {
   );
   t.add(at(-1, '15:40'), 'Prishtinë: panelet 64/96', async () => {
     const items = await p.projectChecklistItem.findMany({
-      where: { projectId: proj('prishtine'), stage: S.INSTALLATION },
+      where: { projectId: proj('prishtine'), stage: ProjectStage.INSTALLATION },
     });
-    const panels = items.find((i) => i.label === 'Panelet e montuara')!;
+    const panels = items.find((i) => i.code === '4.3')!;
     await c.engineer.updateTask(
       proj('prishtine'),
       panels.id,
@@ -2506,10 +2573,10 @@ async function createDemo(c: Ctx) {
       { progress: 64 },
       R(),
     );
-    const pics = items.find((i) => i.label === 'Foto të çdo vargu panelesh')!;
+    const cabling = items.find((i) => i.code === '4.4')!;
     await c.work.updateChecklistItem(
-      pics.id,
-      { state: ChecklistState.PARTIAL, note: 'Vargjet 1–6' },
+      cabling.id,
+      { state: ChecklistState.PARTIAL, note: 'Vargjet 1–6 të lidhura' },
       R(),
     );
   });
@@ -4512,7 +4579,7 @@ async function summary(c: Ctx) {
     `  Faza = harta e etapave:    ${badPhase.length === 0 ? 'OK' : `GABIM ${badPhase.map((b) => b.title).join(', ')}`}`,
   );
   console.log(
-    `  9 lista për projekt:       ${distinct.every((n) => n === 9) && stages.length === m.projects.length ? 'OK' : 'GABIM'}`,
+    `  5 lista për projekt:       ${distinct.every((n) => n === 5) && stages.length === m.projects.length ? 'OK' : 'GABIM'}`,
   );
   console.log(
     `  Stoku: ${products.map((x) => `${x.sku} ${x.stockQuantity}`).join(' · ')}`,

@@ -63,7 +63,7 @@ const EngineerFieldHubPage = () => {
   );
   const reports = pending.data ?? [];
   const lateCount = projects.filter((p) => p.late).length;
-  // "Raport ditor" only for projects still in the field (not "Garancia").
+  // "Raport ditor" only for projects in a field stage.
   const reportable = projects.filter(
     (p) => !p.stage || FIELD_STAGES.includes(p.stage),
   );

@@ -1,62 +1,69 @@
 import {
   ChecklistState,
   Prisma,
-  ProjectStage,
+  ShipmentStatus,
   StockRequestStatus,
 } from '@prisma/client';
-import { STAGE_BY_KEY } from '../../common/phases';
 
 type Tx = Prisma.TransactionClient;
 
-// The "Materiali" stage's default checklist (common/phases.ts), in order:
-// sent, approved, out of the warehouse.
-const [SENT, APPROVED, ISSUED] = STAGE_BY_KEY[ProjectStage.MATERIAL].checklist;
-
 /**
- * Ticks the project's "Materiali" checklist from its stock requests, after
- * any request of the project changed:
- * - "Kërkesa për material u dërgua": at least one request is active;
- * - "Materiali u miratua": none still waits and at least one was approved;
- * - "Materiali doli nga depoja": every active request left the warehouse.
- * Active = not rejected or cancelled. Only ticks (a line ticked by hand,
- * or before a newer request, stays); matched by the default labels, so a
- * renamed line is left to the team. Each tick is a history line.
+ * Ticks the project's stage 3 Materiali steps from the stock, after any of
+ * its stock requests or shipments changed:
+ * - 3.1 Kontrolli me stokun: the project asked for material and the stock
+ *   manager decided every request (none waits);
+ * - 3.2 Porosia nga Kina: a shipment for the project was ordered (straight
+ *   to its site, or a part of a container sent on to it);
+ * - 3.3 Dërgesa: every such shipment arrived;
+ * - 3.4 Mbërritja në depo: the material is in hand: every request left the
+ *   warehouse and every shipment arrived.
+ * Active = not rejected or cancelled. Only ticks (a step ticked by hand
+ * stays; one that doesn't apply, e.g. no order from China, is ticked by
+ * the team). Each tick is a history line.
  */
 export async function syncMaterialChecklist(
   tx: Tx,
   projectId: number,
   userId: number,
 ) {
-  const requests = await tx.stockRequest.findMany({
-    where: {
-      projectId,
-      status: {
-        notIn: [StockRequestStatus.REJECTED, StockRequestStatus.CANCELLED],
+  const [requests, shipments] = await Promise.all([
+    tx.stockRequest.findMany({
+      where: {
+        projectId,
+        status: {
+          notIn: [StockRequestStatus.REJECTED, StockRequestStatus.CANCELLED],
+        },
       },
-    },
-    select: { status: true },
-  });
-  if (requests.length === 0) return;
-  const is = (s: StockRequestStatus) => requests.some((r) => r.status === s);
-  const due = [SENT];
+      select: { status: true },
+    }),
+    tx.shipment.findMany({
+      where: { projectId, status: { not: ShipmentStatus.CANCELLED } },
+      select: { status: true },
+    }),
+  ]);
+  if (requests.length === 0 && shipments.length === 0) return;
+  const arrived = shipments.every((x) => x.status === ShipmentStatus.RECEIVED);
+  const issued = requests.every((r) => r.status === StockRequestStatus.ISSUED);
+
+  const due: string[] = [];
   if (
-    !is(StockRequestStatus.PENDING) &&
-    (is(StockRequestStatus.APPROVED) || is(StockRequestStatus.ISSUED))
+    requests.length > 0 &&
+    !requests.some((r) => r.status === StockRequestStatus.PENDING)
   ) {
-    due.push(APPROVED);
+    due.push('3.1');
   }
-  if (requests.every((r) => r.status === StockRequestStatus.ISSUED)) {
-    due.push(ISSUED);
-  }
+  if (shipments.length > 0) due.push('3.2');
+  if (shipments.length > 0 && arrived) due.push('3.3');
+  if (arrived && issued) due.push('3.4');
+  if (due.length === 0) return;
 
   const items = await tx.projectChecklistItem.findMany({
     where: {
       projectId,
-      stage: ProjectStage.MATERIAL,
-      label: { in: due },
+      code: { in: due },
       state: { not: ChecklistState.DONE },
     },
-    select: { id: true, label: true },
+    select: { id: true, code: true, label: true },
   });
   if (items.length === 0) return;
   const now = new Date();
@@ -68,7 +75,7 @@ export async function syncMaterialChecklist(
     data: items.map((i) => ({
       projectId,
       userId,
-      text: `U shënua nga stoku: ${i.label}`,
+      text: `U shënua nga stoku: ${i.code} ${i.label}`,
     })),
   });
   await tx.project.update({

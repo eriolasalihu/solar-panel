@@ -5,7 +5,7 @@ import PDFDocument from 'pdfkit';
 import { OFFER_COMPANY } from '../engineer/offer-pdf';
 
 // One stage of a project as a PDF (A4, standard fonts, the app's colours):
-// a navy band, the 9 stages with this one marked, the key facts and
+// a navy band, the 5 stages with this one marked, the key facts and
 // counts, what was ticked off, the team's notes, what happened on the
 // other tabs while the project was in the stage, and room to sign.
 
@@ -295,7 +295,7 @@ export async function buildStagePdf(data: StagePdfData): Promise<Buffer> {
   text(project.title, L, y, { font: BOLD, size: 12.5, color: C.ink });
   y += 28;
 
-  // ---------- The 9 stages ----------
+  // ---------- The stages ----------
 
   const n = data.stages.length;
   const step = W / n;

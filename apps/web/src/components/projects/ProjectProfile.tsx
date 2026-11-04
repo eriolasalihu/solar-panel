@@ -92,8 +92,9 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
 /**
  * A project's profile. A band on top: "← Projektet", the title with
  * its status and "…", the code/client/place line, five number tiles, the
- * 9 stages (picking one shows only that stage in every tab) and the tabs (Puna, Terreni, Materiali, Dokumentet, Paratë,
- * Problemet, Historiku; the open one in `?tab=`). Under it the open tab
+ * 5 stages (picking one shows only that stage in every tab) and the tabs
+ * (Puna, Dokumentet, Paratë, Problemet; from stage 3 also Terreni,
+ * Materiali and Historiku; the open one in `?tab=`). Under it the open tab
  * on the left and a sticky side column on the right: the next step, the
  * warnings and the project's details. On a phone it is one column with
  * the side column first, so the next step is in view, and the two most
@@ -101,9 +102,10 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
  */
 const ProjectProfile = () => {
   const { project } = useProjectActions();
-  const { tabs, tab, setTab } = useProjectProfileTab();
-  // The stage picked on the stepper; every tab shows only that stage.
+  // The stage picked on the stepper; every tab shows only that stage, and
+  // stages 1–2 have fewer tabs (useProjectProfileTab).
   const stageView = useProjectStageView(project.stage);
+  const { tabs, tab, setTab } = useProjectProfileTab(stageView.stage);
   const stageFilter = useStageFilter();
   const openIssues = project.issues.filter(
     (i) => i.status === IssueStatus.OPEN,

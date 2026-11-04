@@ -28,7 +28,10 @@ import {
   ProductImagesService,
   productRefSelect,
 } from './product-images.service';
-import { projectManagerUserId } from './project-material-sync';
+import {
+  projectManagerUserId,
+  syncMaterialChecklist,
+} from './project-material-sync';
 import { StockLedgerService } from './stock-ledger.service';
 import { day, pastOrToday, qty, toDay } from './stock.utils';
 
@@ -441,9 +444,10 @@ export class ShipmentsService {
 
   /**
    * The stock manager (and the other admins) hear of a shipment's news, and
-   * for one going straight to a site, the project's manager too. Called
-   * inside the write's transaction, so no news is sent for a change that
-   * was rolled back.
+   * for one going straight to a site, the project's manager too, and that
+   * project's Materiali steps follow it (3.2 ordered, 3.3 arrived…).
+   * Called inside the write's transaction after the change, so no news is
+   * sent and no step ticked for a change that was rolled back.
    */
   private async tell(
     tx: Tx,
@@ -454,6 +458,7 @@ export class ShipmentsService {
     const message = { ...input, link: linkFor(shipment) };
     await this.notifications.notifyStockManagers(tx, message, actorId);
     if (shipment.projectId === null) return;
+    await syncMaterialChecklist(tx, shipment.projectId, actorId);
     const managerId = await projectManagerUserId(tx, shipment.projectId);
     if (managerId !== null && managerId !== actorId) {
       await this.notifications.notify(tx, [managerId], message);

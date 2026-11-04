@@ -4,12 +4,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ChecklistState, Prisma, ProjectStage } from '@prisma/client';
-import { CALCULATION_ITEM_LABEL } from '../../common/phases';
 import { PrismaService } from '../../database/prisma.service';
 import { logActivity } from '../projects/projects.service';
 import { StockRequestsService } from '../stock/stock-requests.service';
 import { CreateCalculationDto } from './dto/calculation.dto';
-import { calculationItem } from './engineer-phases';
+import { offerStep } from './engineer-phases';
 import {
   EngineerStockService,
   isSet,
@@ -102,8 +101,9 @@ export class CalculationsService {
   }
 
   /**
-   * The project takes the designed system (size, panels, inverter) and its
-   * "Kalkulimi i sistemit" line is ticked (added first if it was removed).
+   * The project takes the designed system (size, panels, inverter), and
+   * 2.1 Oferta is marked under way: the design and calculation are done,
+   * the approval (Edon/Vigan) ticks it.
    */
   private async applyToProject(
     tx: Prisma.TransactionClient,
@@ -114,27 +114,11 @@ export class CalculationsService {
     const items = await tx.projectChecklistItem.findMany({
       where: { projectId, stage: ProjectStage.OFFER },
     });
-    const calc = calculationItem(items);
-    const done = {
-      state: ChecklistState.DONE,
-      doneAt: new Date(),
-      doneById: userId,
-    };
-    if (!calc) {
-      const first = Math.min(0, ...items.map((i) => i.position));
-      await tx.projectChecklistItem.create({
-        data: {
-          projectId,
-          stage: ProjectStage.OFFER,
-          label: CALCULATION_ITEM_LABEL,
-          position: first - 1,
-          ...done,
-        },
-      });
-    } else if (calc.state !== ChecklistState.DONE) {
+    const offer = offerStep(items);
+    if (offer && offer.state === ChecklistState.TODO) {
       await tx.projectChecklistItem.update({
-        where: { id: calc.id },
-        data: done,
+        where: { id: offer.id },
+        data: { state: ChecklistState.PARTIAL, note: 'Kalkulimi u ruajt' },
       });
     }
     await tx.project.update({

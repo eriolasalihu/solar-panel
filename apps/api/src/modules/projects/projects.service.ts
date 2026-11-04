@@ -25,9 +25,9 @@ import { toDate, trimToNull } from '../../common/normalize';
 import {
   PHASE_TO_STAGE,
   STAGE_BY_KEY,
-  STAGE_COLUMNS,
   STAGE_TO_PHASE,
   STAGES,
+  STEP_BY_CODE,
 } from '../../common/phases';
 import { fieldSourceLabel } from '../../common/field-links';
 import { catchUpFieldPhases } from '../field/field-catch-up';
@@ -97,22 +97,29 @@ type ChecklistRow = Prisma.ProjectChecklistItemGetPayload<{
   include: typeof checklistInclude;
 }>;
 
-export const toChecklistItem = (i: ChecklistRow) => ({
-  id: i.id,
-  stage: i.stage,
-  label: i.label,
-  // "Terreni 4.5 · Tokëzimi…" when field work ticks this line.
-  fieldSource: fieldSourceLabel(i.stage, i.label),
-  position: i.position,
-  state: i.state,
-  note: i.note,
-  // Measured work (set from the engineer workspace).
-  target: i.target?.toNumber() ?? null,
-  progress: i.progress?.toNumber() ?? null,
-  unit: i.unit,
-  doneAt: i.doneAt,
-  doneBy: i.doneBy,
-});
+export const toChecklistItem = (i: ChecklistRow) => {
+  // The stage's step ("3.2"): what it covers and who does it.
+  const step = i.code ? STEP_BY_CODE.get(i.code) : undefined;
+  return {
+    id: i.id,
+    stage: i.stage,
+    code: i.code,
+    label: i.label,
+    description: step?.description ?? null,
+    owner: step?.owner ?? null,
+    // "Terreni faza 6 · Montimi i paneleve" when field work ticks this step.
+    fieldSource: fieldSourceLabel(i.code),
+    position: i.position,
+    state: i.state,
+    note: i.note,
+    // Measured work (set from the engineer workspace).
+    target: i.target?.toNumber() ?? null,
+    progress: i.progress?.toNumber() ?? null,
+    unit: i.unit,
+    doneAt: i.doneAt,
+    doneBy: i.doneBy,
+  };
+};
 
 export const stageNoteInclude = {
   author: person,
@@ -249,20 +256,22 @@ export class ProjectsService {
 
   stages() {
     return {
-      stages: STAGES.map(({ key, number, label, description, column }) => ({
+      stages: STAGES.map(({ key, number, label, description, isKey }) => ({
         key,
         number,
         label,
         description,
-        column,
+        isKey,
       })),
-      columns: STAGE_COLUMNS.map((c) => ({
-        ...c,
-        stages: STAGES.filter((s) => s.column === c.key).map((s) => s.key),
+      // One column per stage on the board.
+      columns: STAGES.map((s) => ({
+        key: s.key,
+        label: s.label,
+        stages: [s.key],
       })),
       defaultChecklist: Object.fromEntries(
         STAGES.map((s) => [s.key, s.checklist]),
-      ) as Record<ProjectStage, string[]>,
+      ),
     };
   }
 
@@ -302,11 +311,7 @@ export class ProjectsService {
     const stage = input.phase
       ? PHASE_TO_STAGE[input.phase]
       : ProjectStage.REQUEST;
-    const outcome =
-      stage === ProjectStage.WARRANTY &&
-      (input.outcome ?? DealOutcome.OPEN) === DealOutcome.OPEN
-        ? DealOutcome.WON
-        : input.outcome;
+    const outcome = input.outcome;
 
     const project = await tx.project.create({
       data: {
@@ -337,9 +342,10 @@ export class ProjectsService {
         ...this.outcomeFields(outcome),
         checklistItems: {
           create: STAGES.flatMap((s) =>
-            s.checklist.map((label, position) => ({
+            s.checklist.map((step, position) => ({
               stage: s.key,
-              label,
+              code: step.code,
+              label: step.label,
               position,
             })),
           ),
@@ -641,9 +647,10 @@ export class ProjectsService {
     return {
       kpis: {
         active: items.filter((p) => p.status !== ProjectStatus.DONE).length,
+        // Handed over (5.3 done, the deal won) and now in warranty.
         inWarranty: rows.filter(
           (p) =>
-            p.stage === ProjectStage.WARRANTY && p.outcome !== DealOutcome.LOST,
+            p.stage === ProjectStage.HANDOVER && p.outcome === DealOutcome.WON,
         ).length,
         late: late.length,
         lateTitles: late.map((p) => p.title),
@@ -835,15 +842,13 @@ export class ProjectsService {
       }
 
       const phase = STAGE_TO_PHASE[to.key];
-      // Entering warranty = the job is done and won; moving back out of it
-      // reopens a deal that was closed by getting there.
+      // Moving back out of "Kyçja & dorëzimi" reopens a deal that was won
+      // by handing it over (5.3 Dorëzimi, see ProjectWorkService).
       const outcome =
-        to.key === ProjectStage.WARRANTY && project.outcome === DealOutcome.OPEN
-          ? DealOutcome.WON
-          : from.key === ProjectStage.WARRANTY &&
-              project.outcome === DealOutcome.WON
-            ? DealOutcome.OPEN
-            : undefined;
+        from.key === ProjectStage.HANDOVER &&
+        project.outcome === DealOutcome.WON
+          ? DealOutcome.OPEN
+          : undefined;
 
       await tx.project.update({
         where: { id },
@@ -855,7 +860,6 @@ export class ProjectsService {
           ...this.outcomeFields(outcome),
         },
       });
-      // OFFER and CONTRACT share a phase: no phase move between them.
       if (phase !== project.phase) {
         await tx.phaseChange.create({
           data: {

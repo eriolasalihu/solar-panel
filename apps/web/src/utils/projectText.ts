@@ -13,13 +13,13 @@ export const projectSubtitle = (
     .filter(Boolean)
     .join(' · ');
 
-/** "7/9 · Instalimi" */
+/** "4/5 · Instalimi" */
 export const stageShort = (p: Pick<IProjectListItem, 'stage'>) => {
   const stage = STAGE_BY_KEY[p.stage];
   return `${stage.number}/${STAGE_COUNT} · ${stage.label}`;
 };
 
-/** "Faza 7 nga 9: Instalimi" */
+/** "Faza 4 nga 5: Instalimi" */
 export const stageSentence = (p: Pick<IProjectListItem, 'stage'>) => {
   const stage = STAGE_BY_KEY[p.stage];
   return `Faza ${stage.number} nga ${STAGE_COUNT}: ${stage.label}`;

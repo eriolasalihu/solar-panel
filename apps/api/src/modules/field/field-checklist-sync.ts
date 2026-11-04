@@ -1,18 +1,15 @@
-import {
-  ChecklistState,
-  FieldPhaseStatus,
-  Prisma,
-  ProjectStage,
-} from '@prisma/client';
-import { CHECKLIST_FIELD_LINKS } from '../../common/field-links';
+import { ChecklistState, FieldPhaseStatus, Prisma } from '@prisma/client';
+import { STEP_FIELD_LINKS } from '../../common/field-links';
+import { HANDOVER_STEP } from '../../common/phases';
+import { syncOutcomeFromHandover } from '../projects/project-outcome';
 import { SUBPHASE_BY_CODE } from './field-process';
 
 type Tx = Prisma.TransactionClient;
 
 /**
- * Ticks the project's stage checklists from its field work
- * (CHECKLIST_FIELD_LINKS): "Panelet e montuara" once phase 6 is done,
- * "Tokëzimi…" once sub-phase 4.5 is, and so on, on every stage's list.
+ * Ticks the project's steps from its field work (STEP_FIELD_LINKS):
+ * 4.3 Panelet once field phase 6 is done, 5.1 Kyçja me KEDS once
+ * sub-phase 8.4 is, and so on.
  * Only ticks, like the stock's sync: a line ticked by hand stays, and
  * reopening field work doesn't untick (the history keeps both). Each
  * tick is a history line. Call after any field phase or sub-phase change.
@@ -41,21 +38,18 @@ export async function syncChecklistFromField(
       : doneSubs.has(source.subphase) ||
         donePhases.has(SUBPHASE_BY_CODE.get(source.subphase)?.phase ?? '');
 
-  const due: { stage: ProjectStage; label: string }[] = [];
-  for (const [stage, links] of Object.entries(CHECKLIST_FIELD_LINKS)) {
-    for (const [label, source] of Object.entries(links ?? {})) {
-      if (isDone(source)) due.push({ stage: stage as ProjectStage, label });
-    }
-  }
+  const due = Object.entries(STEP_FIELD_LINKS)
+    .filter(([, source]) => isDone(source))
+    .map(([code]) => code);
   if (due.length === 0) return;
 
   const items = await tx.projectChecklistItem.findMany({
     where: {
       projectId,
       state: { not: ChecklistState.DONE },
-      OR: due.map((d) => ({ stage: d.stage, label: d.label })),
+      code: { in: due },
     },
-    select: { id: true, label: true },
+    select: { id: true, code: true, label: true },
   });
   if (items.length === 0) return;
   const now = new Date();
@@ -67,7 +61,11 @@ export async function syncChecklistFromField(
     data: items.map((i) => ({
       projectId,
       userId,
-      text: `U shënua nga terreni: ${i.label}`,
+      text: `U shënua nga terreni: ${i.code} ${i.label}`,
     })),
   });
+  // 5.3 Dorëzimi ticked by the field work: the deal is won.
+  if (items.some((i) => i.code === HANDOVER_STEP)) {
+    await syncOutcomeFromHandover(tx, projectId, userId);
+  }
 }

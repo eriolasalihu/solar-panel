@@ -61,7 +61,7 @@ export interface IReportKpi {
 }
 
 export interface IReportFunnelStep {
-  /** 'REQUEST' | 'VISIT' | 'OFFER' | 'CONTRACT'. */
+  /** The step: '1.1' Kërkesa, '1.2' Vizita, '2.1' Oferta, '2.2' Kontrata. */
   key: string;
   label: string;
   count: number;
@@ -72,7 +72,7 @@ export interface IReportProject {
   title: string;
   /** The stage's Albanian name, e.g. "Instalimi". */
   stageLabel: string;
-  /** 0–100: how far along the 9 stages. */
+  /** 0–100: how far along the 5 stages. */
   progress: number;
   nextStep: string | null;
   manager: string | null;

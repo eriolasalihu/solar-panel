@@ -42,78 +42,192 @@ import { TONE_TEXT_CLASSES, type StatusLook, type Tone } from './tones';
 // One word for one thing, everywhere in the projects workspace: the
 // tabs, the board, the profile and the help tab all read from here.
 
-/** Same numbers, words and columns as nestjs-api's projects module. */
+/** One numbered step of a stage ("3.2 Porosia nga Kina"). */
+export interface StageStep {
+  code: string;
+  label: string;
+  description: string;
+  /** Who does it; null: the team. */
+  owner: string | null;
+}
+
+/** Who does the installation steps (the field work, Terreni). */
+const FIELD_OWNER = 'Raportuesi i terrenit · konfirmon Rroni';
+
+/**
+ * The 5 stages and their steps: same numbers and words as nestjs-api's
+ * common/phases.ts (the source; each new project gets these steps).
+ */
 export const PROJECT_STAGES: {
   stage: ProjectStage;
   number: number;
   label: string;
   /** What happens in this stage, in one sentence. */
   description: string;
+  /** "Fazë kyçe": Materiali, Instalimi, Kyçja & dorëzimi. */
+  isKey: boolean;
   column: BoardColumn;
+  /** The numbered steps: the stage's checklist for every new project. */
+  steps: StageStep[];
 }[] = [
   {
     stage: ProjectStage.REQUEST,
     number: 1,
-    label: 'Kërkesa',
-    description: 'Të dhënat e klientit, lloji i objektit, konsumi.',
+    label: 'Kërkesa & vizita',
+    description: 'Të dhënat e klientit dhe vizita në sit.',
+    isKey: false,
     column: BoardColumn.REQUEST_VISIT,
-  },
-  {
-    stage: ProjectStage.VISIT,
-    number: 2,
-    label: 'Vizita',
-    description: 'Matjet, fotot e çatisë, paneli elektrik.',
-    column: BoardColumn.REQUEST_VISIT,
+    steps: [
+      {
+        code: '1.1',
+        label: 'Kërkesa',
+        description: 'Të dhënat e klientit, vendndodhja, çfarë dëshiron',
+        owner: null,
+      },
+      {
+        code: '1.2',
+        label: 'Vizita në sit',
+        description: 'Matje, foto, kontrolli i panelit elektrik',
+        owner: null,
+      },
+    ],
   },
   {
     stage: ProjectStage.OFFER,
-    number: 3,
-    label: 'Oferta',
-    description: 'Kalkulimi me çmimet e stokut dhe oferta.',
+    number: 2,
+    label: 'Oferta & kontrata',
+    description: 'Dizajni, kalkulimi, oferta, kontrata dhe avansi.',
+    isKey: false,
     column: BoardColumn.OFFER_CONTRACT,
-  },
-  {
-    stage: ProjectStage.CONTRACT,
-    number: 4,
-    label: 'Kontrata',
-    description:
-      'Kontrata e nënshkruar, paradhënia, aplikimi për kyçje në KEDS.',
-    column: BoardColumn.OFFER_CONTRACT,
+    steps: [
+      {
+        code: '2.1',
+        label: 'Oferta',
+        description: 'Dizajni, kalkulimi, miratimi',
+        owner: 'Rroni → Edon/Vigan',
+      },
+      {
+        code: '2.2',
+        label: 'Kontrata',
+        description: 'Nënshkrimi dhe avansi',
+        owner: null,
+      },
+    ],
   },
   {
     stage: ProjectStage.MATERIAL,
-    number: 5,
+    number: 3,
     label: 'Materiali',
-    description: 'Kërkesa për material te stoku, materiali i rezervuar.',
-    column: BoardColumn.MATERIAL_INSTALL,
+    description: 'Stoku, porosia, dërgesa dhe mbërritja e materialit.',
+    isKey: true,
+    column: BoardColumn.MATERIAL,
+    steps: [
+      {
+        code: '3.1',
+        label: 'Kontrolli me stokun',
+        description: 'Çfarë ka në depo dhe çfarë mungon',
+        owner: 'Rroni → Besi',
+      },
+      {
+        code: '3.2',
+        label: 'Porosia nga Kina',
+        description: 'Çmimi, afati, dokumentet e furnitorit',
+        owner: 'Edon / Vigan',
+      },
+      {
+        code: '3.3',
+        label: 'Dërgesa',
+        description: 'Ndjekja e transportit dhe e dokumenteve',
+        owner: 'Besi',
+      },
+      {
+        code: '3.4',
+        label: 'Mbërritja në depo',
+        description: 'Numërimi dhe konfirmimi, Stoku përditësohet',
+        owner: 'Besi',
+      },
+    ],
   },
   {
     stage: ProjectStage.INSTALLATION,
-    number: 6,
+    number: 4,
     label: 'Instalimi',
-    description: 'Lista e kontrollit, raportet, fotot.',
-    column: BoardColumn.MATERIAL_INSTALL,
-  },
-  {
-    stage: ProjectStage.GRID,
-    number: 7,
-    label: 'Kyçja (KEDS)',
-    description: 'Aprovimi nga KEDS, kyçja në rrjet, njehsori.',
-    column: BoardColumn.GRID_HANDOVER,
+    description:
+      'Bën Raportuesi i terrenit, konfirmon Rroni. Raport ditor me foto.',
+    isKey: true,
+    column: BoardColumn.INSTALLATION,
+    steps: [
+      {
+        code: '4.1',
+        label: 'Përgatitja',
+        description: 'Qasja, siguria, materiali në sit',
+        owner: FIELD_OWNER,
+      },
+      {
+        code: '4.2',
+        label: 'Struktura',
+        description: 'Kornizat dhe shinat, fiksimet',
+        owner: FIELD_OWNER,
+      },
+      {
+        code: '4.3',
+        label: 'Panelet',
+        description: 'Montimi, numri i konfirmuar',
+        owner: FIELD_OWNER,
+      },
+      {
+        code: '4.4',
+        label: 'Kabllimi',
+        description: 'Kabllot DC/AC, metrat, lidhjet',
+        owner: FIELD_OWNER,
+      },
+      {
+        code: '4.5',
+        label: 'Inverteri',
+        description: 'Inverteri dhe mbrojtjet',
+        owner: FIELD_OWNER,
+      },
+      {
+        code: '4.6',
+        label: 'Testimi',
+        description: 'Tensioni, fuqia, kontrolli i sigurisë',
+        owner: FIELD_OWNER,
+      },
+    ],
   },
   {
     stage: ProjectStage.HANDOVER,
-    number: 8,
-    label: 'Testimi & dorëzimi',
-    description: 'Matjet, procesverbali, trajnimi i klientit.',
-    column: BoardColumn.GRID_HANDOVER,
-  },
-  {
-    stage: ProjectStage.WARRANTY,
-    number: 9,
-    label: 'Garancia',
-    description: 'Kontrollet periodike, ankesat.',
-    column: BoardColumn.WARRANTY,
+    number: 5,
+    label: 'Kyçja & dorëzimi',
+    description: 'Kyçja në KEDS, pranimi, dorëzimi dhe garancia.',
+    isKey: true,
+    column: BoardColumn.HANDOVER,
+    steps: [
+      {
+        code: '5.1',
+        label: 'Kyçja me KEDS',
+        description: 'Procedura e rrjetit dhe dokumentet',
+        owner: 'Rroni / Edon',
+      },
+      {
+        code: '5.2',
+        label: 'Testimi dhe pranimi',
+        description: 'Prova përfundimtare e sistemit',
+        owner: 'Rroni',
+      },
+      {
+        code: '5.3',
+        label: 'Dorëzimi',
+        description: 'Trajnimi, dokumentet, raporti i mbylljes, faturimi final',
+        owner: 'Rroni, Erza',
+      },
+      {
+        code: '5.4',
+        label: 'Garancia',
+        description: 'Monitorim, pastrim, riparime sipas kontratës',
+        owner: 'Rroni',
+      },
+    ],
   },
 ];
 
@@ -123,13 +237,11 @@ export const STAGE_BY_KEY = Object.fromEntries(
 
 export const STAGE_COUNT = PROJECT_STAGES.length;
 
-export const BOARD_COLUMNS: { column: BoardColumn; label: string }[] = [
-  { column: BoardColumn.REQUEST_VISIT, label: 'Kërkesa & vizita' },
-  { column: BoardColumn.OFFER_CONTRACT, label: 'Oferta & kontrata' },
-  { column: BoardColumn.MATERIAL_INSTALL, label: 'Materiali & instalimi' },
-  { column: BoardColumn.GRID_HANDOVER, label: 'Kyçja & dorëzimi' },
-  { column: BoardColumn.WARRANTY, label: 'Garancia' },
-];
+export const BOARD_COLUMNS: { column: BoardColumn; label: string }[] =
+  PROJECT_STAGES.map((s) => ({
+    column: s.column,
+    label: `${s.number}. ${s.label}`,
+  }));
 
 export const PROJECT_STATUS_LOOKS: Record<ProjectStatus, StatusLook> = {
   [ProjectStatus.LATE]: {
@@ -375,20 +487,24 @@ export const PROJECTS_TABS: {
 
 /**
  * The tabs of a project's profile, in the order they are used: the day's
- * work first (checklist and plan), the history last.
+ * work first (checklist and plan), the history last. `fromStage`: shown
+ * only from that stage on (Terreni, Materiali and Historiku belong to
+ * Materiali, Instalimi and Kyçja & dorëzimi; stages 1–2 keep it to Puna,
+ * Dokumentet, Paratë and Problemet).
  */
 export const PROJECT_PROFILE_TABS: {
   value: ProjectProfileTab;
   label: string;
   icon: Icon;
+  fromStage?: number;
 }[] = [
   { value: 'work', label: 'Puna', icon: IconListCheck },
-  { value: 'field', label: 'Terreni', icon: IconMapPin },
-  { value: 'material', label: 'Materiali', icon: IconPackage },
+  { value: 'field', label: 'Terreni', icon: IconMapPin, fromStage: 3 },
+  { value: 'material', label: 'Materiali', icon: IconPackage, fromStage: 3 },
   { value: 'documents', label: 'Dokumentet', icon: IconFileText },
   { value: 'money', label: 'Paratë', icon: IconCash },
   { value: 'issues', label: 'Problemet', icon: IconTool },
-  { value: 'history', label: 'Historiku', icon: IconHistory },
+  { value: 'history', label: 'Historiku', icon: IconHistory, fromStage: 3 },
 ];
 
 /** "Historiku" shows this many lines before "Shiko të gjitha". */
@@ -410,7 +526,8 @@ export const PROJECT_RULES = [
   'Çdo fazë ka një afat. Kur afati kalon, projekti shfaqet «Me vonesë» dhe del i pari në listë.',
   'Projekti është «Në pritje» kur pret dikë tjetër: klientin, KEDS-in ose materialin nga stoku.',
   'Materiali kërkohet nga projekti me «Kërko material». Menaxheri i stokut e miraton.',
-  'KEDS vjen në dy hapa: aplikimi për kyçje dorëzohet te «Kontrata», para instalimit; aprovimi dhe kyçja në rrjet bëhen te «Kyçja (KEDS)», pas instalimit.',
+  'Disa hapa shënohen vetë: 3.1–3.4 nga Stoku (kërkesat, porosia, dërgesa), 4.1–4.6 dhe 5.1–5.3 nga puna në terren (raporti ditor që e konfirmon Rroni).',
+  'Kur shënohet 5.3 «Dorëzimi», projekti quhet i fituar dhe hyn në garanci (5.4).',
   'Çdo ndryshim ruhet te «Historiku» i projektit: kush, çka dhe kur.',
 ];
 

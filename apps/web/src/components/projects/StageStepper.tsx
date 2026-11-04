@@ -12,7 +12,7 @@ const CIRCLE = {
 } as const;
 
 /**
- * The 9 stages in one row, joined by short lines between the circles
+ * The 5 stages in one row, joined by short lines between the circles
  * (never through them): done ones solid green with a tick, the current one
  * sun yellow with a halo and "tani" under its name, the rest outlined. On a
  * phone it scrolls sideways, with the current stage brought into view.

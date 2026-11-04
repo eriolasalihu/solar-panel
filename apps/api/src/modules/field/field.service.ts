@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { assertConfirmed } from '../../common/confirm';
 import {
+  DealOutcome,
   FieldFileKind,
   FieldPhaseKey,
   FieldPhaseStatus,
@@ -161,8 +162,7 @@ export class FieldService {
   }
 
   /**
-   * The first plan of a project already at "Kyçja" or "Testimi &
-   * dorëzimi", after asking: `closeDone` marks the field phases behind
+   * The first plan of a project already at "Kyçja & dorëzimi", after asking: `closeDone` marks the field phases behind
    * that stage done (the work happened before the app followed it); false
    * starts from phase 0. Nothing closes by itself from a click on a phase.
    */
@@ -463,19 +463,17 @@ export class FieldService {
   }
 
   /**
-   * "Fazat e Projektit": the projects from "Materiali" to "Testimi &
-   * dorëzimi", and finished ones ("Garancia") that had field work. Those
+   * "Fazat e Projektit": the projects from "Materiali" to "Kyçja &
+   * dorëzimi" that are still open, and finished ones that had field work. Those
    * with a field plan first (active ones by current phase, late ones on
    * top); those without one ("Pa plan") after, furthest along first.
    */
   async overview() {
-    // Projects in a field stage, and those at "Garancia" that had field work.
+    // Projects in a field stage (finished ones only if they had field work).
     const listed = await this.prisma.project.findMany({
       where: {
-        OR: [
-          { stage: { in: FIELD_STAGES as ProjectStage[] } },
-          { stage: ProjectStage.WARRANTY, fieldPlan: { isNot: null } },
-        ],
+        stage: { in: FIELD_STAGES as ProjectStage[] },
+        OR: [{ outcome: DealOutcome.OPEN }, { fieldPlan: { isNot: null } }],
       },
       select: { id: true },
     });
@@ -1067,7 +1065,7 @@ export class FieldService {
 
   /**
    * Moves the project's stage forward when the field work is ahead of it,
-   * through ProjectsService.changeStage (history, outcome WON at WARRANTY).
+   * through ProjectsService.changeStage (history, phase sync).
    * Never moves it back. A failure is logged, never fails the field change.
    */
   async syncCommercialStage(projectId: number, userId: number) {

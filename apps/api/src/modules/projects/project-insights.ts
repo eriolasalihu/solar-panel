@@ -41,7 +41,7 @@ export function projectStatus(
   today: string,
   now: Date,
 ): { status: ProjectStatus; daysLate: number } {
-  if (p.stage === ProjectStage.WARRANTY || p.outcome !== DealOutcome.OPEN)
+  if (p.outcome !== DealOutcome.OPEN)
     return { status: ProjectStatus.DONE, daysLate: 0 };
   if (p.stageDueAt && p.stageDueAt < today)
     return {

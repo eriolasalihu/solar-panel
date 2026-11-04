@@ -1,7 +1,7 @@
 // ---------- The deal ----------
 
 /// One deal from first contact to finished installation.
-/// The Projects workspace follows it through 9 stages (ProjectStage); every
+/// The Projects workspace follows it through 5 stages (ProjectStage); every
 /// stage change also sets `phase` (see src/common/phases.ts) so the phase
 /// board and the weekly report keep working.
 model Project {
@@ -92,20 +92,16 @@ model ProjectItem {
 
 // ---------- Projects workspace ----------
 
-// The 9 stages of a project as the team works it (1 Kërkesa … 9 Garancia).
-// Each maps to one DealPhase (src/common/phases.ts). The order and numbers
-// live in code: the enum order here is historical (GRID comes 7th, after
-// INSTALLATION).
+// The 5 stages of a project (1 Kërkesa & vizita … 5 Kyçja & dorëzimi), each
+// split into numbered steps (ProjectChecklistItem.code). Each maps to one
+// DealPhase (src/common/phases.ts). Until November 2026 there were 9: VISIT
+// went into REQUEST, CONTRACT into OFFER, GRID and WARRANTY into HANDOVER.
 enum ProjectStage {
   REQUEST
-  VISIT
   OFFER
-  CONTRACT
-  GRID // "Kyçja (KEDS)", after the installation (was DOCUMENTS)
   MATERIAL
   INSTALLATION
   HANDOVER
-  WARRANTY
 }
 
 enum SiteType {
@@ -165,6 +161,8 @@ model ProjectChecklistItem {
   projectId Int
   project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   stage     ProjectStage
+  /// The stage's step ("3.2"); null on a line the team added.
+  code      String?
   label     String
   position  Int
   state     ChecklistState @default(TODO)

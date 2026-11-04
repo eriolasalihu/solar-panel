@@ -345,12 +345,13 @@ export const projectForecast = (
 
 // ---------- Commercial stage sync (forward only) ----------
 
-export type SyncStage = 'INSTALLATION' | 'GRID' | 'HANDOVER' | 'WARRANTY';
+export type SyncStage = 'INSTALLATION' | 'HANDOVER';
 
 /**
  * Where the field work says the project's commercial stage should at least
- * be: any field phase ≥ 1 started -> INSTALLATION; TESTING started -> GRID;
- * HANDOVER started -> HANDOVER; HANDOVER DONE -> WARRANTY.
+ * be: any field phase ≥ 1 started -> INSTALLATION (4); HANDOVER started ->
+ * HANDOVER (5 Kyçja & dorëzimi). Finishing the field HANDOVER ticks 5.3
+ * Dorëzimi (common/field-links.ts), which wins the deal.
  */
 export const syncStageFor = (
   phases: {
@@ -361,10 +362,7 @@ export const syncStageFor = (
 ): SyncStage | null => {
   const started = (key: string) =>
     phases.some((p) => p.key === key && p.status !== 'NOT_STARTED');
-  if (phases.some((p) => p.key === 'HANDOVER' && p.status === 'DONE'))
-    return 'WARRANTY';
   if (started('HANDOVER')) return 'HANDOVER';
-  if (started('TESTING')) return 'GRID';
   if (phases.some((p) => p.number >= 1 && p.status !== 'NOT_STARTED'))
     return 'INSTALLATION';
   return null;
@@ -395,28 +393,22 @@ export const normalizePhone = (input: string): string | null => {
 
 /**
  * The other way: how far the field work must be done once the project is
- * at `stage` (the highest field phase number, all before it too). GRID ->
- * up to INVERTERS (7), HANDOVER -> up to TESTING (8), WARRANTY -> all 10
- * (9); earlier stages ask for nothing. The mirror of syncStageFor, so the
- * two never push each other further.
+ * at `stage` (the highest field phase number, all before it too):
+ * HANDOVER (5 Kyçja & dorëzimi) -> up to INVERTERS (7), the installation
+ * itself; testing (8) and the handover (9) belong to stage 5. Earlier
+ * stages ask for nothing. The mirror of syncStageFor, so the two never
+ * push each other further.
  */
 export const fieldDoneThroughFor = (stage: string): number | null =>
-  stage === 'WARRANTY'
-    ? 9
-    : stage === 'HANDOVER'
-      ? 8
-      : stage === 'GRID'
-        ? 7
-        : null;
+  stage === 'HANDOVER' ? 7 : null;
 
 /**
  * The project stages with work in the field: from "Materiali" (the plan,
- * the contractor and the workers are set before the first day) to
- * "Testimi & dorëzimi". Only these are listed on Terreni (plus projects at
- * "Garancia" that had field work) and only these take a new plan or a new
- * daily report.
+ * the contractor and the workers are set before the first day) to "Kyçja &
+ * dorëzimi". Only these are listed on Terreni and only these take a new
+ * plan or a new daily report.
  */
-export const FIELD_STAGES = ['MATERIAL', 'INSTALLATION', 'GRID', 'HANDOVER'];
+export const FIELD_STAGES = ['MATERIAL', 'INSTALLATION', 'HANDOVER'];
 export const isFieldStage = (stage: string) => FIELD_STAGES.includes(stage);
 export const NOT_FIELD_STAGE_MESSAGE =
-  'Puna në terren fillon kur projekti arrin fazën «Materiali» (deri te «Testimi & dorëzimi»).';
+  'Puna në terren fillon kur projekti arrin fazën «Materiali» (deri te «Kyçja & dorëzimi»).';

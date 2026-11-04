@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  ChecklistState,
   DamageStatus,
   DealOutcome,
   FieldReportStatus,
@@ -25,7 +26,13 @@ import {
   subDays,
   subWeeks,
 } from 'date-fns';
-import { parseStageMove, STAGE_BY_KEY, STAGES } from '../../common/phases';
+import {
+  OFFER_STEP,
+  parseStageMove,
+  STAGE_BY_KEY,
+  STAGES,
+  STEP_BY_CODE,
+} from '../../common/phases';
 import { CompanyService } from '../company/company.service';
 import { PrismaService } from '../../database/prisma.service';
 import { daysBetween } from '../projects/project-insights';
@@ -100,10 +107,12 @@ const UNANSWERED_DAYS = 2;
 /** How many past weeks the conversion average looks at. */
 const AVERAGE_WEEKS = 4;
 const MAX_TO_FOLLOW = 10;
+/** 2.2 Kontrata: signed, the advance paid. */
+const CONTRACT_STEP = '2.2';
 
 const stageNumber = (s: ProjectStage) => STAGE_BY_KEY[s].number;
 const stageLabel = (s: ProjectStage) => STAGE_BY_KEY[s].label;
-/** 0–100 along the 9 stages: Kërkesa = 0, Garancia = 100. */
+/** 0–100 along the 5 stages: Kërkesa & vizita = 0, Kyçja & dorëzimi = 100. */
 const progress = (s: ProjectStage) =>
   Math.round(((stageNumber(s) - 1) / (STAGES.length - 1)) * 100);
 
@@ -247,7 +256,7 @@ export class CompanyReportService {
     // counted per week in code.
     const from = ctx.history[ctx.history.length - 1].start;
     const window = { gte: from, lte: ctx.week.end };
-    const [leads, created, moves, visits, calculations, unanswered] =
+    const [leads, created, signed, visits, calculations, unanswered] =
       await Promise.all([
         this.prisma.lead.findMany({
           where: { createdAt: window },
@@ -263,16 +272,16 @@ export class CompanyReportService {
             capacityKw: true,
           },
         }),
-        this.prisma.projectActivity.findMany({
+        // Contracts signed: step 2.2 Kontrata ticked in the window.
+        this.prisma.projectChecklistItem.findMany({
           where: {
-            createdAt: window,
-            text: { startsWith: 'Faza u ndryshua: ' },
+            code: CONTRACT_STEP,
+            state: ChecklistState.DONE,
+            doneAt: window,
           },
-          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           select: {
             projectId: true,
-            text: true,
-            createdAt: true,
+            doneAt: true,
             project: { select: { valueEur: true, capacityKw: true } },
           },
         }),
@@ -294,44 +303,15 @@ export class CompanyReportService {
         }),
       ]);
 
-    const parsedMoves = moves
-      .map((m) => ({ ...m, move: parseStageMove(m.text) }))
-      .filter((m) => m.move);
-    // The stage a project was created in: where its first move started from,
-    // or where it still is.
-    const firstStage = new Map<number, ProjectStage>();
-    for (const m of parsedMoves) {
-      if (!firstStage.has(m.projectId)) {
-        firstStage.set(m.projectId, m.move!.from);
-      }
-    }
-    const contractNumber = stageNumber(ProjectStage.CONTRACT);
-
-    // Contracts are not stored as their own record, so a "contract" is a
-    // project that crossed into Kontrata (or a later stage) in the range: a
-    // stage move from before Kontrata to Kontrata or later, or a new project
-    // created at Kontrata or later. Approximation: it is read from the
-    // history lines (ProjectActivity); a project moved forward, back and
-    // forward again counts once per range.
+    // A contract is step 2.2 Kontrata ticked in the range (signed and the
+    // advance paid); a project unticked and ticked again counts once.
     const contractsIn = (r: Range) => {
       const ids = new Map<
         number,
         { valueEur: Prisma.Decimal | null; capacityKw: Prisma.Decimal | null }
       >();
-      for (const m of parsedMoves) {
-        if (
-          inRange(m.createdAt, r) &&
-          stageNumber(m.move!.from) < contractNumber &&
-          stageNumber(m.move!.to) >= contractNumber
-        ) {
-          ids.set(m.projectId, m.project);
-        }
-      }
-      for (const p of created) {
-        const initial = firstStage.get(p.id) ?? p.stage;
-        if (inRange(p.createdAt, r) && stageNumber(initial) >= contractNumber) {
-          ids.set(p.id, p);
-        }
+      for (const c of signed) {
+        if (c.doneAt && inRange(c.doneAt, r)) ids.set(c.projectId, c.project);
       }
       return [...ids.values()];
     };
@@ -363,14 +343,19 @@ export class CompanyReportService {
         newLeadsPrevious: leads.filter((l) =>
           inRange(l.createdAt, ctx.previous),
         ).length,
+        // The sales funnel by step: 1.1 Kërkesa, 1.2 Vizita, 2.1 Oferta,
+        // 2.2 Kontrata.
         funnel: [
-          { key: ProjectStage.REQUEST, count: requests },
+          { key: '1.1', count: requests },
           // Visits dated this week, done or still planned.
-          { key: ProjectStage.VISIT, count: visits },
+          { key: '1.2', count: visits },
           // Every saved calculation is an offer (the offer PDF is built from it).
-          { key: ProjectStage.OFFER, count: calculations.length },
-          { key: ProjectStage.CONTRACT, count: contracts.length },
-        ].map((s) => ({ ...s, label: stageLabel(s.key) })),
+          { key: OFFER_STEP, count: calculations.length },
+          { key: CONTRACT_STEP, count: contracts.length },
+        ].map((s) => ({
+          ...s,
+          label: STEP_BY_CODE.get(s.key)?.label ?? s.key,
+        })),
         conversion: ratio(contracts.length, requests),
         conversionAverage: ratio(
           ctx.history.reduce((n, r) => n + contractsIn(r).length, 0),

@@ -244,27 +244,25 @@ export const FIELD_TEXT = {
 /**
  * The project stages with work in the field (the API's FIELD_STAGES): a
  * new plan or daily report only for these. From "Materiali", so the plan
- * and the workers are set before the first day, to "Testimi & dorëzimi".
+ * and the workers are set before the first day, to "Kyçja & dorëzimi".
  */
 export const FIELD_STAGES: readonly string[] = [
   'MATERIAL',
   'INSTALLATION',
-  'GRID',
   'HANDOVER',
 ];
 export const NOT_FIELD_STAGE_TEXT =
   'Puna në terren fillon kur projekti arrin fazën «Materiali».';
 
 /**
- * A project reaching the field late (no plan yet, already at "Kyçja" or
- * "Testimi & dorëzimi"): the field phases its stage says are behind it,
- * as "0–7", for the question asked before the first plan. Mirrors the
- * API's fieldDoneThroughFor.
+ * A project reaching the field late (no plan yet, already at "Kyçja &
+ * dorëzimi"): the installation's field phases (0–7) are behind it, for the
+ * question asked before the first plan. Mirrors the API's
+ * fieldDoneThroughFor.
  */
 export const LATE_FIELD_STAGES: Record<
   string,
   { through: number; label: string }
 > = {
-  GRID: { through: 7, label: 'Kyçja (KEDS)' },
-  HANDOVER: { through: 8, label: 'Testimi & dorëzimi' },
+  HANDOVER: { through: 7, label: 'Kyçja & dorëzimi' },
 };

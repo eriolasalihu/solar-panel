@@ -21,6 +21,7 @@ import {
   parseStageMove,
   phaseName,
   STAGE_BY_KEY,
+  HANDOVER_STEP,
   STAGE_MOVE_PREFIX,
 } from '../../common/phases';
 import { phaseLabel } from '../field/field-process';
@@ -34,6 +35,7 @@ import {
 import { CreateProjectEventDto, UpdateProjectEventDto } from './dto/event.dto';
 import { CreateProjectIssueDto, UpdateProjectIssueDto } from './dto/issue.dto';
 import { CreateProjectReportDto, UploadProjectFileDto } from './dto/upload.dto';
+import { syncOutcomeFromHandover } from './project-outcome';
 import { buildStagePdf, stagePdfFileName } from './stage-pdf';
 import {
   MAX_REPORT_PHOTOS,
@@ -203,8 +205,12 @@ export class ProjectWorkService {
           tx,
           existing.projectId,
           userId,
-          `U shënua: ${updated.label}`,
+          `U shënua: ${[updated.code, updated.label].filter(Boolean).join(' ')}`,
         );
+      }
+      // 5.3 Dorëzimi ticked (or unticked): the deal is won (or reopened).
+      if ((becameDone || leftDone) && existing.code === HANDOVER_STEP) {
+        await syncOutcomeFromHandover(tx, existing.projectId, userId);
       }
       // Touch the project so lists sorted by "updated" see the progress.
       await tx.project.update({

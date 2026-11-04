@@ -50,7 +50,7 @@ const ProjectKpis = ({ kpis }: { kpis: IProjectsOverview['kpis'] }) => (
       label='Instalime këtë javë'
       value={kpis.installsThisWeek}
       note={firstFew(kpis.installPlaces, 'Asnjë instalim i planifikuar')}
-      to={`${BOARD}&column=${BoardColumn.MATERIAL_INSTALL}`}
+      to={`${BOARD}&column=${BoardColumn.INSTALLATION}`}
       layout='tile'
       tone='neutral'
     />

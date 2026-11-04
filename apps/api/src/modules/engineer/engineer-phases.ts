@@ -4,10 +4,13 @@ import {
   ProjectEventKind,
   ProjectStage,
 } from '@prisma/client';
-import { CALCULATION_ITEM_LABEL, STAGE_BY_KEY } from '../../common/phases';
+import { OFFER_STEP, STAGE_BY_KEY } from '../../common/phases';
 
-// The engineer's 7 phases (the client's PDF, p.6), worked out from the 9
-// stages of the Projects workspace: Project.stage stays the only truth.
+// The engineer's 7 phases (the client's PDF, p.6), worked out from the 5
+// stages of the Projects workspace and their steps: Project.stage stays the
+// only truth. Two stages hold two engineer phases each: Oferta & kontrata
+// (DESIGN until a calculation is saved, then OFFER) and Kyçja & dorëzimi
+// (GRID until 5.1 Kyçja me KEDS is done, then HANDOVER).
 // Pure functions over rows already loaded, like project-insights.ts.
 
 export const EngineerPhase = {
@@ -41,15 +44,19 @@ export const ENGINEER_PHASE_LABELS: Record<EngineerPhase, string> = {
   HANDOVER: 'Dorëzimi',
 };
 
-/** Where "advance" takes a project: the first stage of the next phase. */
+/**
+ * Where "advance" takes a project: the next stage. null: the phase moves
+ * on by itself (DESIGN with a saved calculation, GRID with 5.1 done,
+ * HANDOVER is finished with 5.3 Dorëzimi).
+ */
 export const NEXT_STAGE: Record<EngineerPhase, ProjectStage | null> = {
   VISIT: ProjectStage.OFFER, // → DESIGN
-  DESIGN: null, // only a saved calculation moves it on
+  DESIGN: null,
   OFFER: ProjectStage.MATERIAL,
   STOCK: ProjectStage.INSTALLATION,
-  INSTALL: ProjectStage.GRID,
-  GRID: ProjectStage.HANDOVER,
-  HANDOVER: ProjectStage.WARRANTY, // finished
+  INSTALL: ProjectStage.HANDOVER, // → GRID
+  GRID: null,
+  HANDOVER: null,
 };
 
 export const EngineerProjectStatus = {
@@ -66,94 +73,79 @@ export type EngineerProjectStatus =
 export interface ChecklistLine {
   id: number;
   stage: ProjectStage;
+  code: string | null;
   label: string;
   position: number;
   state: ChecklistState;
 }
 
-/**
- * The OFFER stage's "Kalkulimi i sistemit" line: by its label, else the
- * OFFER stage's first line (if someone renamed it).
- */
-export function calculationItem<T extends ChecklistLine>(items: T[]) {
-  const offer = items
-    .filter((i) => i.stage === ProjectStage.OFFER)
-    .sort((a, b) => a.position - b.position || a.id - b.id);
-  return offer.find((i) => i.label === CALCULATION_ITEM_LABEL) ?? offer[0];
-}
+/** A step of the project by its code ("2.1"). */
+const step = <T extends ChecklistLine>(items: T[], code: string) =>
+  items.find((i) => i.code === code);
 
-/** Stage (+ whether the calculation is done) -> the engineer's phase. */
+/** 2.1 Oferta: under way once a calculation is saved (design done). */
+export const offerStep = <T extends ChecklistLine>(items: T[]) =>
+  step(items, OFFER_STEP);
+
+/** 5.1 Kyçja me KEDS. */
+const GRID_STEP = '5.1';
+/** 5.4 Garancia: months later; never blocks the handover. */
+const WARRANTY_STEP = '5.4';
+
+const isOpen = (line?: ChecklistLine) =>
+  line !== undefined && line.state === ChecklistState.TODO;
+
+/** Stage (+ its steps) -> the engineer's phase. */
 export function engineerPhase(
   stage: ProjectStage,
   items: ChecklistLine[],
 ): EngineerPhase {
   switch (stage) {
     case ProjectStage.REQUEST:
-    case ProjectStage.VISIT:
       return EngineerPhase.VISIT;
-    case ProjectStage.OFFER: {
-      const calc = calculationItem(items);
-      return calc && calc.state !== ChecklistState.DONE
+    case ProjectStage.OFFER:
+      return isOpen(offerStep(items))
         ? EngineerPhase.DESIGN
         : EngineerPhase.OFFER;
-    }
-    case ProjectStage.CONTRACT:
-      return EngineerPhase.OFFER;
     case ProjectStage.MATERIAL:
       return EngineerPhase.STOCK;
     case ProjectStage.INSTALLATION:
       return EngineerPhase.INSTALL;
-    case ProjectStage.GRID:
-      return EngineerPhase.GRID;
-    case ProjectStage.HANDOVER:
-    case ProjectStage.WARRANTY:
-      return EngineerPhase.HANDOVER;
+    case ProjectStage.HANDOVER: {
+      const grid = step(items, GRID_STEP);
+      return grid && grid.state !== ChecklistState.DONE
+        ? EngineerPhase.GRID
+        : EngineerPhase.HANDOVER;
+    }
   }
 }
 
-const PHASE_STAGES: Record<EngineerPhase, ProjectStage[]> = {
-  VISIT: [ProjectStage.REQUEST, ProjectStage.VISIT],
-  DESIGN: [ProjectStage.OFFER],
-  OFFER: [ProjectStage.OFFER, ProjectStage.CONTRACT],
-  STOCK: [ProjectStage.MATERIAL],
-  INSTALL: [ProjectStage.INSTALLATION],
-  GRID: [ProjectStage.GRID],
-  HANDOVER: [ProjectStage.HANDOVER, ProjectStage.WARRANTY],
-};
-
 /**
- * The current phase's checklist, by stage then position. DESIGN is just
- * the calculation line, OFFER the rest of OFFER plus CONTRACT. HANDOVER
- * leaves out the warranty's lines until the project is in warranty (they
- * come months later and must not block the handover).
+ * The current phase's checklist, by position: the stage's lines, except
+ * that DESIGN is just 2.1, GRID just 5.1, and HANDOVER the rest of the stage
+ * without 5.4 Garancia (it comes months later).
  */
 export function phaseTasks<T extends ChecklistLine>(
   phase: EngineerPhase,
   stage: ProjectStage,
   items: T[],
 ): T[] {
-  const calc = calculationItem(items);
-  let stages = PHASE_STAGES[phase];
-  if (phase === EngineerPhase.HANDOVER && stage !== ProjectStage.WARRANTY) {
-    stages = [ProjectStage.HANDOVER];
-  }
   return items
     .filter((i) => {
-      if (!stages.includes(i.stage)) return false;
-      if (phase === EngineerPhase.DESIGN) return i.id === calc?.id;
-      if (phase === EngineerPhase.OFFER) return i.id !== calc?.id;
+      if (i.stage !== stage) return false;
+      if (phase === EngineerPhase.DESIGN) return i.code === OFFER_STEP;
+      if (phase === EngineerPhase.GRID) return i.code === GRID_STEP;
+      if (phase === EngineerPhase.HANDOVER) {
+        return i.code !== GRID_STEP && i.code !== WARRANTY_STEP;
+      }
       return true;
     })
-    .sort(
-      (a, b) =>
-        STAGE_BY_KEY[a.stage].number - STAGE_BY_KEY[b.stage].number ||
-        a.position - b.position ||
-        a.id - b.id,
-    );
+    .sort((a, b) => a.position - b.position || a.id - b.id);
 }
 
-export const isFinished = (stage: ProjectStage, outcome: DealOutcome) =>
-  stage === ProjectStage.WARRANTY || outcome !== DealOutcome.OPEN;
+/** Won (handed over, 5.3) or lost. */
+export const isFinished = (outcome: DealOutcome) =>
+  outcome !== DealOutcome.OPEN;
 
 const ON_SITE_KINDS: ProjectEventKind[] = [
   ProjectEventKind.INSTALL,

@@ -97,7 +97,7 @@ const isPhase = (value: string | null): value is EngineerPhase =>
 /** IEngineerProject (the frontend's src/interfaces/engineer.ts). */
 export function toEngineerProject(row: ProjectRow, todayStr: string) {
   const phase = engineerPhase(row.stage, row.checklistItems);
-  const finished = isFinished(row.stage, row.outcome);
+  const finished = isFinished(row.outcome);
   const todayKinds = row.events.map((e) => e.kind);
   const { status, lateReason } = engineerStatus(
     {
@@ -383,6 +383,13 @@ export class EngineerService {
     if (project.phase === EngineerPhase.DESIGN) {
       throw new BadRequestException('Ruaj një kalkulim për këtë projekt.');
     }
+    const next = NEXT_STAGE[project.phase];
+    if (!next) {
+      // GRID and HANDOVER move on with their steps (5.1, then 5.3).
+      throw new BadRequestException(
+        'Shënoni hapat e kryer: projekti kalon vetë më tej.',
+      );
+    }
     const left = project.tasks.filter((t) => !t.done).length;
     if (left > 0) {
       throw new ConflictException(
@@ -390,12 +397,8 @@ export class EngineerService {
       );
     }
     // The same stage move as the Projects workspace: activity, PhaseChange,
-    // phase sync, WON on warranty.
-    await this.projects.changeStage(
-      projectId,
-      { stage: NEXT_STAGE[project.phase]! },
-      userId,
-    );
+    // phase sync.
+    await this.projects.changeStage(projectId, { stage: next }, userId);
     return this.findProject(projectId);
   }
 

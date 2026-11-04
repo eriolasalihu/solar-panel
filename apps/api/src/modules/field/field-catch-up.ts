@@ -6,9 +6,9 @@ import { fieldDoneThroughFor } from './field-progress';
 
 /**
  * Marks the field phases done that the project's stage says are behind it
- * (fieldDoneThroughFor): a plan made for a project already at Garancia,
- * or a project moved by hand to Kyçja, doesn't show field work still to
- * do. Only touches a project that has field rows; never reopens a phase.
+ * (fieldDoneThroughFor): a plan made for a project already at «Kyçja &
+ * dorëzimi», or one moved there by hand, doesn't show installation work
+ * still to do. Only touches a project that has field rows; never reopens a phase.
  * Plain function (no service) so ProjectsService can call it too.
  * Returns how many phases it closed.
  */

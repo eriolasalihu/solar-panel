@@ -7,26 +7,28 @@ import type { PartnerType } from './partners';
 // 'HH:mm'; timestamps (createdAt, doneAt…) are ISO strings.
 
 /** The 9 steps every project goes through, in order. */
+/** The 5 stages of a project, each split into numbered steps (1.1 … 5.4). */
 export enum ProjectStage {
+  /** 1 Kërkesa & vizita */
   REQUEST = 'REQUEST',
-  VISIT = 'VISIT',
+  /** 2 Oferta & kontrata */
   OFFER = 'OFFER',
-  CONTRACT = 'CONTRACT',
+  /** 3 Materiali */
   MATERIAL = 'MATERIAL',
+  /** 4 Instalimi (the field work, Terreni) */
   INSTALLATION = 'INSTALLATION',
-  /** KEDS approves and connects the system, after the installation. */
-  GRID = 'GRID',
+  /** 5 Kyçja & dorëzimi (KEDS, acceptance, handover, warranty) */
   HANDOVER = 'HANDOVER',
-  WARRANTY = 'WARRANTY',
 }
 
 /** The 5 board columns; each holds one or two stages. */
+/** One board column per stage. */
 export enum BoardColumn {
   REQUEST_VISIT = 'REQUEST_VISIT',
   OFFER_CONTRACT = 'OFFER_CONTRACT',
-  MATERIAL_INSTALL = 'MATERIAL_INSTALL',
-  GRID_HANDOVER = 'GRID_HANDOVER',
-  WARRANTY = 'WARRANTY',
+  MATERIAL = 'MATERIAL',
+  INSTALLATION = 'INSTALLATION',
+  HANDOVER = 'HANDOVER',
 }
 
 /** Worked out by the server (late, waiting…), never stored. */
@@ -110,7 +112,7 @@ export interface IProjectListItem {
   batteryKwh: number | null;
   location: string | null;
   stage: ProjectStage;
-  /** 1..9 */
+  /** 1..5 */
   stageNumber: number;
   stageDueAt: string | null;
   /** Typed by hand, else the first open checklist item of the stage. */
@@ -134,12 +136,18 @@ export interface IProjectListItem {
 export interface IChecklistItem {
   id: number;
   stage: ProjectStage;
+  /** The stage's step ("3.2"); null on a line the team added. */
+  code: string | null;
   label: string;
+  /** What the step covers ("Çmimi, afati, dokumentet e furnitorit"). */
+  description: string | null;
+  /** Who does it ("Rroni → Besi"); null: the team. */
+  owner: string | null;
   position: number;
   state: ChecklistState;
   /** e.g. "64 nga 96" for a partly done item. */
   note: string | null;
-  /** "Terreni 4.5 · Tokëzimi…" when field work ticks this line. */
+  /** "Terreni faza 6 · Montimi i paneleve" when field work ticks it. */
   fieldSource?: string | null;
   /** Measured work ("Kanali", 60 m): the whole, what is done, the unit. */
   target: number | null;

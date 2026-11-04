@@ -100,7 +100,7 @@ export class ProjectsWorkspaceController {
    * Get a stage summary
    *
    * Everything that happened while the project was in one stage:
-   * /projects/3/stage-summary?stage=VISIT
+   * /projects/3/stage-summary?stage=OFFER
    */
   @Get(':id/stage-summary')
   stageSummary(
@@ -115,7 +115,7 @@ export class ProjectsWorkspaceController {
   /**
    * Download a stage summary as PDF
    *
-   * The same stage as a PDF to download: /projects/3/stage-summary/pdf?stage=VISIT
+   * The same stage as a PDF to download: /projects/3/stage-summary/pdf?stage=OFFER
    */
   @Get(':id/stage-summary/pdf')
   async stagePdf(
