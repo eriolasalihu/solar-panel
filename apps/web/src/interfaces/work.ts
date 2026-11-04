@@ -22,6 +22,8 @@ export interface ITaskAssignee {
   id: number;
   fullName: string;
   role: string;
+  /** False: no login yet; they see the task once they get one. */
+  hasLogin: boolean;
 }
 
 export interface TaskPayload {

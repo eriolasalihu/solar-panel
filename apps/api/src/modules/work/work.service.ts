@@ -19,7 +19,7 @@ import {
 import { CreateMeetingDto, UpdateMeetingDto } from './dto/meeting.dto';
 import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
 import { draftMeeting } from './meeting-draft';
-import { OWNER_ROLE, roleUserSelect } from '../../common/company-roles';
+import { roleUserSelect } from '../../common/company-roles';
 import { kosovoDaysAgo, startOfKosovoDay } from '../../common/kosovo-time';
 import {
   canAssignTasks,
@@ -141,13 +141,28 @@ export class WorkService {
     });
   }
 
-  /** Who the owners can give a task to: everyone with a login but them. */
-  async assignees() {
-    return this.prisma.employee.findMany({
-      where: { user: { isNot: null }, role: { not: OWNER_ROLE } },
-      select: { id: true, fullName: true, role: true },
-      orderBy: { fullName: 'asc' },
+  /**
+   * Who a task can be given to: everyone in Company structure but yourself,
+   * the other owner included. People with a login come first: they see it
+   * on "Sot" and are notified. The others are marked (hasLogin false): the
+   * task waits for them until they get a login, and the giver follows it
+   * under "Detyrat që keni dhënë".
+   */
+  async assignees(userId: number) {
+    const me = await this.actor(userId);
+    const people = await this.prisma.employee.findMany({
+      where: me.employeeId ? { id: { not: me.employeeId } } : {},
+      select: {
+        id: true,
+        fullName: true,
+        role: true,
+        user: { select: { active: true } },
+      },
+      orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
     });
+    return people
+      .map(({ user, ...p }) => ({ ...p, hasLogin: user?.active === true }))
+      .sort((a, b) => Number(b.hasLogin) - Number(a.hasLogin));
   }
 
   async createTask(dto: CreateTaskDto, userId: number) {

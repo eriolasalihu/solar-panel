@@ -73,13 +73,14 @@ export class WorkController {
   /**
    * List who a task can be given to
    *
-   * Who a task can be given to (everyone with a login but the owners).
-   * Only those who may give tasks (owners, admins) see the list: 403 else.
+   * Everyone in Company structure but yourself, the other owner included;
+   * `hasLogin` false: they won't see it until they get a login. Only those
+   * who may give tasks (owners, admins) see the list: 403 else.
    */
   @Get('tasks/assignees')
   async assignees(@CurrentUserId() userId: number) {
     await this.work.assertCanAssign(userId);
-    return this.work.assignees();
+    return this.work.assignees(userId);
   }
 
   /**

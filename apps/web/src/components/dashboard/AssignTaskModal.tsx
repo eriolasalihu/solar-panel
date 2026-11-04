@@ -77,7 +77,9 @@ const AssignTaskModal = ({
       }}
       summary={
         person && title.trim()
-          ? `${person.fullName} do ta shohë te «Sot»${dueDate ? `, me afat ${formatDayLabel(dueDate)}` : ''}, dhe do të njoftohet.`
+          ? person.hasLogin
+            ? `${person.fullName} do ta shohë te «Sot»${dueDate ? `, me afat ${formatDayLabel(dueDate)}` : ''}, dhe do të njoftohet.`
+            : `${person.fullName} nuk ka ende llogari: detyra ruhet te «Detyrat që keni dhënë» dhe do ta shohë kur t’i krijohet llogaria.`
           : undefined
       }
     >
@@ -104,8 +106,22 @@ const AssignTaskModal = ({
             aria-describedby={showPersonError ? errorId : undefined}
           >
             {people.map((p) => (
-              <Chip key={p.id} value={String(p.id)} size='md'>
+              <Chip
+                key={p.id}
+                value={String(p.id)}
+                size='md'
+                title={
+                  p.hasLogin
+                    ? p.role
+                    : `${p.role} · pa llogari: nuk njoftohet ende`
+                }
+              >
                 {p.fullName}
+                {!p.hasLogin && (
+                  <span className='ml-1 text-xs text-secondary'>
+                    · pa llogari
+                  </span>
+                )}
               </Chip>
             ))}
           </Group>
