@@ -91,6 +91,32 @@
   }
 }
 
+/* Dashboard charts on arrival: bars grow from the left, lines draw in
+   left to right. Only `from` frames, so nothing stays clipped after. */
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.reveal-x {
+  animation: reveal-x 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes reveal-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-x,
+  .reveal-x {
+    animation: none;
+  }
+}
+
 /*
  * Full-screen modals on phones (forms, sheets) sit between the app's
  * header and its bottom buttons, which stay in sight: their heights come

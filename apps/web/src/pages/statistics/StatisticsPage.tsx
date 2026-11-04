@@ -7,7 +7,7 @@ import {
   IconTrophy,
 } from '@tabler/icons-react';
 import { AreaChart } from '@/components/charts';
-import { DpPageHeader, LoadState, Panel } from '@/components/common';
+import { CountUp, DpPageHeader, LoadState, Panel } from '@/components/common';
 import {
   BarList,
   OpenLink,
@@ -162,7 +162,7 @@ const StatisticsPage = () => {
                 label='Projekte të reja'
                 icon={IconBriefcase}
                 tone='primary'
-                value={stats.newProjects.current}
+                value={<CountUp value={stats.newProjects.current} />}
                 trend={stats.newProjects}
                 series={stats.monthly.map((m) => m.count)}
                 seriesLabel='Projekte të reja, 12 muajt e fundit'
@@ -173,7 +173,12 @@ const StatisticsPage = () => {
                 label='Fuqi e re'
                 icon={IconBolt}
                 tone='accent'
-                value={formatPower(stats.newCapacityKw.current)}
+                value={
+                  <CountUp
+                    value={stats.newCapacityKw.current}
+                    format={formatPower}
+                  />
+                }
                 trend={stats.newCapacityKw}
                 series={stats.monthly.map((m) => m.capacityKw)}
                 seriesLabel='Fuqia e projekteve të reja, 12 muajt e fundit'
@@ -184,9 +189,14 @@ const StatisticsPage = () => {
                 icon={IconTrophy}
                 tone='success'
                 value={
-                  stats.winRate == null
-                    ? '–'
-                    : `${Math.round(stats.winRate * 100)}%`
+                  stats.winRate == null ? (
+                    '–'
+                  ) : (
+                    <CountUp
+                      value={stats.winRate * 100}
+                      format={(v) => `${Math.round(v)}%`}
+                    />
+                  )
                 }
                 note={`${stats.won} të fituara · ${stats.lost} të humbura`}
               />
@@ -195,7 +205,7 @@ const StatisticsPage = () => {
                 icon={IconAlertTriangle}
                 tone={stats.lateCount > 0 ? 'danger' : 'neutral'}
                 alert={stats.lateCount > 0}
-                value={stats.lateCount}
+                value={<CountUp value={stats.lateCount} />}
                 note={`nga ${pluralize(stats.activeCount, 'projekt aktiv', 'projekte aktive')}`}
                 to={`${BOARD}&show=late`}
               />
@@ -215,7 +225,7 @@ const StatisticsPage = () => {
             title='Ku janë projektet aktive'
             compact
             headline={{
-              value: stats.activeCount,
+              value: <CountUp value={stats.activeCount} />,
               note: 'projekte aktive',
             }}
             action={<OpenLink to={BOARD} label='Hap tabelën e projekteve' />}
@@ -260,7 +270,14 @@ const StatisticsPage = () => {
             title='Projekte të reja sipas muajit'
             compact
             headline={{
-              value: measure.value(yearTotal),
+              value: (
+                <CountUp
+                  value={yearTotal}
+                  format={(v) =>
+                    measure.value(metric === 'count' ? Math.round(v) : v)
+                  }
+                />
+              ),
               note: 'në 12 muajt e fundit',
             }}
             action={

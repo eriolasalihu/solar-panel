@@ -1,5 +1,6 @@
 import { Box, Text, Tooltip } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
+import CountUp from '@/components/common/CountUp';
 import { formatNumber } from '@/utils';
 
 export type ShareSegment = {
@@ -33,7 +34,11 @@ const StageBlocks = ({
 
   return (
     <Box className='flex flex-col gap-4'>
-      <Box className='flex h-3.5 gap-[3px]' role='img' aria-label='Ndarja'>
+      <Box
+        className='grow-x flex h-3.5 gap-[3px]'
+        role='img'
+        aria-label='Ndarja'
+      >
         {total === 0 ? (
           <Box className='h-full flex-1 rounded-full bg-surface-muted' />
         ) : (
@@ -67,7 +72,7 @@ const StageBlocks = ({
                   </Text>
                 </Box>
                 <Text className='mt-2 text-2xl font-semibold leading-none tracking-tightest tabular-nums text-default'>
-                  {s.value}
+                  <CountUp value={s.value} />
                 </Text>
                 <Text className='mt-1.5 truncate text-xs font-medium text-default'>
                   {s.label}

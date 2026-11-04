@@ -1,4 +1,5 @@
 export { default as useAppBar } from './useAppBar';
+export { default as useCountUp } from './useCountUp';
 export { default as useIsMobile } from './useIsMobile';
 export { default as useIsWide } from './useIsWide';
 export { useOrgChart } from './useOrgChart';

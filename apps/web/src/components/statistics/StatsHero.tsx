@@ -2,6 +2,7 @@ import { Box, Button, Text } from '@mantine/core';
 import { IconBriefcase, IconSun } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { Sparkline } from '@/components/charts';
+import CountUp from '@/components/common/CountUp';
 import type { Trend } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { formatEuro, pluralize } from '@/utils';
@@ -37,7 +38,7 @@ const StatsHero = ({
           Vlera e projekteve aktive
         </Text>
         <Text className='mt-1 text-4xl font-bold tabular-nums tracking-tight sm:text-5xl'>
-          {formatEuro(valueEur)}
+          <CountUp value={valueEur} format={formatEuro} />
         </Text>
         <Box className='mt-2 flex flex-wrap items-center gap-2 text-sm text-navy-muted'>
           <TrendPill trend={newValue} onDark />

@@ -21,6 +21,7 @@ export { default as NumberedSteps } from './NumberedSteps';
 export { default as StatusPill, TagPill } from './StatusPill';
 export { default as StatCard } from './StatCard';
 export { default as KpiStrip } from './KpiStrip';
+export { default as CountUp } from './CountUp';
 export { default as IconTile } from './IconTile';
 export { default as Callout } from './Callout';
 export { default as EmptyState } from './EmptyState';

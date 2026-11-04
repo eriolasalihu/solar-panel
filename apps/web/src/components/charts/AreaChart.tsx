@@ -91,7 +91,7 @@ const AreaChart = ({
         <svg
           width={width}
           height={height}
-          className='block touch-pan-y outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-primary'
+          className='reveal-x block touch-pan-y outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-primary'
           role='img'
           aria-label={`${name}: ${data.map((d) => `${d.tooltipTitle} ${formatValue(d.value)}`).join(', ')}`}
           tabIndex={0}

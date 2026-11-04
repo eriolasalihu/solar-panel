@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { cx } from '@/components/common/cx';
 import { smoothPath } from './geometry';
 
 type SparklineProps = {
@@ -50,7 +51,7 @@ const Sparkline = ({
     <svg
       viewBox={`0 0 ${WIDTH} ${height}`}
       preserveAspectRatio={stretch ? 'none' : undefined}
-      className={className}
+      className={cx('reveal-x', className)}
       role='img'
       aria-label={label}
     >

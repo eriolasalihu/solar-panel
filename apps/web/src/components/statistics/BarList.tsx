@@ -2,6 +2,7 @@ import { Box, Text, UnstyledButton } from '@mantine/core';
 import type { Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import CountUp from '@/components/common/CountUp';
 import { cx } from '@/components/common/cx';
 
 export type BarListRow = {
@@ -24,7 +25,7 @@ export type BarListRow = {
  */
 const BarList = ({
   rows,
-  formatValue = String,
+  formatValue = (v) => String(Math.round(v)),
 }: {
   rows: BarListRow[];
   formatValue?: (value: number) => string;
@@ -50,7 +51,7 @@ const BarList = ({
               {row.value > 0 && (
                 <Box
                   className={cx(
-                    'h-full rounded-full',
+                    'grow-x h-full rounded-full transition-[width] duration-500',
                     row.barClass ?? 'bg-primary',
                   )}
                   style={{ width: `${(row.value / max) * 100}%` }}
@@ -58,7 +59,7 @@ const BarList = ({
               )}
             </Box>
             <Text className='w-14 shrink-0 text-right text-sm font-semibold tabular-nums text-default'>
-              {formatValue(row.value)}
+              <CountUp value={row.value} format={formatValue} />
             </Text>
           </>
         );
