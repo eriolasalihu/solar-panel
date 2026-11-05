@@ -8,7 +8,7 @@ type BrandLogoProps = {
    * "light" ones get it too when the app is in dark mode.
    */
   on?: 'light' | 'dark';
-  /** Height in px; the width follows the logo's 166×44 shape. */
+  /** Height in px; the width follows the logo's 96×44 shape. */
   height?: number;
   className?: string;
 };
@@ -29,7 +29,7 @@ const BrandLogo = ({
       src={onDark ? lightLogo : darkLogo}
       alt='ACE Solar'
       height={height}
-      width={Math.round((height * 166) / 44)}
+      width={Math.round((height * 96) / 44)}
       className={className}
       draggable={false}
     />
