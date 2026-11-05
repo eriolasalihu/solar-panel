@@ -507,6 +507,12 @@ export const PROJECT_PROFILE_TABS: {
   { value: 'history', label: 'Historiku', icon: IconHistory, fromStage: 3 },
 ];
 
+/** In stage 3 Materiali only these: the material is written down there. */
+export const MATERIAL_STAGE_TABS: ProjectProfileTab[] = [
+  'documents',
+  'history',
+];
+
 /** "Historiku" shows this many lines before "Shiko të gjitha". */
 export const HISTORY_SHOWN = 10;
 

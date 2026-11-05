@@ -1,15 +1,16 @@
 import { Box } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
-import { DpTable } from '@/components/common';
+import { DpPagination, DpTable } from '@/components/common';
 import { projectHeaders } from '@/config/tableHeaders';
+import { usePagination } from '@/hooks';
 import type { IProjectListItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 import ProjectCard from './ProjectCard';
 
 /**
  * "Të gjitha projektet": compact cards on a phone (nothing scrolls
- * sideways), the admin table (ItemCell, small pills) from a tablet up. A
- * row or card opens the profile.
+ * sideways), the admin table (ItemCell, small pills) from a tablet up,
+ * in pages of 10 under both. A row or card opens the profile.
  */
 const ProjectsOverviewList = ({
   projects,
@@ -17,10 +18,11 @@ const ProjectsOverviewList = ({
   projects: IProjectListItem[];
 }) => {
   const navigate = useNavigate();
+  const page = usePagination(projects);
   return (
-    <>
+    <Box className='flex flex-col gap-3'>
       <Box className='flex flex-col gap-2 md:hidden'>
-        {projects.map((project) => (
+        {page.pageItems.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </Box>
@@ -29,14 +31,15 @@ const ProjectsOverviewList = ({
       <Box className='hidden md:block [&>*]:mt-0'>
         <DpTable
           headers={projectHeaders}
-          data={projects}
+          data={page.pageItems}
           getRowKey={(p) => p.id}
           minWidth={820}
           onRowClick={(p) => void navigate(projectPath(p.id))}
           rowLabel={(p) => `Hap ${p.title}`}
         />
       </Box>
-    </>
+      <DpPagination pagination={page} />
+    </Box>
   );
 };
 

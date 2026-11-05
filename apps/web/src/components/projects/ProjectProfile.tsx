@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Tabs } from '@mantine/core';
 import type { ComponentType } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Callout, Panel } from '@/components/common';
 import {
   ProjectDailyReportsSection,
@@ -12,7 +13,12 @@ import {
   useStageFilter,
   stagePeriodText,
 } from '@/hooks';
-import { IssueStatus, type ProjectProfileTab } from '@/interfaces';
+import {
+  IssueStatus,
+  ProjectStage,
+  type ProjectProfileTab,
+} from '@/interfaces';
+import { engineerFieldProjectPath } from '@/routes/paths';
 import AlertList from './AlertList';
 import ChecklistSection from './ChecklistSection';
 import NextStepCard from './NextStepCard';
@@ -24,6 +30,7 @@ import ProjectFigures from './ProjectFigures';
 import ProjectHeader from './ProjectHeader';
 import ProjectHistorySection from './ProjectHistorySection';
 import ProjectIssuesSection from './ProjectIssuesSection';
+import ProjectMaterialDocsSection from './ProjectMaterialDocsSection';
 import ProjectMaterialSection from './ProjectMaterialSection';
 import ProjectSiteShipmentsSection from './ProjectSiteShipmentsSection';
 import ProjectPaymentsSection from './ProjectPaymentsSection';
@@ -58,6 +65,18 @@ const FieldTab = () => {
   );
 };
 
+/** Stage 3 Materiali writes its material down here, above the papers. */
+const DocumentsTab = () => {
+  const stage = useStageFilter();
+  return (
+    <>
+      {stage.stage === ProjectStage.MATERIAL && <ProjectMaterialDocsSection />}
+      <ProjectOffersSection />
+      <ProjectDocumentsSection />
+    </>
+  );
+};
+
 const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
   work: () => (
     <>
@@ -73,12 +92,7 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
       <ProjectMaterialSection />
     </>
   ),
-  documents: () => (
-    <>
-      <ProjectOffersSection />
-      <ProjectDocumentsSection />
-    </>
-  ),
+  documents: DocumentsTab,
   money: ProjectPaymentsSection,
   issues: () => (
     <>
@@ -94,7 +108,8 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
  * its status and "…", the code/client/place line, five number tiles, the
  * 5 stages (picking one shows only that stage in every tab) and the tabs
  * (Puna, Dokumentet, Paratë, Problemet; from stage 3 also Terreni,
- * Materiali and Historiku; the open one in `?tab=`). Under it the open tab
+ * Materiali and Historiku; the open one in `?tab=`). Terreni opens the
+ * project's own field page (Inxhinieri > Terreni). Under it the open tab
  * on the left and a sticky side column on the right: the next step, the
  * warnings and the project's details. On a phone it is one column with
  * the side column first, so the next step is in view, and the two most
@@ -102,6 +117,7 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
  */
 const ProjectProfile = () => {
   const { project } = useProjectActions();
+  const navigate = useNavigate();
   // The stage picked on the stepper; every tab shows only that stage, and
   // stages 1–2 have fewer tabs (useProjectProfileTab).
   const stageView = useProjectStageView(project.stage);
@@ -115,7 +131,11 @@ const ProjectProfile = () => {
     <Box className='pb-28 md:pb-0'>
       <Tabs
         value={tab}
-        onChange={(value) => value && setTab(value as ProjectProfileTab)}
+        onChange={(value) => {
+          if (value === 'field') {
+            void navigate(engineerFieldProjectPath(project.id));
+          } else if (value) setTab(value as ProjectProfileTab);
+        }}
         // Only the open tab mounts, so each tab loads its data when opened.
         keepMounted={false}
       >
