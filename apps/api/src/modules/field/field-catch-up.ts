@@ -54,7 +54,7 @@ export async function catchUpFieldPhases(
       data: {
         projectId,
         userId,
-        text: `Fazat e terrenit 0–${through} u shënuan të kryera sipas fazës së projektit «${label}»`,
+        text: `Fazat e terrenit 1–${through} u shënuan të kryera sipas fazës së projektit «${label}»`,
       },
     });
   }

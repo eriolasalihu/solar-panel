@@ -29,7 +29,7 @@ const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 /**
- * The 10 phases side by side, each known by its sketch: number and short
+ * The 9 phases side by side, each known by its sketch: number and short
  * name, a thin progress bar, a tick when done. The current phase carries a
  * sun-yellow bar, critical phases (3, 5, 8) a yellow warning mark, the
  * picked one is outlined. Scrolls sideways on a phone and keeps the picked

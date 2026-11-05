@@ -1,7 +1,7 @@
 import { FieldPhaseKey } from '@prisma/client';
 
 // The field process ("Procesi i plotë i një projekti solar në terren", the
-// client's PDF, Tetor 2026): Faza 0 + 9 phases, 53 sub-phases, Rroni's
+// client's PDF, Tetor 2026): 9 phases, 53 sub-phases, Rroni's
 // checks, the daily report fields and the risks. Texts are copied verbatim
 // from the PDF; only the report field keys/types are ours. The frontend
 // renders its forms from GET /field/process, so this file is the source.
@@ -66,50 +66,6 @@ export interface FieldPhaseTemplate {
 }
 
 export const FIELD_PROCESS: FieldPhaseTemplate[] = [
-  {
-    key: FieldPhaseKey.OFFICE,
-    number: 0,
-    title: 'Puna në zyrë',
-    short: 'Zyra',
-    goal: 'Para se ekipet të hyjnë në terren, Rroni dhe Edoni përgatisin bazën.',
-    who: 'Rroni dhe Edoni',
-    equipment: 'PV*SOL ose PVsyst, AutoCAD',
-    subphases: [
-      {
-        code: '0.1',
-        title: 'Lejet',
-        description:
-          'Për kyçjen si prosumer, kërkohet fillimisht autorizimi nga ERO dhe pastaj aplikimi te KEDS dhe te furnizuesi; për centrale më të mëdha procedura është më e gjatë, bashkë me lejet e komunës.',
-      },
-      {
-        code: '0.2',
-        title: 'Projekti',
-        description:
-          'Projektimi në PV*SOL ose PVsyst, skema elektrike dhe plani në AutoCAD, mbi planin topografik të fazës 1.',
-      },
-      {
-        code: '0.3',
-        title: 'Materiali',
-        description:
-          'Porosia nga Kina, afatet e transportit, kontrolli me Besin se çka arrin dhe kur.',
-      },
-      {
-        code: '0.4',
-        title: 'Kontraktori',
-        description: 'Marrëveshja, çmimi për fazë dhe plani javor i punës.',
-      },
-    ],
-    checks: [
-      'Autorizimi ERO dhe aplikimi në KEDS të dorëzuara',
-      'Projekti dhe skema të miratuara',
-      'Materiali i porositur me data arritjeje',
-      'Kontrata me kontraktorin e nënshkruar',
-    ],
-    reportFields: [],
-    risks: '',
-    critical: false,
-    progress: { unit: null, fieldKey: null },
-  },
   {
     key: FieldPhaseKey.SURVEY,
     number: 1,

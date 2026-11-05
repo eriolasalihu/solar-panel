@@ -4,13 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import {
-  FieldPhaseKey,
-  FieldPhaseStatus,
-  Prisma,
-  StockRole,
-  UserKind,
-} from '@prisma/client';
+import { FieldPhaseStatus, Prisma, StockRole, UserKind } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../../database/prisma.service';
 import { REPORT_DEADLINE_HOUR } from './field-process';
@@ -83,12 +77,7 @@ export class FieldRemindersService implements OnModuleInit, OnModuleDestroy {
     const date = toDbDay(today);
     const projects = await this.prisma.project.findMany({
       where: {
-        fieldPhases: {
-          some: {
-            status: FieldPhaseStatus.IN_PROGRESS,
-            phase: { not: FieldPhaseKey.OFFICE },
-          },
-        },
+        fieldPhases: { some: { status: FieldPhaseStatus.IN_PROGRESS } },
         fieldAssignments: {
           some: { user: { kind: UserKind.FIELD_WORKER, active: true } },
         },

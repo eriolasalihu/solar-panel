@@ -165,7 +165,7 @@ export const percent = (done: number, total: number) => {
 
 export interface PhaseProgressInput {
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'DONE';
-  /** null for OFFICE/HANDOVER (measured by sub-phases + checks). */
+  /** null for HANDOVER (measured by sub-phases + checks). */
   unit: string | null;
   total: number | null;
   approved: ApprovedQty[];

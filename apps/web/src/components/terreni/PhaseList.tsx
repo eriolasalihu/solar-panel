@@ -26,7 +26,7 @@ type PhaseListProps = {
 };
 
 /**
- * The 10 phases as a list down the side (computers): each with its sketch,
+ * The 9 phases as a list down the side (computers): each with its sketch,
  * the full short name, "në punë" under the name of every phase being
  * worked on (several can run at once), its percentage and a thin bar.
  * Done phases carry a tick, critical ones a yellow mark, the earliest one

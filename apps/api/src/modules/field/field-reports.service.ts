@@ -261,11 +261,6 @@ export class FieldReportsService {
     const t = FIELD_PHASE_BY_KEY[dto.phase];
     const worker = actor.kind === UserKind.FIELD_WORKER;
     await this.assertCanReport(actor, projectId, this.prisma, true);
-    if (worker && t.key === FieldPhaseKey.OFFICE) {
-      throw new BadRequestException(
-        'Faza 0 (Puna në zyrë) plotësohet nga zyra.',
-      );
-    }
     const today = this.field.today();
     const date = dto.date ?? today;
     if (worker && date !== today && date !== addDays(today, -1)) {

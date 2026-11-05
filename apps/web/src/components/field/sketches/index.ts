@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { FieldPhaseKey } from '@/interfaces';
 import HandoverSketch from './HandoverSketch';
 import InvertersSketch from './InvertersSketch';
-import OfficeSketch from './OfficeSketch';
 import PanelsSketch from './PanelsSketch';
 import PilesSketch from './PilesSketch';
 import SiteSketch from './SiteSketch';
@@ -17,7 +16,6 @@ export const PHASE_SKETCHES: Record<
   FieldPhaseKey,
   ComponentType<SketchProps>
 > = {
-  [FieldPhaseKey.OFFICE]: OfficeSketch,
   [FieldPhaseKey.SURVEY]: SurveySketch,
   [FieldPhaseKey.SITE]: SiteSketch,
   [FieldPhaseKey.PILES]: PilesSketch,

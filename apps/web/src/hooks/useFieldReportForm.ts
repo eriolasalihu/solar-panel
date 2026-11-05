@@ -114,14 +114,12 @@ export function useFieldReportForm(projectId: number, reportId: number | null) {
     (day === 'today' ? today : toApiDate(subDays(new Date(), 1)));
 
   // Only the phases in progress can be reported (else the current one);
-  // never phase 0 (office work) and never a finished phase.
-  const reportable = (
-    project?.phasesInProgress.length
-      ? project.phasesInProgress
-      : project?.currentPhase
-        ? [project.currentPhase]
-        : []
-  ).filter((p) => p !== FieldPhaseKey.OFFICE);
+  // never a finished phase.
+  const reportable = project?.phasesInProgress.length
+    ? project.phasesInProgress
+    : project?.currentPhase
+      ? [project.currentPhase]
+      : [];
   const phases: FieldPhaseKey[] = editing ? [editing.phase] : reportable;
   const [picked, setPicked] = useState<FieldPhaseKey | null>(null);
   const remembered = lastDraftPhase(projectId, date) as FieldPhaseKey | null;

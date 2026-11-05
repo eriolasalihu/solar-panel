@@ -28,7 +28,7 @@ export function useFieldProjectView() {
   const phase =
     rawPhase && PHASES.has(rawPhase)
       ? (rawPhase as FieldPhaseKey)
-      : (query.data?.currentPhase ?? FieldPhaseKey.OFFICE);
+      : (query.data?.currentPhase ?? FieldPhaseKey.SURVEY);
 
   const set = (next: { faza?: FieldPhaseKey; tab?: FieldViewTab }) =>
     setParams(

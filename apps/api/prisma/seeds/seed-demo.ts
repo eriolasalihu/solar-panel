@@ -2927,15 +2927,6 @@ async function createDemo(c: Ctx) {
       [FieldPhaseKey.TESTING, 12, 14, 96],
       [FieldPhaseKey.HANDOVER, 14, 15, null],
     ];
-    await c.field.updatePhase(
-      proj('gjakove'),
-      FieldPhaseKey.OFFICE,
-      {
-        plannedStart: dayStr(jOffset(1) - 20),
-        plannedEnd: dayStr(jOffset(1) - 2),
-      },
-      R(),
-    );
     for (const [phase, from, to, total] of plan) {
       await c.field.updatePhase(
         proj('gjakove'),
@@ -2980,25 +2971,6 @@ async function createDemo(c: Ctx) {
         R(),
       );
     });
-
-  // Faza 0: the office work, before anyone goes on site.
-  t.add(at(jOffset(1) - 19, '09:00'), 'Gjakovë: zyra fillon', async () => {
-    await c.field.updatePhase(
-      proj('gjakove'),
-      FieldPhaseKey.OFFICE,
-      { status: 'IN_PROGRESS' },
-      R(),
-    );
-  });
-  fieldTick(at(jOffset(1) - 14, '15:00'), FieldPhaseKey.OFFICE, ['0.1'], [0]);
-  fieldTick(at(jOffset(1) - 9, '12:00'), FieldPhaseKey.OFFICE, ['0.2'], [1]);
-  fieldTick(
-    at(jOffset(1) - 4, '11:00'),
-    FieldPhaseKey.OFFICE,
-    ['0.3', '0.4'],
-    [2, 3],
-  );
-  phaseDone(at(jOffset(1) - 4, '11:30'), FieldPhaseKey.OFFICE);
 
   interface DemoReport {
     day: number;

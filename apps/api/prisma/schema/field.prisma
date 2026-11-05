@@ -28,7 +28,6 @@ enum UserKind {
 }
 
 enum FieldPhaseKey {
-  OFFICE // 0 Puna në zyrë
   SURVEY // 1 Matja e tokës – gjeodeti
   SITE // 2 Organizimi i terrenit
   PILES // 3 Vendosja e shtyllave

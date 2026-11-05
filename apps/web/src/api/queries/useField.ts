@@ -157,7 +157,7 @@ export const useStartFieldPlan = () =>
     successMessage: (_, { closeDone }) =>
       closeDone
         ? 'Fazat që kanë kaluar u shënuan të kryera.'
-        : 'Puna në terren ndiqet nga faza 0.',
+        : 'Puna në terren ndiqet nga faza 1.',
   });
 
 export const useSaveFieldPlan = () =>

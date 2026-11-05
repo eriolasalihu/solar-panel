@@ -21,7 +21,7 @@ import PhaseMiniBars from './PhaseMiniBars';
 
 /**
  * "Puna në terren" on a project's profile: the current phase with its
- * sketch, the field %, the 10 phase bars, the last report and the
+ * sketch, the field %, the 9 phase bars, the last report and the
  * forecast, and the way to the field view. A project with no field plan
  * yet gets a short note and the way to make one.
  */

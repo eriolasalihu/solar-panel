@@ -10,9 +10,8 @@ import type { StockRequestStatus, StockUnit } from './stock';
  *
 // ---------- Enums ----------
 
-/** The 10 phases, in order (number 0–9). */
+/** The 9 phases, in order (number 1–9). */
 export enum FieldPhaseKey {
-  OFFICE = 'OFFICE',
   SURVEY = 'SURVEY',
   SITE = 'SITE',
   PILES = 'PILES',
@@ -213,7 +212,7 @@ export interface FieldPhaseSummary {
   status: FieldPhaseStatus;
   /** 0–100. */
   pct: number;
-  /** Approved progress so far (null for OFFICE/HANDOVER). */
+  /** Approved progress so far (null for HANDOVER). */
   done: number | null;
   total: number | null;
   unit: FieldProgressUnit | null;

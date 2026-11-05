@@ -104,7 +104,7 @@ export const blocksOf = (layout: Prisma.JsonValue | null): LayoutBlock[] => {
   return Array.isArray(blocks) ? (blocks as LayoutBlock[]) : [];
 };
 
-// Field execution: the plan, the 10 phases with their sub-phases and checks,
+// Field execution: the plan, the 9 phases with their sub-phases and checks,
 // progress and forecasts, and the one-way sync to the commercial stage.
 // Reports live in FieldReportsService.
 @Injectable()
@@ -162,9 +162,9 @@ export class FieldService {
   }
 
   /**
-   * The first plan of a project already at "Kyçja & dorëzimi", after asking: `closeDone` marks the field phases behind
-   * that stage done (the work happened before the app followed it); false
-   * starts from phase 0. Nothing closes by itself from a click on a phase.
+   * The first plan of a project already at "Kyçja & dorëzimi", after
+   * asking: `closeDone` marks the field phases behind that stage done (the
+   * work happened before the app followed it); false starts from phase 1. Nothing closes by itself from a click on a phase.
    */
   async startPlan(projectId: number, closeDone: boolean, userId: number) {
     const project = await this.prisma.project.findUnique({
@@ -188,7 +188,7 @@ export class FieldService {
           tx,
           projectId,
           userId,
-          'Puna në terren ndiqet nga faza 0',
+          'Puna në terren ndiqet nga faza 1',
         );
       }
     });
@@ -213,7 +213,7 @@ export class FieldService {
 
   // ---------- Reading ----------
 
-  /** The computed state of each project's 10 phases. */
+  /** The computed state of each project's 9 phases. */
   private async states(projectIds: number[], today: string) {
     const [phaseRows, subDone, checkDone, approved] = projectIds.length
       ? await Promise.all([
@@ -314,7 +314,6 @@ export class FieldService {
         where: {
           projectId: { in: projectIds },
           status: FieldPhaseStatus.IN_PROGRESS,
-          phase: { not: FieldPhaseKey.OFFICE },
         },
         select: { projectId: true },
         distinct: ['projectId'],

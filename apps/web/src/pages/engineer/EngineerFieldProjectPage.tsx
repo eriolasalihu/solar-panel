@@ -55,7 +55,7 @@ const TABS: { value: FieldViewTab; label: string; icon: Icon }[] = [
 
 // One project in the field at '/engineer/field/:projectId'. On top a card
 // with the name, where and who, the field progress as a ring, the current
-// phase and the live badge. Then the 10 phases (a list down the side on a
+// phase and the live badge. Then the 9 phases (a list down the side on a
 // computer, a rail of sketches on a phone) beside the picked view: the
 // phase (progress, actions, sub-phases, checks, reports, risks), the site
 // map, the plan (contractor, workers, blocks, dates, calculator) or all
@@ -199,7 +199,7 @@ const EngineerFieldProjectPage = () => {
                           })
                         }
                       >
-                        Po, shëno 0–{late.through} të kryera
+                        Po, shëno 1–{late.through} të kryera
                       </Button>
                       <Button
                         size='sm'
@@ -222,7 +222,7 @@ const EngineerFieldProjectPage = () => {
                   }
                 >
                   Projekti nuk është ndjekur ende në terren. «Po» i shënon fazat
-                  0–{late.through} të kryera; «Jo» e nis nga faza 0.
+                  1–{late.through} të kryera; «Jo» e nis nga faza 1.
                 </Callout>
               ) : (
                 <Callout tone='info' title={FIELD_TEXT.noPlan} className='mb-4'>

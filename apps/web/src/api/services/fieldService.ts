@@ -34,7 +34,7 @@ import { toPercent } from './transfer';
 
 // ---------- Template and overview ----------
 
-/** The 10 phases with sub-phases, checks, report fields and risks. */
+/** The 9 phases with sub-phases, checks, report fields and risks. */
 export async function getFieldProcess(): Promise<FieldProcess> {
   const { data } = await apiClient.get<FieldProcess | FieldPhaseTemplate[]>(
     '/field/process',
@@ -91,7 +91,7 @@ export async function getFieldWeather(
 
 /**
  * A late project's first plan (it is at "Kyçja" or "Testimi"): `closeDone`
- * marks the field phases behind its stage done; false starts from phase 0.
+ * marks the field phases behind its stage done; false starts from phase 1.
  */
 export async function startFieldPlan({
   projectId,

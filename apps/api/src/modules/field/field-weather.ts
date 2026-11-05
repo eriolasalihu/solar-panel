@@ -41,10 +41,8 @@ const describe = (code: number): { label: string; kind: Kind } => {
   return hit ? { label: hit[1], kind: hit[2] } : { label: '—', kind: 'CLOUD' };
 };
 
-// Which weather hurts which phase (the office phase is indoors).
-const OUTDOOR = new Set<FieldPhaseKey>(
-  Object.values(FieldPhaseKey).filter((k) => k !== FieldPhaseKey.OFFICE),
-);
+// Which weather hurts which phase (all of them are outdoors).
+const OUTDOOR = new Set<FieldPhaseKey>(Object.values(FieldPhaseKey));
 const WIND_SENSITIVE = new Set<FieldPhaseKey>([
   FieldPhaseKey.STRUCTURE,
   FieldPhaseKey.PANELS,

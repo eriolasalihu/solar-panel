@@ -92,7 +92,7 @@ export class FieldController {
   /**
    * Get the field process template
    *
-   * The template: 10 phases, sub-phases, checks, report fields, risks.
+   * The template: 9 phases, sub-phases, checks, report fields, risks.
    * Static; the worker app renders its form from it too.
    */
   @FieldWorkerAllowed()

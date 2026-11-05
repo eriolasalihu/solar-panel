@@ -20,7 +20,7 @@ type PhaseMiniBarsProps = {
 };
 
 /**
- * The 10 phases as 10 small progress bars side by side: each fills by its
+ * The 9 phases as 9 small progress bars side by side: each fills by its
  * percentage (done green, in progress blue, late red), the current one
  * underlined in sun yellow.
  */

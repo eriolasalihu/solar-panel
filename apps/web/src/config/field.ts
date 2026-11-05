@@ -19,9 +19,8 @@ import type { StatusLook, Tone } from './tones';
 // fields) comes from GET /field/process; these are the labels every
 // screen needs before it loads.
 
-/** The 10 phases, in order (index = phase number). */
+/** The 9 phases, in order (index + 1 = phase number). */
 export const FIELD_PHASE_ORDER: FieldPhaseKey[] = [
-  FieldPhaseKey.OFFICE,
   FieldPhaseKey.SURVEY,
   FieldPhaseKey.SITE,
   FieldPhaseKey.PILES,
@@ -33,12 +32,11 @@ export const FIELD_PHASE_ORDER: FieldPhaseKey[] = [
   FieldPhaseKey.HANDOVER,
 ];
 
-/** 0–9 */
+/** 1–9 */
 export const fieldPhaseNumber = (phase: FieldPhaseKey) =>
-  FIELD_PHASE_ORDER.indexOf(phase);
+  FIELD_PHASE_ORDER.indexOf(phase) + 1;
 
 export const FIELD_PHASE_TITLES: Record<FieldPhaseKey, string> = {
-  [FieldPhaseKey.OFFICE]: 'Puna në zyrë',
   [FieldPhaseKey.SURVEY]: 'Matja e tokës – gjeodeti',
   [FieldPhaseKey.SITE]: 'Organizimi i terrenit',
   [FieldPhaseKey.PILES]: 'Vendosja e shtyllave',
@@ -52,7 +50,6 @@ export const FIELD_PHASE_TITLES: Record<FieldPhaseKey, string> = {
 
 /** One word, for the phase rail and tight table cells. */
 export const FIELD_PHASE_SHORT: Record<FieldPhaseKey, string> = {
-  [FieldPhaseKey.OFFICE]: 'Zyra',
   [FieldPhaseKey.SURVEY]: 'Matja',
   [FieldPhaseKey.SITE]: 'Terreni',
   [FieldPhaseKey.PILES]: 'Shtyllat',
@@ -256,7 +253,7 @@ export const NOT_FIELD_STAGE_TEXT =
 
 /**
  * A project reaching the field late (no plan yet, already at "Kyçja &
- * dorëzimi"): the installation's field phases (0–7) are behind it, for the
+ * dorëzimi"): the installation's field phases (1–7) are behind it, for the
  * question asked before the first plan. Mirrors the API's
  * fieldDoneThroughFor.
  */
