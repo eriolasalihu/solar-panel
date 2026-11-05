@@ -79,7 +79,6 @@ const EngineerFieldHubPage = () => {
       <>
         <DpPageHeader
           title='Terreni'
-          description={FIELD_TEXT.workspace}
           aside={<LiveBadge live={live} />}
           className='mb-5'
           action={
@@ -131,7 +130,6 @@ const EngineerFieldHubPage = () => {
     <>
       <DpPageHeader
         title='Terreni'
-        description={FIELD_TEXT.workspace}
         aside={<LiveBadge live={live} />}
         className='mb-6'
       />

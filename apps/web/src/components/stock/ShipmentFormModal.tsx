@@ -23,19 +23,14 @@ type ShipmentFormModalProps = {
   opened: boolean;
   /** Shipment being edited; undefined means "new shipment". */
   shipment?: IShipment;
-  /** A new one starts as "Drejt e në terren" (opened from that tab). */
-  toSite?: boolean;
   onClose: () => void;
 };
 
-const toFormValues = (
-  shipment?: IShipment,
-  toSite = false,
-): ShipmentFormValues => ({
+const toFormValues = (shipment?: IShipment): ShipmentFormValues => ({
   name: shipment?.name ?? '',
   origin: shipment?.origin ?? '',
   supplierId: shipment?.supplier ? String(shipment.supplier.id) : '',
-  destination: (shipment ? shipment.project : toSite) ? 'site' : 'depot',
+  destination: shipment?.project ? 'site' : 'depot',
   projectId: shipment?.project ? String(shipment.project.id) : '',
   expectedAt: shipment ? parseISO(shipment.expectedAt) : null,
   notes: shipment?.notes ?? '',
@@ -45,14 +40,13 @@ const toFormValues = (
   })) ?? [{ productId: '', quantity: '' }],
 });
 
-// Goods on their way (e.g. a container from China). To the depot, its
-// lines show as "Po vjen" on the products until "Malli arriti". Straight to
-// a project's site, they never touch the stock: the project's manager marks
-// "Arriti në terren".
+// Goods on their way (e.g. a container from China) to the customs depot:
+// its lines show as "Po vjen" on the products until "Malli arriti". New
+// ones always go to the depot; "Ku shkon?" is only offered when changing
+// an older shipment that went straight to a project's site.
 const ShipmentFormModal = ({
   opened,
   shipment,
-  toSite: startToSite = false,
   onClose,
 }: ShipmentFormModalProps) => {
   const { data: suppliers = [] } = useSuppliers();
@@ -67,12 +61,12 @@ const ShipmentFormModal = ({
     formState: { errors },
   } = useForm<ShipmentFormValues>({
     resolver: zodResolver(shipmentSchema),
-    defaultValues: toFormValues(shipment, startToSite),
+    defaultValues: toFormValues(shipment),
   });
 
   useEffect(() => {
-    if (opened) reset(toFormValues(shipment, startToSite));
-  }, [opened, shipment, startToSite, reset]);
+    if (opened) reset(toFormValues(shipment));
+  }, [opened, shipment, reset]);
 
   // Open projects, plus the shipment's own one if it has closed since.
   const projectOptions = projects
@@ -97,7 +91,7 @@ const ShipmentFormModal = ({
               : ', drejt e në terren'
             : ' në depo'
         }.`
-      : 'Shkruani emrin, çka sjell, ku shkon dhe kur pritet të arrijë.';
+      : 'Shkruani emrin, çka sjell dhe kur pritet të arrijë.';
 
   const onSubmit = (v: ShipmentFormValues) => {
     if (!v.expectedAt) return;
@@ -147,32 +141,34 @@ const ShipmentFormModal = ({
         register={register}
         errors={errors}
       />
-      <Controller
-        control={control}
-        name='destination'
-        render={({ field }) => (
-          <div>
-            <Text component='label' className='text-base font-medium'>
-              Ku shkon?
-            </Text>
-            <SegmentedControl
-              fullWidth
-              mt={4}
-              value={field.value}
-              onChange={(v) => field.onChange(v)}
-              data={[
-                { value: 'depot', label: 'Në depon doganore' },
-                { value: 'site', label: 'Drejt e në terren' },
-              ]}
-            />
-            <Text className='mt-1 text-sm text-secondary'>
-              {toSite
-                ? 'Nuk hyn në depo dhe nuk llogaritet si stok. Arritjen e konfirmon menaxheri i projektit.'
-                : 'Kur të arrijë, shtohet në stok me «Malli arriti».'}
-            </Text>
-          </div>
-        )}
-      />
+      {shipment?.project && (
+        <Controller
+          control={control}
+          name='destination'
+          render={({ field }) => (
+            <div>
+              <Text component='label' className='text-base font-medium'>
+                Ku shkon?
+              </Text>
+              <SegmentedControl
+                fullWidth
+                mt={4}
+                value={field.value}
+                onChange={(v) => field.onChange(v)}
+                data={[
+                  { value: 'depot', label: 'Në depon doganore' },
+                  { value: 'site', label: 'Drejt e në terren' },
+                ]}
+              />
+              <Text className='mt-1 text-sm text-secondary'>
+                {toSite
+                  ? 'Nuk hyn në depo dhe nuk llogaritet si stok. Arritjen e konfirmon menaxheri i projektit.'
+                  : 'Kur të arrijë, shtohet në stok me «Malli arriti».'}
+              </Text>
+            </div>
+          )}
+        />
+      )}
       {toSite && (
         <Controller
           control={control}

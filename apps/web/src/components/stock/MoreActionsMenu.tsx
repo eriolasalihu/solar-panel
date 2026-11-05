@@ -1,4 +1,10 @@
-import { Button, Menu, Text, type ButtonProps } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  Menu,
+  Text,
+  type ButtonProps,
+} from '@mantine/core';
 import { IconChevronDown, IconDots, type Icon } from '@tabler/icons-react';
 import { STOCK_ACTIONS } from '@/config';
 
@@ -21,6 +27,8 @@ type MoreActionsMenuProps = {
   /** Fills its cell, rounded like its neighbours (a product's button grid). */
   fullWidth?: boolean;
   radius?: ButtonProps['radius'];
+  /** Only the round "…" button (a phone's header), the label read aloud. */
+  iconOnly?: boolean;
 };
 
 /**
@@ -34,19 +42,26 @@ const MoreActionsMenu = ({
   size = 'md',
   fullWidth = false,
   radius,
+  iconOnly = false,
 }: MoreActionsMenuProps) => (
   <Menu position='bottom-end' width={340} shadow='md' withinPortal>
     <Menu.Target>
-      <Button
-        size={size}
-        fullWidth={fullWidth}
-        radius={radius}
-        variant='default'
-        leftSection={<TargetIcon size={20} aria-hidden />}
-        rightSection={<IconChevronDown size={18} aria-hidden />}
-      >
-        {label}
-      </Button>
+      {iconOnly ? (
+        <ActionIcon size={36} radius='xl' variant='default' aria-label={label}>
+          <TargetIcon size={18} aria-hidden />
+        </ActionIcon>
+      ) : (
+        <Button
+          size={size}
+          fullWidth={fullWidth}
+          radius={radius}
+          variant='default'
+          leftSection={<TargetIcon size={20} aria-hidden />}
+          rightSection={<IconChevronDown size={18} aria-hidden />}
+        >
+          {label}
+        </Button>
+      )}
     </Menu.Target>
     <Menu.Dropdown className='max-w-[calc(100vw-2rem)]'>
       {items.map(

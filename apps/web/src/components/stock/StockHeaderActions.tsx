@@ -9,6 +9,7 @@ import {
   IconTruckDelivery,
   IconUsers,
 } from '@tabler/icons-react';
+import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from 'react-router-dom';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
@@ -19,6 +20,8 @@ import MoreActionsMenu from './MoreActionsMenu';
  * The page header's buttons, by role — the only place each stock action
  * lives: the everyday ones large, the rarely used ones in "Më shumë
  * veprime" (with, for admins, a way to "Përdoruesit", where roles are set).
+ * On a phone one row: the main button across, everything else behind a
+ * round "…" (the second button first in it).
  */
 const StockHeaderActions = () => {
   const navigate = useNavigate();
@@ -27,10 +30,15 @@ const StockHeaderActions = () => {
   // (the owners) still ask for material for their projects.
   const asks = !canManage || isAdmin;
   const open = useStockActions();
+  const phone = !useMediaQuery('(min-width: 40em)', undefined, {
+    getInitialValueInEffect: false,
+  });
   if (!canRequest) return null;
+  // The manager's second button ("Kërko material") goes in the menu there.
+  const requestInMenu = phone && canManage && asks;
 
   return (
-    <Box className='flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center'>
+    <Box className='flex gap-2 max-sm:flex-1 max-sm:[&>button:first-child]:flex-1 sm:flex-wrap sm:items-center'>
       {/* The manager's everyday action is adding stock; asking for
           material is the requesters'. So each sees their own main button
           first and filled. */}
@@ -43,7 +51,7 @@ const StockHeaderActions = () => {
           {STOCK_ACTIONS.stockIn}
         </Button>
       )}
-      {asks && (
+      {asks && !requestInMenu && (
         <Button
           size='sm'
           variant={canManage ? 'light' : 'filled'}
@@ -55,7 +63,18 @@ const StockHeaderActions = () => {
       )}
       <MoreActionsMenu
         size='sm'
+        iconOnly={phone}
         items={[
+          ...(requestInMenu
+            ? [
+                {
+                  label: STOCK_ACTIONS.request,
+                  description: 'Material nga depoja për një projekt.',
+                  icon: IconHandFinger,
+                  onClick: () => open({ kind: 'request' }),
+                },
+              ]
+            : []),
           {
             label: STOCK_ACTIONS.reportDamage,
             description: 'Diçka erdhi ose u gjet e thyer. Me foto.',
@@ -90,7 +109,7 @@ const StockHeaderActions = () => {
                 {
                   label: STOCK_ACTIONS.newShipment,
                   description:
-                    'Një porosi që është nisur: për në depo ose drejt e në terren.',
+                    'Një porosi që është nisur për në depon doganore.',
                   icon: IconTruckDelivery,
                   onClick: () => open({ kind: 'shipment' }),
                 },

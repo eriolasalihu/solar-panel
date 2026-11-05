@@ -358,7 +358,9 @@ const SearchPanel = ({
 /**
  * "Kërko" in the header, across the whole app (as in DP-Admin): a box that
  * opens the search over a dimmed page; Ctrl+K / ⌘K from anywhere. On a
- * phone an icon that opens it full screen. Closes on a new page.
+ * phone an icon that opens it full screen. Closes on a new page, and on a
+ * phone also when anything in the app's top bar is tapped (the menu, the
+ * bell, the profile), which then does its own thing.
  */
 const GlobalSearch = () => {
   const [opened, { open, close }] = useDisclosure(false);
@@ -367,9 +369,23 @@ const GlobalSearch = () => {
   const mac = os === 'macos' || os === 'ios';
   const { pathname } = useLocation();
   const trigger = useRef<HTMLButtonElement>(null);
+  // Closed by a tap on the top bar: gone at once, so it never fades out
+  // under the menu or the notifications that open from that tap.
+  const [instant, setInstant] = useState(false);
 
   useHotkeys([['mod+K', () => (opened ? close() : open())]], []);
   useEffect(() => close(), [pathname, close]);
+  useEffect(() => {
+    if (!phone || !opened) return undefined;
+    const onTap = (e: PointerEvent) => {
+      if ((e.target as Element | null)?.closest('.mantine-AppShell-header')) {
+        setInstant(true);
+        close();
+      }
+    };
+    document.addEventListener('pointerdown', onTap, true);
+    return () => document.removeEventListener('pointerdown', onTap, true);
+  }, [phone, opened, close]);
 
   if (phone) {
     return (
@@ -379,7 +395,10 @@ const GlobalSearch = () => {
           size='lg'
           radius='md'
           aria-label='Kërko'
-          onClick={open}
+          onClick={() => {
+            setInstant(false);
+            open();
+          }}
         >
           <IconSearch size={18} />
         </ActionIcon>
@@ -387,6 +406,7 @@ const GlobalSearch = () => {
           opened={opened}
           onClose={close}
           fullScreen
+          transitionProps={{ transition: 'fade', duration: instant ? 0 : 150 }}
           withCloseButton={false}
           padding={0}
           classNames={{

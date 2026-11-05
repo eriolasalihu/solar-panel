@@ -31,9 +31,11 @@ const FOCUS =
 /**
  * The 9 phases side by side, each known by its sketch: number and short
  * name, a thin progress bar, a tick when done. The current phase carries a
- * sun-yellow bar, critical phases (3, 5, 8) a yellow warning mark, the
+ * sun-yellow bar under its card (apart from the card, so it never cuts
+ * the outline), critical phases (3, 5, 8) a yellow warning mark, the
  * picked one is outlined. Scrolls sideways on a phone and keeps the picked
- * phase in view.
+ * phase in view; the scroller's padding keeps the outline from being
+ * clipped.
  */
 const PhaseRail = ({ phases, current, selected, onSelect }: PhaseRailProps) => {
   const byKey = new Map(phases.map((p) => [p.phase, p]));
@@ -51,7 +53,7 @@ const PhaseRail = ({ phases, current, selected, onSelect }: PhaseRailProps) => {
     <Box
       component='nav'
       aria-label='Fazat e terrenit'
-      className='-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden'
+      className='-mx-4 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none] md:-mx-1 md:px-1 [&::-webkit-scrollbar]:hidden'
     >
       <Box component='ol' className='flex w-max gap-2 md:w-full'>
         {FIELD_PHASE_ORDER.map((key) => {
@@ -113,7 +115,7 @@ const PhaseRail = ({ phases, current, selected, onSelect }: PhaseRailProps) => {
                   />
                 </span>
                 {isCurrent && (
-                  <span className='absolute inset-x-3 -bottom-[3px] h-[5px] rounded-full bg-accent' />
+                  <span className='absolute inset-x-4 -bottom-2.5 h-1 rounded-full bg-accent' />
                 )}
               </UnstyledButton>
             </li>

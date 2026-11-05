@@ -447,8 +447,7 @@ export type StockDialog =
   | { kind: 'issue'; request: IStockRequest }
   | { kind: 'reject'; request: IStockRequest }
   | { kind: 'cancelRequest'; request: IStockRequest }
-  // toSite: a new one starts as "Drejt e në terren".
-  | { kind: 'shipment'; shipment?: IShipment; toSite?: boolean }
+  | { kind: 'shipment'; shipment?: IShipment }
   | { kind: 'receive'; shipment: IShipment }
   | { kind: 'cancelShipment'; shipment: IShipment }
   | { kind: 'import' }
@@ -459,7 +458,7 @@ export type StockDialog =
 
 /** The tabs of the stock page, kept in `?tab=` so links can open one. */
 export type StockTab =
-  'products' | 'requests' | 'shipments' | 'site' | 'damaged' | 'movements';
+  'products' | 'requests' | 'shipments' | 'damaged' | 'movements';
 
 /** The stock manager's two request lists on Sot: to answer, or to hand out. */
 export type StockRequestQueue = 'pending' | 'approved';

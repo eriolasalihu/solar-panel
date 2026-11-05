@@ -11,8 +11,6 @@ type ReviewActionsProps = {
   report: FieldReport;
   /** After an approval or a return (e.g. close the drawer). */
   onDone?: () => void;
-  /** Smaller buttons side by side (desktop drawer, overview). */
-  compact?: boolean;
   /**
    * Desktop inbox ("Terreni" on a computer): small buttons at their own
    * width, side by side, instead of the full-width phone pair.
@@ -22,7 +20,8 @@ type ReviewActionsProps = {
 
 /**
  * Rroni's two answers to a report: "Prano" (one tap) and "Kthe me
- * shënim" (a tap, then a ready note). Same height, side by side:
+ * shënim" (a tap, then a ready note). Same height as the app's other
+ * buttons, side by side:
  * "Prano" is the filled primary, the return a calm outline, since sending
  * a report back is a normal answer, not an alarm. The 2:3 split and the
  * 16px words keep "Kthe me shënim" whole on a 320px phone. With material
@@ -31,24 +30,20 @@ type ReviewActionsProps = {
 const ReviewActions = ({
   report,
   onDone,
-  compact = false,
   inline = false,
 }: ReviewActionsProps) => {
   const approve = useApproveFieldReport();
   const [returning, setReturning] = useState<number | null>(null);
   const [toStock, setToStock] = useState(true);
   const lines = report.needLines.length;
-  // The phone pair is rounded a little more, like the rest of the card.
-  const radius = inline || compact ? undefined : 'lg';
 
   const approveButton = (
     <Button
-      size={inline ? 'sm' : compact ? 'md' : 'lg'}
+      size={inline ? 'sm' : 'md'}
       color='success'
       fullWidth={!inline}
       px={inline ? undefined : 'sm'}
       fz={inline ? undefined : 'md'}
-      radius={radius}
       leftSection={<IconCheck size={inline ? 16 : 20} aria-hidden />}
       loading={approve.isPending}
       onClick={() =>
@@ -63,12 +58,11 @@ const ReviewActions = ({
   );
   const returnButton = (
     <Button
-      size={inline ? 'sm' : compact ? 'md' : 'lg'}
+      size={inline ? 'sm' : 'md'}
       variant='default'
       fullWidth={!inline}
       px={inline ? undefined : 'sm'}
       fz={inline ? undefined : 'md'}
-      radius={radius}
       leftSection={<IconArrowBackUp size={inline ? 16 : 18} aria-hidden />}
       disabled={approve.isPending}
       onClick={() => setReturning(report.id)}

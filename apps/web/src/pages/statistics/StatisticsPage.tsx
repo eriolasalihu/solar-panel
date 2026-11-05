@@ -131,7 +131,6 @@ const StatisticsPage = () => {
     <Box className='flex flex-col gap-4'>
       <DpPageHeader
         title={name ? `${greeting()}, ${firstName(name)}` : greeting()}
-        description='Si po ecën kompania: projektet, vlera, fuqia dhe ekipi.'
         action={
           <SegmentedControl
             aria-label='Periudha'

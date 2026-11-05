@@ -15,7 +15,6 @@ import {
   IconHistory,
   IconHomeBolt,
   IconLock,
-  IconMapPin,
   IconPackageImport,
   IconPackage,
   IconPackageOff,
@@ -128,7 +127,6 @@ export const STOCK_ACTIONS = {
   receive: 'Malli arriti',
   deliver: 'Arriti në terren',
   newShipment: 'Shto mall që po vjen',
-  newSiteShipment: 'Shto mall drejt e në terren',
   editShipment: 'Ndrysho të dhënat',
   cancelShipment: 'Anulo dërgesën',
   newProduct: 'Shto produkt',
@@ -538,56 +536,40 @@ export const IMPORT_ACTION_LOOKS: Record<ImportAction, StatusLook> = {
 };
 
 /**
- * The stock page's six tabs, one per kind of thing: the products, the
- * requests, what is coming to the (customs) depot, what goes straight to
- * a site, what is damaged and the history. The day's
+ * The stock page's five tabs, one per kind of thing: the products, the
+ * requests, what is coming to the (customs) depot, what is damaged and
+ * the history. The day's
  * to-dos are on "Sot"; the guide and the roles open from the header.
  */
 export const STOCK_TABS: {
   value: StockTab;
   label: string;
   icon: Icon;
-  /** One sentence under the page title while the tab is open. */
-  intro: string;
 }[] = [
   {
     value: 'products',
     label: 'Produktet',
     icon: IconPackages,
-    intro:
-      'Sa ka në depo dhe sa mund të merren. Klikoni një produkt për ta hapur.',
   },
   {
     value: 'requests',
     label: 'Kërkesat',
     icon: IconHandFinger,
-    intro: 'Kush kërkoi material, për cilin projekt dhe çka u vendos.',
   },
   {
     value: 'shipments',
     label: 'Malli që vjen',
     icon: IconTruckDelivery,
-    intro:
-      'Porositë që janë rrugës për në depon doganore dhe kur pritet të arrijnë.',
-  },
-  {
-    value: 'site',
-    label: 'Direkt në terren',
-    icon: IconMapPin,
-    intro:
-      'Malli që shkon drejt e në projekt, pa hyrë në depo. Nuk llogaritet si stok; arritjen e konfirmon menaxheri i projektit.',
   },
   {
     value: 'damaged',
     label: 'Dëmtuar',
     icon: IconAlertOctagon,
-    intro: DAMAGE_INTRO,
   },
   {
     value: 'movements',
     label: 'Historiku',
     icon: IconHistory,
-    intro: 'Çdo gjë që hyri ose doli nga depoja: kur, sa dhe kush.',
   },
 ];
 

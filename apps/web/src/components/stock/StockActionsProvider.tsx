@@ -92,7 +92,6 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
       <ShipmentFormModal
         opened={dialog?.kind === 'shipment'}
         shipment={dialog?.kind === 'shipment' ? dialog.shipment : undefined}
-        toSite={dialog?.kind === 'shipment' && dialog.toSite}
         onClose={close}
       />
       <ReceiveShipmentModal

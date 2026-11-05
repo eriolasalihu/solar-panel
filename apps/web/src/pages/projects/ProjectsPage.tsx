@@ -3,7 +3,6 @@ import {
   IconAlertTriangle,
   IconBolt,
   IconBriefcase,
-  IconClock,
 } from '@tabler/icons-react';
 import type { ComponentType } from 'react';
 import { DpPageHeader } from '@/components/common';
@@ -27,17 +26,15 @@ const TAB_CONTENT: Record<ProjectsTab, ComponentType> = {
 const ProjectsPage = () => {
   const { tabs, tab, setTab } = useProjectsTab();
 
-  const current = tabs.find((t) => t.value === tab);
   const board = useProjectBoard();
 
-  // The board's few numbers under the title; late and waiting filter it.
+  // The board's few numbers under the title; "me vonesë" filters it.
   const all = board.columns.flatMap((c) => c.projects);
   // Counted with the other filters but not the status one, so turning
-  // "me vonesë" on doesn't zero "në pritje".
-  const count = (status: ProjectStatus) =>
-    board.options.status.find((o) => o.value === status)?.count ?? 0;
-  const late = count(ProjectStatus.LATE);
-  const waiting = count(ProjectStatus.WAITING);
+  // "me vonesë" on doesn't zero it.
+  const late =
+    board.options.status.find((o) => o.value === ProjectStatus.LATE)?.count ??
+    0;
   const kw = all.reduce((sum, p) => sum + (p.capacityKw ?? 0), 0);
   const toggle = (status: ProjectStatus) =>
     board.setStatus(
@@ -63,13 +60,6 @@ const ProjectsPage = () => {
             tone: late > 0 ? ('danger' as const) : undefined,
             onClick: () => toggle(ProjectStatus.LATE),
           },
-          {
-            icon: IconClock,
-            value: waiting,
-            label: 'në pritje',
-            tone: waiting > 0 ? ('warning' as const) : undefined,
-            onClick: () => toggle(ProjectStatus.WAITING),
-          },
           { icon: IconBolt, value: formatKw(kw), label: 'fuqi gjithsej' },
         ]
       : undefined;
@@ -79,11 +69,17 @@ const ProjectsPage = () => {
       value={tab}
       onChange={(value) => value && setTab(value as ProjectsTab)}
       keepMounted={false}
+      // On a phone the three tabs share the width with no icons, so they
+      // fit without scrolling.
+      classNames={{
+        list: 'max-sm:w-full',
+        tab: 'max-sm:flex-1 max-sm:px-2',
+        tabSection: 'max-sm:hidden',
+      }}
     >
       <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
         <DpPageHeader
           title='Projektet'
-          description={current?.intro}
           action={tab === 'board' ? <ProjectsBoardActions /> : undefined}
           stats={stats}
         />

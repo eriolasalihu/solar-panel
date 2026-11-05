@@ -1,4 +1,4 @@
-import { Accordion, Box, Button, Text, Textarea } from '@mantine/core';
+import { Box, Button, Text, Textarea } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconAlertTriangleFilled,
@@ -255,35 +255,6 @@ const PhaseDetail = ({
               {template.risks}
             </Text>
           </Box>
-        )}
-        {template && (
-          <Accordion
-            chevronSize={20}
-            classNames={{
-              item: 'border-0 border-t border-line',
-              control: 'min-h-[48px] px-4 hover:bg-surface-hover',
-              label: 'text-base font-semibold text-default',
-              content: 'flex flex-col gap-3 px-4 pb-4 pt-0',
-            }}
-          >
-            <Accordion.Item value='about'>
-              <Accordion.Control>Qëllimi, kush dhe pajisjet</Accordion.Control>
-              <Accordion.Panel>
-                {[
-                  ['Qëllimi', template.goal],
-                  ['Kush', template.who],
-                  ['Pajisjet', template.equipment],
-                ].map(([label, text]) => (
-                  <Box key={label}>
-                    <Text className='text-sm font-semibold text-secondary'>
-                      {label}
-                    </Text>
-                    <Text className='text-base text-default'>{text}</Text>
-                  </Box>
-                ))}
-              </Accordion.Panel>
-            </Accordion.Item>
-          </Accordion>
         )}
       </Card>
 

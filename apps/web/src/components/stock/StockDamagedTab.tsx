@@ -5,6 +5,7 @@ import {
   EmptyState,
   LoadState,
   MasterDetail,
+  PAGE_INPUT,
   SearchInput,
   SelectList,
 } from '@/components/common';
@@ -28,7 +29,6 @@ const LOCATION_OPTIONS = Object.values(DamageLocation).map((value) => ({
 }));
 
 /** Phones: 16px inputs (no zoom on focus) and 44px tall. */
-const FIELD = { input: 'max-sm:h-11 max-sm:text-base' };
 
 /**
  * "Dëmtuar": the status (with how many in each), then the reports in a
@@ -67,7 +67,8 @@ const StockDamagedTab = () => {
       />
       <Select
         size='sm'
-        classNames={FIELD}
+        radius='xl'
+        classNames={{ input: PAGE_INPUT }}
         className='sm:w-48'
         aria-label={DAMAGE_TEXT.locationLabel}
         placeholder={DAMAGE_TEXT.anyLocation}

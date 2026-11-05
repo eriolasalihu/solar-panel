@@ -17,7 +17,6 @@ import {
   StockStatus,
   type StockRequestQueue,
 } from '@/interfaces';
-import { formatLongDate } from '@/utils';
 import RequestQueue from './RequestQueue';
 import ShortagesPanel from './ShortagesPanel';
 import StockArrivals from './StockArrivals';
@@ -80,10 +79,7 @@ const LogisticsToday = () => {
   return (
     <StockActionsProvider>
       <Box className='flex flex-col gap-4'>
-        <DpPageHeader
-          title='Sot'
-          description={`${formatLongDate(new Date()).replace(/^./, (c) => c.toUpperCase())} · detyrat tuaja dhe puna e sotme në stok.`}
-        />
+        <DpPageHeader title='Sot' />
         <Box className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
           <StatCard
             layout='tile'

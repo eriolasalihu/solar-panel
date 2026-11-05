@@ -215,23 +215,20 @@ function DpTable<T>({
                 clickableClass,
               )}
             >
+              {/* Edit/delete icons beside the title; the row's own (wider)
+                  actions get the card's full width at the bottom. */}
               <Box className='flex items-start justify-between gap-3'>
                 <Box className='min-w-0 font-semibold text-default'>
                   {titleHeader && renderCell(row, titleHeader)}
                 </Box>
-                {hasActions && (
-                  <RowActions
-                    row={row}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                    rowActions={rowActions}
-                  />
+                {(onEdit || onDelete) && (
+                  <RowActions row={row} onEdit={onEdit} onDelete={onDelete} />
                 )}
               </Box>
               {detailHeaders.length > 0 && (
                 <Box
                   component='dl'
-                  className='mt-3 grid grid-cols-[auto_minmax(9rem,1fr)] gap-x-4 gap-y-2'
+                  className='mt-3 grid grid-cols-[auto_minmax(9rem,1fr)] items-baseline gap-x-4 gap-y-2.5'
                 >
                   {detailHeaders.map((header) => (
                     <Box key={String(header.key)} className='contents'>
@@ -241,6 +238,11 @@ function DpTable<T>({
                       </dd>
                     </Box>
                   ))}
+                </Box>
+              )}
+              {rowActions && (
+                <Box className='mt-3 border-t border-line pt-3 empty:hidden'>
+                  {rowActions(row)}
                 </Box>
               )}
             </Box>

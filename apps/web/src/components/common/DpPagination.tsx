@@ -1,4 +1,5 @@
 import { Box, Divider, Pagination, Select, Text } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import type { PaginationState } from '@/interfaces';
 import { cx } from './cx';
 
@@ -14,13 +15,17 @@ type DpPaginationProps = {
 /**
  * The pages of a list: "Duke shfaqur 1–10 nga 15", how many per page, and
  * the page buttons. Under every DpTable that can grow; compact under a
- * MasterDetail's list. Hidden while the list is empty.
+ * MasterDetail's list. Hidden while the list is empty. On a phone one
+ * line: "1–10 nga 34" and the pages (1 2 … 9), no page-size picker.
  */
 const DpPagination = ({
   pagination: p,
   compact = false,
   className,
 }: DpPaginationProps) => {
+  const phone = !useMediaQuery('(min-width: 40em)', undefined, {
+    getInitialValueInEffect: false,
+  });
   if (p.total === 0) return null;
 
   const sizePicker = (
@@ -42,7 +47,7 @@ const DpPagination = ({
       total={p.pages}
       value={p.page}
       onChange={p.setPage}
-      siblings={compact ? 0 : 1}
+      siblings={compact || phone ? 0 : 1}
       boundaries={1}
       classNames={{ control: 'h-7 min-w-7 text-xs' }}
     />
@@ -65,21 +70,25 @@ const DpPagination = ({
   return (
     <Box
       className={cx(
-        'flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-1.5 shadow-card ring-1 ring-line/60',
+        'flex items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-1.5 shadow-card ring-1 ring-line/60 sm:flex-wrap',
         className,
       )}
     >
-      <Text className='text-xs text-secondary'>
-        Duke shfaqur{' '}
+      <Text className='shrink-0 whitespace-nowrap text-xs text-secondary'>
+        <span className='max-sm:hidden'>Duke shfaqur </span>
         <span className='font-medium text-default'>
           {p.from}–{p.to}
         </span>{' '}
         nga <span className='font-medium text-default'>{p.total}</span>
       </Text>
       <Box className='flex items-center gap-2'>
-        {sizePicker}
-        <Text className='text-xs text-secondary'>për faqe</Text>
-        <Divider orientation='vertical' className='mx-1 my-1' />
+        {!phone && (
+          <>
+            {sizePicker}
+            <Text className='text-xs text-secondary'>për faqe</Text>
+            <Divider orientation='vertical' className='mx-1 my-1' />
+          </>
+        )}
         {pages}
       </Box>
     </Box>

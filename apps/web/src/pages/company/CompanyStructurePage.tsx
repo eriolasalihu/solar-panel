@@ -28,7 +28,6 @@ import type {
   PartyFormState,
   PersonFormState,
 } from '@/interfaces';
-import { pluralize } from '@/utils';
 
 const PERSON_PANEL_ID = 'personi';
 
@@ -67,11 +66,6 @@ const CompanyStructurePage = () => {
     <>
       <DpPageHeader
         title='Struktura e kompanisë'
-        description={
-          data
-            ? `${pluralize(people.length, 'person', 'persona')}, ${pluralize(data.roleCount, 'rol', 'role')}. Klikoni një person për të parë çfarë mban.`
-            : 'Kush mban cilin rol dhe çfarë mban secili person.'
-        }
         action={
           <Group gap='xs'>
             <Button

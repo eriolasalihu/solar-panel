@@ -1,11 +1,11 @@
 import { Box, Button, Tooltip } from '@mantine/core';
 import { IconCheck, IconPackageExport, IconX } from '@tabler/icons-react';
 import { useStockProductById } from '@/api/queries';
-import { TagPill } from '@/components/common';
 import { isEnough, STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
-import { formatQuantity, requestWhat } from '@/utils';
+import { requestWhat } from '@/utils';
+import RequestStockPill from './RequestStockPill';
 
 type RequestActionsProps = {
   request: IStockRequest;
@@ -13,6 +13,11 @@ type RequestActionsProps = {
   size?: 'sm' | 'md' | 'lg';
   /** Side by side on phones too, sharing the row (lists, not tables). */
   inline?: boolean;
+  /**
+   * False where a phone shows the stock pill elsewhere (the requests
+   * table's cards, beside the product).
+   */
+  stockOnPhone?: boolean;
 };
 
 /**
@@ -24,6 +29,7 @@ const RequestActions = ({
   request,
   size = 'md',
   inline = false,
+  stockOnPhone = true,
 }: RequestActionsProps) => {
   const { canManage, canCancel } = useStockPermissions();
   const open = useStockActions();
@@ -45,22 +51,24 @@ const RequestActions = ({
     <Box
       className={
         inline
-          ? 'flex gap-2 max-sm:w-full sm:justify-end [&>*]:max-sm:flex-1'
+          ? // On a phone each fills the row but never shrinks below its
+            // words: what doesn't fit goes to the next line.
+            'flex flex-wrap gap-2 max-sm:w-full sm:justify-end [&>*]:max-sm:flex-[1_0_auto]'
           : 'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end'
       }
     >
       {canManage && pending && (
         <>
           {free !== undefined && (
-            <Box className='self-center'>
-              <TagPill
-                label={
-                  enough
-                    ? `Në depo ${formatQuantity(free, request.product.unit)}`
-                    : `Mungon · në depo ${formatQuantity(free, request.product.unit)}`
-                }
-                tone={enough ? 'success' : 'danger'}
-              />
+            // On a phone the stock note gets its own line above the buttons.
+            <Box
+              className={
+                stockOnPhone
+                  ? 'self-center max-sm:!basis-full'
+                  : 'self-center max-md:hidden'
+              }
+            >
+              <RequestStockPill request={request} />
             </Box>
           )}
           <Tooltip
@@ -73,6 +81,7 @@ const RequestActions = ({
                 size={size}
                 color='success'
                 disabled={!enough}
+                className='max-sm:w-full'
                 leftSection={<IconCheck size={icon} aria-hidden />}
                 aria-label={`${STOCK_ACTIONS.approve}: ${what} për ${request.requestedBy.fullName}`}
                 // Asks first (ApproveRequestModal): a tap alone never approves.

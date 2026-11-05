@@ -23,17 +23,6 @@ export async function updateProduct(
   return data;
 }
 
-/** No longer sold or stocked: out of the lists, history kept. */
-export async function archiveProduct(id: number): Promise<IProduct> {
-  const { data } = await apiClient.post<IProduct>(`/products/${id}/archive`);
-  return data;
-}
-
-export async function restoreProduct(id: number): Promise<IProduct> {
-  const { data } = await apiClient.post<IProduct>(`/products/${id}/restore`);
-  return data;
-}
-
 /** Only a product with no history; the API explains when it can't. */
 export async function deleteProduct(id: number): Promise<void> {
   await apiClient.delete(`/products/${id}`);

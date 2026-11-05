@@ -139,10 +139,7 @@ const TrashPage = () => {
     <>
       {/* The page's band above the content. */}
       <Box className='-mx-4 -mt-4 mb-4 px-4 py-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:py-5'>
-        <DpPageHeader
-          title='Koshi'
-          description='Çka është fshirë mund të rikthehet brenda 30 ditëve.'
-        />
+        <DpPageHeader title='Koshi' />
       </Box>
 
       <LoadState

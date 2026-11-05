@@ -27,7 +27,6 @@ const PartnersPage = () => {
     <>
       <DpPageHeader
         title='Partnerët'
-        description='Klientët me të cilët ACSOLAR ka partneritet.'
         action={
           <Button
             leftSection={<IconPlus size={18} />}

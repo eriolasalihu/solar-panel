@@ -4,14 +4,21 @@ import {
   Box,
   Drawer,
   Group,
+  SegmentedControl,
   Tabs,
   Text,
   Tooltip,
 } from '@mantine/core';
-import { IconHelpCircle } from '@tabler/icons-react';
+import {
+  IconBuildingBank,
+  IconBuildingWarehouse,
+  IconHelpCircle,
+  type Icon,
+} from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
 import { useStockOverview } from '@/api/queries';
-import { DpPageHeader, IconTile } from '@/components/common';
+import { DpPageHeader, EmptyState, IconTile } from '@/components/common';
+import { TONE_DOT_CLASSES } from '@/config';
 import {
   StockActionsProvider,
   StockDamagedTab,
@@ -21,23 +28,30 @@ import {
   StockProductsTab,
   StockRequestsTab,
   StockShipmentsTab,
-  StockSiteTab,
 } from '@/components/stock';
 import { useStockTab } from '@/hooks';
 import type { StockTab } from '@/interfaces';
+
+type StockKind = 'normal' | 'customs';
+
+const STOCK_KINDS: { value: StockKind; label: string; icon: Icon }[] = [
+  { value: 'normal', label: 'Normal', icon: IconBuildingWarehouse },
+  { value: 'customs', label: 'Doganor', icon: IconBuildingBank },
+];
 
 const TAB_CONTENT: Record<StockTab, ComponentType> = {
   products: StockProductsTab,
   requests: StockRequestsTab,
   shipments: StockShipmentsTab,
-  site: StockSiteTab,
   damaged: StockDamagedTab,
   movements: StockMovementsTab,
 };
 
-// The stock workspace: six tabs, each one kind of thing (products,
-// requests, what is coming to the depot, what goes straight to a site,
-// what is damaged, history), with how many need
+// The stock workspace. On top, which stock: the normal one or the customs
+// one ("Stoku doganor", only a place for now: what it holds and how goods
+// move from it to the normal stock is still being decided). The normal
+// stock has five tabs, each one kind of thing (products,
+// requests, what is coming to the depot, what is damaged, history), with how many need
 // attention on the tab itself. Every action is in the header, once; the
 // guide ("?") opens on the side (who may do what is on "Përdoruesit"). Each tab
 // loads its own data when opened; dialogs are shared through
@@ -46,8 +60,7 @@ const StockPage = () => {
   const { tabs, tab, setTab } = useStockTab();
   const { data: overview } = useStockOverview();
   const [helpOpen, setHelpOpen] = useState(false);
-
-  const current = tabs.find((t) => t.value === tab);
+  const [kind, setKind] = useState<StockKind>('normal');
   // What needs someone, on the tab: low stock, waiting requests, shipments
   // on the way, damage waiting for a decision.
   // `says`: what the badge reads out, not a bare number.
@@ -70,11 +83,6 @@ const StockPage = () => {
           urgent: false,
           says: `${overview.inTransitShipmentCount} në rrugë`,
         },
-        site: {
-          n: overview.siteShipmentCount,
-          urgent: false,
-          says: `${overview.siteShipmentCount} në rrugë për në terren`,
-        },
         damaged: {
           n: overview.damagedReportCount,
           urgent: true,
@@ -96,9 +104,34 @@ const StockPage = () => {
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Stoku'
-            description={current?.intro}
+            // Which stock, right by the title: a small switch, the open one
+            // white on the soft track.
+            aside={
+              <SegmentedControl
+                size='xs'
+                radius='xl'
+                aria-label='Cili stok'
+                classNames={{ label: 'px-3 py-1' }}
+                data={STOCK_KINDS.map(({ value, label, icon: KindIcon }) => ({
+                  value,
+                  label: (
+                    <span className='flex items-center gap-1.5 text-[13px] font-medium'>
+                      <KindIcon size={15} aria-hidden />
+                      {label}
+                    </span>
+                  ),
+                }))}
+                value={kind}
+                onChange={(v) => setKind(v as StockKind)}
+              />
+            }
             action={
-              <Group gap='xs' wrap='nowrap' align='flex-start'>
+              <Group
+                gap='xs'
+                wrap='nowrap'
+                align='flex-start'
+                className='max-sm:w-full'
+              >
                 <StockHeaderActions />
                 <Tooltip label='Si punohet me stokun'>
                   <ActionIcon
@@ -114,42 +147,77 @@ const StockPage = () => {
               </Group>
             }
           />
-          <Tabs.List mt='md'>
-            {tabs.map(({ value, label, icon: TabIcon }) => {
-              const count = counts[value];
-              return (
-                <Tabs.Tab
-                  key={value}
-                  value={value}
-                  leftSection={<TabIcon size={18} aria-hidden />}
-                  rightSection={
-                    count && count.n > 0 ? (
-                      <Badge
-                        size='sm'
-                        circle
-                        variant='light'
-                        color={count.urgent ? 'warning' : 'info'}
-                        aria-label={count.says}
-                      >
-                        {count.n}
-                      </Badge>
-                    ) : undefined
-                  }
-                >
-                  {label}
-                </Tabs.Tab>
-              );
-            })}
-          </Tabs.List>
+          {kind === 'normal' && (
+            // On a phone the five share the width: the open one with its
+            // name, the others as icons (a dot when something waits), so
+            // nothing scrolls.
+            <Tabs.List mt='md' className='max-sm:w-full'>
+              {tabs.map(({ value, label, icon: TabIcon }) => {
+                const count = counts[value];
+                const open = value === tab;
+                const waits = Boolean(count && count.n > 0);
+                return (
+                  <Tabs.Tab
+                    key={value}
+                    value={value}
+                    className={
+                      open
+                        ? 'max-sm:flex-[2_1_auto] max-sm:px-3'
+                        : 'max-sm:flex-1 max-sm:px-0 max-sm:[&>[data-position=left]]:!me-0'
+                    }
+                    leftSection={
+                      <span className='relative inline-flex'>
+                        <TabIcon size={18} aria-hidden />
+                        {waits && !open && count && (
+                          <span
+                            aria-hidden
+                            className={`absolute -right-1 -top-0.5 h-2 w-2 rounded-full ring-2 ring-surface sm:hidden ${
+                              TONE_DOT_CLASSES[
+                                count.urgent ? 'warning' : 'info'
+                              ]
+                            }`}
+                          />
+                        )}
+                      </span>
+                    }
+                    rightSection={
+                      waits && count ? (
+                        <Badge
+                          size='sm'
+                          circle
+                          variant='light'
+                          color={count.urgent ? 'warning' : 'info'}
+                          aria-label={count.says}
+                          className={open ? undefined : 'max-sm:hidden'}
+                        >
+                          {count.n}
+                        </Badge>
+                      ) : undefined
+                    }
+                  >
+                    <span className={open ? undefined : 'max-sm:sr-only'}>
+                      {label}
+                    </span>
+                  </Tabs.Tab>
+                );
+              })}
+            </Tabs.List>
+          )}
         </Box>
-        {tabs.map(({ value }) => {
-          const Content = TAB_CONTENT[value];
-          return (
-            <Tabs.Panel key={value} value={value}>
-              <Content />
-            </Tabs.Panel>
-          );
-        })}
+        {kind === 'normal' ? (
+          tabs.map(({ value }) => {
+            const Content = TAB_CONTENT[value];
+            return (
+              <Tabs.Panel key={value} value={value}>
+                <Content />
+              </Tabs.Panel>
+            );
+          })
+        ) : (
+          <EmptyState>
+            Këtu do të shfaqen produktet në stokun doganor. Së shpejti.
+          </EmptyState>
+        )}
       </Tabs>
 
       <Drawer

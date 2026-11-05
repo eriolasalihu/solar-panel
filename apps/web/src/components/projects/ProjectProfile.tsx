@@ -178,14 +178,14 @@ const ProjectProfile = () => {
         </Box>
 
         <Box className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'>
-          {/* First in the DOM so a phone shows the next step before the
-              tab; on a wide screen it moves to the right column. A side
-              column taller than the screen scrolls on its own (the -m/p
-              keep the cards' rings from being clipped). */}
+          {/* Not on a phone (only the tabs there). On a tablet it comes
+              before the tab; on a wide screen it moves to the right
+              column. A side column taller than the screen scrolls on its
+              own (the -m/p keep the cards' rings from being clipped). */}
           <Box
             component='aside'
             aria-label='Hapi i radhës dhe të dhënat'
-            className='flex min-w-0 flex-col gap-4 [&>*]:shrink-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:-m-1 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:p-1 lg:[scrollbar-width:thin]'
+            className='flex min-w-0 flex-col gap-4 [&>*]:shrink-0 max-sm:hidden lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:-m-1 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:p-1 lg:[scrollbar-width:thin]'
           >
             <NextStepCard />
             {project.alerts.length > 0 && (

@@ -1,13 +1,8 @@
 import { Box } from '@mantine/core';
 import { useStockMovements } from '@/api/queries';
-import {
-  DpPagination,
-  FilterPills,
-  LoadState,
-  SearchInput,
-} from '@/components/common';
+import { FilterPills, LoadState, SearchInput } from '@/components/common';
 import { MOVEMENT_TYPE_FILTERS, STOCK_LOAD_ERRORS } from '@/config';
-import { useListFilter, usePagination } from '@/hooks';
+import { useInfiniteList, useListFilter } from '@/hooks';
 import type { IStockMovement } from '@/interfaces';
 import MovementTimeline from './MovementTimeline';
 
@@ -25,14 +20,14 @@ const listOptions = {
 
 /**
  * "Historiku": everything that came in or went out, newest first, as a
- * timeline. The type pills and one search (product, code, project, person,
- * note) filter it.
+ * timeline that loads more as you scroll. The type pills and one search
+ * (product, code, project, person, note) filter it.
  */
 const StockMovementsTab = () => {
   const { data: movements = [], isLoading, isError } = useStockMovements({});
   const { filter, setFilter, search, setSearch, results, countOf } =
     useListFilter(movements, listOptions);
-  const page = usePagination(results);
+  const { shown, hasMore, endRef } = useInfiniteList(results);
 
   return (
     <Box>
@@ -66,8 +61,8 @@ const StockMovementsTab = () => {
           }
           rows={5}
         >
-          <MovementTimeline rows={page.pageItems} withProduct />
-          <DpPagination pagination={page} />
+          <MovementTimeline rows={shown} withProduct />
+          {hasMore && <Box ref={endRef} aria-hidden className='h-px' />}
         </LoadState>
       </Box>
     </Box>

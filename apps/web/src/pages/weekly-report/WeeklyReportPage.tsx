@@ -60,11 +60,6 @@ const WeeklyReportPage = () => {
       <Box className='mb-4 flex flex-col gap-3'>
         <DpPageHeader
           title='Raporti javor'
-          description={
-            logistics
-              ? 'Stoku këtë javë: kërkesat, çka mungon dhe malli që vjen.'
-              : 'Çka ndodhi këtë javë dhe çka duhet bërë: lëvizjet, pengesat, terreni dhe stoku.'
-          }
           action={
             <Group gap='xs'>
               {/* The stock manager's own PDF: the week's stock. */}

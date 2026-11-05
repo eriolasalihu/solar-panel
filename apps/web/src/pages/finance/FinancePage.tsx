@@ -62,7 +62,6 @@ const FinancePage = () => {
     <>
       <DpPageHeader
         title='Financa'
-        description='Faturat dhe pagesat e projekteve.'
         action={
           <Button
             leftSection={<IconPlus size={18} />}

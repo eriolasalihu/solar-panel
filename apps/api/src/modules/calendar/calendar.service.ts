@@ -282,7 +282,7 @@ export const fromShipment = (s: ShipmentRow, clock: Clock) => {
     date,
     detail: line(s.supplier?.name, s.origin),
     project: s.project,
-    link: s.project ? '/stock?tab=site' : '/stock?tab=shipments',
+    link: '/stock?tab=shipments',
     done: received,
     late: s.status === ShipmentStatus.IN_TRANSIT && date < clock.today,
   });

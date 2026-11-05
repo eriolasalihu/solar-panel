@@ -86,14 +86,6 @@ export const useStockProductById = (id: number | null | undefined) => {
   return id == null ? undefined : data?.get(id);
 };
 
-/** The archived products (the products tab's "Të arkivuarat"). */
-export const useArchivedStockProducts = (enabled: boolean) =>
-  useQuery({
-    queryKey: ['stock', 'products', 'archived'],
-    queryFn: () => getStockProducts(true),
-    enabled,
-  });
-
 /** One product with its latest activity; idle while `id` is null. */
 export const useStockProduct = (id: number | null) =>
   useQuery({

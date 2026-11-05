@@ -1,7 +1,6 @@
-import { Box, Chip, Select } from '@mantine/core';
-import { useState } from 'react';
+import { Box, Select } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
-import { useArchivedStockProducts, useStockProducts } from '@/api/queries';
+import { useStockProducts } from '@/api/queries';
 import {
   DpPagination,
   EmptyState,
@@ -23,26 +22,20 @@ import ProductsEmptyState from './ProductsEmptyState';
 import StockTable from './StockTable';
 
 /**
- * "Produktet": every product in one table — categories, search, the
- * archived ones (a chip) and state on top; a click opens the product's own page (its numbers, history,
+ * "Produktet": every product in one table — categories, search and state
+ * on top; a click opens the product's own page (its numbers, history,
  * requests, damage and buttons), so a product lives in one place.
  */
 const StockProductsTab = () => {
-  // "Të arkivuarat": the archived products instead of the active ones.
-  const [showArchived, setShowArchived] = useState(false);
-  const active = useStockProducts();
-  const archivedList = useArchivedStockProducts(showArchived);
-  const source = showArchived ? archivedList : active;
-  const { data: products = [], isLoading, isError } = source;
+  const { data: products = [], isLoading, isError } = useStockProducts();
   const filters = useStockProductFilters(products);
   const page = usePagination(filters.results);
   const navigate = useNavigate();
 
   const noMatch = (
     <EmptyState>
-      {showArchived && products.length === 0
-        ? 'Nuk ka produkte të arkivuara.'
-        : 'Asnjë produkt nuk përputhet me kërkimin. Provoni një fjalë tjetër ose zgjidhni «Të gjitha».'}
+      Asnjë produkt nuk përputhet me kërkimin. Provoni një fjalë tjetër ose
+      zgjidhni «Të gjitha».
     </EmptyState>
   );
 
@@ -50,9 +43,7 @@ const StockProductsTab = () => {
     <LoadState
       loading={isLoading}
       error={isError ? STOCK_LOAD_ERRORS.products : null}
-      empty={
-        products.length === 0 && !showArchived ? <ProductsEmptyState /> : null
-      }
+      empty={products.length === 0 ? <ProductsEmptyState /> : null}
     >
       <Box className='flex flex-col gap-4'>
         <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
@@ -74,14 +65,6 @@ const StockProductsTab = () => {
               label='Kërko produktin'
               className='flex-1 sm:w-72 sm:flex-none'
             />
-            <Chip
-              checked={showArchived}
-              onChange={setShowArchived}
-              variant='light'
-              radius='xl'
-            >
-              Të arkivuarat
-            </Chip>
             <Select
               size='sm'
               radius='xl'

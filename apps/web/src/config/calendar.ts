@@ -81,21 +81,15 @@ export const MEETINGS_TABS: {
   value: MeetingsTab;
   label: string;
   icon: Icon;
-  /** One sentence under the page title while the tab is open. */
-  intro: string;
 }[] = [
   {
     value: 'calendar',
     label: 'Kalendari',
     icon: IconListDetails,
-    intro:
-      'Kalendari i kompanisë: takimet, puna në terren, afatet, pagesat dhe malli që vjen — vetë nga aplikacioni.',
   },
   {
     value: 'notes',
     label: 'Shënimet e takimeve',
     icon: IconNotes,
-    intro:
-      'Pesë minuta shënime, një procesverbal i rregullt. Asgjë nuk ruhet pa e konfirmuar një person.',
   },
 ];

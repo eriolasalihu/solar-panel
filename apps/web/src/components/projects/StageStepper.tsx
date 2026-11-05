@@ -1,6 +1,5 @@
 import { Box, Text, UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
 import { PROJECT_STAGES, STAGE_BY_KEY } from '@/config';
 import type { ProjectStage } from '@/interfaces';
 
@@ -14,12 +13,12 @@ const CIRCLE = {
 /**
  * The 5 stages in one row, joined by short lines between the circles
  * (never through them): done ones solid green with a tick, the current one
- * sun yellow with a halo and "tani" under its name, the rest outlined. On a
- * phone it scrolls sideways, with the current stage brought into view.
- * Each stage is a button: it opens that stage's checklist and notes in
- * "Puna", so a finished stage can be read back; the open one is ringed.
- * `relative` keeps the sr-only labels inside the scroller; without it they
- * widen the page on a phone.
+ * sun yellow with a halo and "tani" under its name, the rest outlined. The
+ * five share the width, so a phone fits them all without scrolling (the
+ * names a little smaller there). Each stage is a button: it opens that
+ * stage's checklist and notes in "Puna", so a finished stage can be read
+ * back; the open one is ringed. `relative` keeps the sr-only labels inside
+ * the row.
  */
 type StageStepperProps = {
   stage: ProjectStage;
@@ -30,20 +29,12 @@ type StageStepperProps = {
 
 const StageStepper = ({ stage, selected, onSelect }: StageStepperProps) => {
   const current = STAGE_BY_KEY[stage].number;
-  const currentRef = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    currentRef.current?.scrollIntoView({
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [stage]);
 
   return (
     <Box
       component='ol'
       aria-label='Fazat e projektit'
-      className='relative -mx-4 flex snap-x overflow-x-auto px-4 pb-1 pt-1.5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden'
+      className='relative flex pb-1 pt-1.5'
     >
       {PROJECT_STAGES.map((s, i) => {
         const state =
@@ -56,9 +47,8 @@ const StageStepper = ({ stage, selected, onSelect }: StageStepperProps) => {
           <Box
             component='li'
             key={s.stage}
-            ref={state === 'current' ? currentRef : undefined}
             aria-current={state === 'current' ? 'step' : undefined}
-            className='relative flex w-[84px] shrink-0 snap-center lg:w-auto lg:flex-1'
+            className='relative flex min-w-0 flex-1'
           >
             {/* The line from the previous circle's edge to this one's: green
                 once we reached this stage. 20px = half a circle + a gap. */}
@@ -91,7 +81,7 @@ const StageStepper = ({ stage, selected, onSelect }: StageStepperProps) => {
                 )}
               </span>
               <Text
-                className={`px-0.5 text-xs leading-tight ${
+                className={`break-words px-0.5 text-[11px] leading-tight sm:text-xs ${
                   s.stage === selected && state !== 'current'
                     ? 'font-bold text-primary-fg'
                     : state === 'current'

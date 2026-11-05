@@ -19,7 +19,6 @@ const MeetingsPage = () => {
   const calendar = useCalendarView();
   const [form, setForm] = useState<EntryForm | null>(null);
 
-  const current = tabs.find((t) => t.value === tab);
   const add = (day: string) => setForm({ day });
 
   return (
@@ -32,7 +31,6 @@ const MeetingsPage = () => {
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Takimet'
-            description={current?.intro}
             action={
               tab === 'calendar' ? (
                 <Button

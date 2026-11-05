@@ -1,5 +1,4 @@
 export { default as EventFormModal } from './EventFormModal';
-export { default as ProjectKpis } from './ProjectKpis';
 export { default as TodayWork } from './TodayWork';
 export { default as WaitingOn } from './WaitingOn';
 export { default as WeekStrip } from './WeekStrip';

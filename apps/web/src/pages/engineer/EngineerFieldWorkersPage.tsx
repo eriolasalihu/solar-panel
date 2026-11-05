@@ -77,7 +77,6 @@ const EngineerFieldWorkersPage = () => {
       </Button>
       <DpPageHeader
         title='Punëtorët e terrenit'
-        description='Hyjnë te /terren me numrin e telefonit dhe PIN-in.'
         action={
           <Button
             size='lg'

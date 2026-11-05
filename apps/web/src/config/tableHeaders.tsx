@@ -6,6 +6,7 @@ import StatusPill, { TagPill } from '@/components/common/StatusPill';
 import ProjectStatusBadge from '@/components/projects/ProjectStatusBadge';
 import StageProgress from '@/components/projects/StageProgress';
 import ProductImage from '@/components/stock/ProductImage';
+import RequestStockPill from '@/components/stock/RequestStockPill';
 import {
   RequestStatusBadge,
   StockStatusBadge,
@@ -340,7 +341,17 @@ export const stockRequestHeaders: TableHeader<IStockRequest>[] = [
   {
     key: 'product',
     label: 'Produkti',
-    render: (r) => productCell(r.product),
+    // On a phone card the stock pill sits under the product, in line
+    // with its name (40px photo + 12px gap); the table shows it by the
+    // buttons.
+    render: (r) => (
+      <>
+        {productCell(r.product)}
+        <Box className='mt-2 pl-[52px] empty:hidden md:hidden'>
+          <RequestStockPill request={r} />
+        </Box>
+      </>
+    ),
   },
   {
     key: 'quantity',

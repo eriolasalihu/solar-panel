@@ -283,7 +283,6 @@ const UsersPage = () => {
     <>
       <DpPageHeader
         title='Përdoruesit'
-        description='Kush hyn në aplikacion dhe çka mund të bëjë. Shtoni dikë, jepini rolin, ose çaktivizojeni kur largohet.'
         action={
           <Menu position='bottom-end' withinPortal>
             <Menu.Target>

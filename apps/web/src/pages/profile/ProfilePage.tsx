@@ -419,10 +419,7 @@ const ProfilePage = () => {
 
   return (
     <Box className='flex flex-col gap-5'>
-      <DpPageHeader
-        title='Profili'
-        description='Të dhënat tuaja dhe siguria e llogarisë.'
-      />
+      <DpPageHeader title='Profili' />
       <ProfileHero user={user} />
       <Tabs defaultValue='details' keepMounted={false}>
         <Tabs.List>

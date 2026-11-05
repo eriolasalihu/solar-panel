@@ -30,7 +30,6 @@ import {
   type SearchResult,
 } from '@/interfaces';
 import { useIsLogistics } from '@/hooks';
-import { pluralize } from '@/utils';
 
 const ALL = 'ALL';
 const PREVIEW_LIMIT = 5;
@@ -141,15 +140,7 @@ const SearchPage = () => {
 
   return (
     <>
-      <DpPageHeader
-        title='Kërko'
-        description={
-          ready && preview.data
-            ? `${pluralize(total, 'rezultat', 'rezultate')} për «${q}».`
-            : 'Projektet, raportet e terrenit, produktet, takimet, njerëzit dhe shënimet tuaja.'
-        }
-        className='mb-5'
-      />
+      <DpPageHeader title='Kërko' className='mb-5' />
       <SearchInput
         value={text}
         onChange={setText}

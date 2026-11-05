@@ -3,7 +3,6 @@ export { default as StockHeaderActions } from './StockHeaderActions';
 export { default as StockProductsTab } from './StockProductsTab';
 export { default as StockRequestsTab } from './StockRequestsTab';
 export { default as StockShipmentsTab } from './StockShipmentsTab';
-export { StockSiteTab } from './StockShipmentsTab';
 export { default as StockDamagedTab } from './StockDamagedTab';
 export { default as StockMovementsTab } from './StockMovementsTab';
 export { default as StockHowTab } from './StockHowTab';

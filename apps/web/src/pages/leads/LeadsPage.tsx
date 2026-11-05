@@ -49,7 +49,6 @@ const LeadsPage = () => {
     <>
       <DpPageHeader
         title='Klientët'
-        description='Persona të interesuar për energji solare që ende nuk janë partnerë.'
         action={
           <Button
             leftSection={<IconPlus size={18} />}

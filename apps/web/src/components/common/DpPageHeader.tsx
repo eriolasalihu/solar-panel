@@ -7,13 +7,11 @@ type DpPageHeaderProps = {
   title: string;
   /** A small line above the title (a breadcrumb, the module's name). */
   eyebrow?: ReactNode;
-  /** Under the title: one sentence, the date, the project's line… */
-  description?: ReactNode;
   /** A small badge right beside the title: a StatusPill, "Drejtpërdrejt". */
   aside?: ReactNode;
   /** The page's buttons (one or a few, as a fragment): on the right. */
   action?: ReactNode;
-  /** The page's few numbers, in one light row under the description. */
+  /** The page's few numbers, in one light row under the title. */
   stats?: HeaderStat[];
   className?: string;
 };
@@ -21,14 +19,13 @@ type DpPageHeaderProps = {
 /**
  * The header of every page (admin and Inxhinieri), the same everywhere:
  * the title (h1, brand navy) with an optional small badge right beside
- * it ("Drejtpërdrejt"), one line of description under it, and the page's
- * buttons on the right, top-aligned with the title. On a phone the
- * buttons wrap under the description and share the width.
+ * it ("Drejtpërdrejt"), and the page's buttons on the right, top-aligned
+ * with the title. No description line under it. On a phone the buttons
+ * wrap under the title and share the width.
  */
 const DpPageHeader = ({
   title,
   eyebrow,
-  description,
   aside,
   action,
   stats,
@@ -59,11 +56,6 @@ const DpPageHeader = ({
         </Title>
         {aside && <Box className='shrink-0'>{aside}</Box>}
       </Box>
-      {description && (
-        <Text component='div' className='mt-1 text-sm text-secondary'>
-          {description}
-        </Text>
-      )}
       {stats && stats.length > 0 && (
         <Box className='mt-4'>
           <HeaderStats stats={stats} />

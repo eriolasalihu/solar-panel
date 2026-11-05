@@ -1,8 +1,8 @@
 import { Box, Button, Text, Title } from '@mantine/core';
-import { IconArchive, IconArrowLeft } from '@tabler/icons-react';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import { useStockProduct } from '@/api/queries';
-import { Callout, Card, LoadState, StatusPill } from '@/components/common';
+import { Card, LoadState, StatusPill } from '@/components/common';
 import {
   ProductActions,
   ProductFigures,
@@ -19,7 +19,6 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
-import { formatDayLabel } from '@/utils';
 
 // One product's page: a sticky card on the left (photo, name, status, the
 // actions), the numbers and the product's tabs on the right.
@@ -88,12 +87,6 @@ const StockProductPage = () => {
                 </Box>
 
                 <Box className='border-t border-line pt-3'>
-                  {product.archivedAt && (
-                    <Callout tone='neutral' icon={IconArchive} className='mb-3'>
-                      Arkivuar {formatDayLabel(product.archivedAt)}: nuk shfaqet
-                      në lista dhe nuk mund të kërkohet. Historia mbetet.
-                    </Callout>
-                  )}
                   <Title
                     order={2}
                     className='text-lg font-semibold leading-snug text-default'

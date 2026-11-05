@@ -63,11 +63,7 @@ const EngineerFieldPage = () => {
       >
         Terreni
       </Button>
-      <DpPageHeader
-        title='Raport i shpejtë'
-        description='Foto, zë ose shënim për projektin'
-        className='mb-6'
-      />
+      <DpPageHeader title='Raport i shpejtë' className='mb-6' />
 
       <Card
         muted

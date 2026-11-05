@@ -112,9 +112,8 @@ const toResponse = (
   createdAt: s.createdAt,
 });
 
-/** Where a shipment's news opens: its own tab on the stock page. */
-const linkFor = (s: { projectId: number | null }) =>
-  s.projectId === null ? '/stock?tab=shipments' : '/stock?tab=site';
+/** Where a shipment's news opens: "Malli që vjen" on the stock page. */
+const SHIPMENTS_LINK = '/stock?tab=shipments';
 
 // Goods on the way. To the depot they count as "në rrugë" until received,
 // and receiving writes one IN movement per line. Straight to a project's
@@ -455,7 +454,7 @@ export class ShipmentsService {
     shipment: { projectId: number | null },
     input: { type: string; title: string; body: string | null },
   ) {
-    const message = { ...input, link: linkFor(shipment) };
+    const message = { ...input, link: SHIPMENTS_LINK };
     await this.notifications.notifyStockManagers(tx, message, actorId);
     if (shipment.projectId === null) return;
     await syncMaterialChecklist(tx, shipment.projectId, actorId);

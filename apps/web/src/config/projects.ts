@@ -461,27 +461,21 @@ export const PROJECTS_TABS: {
   value: ProjectsTab;
   label: string;
   icon: Icon;
-  /** One sentence under the page title while the tab is open. */
-  intro: string;
 }[] = [
   {
     value: 'board',
     label: 'Projektet',
     icon: IconLayoutKanban,
-    intro:
-      'Çdo projekt në kolonën e vet, nga kërkesa deri te garancia. Punët e sotme janë te «Sot».',
   },
   {
     value: 'issues',
     label: 'Problemet',
     icon: IconTool,
-    intro: 'Problemet e të gjitha projekteve; rreshti hap projektin.',
   },
   {
     value: 'how',
     label: 'Si punon',
     icon: IconHelpCircle,
-    intro: 'Fazat, rregullat dhe si krijohet një projekt i ri.',
   },
 ];
 

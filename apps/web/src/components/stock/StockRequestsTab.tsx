@@ -88,7 +88,14 @@ const StockRequestsTab = () => {
         // Viewers can't act on requests, so they get no actions column.
         rowActions={
           canRequest
-            ? (r) => <RequestActions request={r} size='sm' inline />
+            ? (r) => (
+                <RequestActions
+                  request={r}
+                  size='sm'
+                  inline
+                  stockOnPhone={false}
+                />
+              )
             : undefined
         }
       />

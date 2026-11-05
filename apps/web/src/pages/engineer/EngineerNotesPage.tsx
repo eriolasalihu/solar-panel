@@ -102,12 +102,7 @@ const EngineerNotesPage = () => {
 
   return (
     <>
-      <DpPageHeader
-        title='Shënime'
-        description='Fletorja juaj: çka duhet mbajtur mend. Vetëm ju i shihni.'
-        action={actions}
-        className='mb-6'
-      />
+      <DpPageHeader title='Shënime' action={actions} className='mb-6' />
       <SearchInput
         value={search}
         onChange={setSearch}

@@ -32,7 +32,6 @@ const SuppliersPage = () => {
     <>
       <DpPageHeader
         title='Furnitorët'
-        description='Prodhuesit dhe eksportuesit nga të cilët ACSOLAR blen produkte.'
         action={
           <Button
             leftSection={<IconPlus size={18} />}

@@ -1,4 +1,4 @@
-import { Anchor, Box, Button, RingProgress, Tabs, Text } from '@mantine/core';
+import { Anchor, Box, Button, Tabs, Text } from '@mantine/core';
 import {
   IconArrowLeft,
   IconCalendarTime,
@@ -16,10 +16,10 @@ import {
   LiveBadge,
   PhaseDetail,
   PhaseList,
+  FieldProgressRing,
   PhaseRail,
   ProjectReportsList,
   PhaseSchedule,
-  PlanEditor,
   ReportDrawer,
   SiteMap,
   StaffReportModal,
@@ -28,7 +28,6 @@ import {
   ENGINEER_BUTTON,
   FIELD_PHASE_SHORT,
   FIELD_TEXT,
-  fieldPct,
   fieldPhaseNumber,
   LATE_FIELD_STAGES,
 } from '@/config';
@@ -58,7 +57,7 @@ const TABS: { value: FieldViewTab; label: string; icon: Icon }[] = [
 // phase and the live badge. Then the 9 phases (a list down the side on a
 // computer, a rail of sketches on a phone) beside the picked view: the
 // phase (progress, actions, sub-phases, checks, reports, risks), the site
-// map, the plan (contractor, workers, blocks, dates, calculator) or all
+// map, the plan (dates, calculator) or all
 // reports. Live.
 const EngineerFieldProjectPage = () => {
   const { live } = useFieldEvents();
@@ -119,7 +118,7 @@ const EngineerFieldProjectPage = () => {
                 <Box className='min-w-0 flex-1'>
                   <Text
                     component='h1'
-                    className='text-2xl font-semibold leading-tight text-navy-fg'
+                    className='text-xl font-semibold leading-tight text-navy-fg sm:text-2xl'
                   >
                     {project.title}
                   </Text>
@@ -155,24 +154,9 @@ const EngineerFieldProjectPage = () => {
                     </Anchor>
                   </Box>
                 </Box>
-                <RingProgress
-                  size={92}
-                  thickness={9}
-                  roundCaps
-                  sections={[
-                    { value: fieldPct(project.fieldPct), color: 'brand' },
-                  ]}
-                  aria-label={`Progresi në terren ${fieldPct(project.fieldPct)}%`}
-                  label={
-                    <Box className='text-center leading-none'>
-                      <Text className='text-lg font-bold tabular-nums text-navy-fg'>
-                        {fieldPct(project.fieldPct)}%
-                      </Text>
-                      <Text className='mt-0.5 text-[10px] text-secondary'>
-                        në terren
-                      </Text>
-                    </Box>
-                  }
+                <FieldProgressRing
+                  pct={project.fieldPct}
+                  phases={project.phases}
                 />
               </Box>
             </Card>
@@ -300,12 +284,6 @@ const EngineerFieldProjectPage = () => {
 
                 {tab === 'plani' && (
                   <Box className='flex flex-col gap-6'>
-                    <PlanEditor
-                      key={project.plan?.updatedAt ?? 'new'}
-                      projectId={project.projectId}
-                      plan={project.plan}
-                      workers={project.workers}
-                    />
                     <PhaseSchedule
                       key={project.phases
                         .map(
