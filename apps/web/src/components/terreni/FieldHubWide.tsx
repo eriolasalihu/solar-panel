@@ -319,17 +319,20 @@ const FieldHubWide = ({
           />
         }
       >
-        <DpTable
-          headers={reportHeaders}
-          data={reportPage.pageItems}
-          getRowKey={(r) => r.id}
-          minWidth={820}
-          onRowClick={(r) => setOpen(r.id)}
-          rowLabel={(r) =>
-            `Hap raportin: ${r.project.title}, ${FIELD_PHASE_SHORT[r.phase]}`
-          }
-        />
-        <DpPagination pagination={reportPage} />
+        {/* The panel drops its children's top margin: the gap is here. */}
+        <Box className='flex flex-col gap-3 [&>*]:mt-0'>
+          <DpTable
+            headers={reportHeaders}
+            data={reportPage.pageItems}
+            getRowKey={(r) => r.id}
+            minWidth={820}
+            onRowClick={(r) => setOpen(r.id)}
+            rowLabel={(r) =>
+              `Hap raportin: ${r.project.title}, ${FIELD_PHASE_SHORT[r.phase]}`
+            }
+          />
+          <DpPagination pagination={reportPage} />
+        </Box>
       </MasterDetail>
     </LoadState>
   );
@@ -388,7 +391,7 @@ const FieldHubWide = ({
           }
           rowLabel={(p) => `Hap ${p.title}`}
         />
-        <DpPagination pagination={projectPage} />
+        <DpPagination pagination={projectPage} className='mt-3' />
       </LoadState>
     </Box>
   );

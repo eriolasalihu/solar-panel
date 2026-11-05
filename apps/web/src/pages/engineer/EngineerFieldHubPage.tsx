@@ -3,9 +3,6 @@ import {
   IconCamera,
   IconCircleCheck,
   IconClipboardText,
-  IconClipboardX,
-  IconClockExclamation,
-  IconInbox,
   IconMapPin,
   IconUsersGroup,
 } from '@tabler/icons-react';
@@ -22,10 +19,8 @@ import {
 } from '@/components/common';
 import { EngineerSection } from '@/components/engineer';
 import {
-  FieldHubStat,
   FieldHubWide,
   FieldProjectCard,
-  FieldWeatherSection,
   TodayPhotosStrip,
   LiveBadge,
   ReportDrawer,
@@ -33,7 +28,7 @@ import {
   StaffReportModal,
 } from '@/components/terreni';
 import { FIELD_STAGES, FIELD_TEXT } from '@/config';
-import { useFieldEvents, useFieldHubView, useIsWide } from '@/hooks';
+import { useFieldEvents, useIsWide } from '@/hooks';
 import { FieldReportStatus, type FieldReport } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 
@@ -44,7 +39,7 @@ const PENDING = { status: FieldReportStatus.SUBMITTED };
 
 // "Terreni" (Inxhinieri): the field hub. Reports waiting for Rroni first
 // (answer each in one or two taps), then the projects in the field with
-// their 10 phases, then reporting himself. Live: a report sent from the
+// their 9 phases, then reporting himself. Live: a report sent from the
 // field shows here at once. On a computer (lg and up) the same content is
 // an inbox and a table (FieldHubWide); a `?report=` on a phone is ignored.
 const EngineerFieldHubPage = () => {
@@ -62,47 +57,11 @@ const EngineerFieldHubPage = () => {
     pastDeadline ? missing.map((m) => m.projectId) : [],
   );
   const reports = pending.data ?? [];
-  const lateCount = projects.filter((p) => p.late).length;
   // "Raport ditor" only for projects in a field stage.
   const reportable = projects.filter(
     (p) => !p.stage || FIELD_STAGES.includes(p.stage),
   );
-  // Every project is listed; those with a field plan are "in the field".
-  const inField = projects.filter((p) => p.hasPlan !== false).length;
   const wide = useIsWide();
-  const hub = useFieldHubView();
-  const pendingCount = overview.data?.pendingReviewCount ?? reports.length;
-  // The header's numbers: coloured only when something waits (the colour
-  // is news); each opens the list behind it.
-  const headerStats = [
-    {
-      icon: IconInbox,
-      value: pendingCount,
-      label: 'për shqyrtim',
-      tone: pendingCount > 0 ? ('warning' as const) : undefined,
-      onClick: () => hub.setTab('review'),
-    },
-    {
-      icon: IconClipboardX,
-      value: missingIds.size,
-      label: 'pa raport sot',
-      tone: missingIds.size > 0 ? ('danger' as const) : undefined,
-      onClick: () => hub.showProjects('missing'),
-    },
-    {
-      icon: IconClockExclamation,
-      value: lateCount,
-      label: 'vonohen',
-      tone: lateCount > 0 ? ('danger' as const) : undefined,
-      onClick: () => hub.showProjects('late'),
-    },
-    {
-      icon: IconMapPin,
-      value: inField,
-      label: 'projekte në terren',
-      onClick: () => hub.showProjects('all'),
-    },
-  ];
 
   const drawers = (
     <>
@@ -123,7 +82,6 @@ const EngineerFieldHubPage = () => {
           description={FIELD_TEXT.workspace}
           aside={<LiveBadge live={live} />}
           className='mb-5'
-          stats={overview.data ? headerStats : undefined}
           action={
             <>
               <Button
@@ -150,10 +108,6 @@ const EngineerFieldHubPage = () => {
               </Button>
             </>
           }
-        />
-        <FieldWeatherSection
-          projects={overview.data?.projects ?? []}
-          className='mb-5'
         />
         <Box className='mb-5 empty:hidden'>
           <TodayPhotosStrip projects={overview.data?.projects ?? []} />
@@ -182,36 +136,7 @@ const EngineerFieldHubPage = () => {
         className='mb-6'
       />
 
-      {/* Grey at 0, coloured only when something waits: the colour is news. */}
-      <Box className='grid grid-cols-3 gap-2 sm:gap-3'>
-        <FieldHubStat
-          value={overview.data?.pendingReviewCount ?? reports.length}
-          label='për shqyrtim'
-          icon={IconInbox}
-          tone='warning'
-          to={`#${REVIEW_ID}`}
-        />
-        <FieldHubStat
-          value={missingIds.size}
-          label='pa raport'
-          icon={IconClipboardX}
-          tone='danger'
-          to={`#${PROJECTS_ID}`}
-        />
-        <FieldHubStat
-          value={lateCount}
-          label='vonohen'
-          icon={IconClockExclamation}
-          tone='danger'
-          to={`#${PROJECTS_ID}`}
-        />
-      </Box>
-
-      <FieldWeatherSection
-        projects={overview.data?.projects ?? []}
-        className='mt-6'
-      />
-      <Box className='mt-6 empty:hidden'>
+      <Box className='empty:hidden'>
         <TodayPhotosStrip projects={overview.data?.projects ?? []} />
       </Box>
 
