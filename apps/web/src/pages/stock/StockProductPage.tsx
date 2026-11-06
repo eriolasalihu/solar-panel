@@ -19,6 +19,7 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
+import ProductSuppliersPanel from '@/components/stock/ProductSuppliersPanel';
 
 // One product's page: a sticky card on the left (photo, name, status, the
 // actions), the numbers and the product's tabs on the right.
@@ -97,6 +98,8 @@ const StockProductPage = () => {
                     {PRODUCT_CATEGORY_LABELS[product.category]} · Kodi{' '}
                     <span className='font-mono'>{product.sku}</span> ·{' '}
                     {product.supplier.name}
+                    {product.suppliers.length > 1 &&
+                      ` +${product.suppliers.length - 1}`}
                   </Text>
                   <Box className='mt-2 flex flex-col items-start gap-1'>
                     <StatusPill
@@ -116,6 +119,7 @@ const StockProductPage = () => {
 
               <Box className='flex min-w-0 flex-col gap-4'>
                 <ProductFigures product={product} />
+                <ProductSuppliersPanel product={product} />
                 <ProductTabs product={product} />
               </Box>
             </Box>

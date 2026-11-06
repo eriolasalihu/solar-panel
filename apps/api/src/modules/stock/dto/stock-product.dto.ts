@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsEnum,
   IsInt,
@@ -95,4 +96,16 @@ export class UpdateStockProfileDto {
   @ValidateNested({ each: true })
   @Type(() => SpecDto)
   specs?: SpecDto[];
+}
+
+// PUT /stock/products/:id/suppliers: the whole list, and which is the main.
+export class SetProductSuppliersDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Produkti duhet të ketë të paktën një furnitor' })
+  @ArrayMaxSize(20)
+  @IsInt({ each: true })
+  supplierIds: number[];
+
+  @IsInt()
+  mainSupplierId: number;
 }

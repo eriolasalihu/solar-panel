@@ -15,6 +15,7 @@ import {
   SKU_PATTERN,
   UNIT_LABEL,
 } from './stock.utils';
+import { ensureMainSupplier } from '../products/product-suppliers';
 
 type Tx = Prisma.TransactionClient;
 
@@ -306,6 +307,7 @@ export class StockImportService {
             salePrice: row.salePrice ?? 0,
           },
         });
+        await ensureMainSupplier(tx, created.id, supplierId);
         if (row.quantity) {
           await this.ledger.record(tx, {
             productId: created.id,
@@ -377,6 +379,9 @@ export class StockImportService {
       }
       if (Object.keys(wanted).length > 0) {
         await tx.product.update({ where: { id: product.id }, data: wanted });
+      }
+      if (wanted.supplierId !== undefined && supplierId !== undefined) {
+        await ensureMainSupplier(tx, product.id, supplierId);
       }
       if (change !== 0) {
         const before = await this.ledger.state(tx, product.id);

@@ -17,6 +17,7 @@ import { ProductImagesService } from '../stock/product-images.service';
 import { StockLedgerService } from '../stock/stock-ledger.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { ensureMainSupplier } from './product-suppliers';
 
 const HAS_HISTORY =
   'Produkti ka histori në stok (lëvizje, kërkesa, dërgesa ose dëmtime) dhe nuk mund të fshihet. Arkivojeni në vend të kësaj: largohet nga listat, historia mbetet.';
@@ -62,6 +63,7 @@ export class ProductsService {
       const created = await tx.product.create({
         data: { ...fields, name: dto.name.trim(), sku },
       });
+      await ensureMainSupplier(tx, created.id, dto.supplierId);
       if (stockQuantity > 0) {
         await this.ledger.record(tx, {
           productId: created.id,
@@ -116,14 +118,21 @@ export class ProductsService {
     const sku = dto.sku === undefined ? undefined : normalizeSku(dto.sku);
     if (sku) await this.assertSkuFree(sku, id);
 
-    const product = await this.prisma.product.update({
-      where: { id },
-      data: {
-        ...fields,
-        ...(dto.name !== undefined && { name: dto.name.trim() }),
-        sku,
-      },
-      include,
+    const product = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.product.update({
+        where: { id },
+        data: {
+          ...fields,
+          ...(dto.name !== undefined && { name: dto.name.trim() }),
+          sku,
+        },
+        include,
+      });
+      // A new main supplier joins the product's list of suppliers.
+      if (dto.supplierId !== undefined) {
+        await ensureMainSupplier(tx, id, dto.supplierId);
+      }
+      return updated;
     });
     return this.view(product);
   }

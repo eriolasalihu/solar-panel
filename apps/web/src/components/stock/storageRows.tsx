@@ -21,9 +21,12 @@ export const storageRows = (p: IStockProduct) => {
     rows.push({ label: 'Paketimi', value: p.packaging, icon: IconPackage });
   }
   rows.push({
-    label: 'Furnitori',
+    label: p.suppliers.length > 1 ? 'Furnitorët' : 'Furnitori',
     icon: IconBuildingFactory2,
-    value: `${p.supplier.name} · ${p.supplier.country}`,
+    value:
+      p.suppliers.length > 1
+        ? p.suppliers.map((s) => s.supplier.name).join(', ')
+        : `${p.supplier.name} · ${p.supplier.country}`,
   });
   if (p.storageNote) {
     rows.push({

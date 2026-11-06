@@ -1,6 +1,7 @@
 import { apiClient } from '@/api/client';
 import type {
   ICustomsStockRow,
+  ProductSuppliersPayload,
   DamageDecisionPayload,
   DamageReportPayload,
   DamageStatus,
@@ -53,6 +54,18 @@ export async function updateStockProfile(
 ): Promise<IStockProduct> {
   const { data } = await apiClient.patch<IStockProduct>(
     `/stock/products/${id}/profile`,
+    payload,
+  );
+  return data;
+}
+
+/** A product's suppliers: the whole list and which one is main. */
+export async function setProductSuppliers(
+  id: number,
+  payload: ProductSuppliersPayload,
+): Promise<IStockProduct> {
+  const { data } = await apiClient.put<IStockProduct>(
+    `/stock/products/${id}/suppliers`,
     payload,
   );
   return data;

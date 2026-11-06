@@ -184,7 +184,7 @@ export class SearchService {
           { name: like(t) },
           { sku: like(t) },
           { location: like(t) },
-          { supplier: { name: like(t) } },
+          { suppliers: { some: { supplier: { name: like(t) } } } },
         ]),
       });
       return {

@@ -68,6 +68,41 @@ describe('Stock requests (real database)', () => {
     expect(row?.quantity).toBe(5);
   });
 
+  it('keeps several suppliers per product, the main one first', async () => {
+    const panels = await t.fixtures.product(0);
+    const other = await t.prisma.supplier.create({
+      data: { name: `Other ${panels.id}` },
+    });
+    const url = `/stock/products/${panels.id}/suppliers`;
+    type Line = { supplier: { id: number }; main: boolean };
+
+    const res = await t
+      .as(manager)
+      .put(url, {
+        mainSupplierId: other.id,
+        supplierIds: [panels.supplierId, other.id],
+      })
+      .expect(200);
+    const lines = res.body.suppliers as Line[];
+    expect(lines.map((l) => l.supplier.id)).toEqual([
+      other.id,
+      panels.supplierId,
+    ]);
+    expect(lines[0]?.main).toBe(true);
+    expect(res.body.supplier.id).toBe(other.id);
+
+    // The main one must be in the list; one taken off the list is gone.
+    await t
+      .as(manager)
+      .put(url, { mainSupplierId: panels.supplierId, supplierIds: [other.id] })
+      .expect(400);
+    const after = await t
+      .as(manager)
+      .put(url, { mainSupplierId: other.id, supplierIds: [other.id] })
+      .expect(200);
+    expect((after.body.suppliers as Line[]).length).toBe(1);
+  });
+
   it('does not let a requester approve their own request', async () => {
     const panels = await t.fixtures.product(10);
     const id = await request(panels.id, 1);

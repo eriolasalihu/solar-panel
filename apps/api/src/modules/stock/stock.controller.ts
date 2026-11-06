@@ -9,6 +9,7 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Put,
   Post,
   Query,
   Res,
@@ -29,7 +30,10 @@ import {
   CreateAdjustmentDto,
   CreateInMovementDto,
 } from './dto/stock-movement.dto';
-import { UpdateStockProfileDto } from './dto/stock-product.dto';
+import {
+  SetProductSuppliersDto,
+  UpdateStockProfileDto,
+} from './dto/stock-product.dto';
 import { StockImportDto } from './dto/stock-import.dto';
 import { ProductImageErrorsFilter } from '../../middlewares/upload/product-image-errors.filter';
 import { ProductImagesService } from './product-images.service';
@@ -124,6 +128,20 @@ export class StockController {
     @Body() dto: UpdateStockProfileDto,
   ) {
     return this.stock.updateProfile(id, dto);
+  }
+
+  /**
+   * Set a product's suppliers
+   *
+   * The whole list and the main one.
+   */
+  @Put('products/:id/suppliers')
+  @StockRoles('MANAGER')
+  setSuppliers(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SetProductSuppliersDto,
+  ) {
+    return this.stock.setSuppliers(id, dto);
   }
 
   /**

@@ -27,6 +27,7 @@ import {
   recordStockIn,
   rejectStockRequest,
   updateShipment,
+  setProductSuppliers,
   updateStockProfile,
   uploadStockProductImage,
 } from '@/api/services';
@@ -36,6 +37,7 @@ import type {
   DamageReportPayload,
   DamageStatus,
   ImportRow,
+  ProductSuppliersPayload,
   IStockProduct,
   MovementFilters,
   ReceiveShipmentPayload,
@@ -150,6 +152,19 @@ export const useUpdateStockProfile = () =>
     }) => updateStockProfile(id, payload),
     invalidate: STOCK_AND_PRODUCTS,
     successMessage: (product) => `Të dhënat e "${product.name}" u ruajtën`,
+  });
+
+export const useSetProductSuppliers = () =>
+  useApiMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: ProductSuppliersPayload;
+    }) => setProductSuppliers(id, payload),
+    invalidate: [...STOCK_AND_PRODUCTS, ['suppliers']],
+    successMessage: (product) => `Furnitorët e "${product.name}" u ruajtën`,
   });
 
 /** The product photo's upload, with its progress (0–100, null when idle). */

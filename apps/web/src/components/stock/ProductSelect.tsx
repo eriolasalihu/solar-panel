@@ -1,4 +1,10 @@
-import { Box, Select, Text, type SelectProps } from '@mantine/core';
+import {
+  Box,
+  Select,
+  Text,
+  type ComboboxItem,
+  type SelectProps,
+} from '@mantine/core';
 import { useStockProducts } from '@/api/queries';
 import { STOCK_TERMS } from '@/config';
 import { formatQuantity } from '@/utils';
@@ -12,10 +18,19 @@ type ProductSelectProps = Omit<
   onChange: (value: string) => void;
 };
 
-/** Searchable product picker; each option says how many can be taken. */
+/**
+ * Searchable product picker: by name, code or any of its suppliers; each
+ * option says how many can be taken and who supplies it.
+ */
 const ProductSelect = ({ value, onChange, ...props }: ProductSelectProps) => {
   const { data: products = [], isLoading, isError } = useStockProducts();
   const byId = new Map(products.map((p) => [String(p.id), p]));
+  const searchText = (option: ComboboxItem) => {
+    const p = byId.get(option.value);
+    return [option.label, ...(p?.suppliers.map((s) => s.supplier.name) ?? [])]
+      .join(' ')
+      .toLowerCase();
+  };
 
   return (
     <Select
@@ -31,6 +46,13 @@ const ProductSelect = ({ value, onChange, ...props }: ProductSelectProps) => {
         value: String(p.id),
         label: `${p.name} · ${p.sku}`,
       }))}
+      filter={({ options, search }) => {
+        const words = search.toLowerCase().trim().split(/\s+/);
+        return (options as ComboboxItem[]).filter((o) => {
+          const text = searchText(o);
+          return words.every((w) => text.includes(w));
+        });
+      }}
       renderOption={({ option }) => {
         const product = byId.get(option.value);
         return (
@@ -39,6 +61,8 @@ const ProductSelect = ({ value, onChange, ...props }: ProductSelectProps) => {
             {product && (
               <Text className='text-sm text-secondary'>
                 {STOCK_TERMS.free}: {formatQuantity(product.free, product.unit)}
+                {' · '}
+                {product.suppliers.map((s) => s.supplier.name).join(', ')}
               </Text>
             )}
           </Box>

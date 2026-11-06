@@ -22,8 +22,8 @@ import ProductsEmptyState from './ProductsEmptyState';
 import StockTable from './StockTable';
 
 /**
- * "Produktet": every product in one table — categories, search and state
- * on top; a click opens the product's own page (its numbers, history,
+ * "Produktet": every product in one table — categories, search, the
+ * supplier (any of a product's suppliers) and state on top; a click opens the product's own page (its numbers, history,
  * requests, damage and buttons), so a product lives in one place.
  */
 const StockProductsTab = () => {
@@ -64,6 +64,25 @@ const StockProductsTab = () => {
               placeholder='Emri, kodi, furnitori ose depoja'
               label='Kërko produktin'
               className='flex-1 sm:w-72 sm:flex-none'
+            />
+            <Select
+              size='sm'
+              radius='xl'
+              className='w-44 shrink-0'
+              classNames={{ input: PAGE_INPUT }}
+              aria-label='Furnitori'
+              placeholder='Çdo furnitor'
+              searchable
+              clearable
+              data={filters.suppliers.map((s) => ({
+                value: String(s.id),
+                label: s.name,
+              }))}
+              value={
+                filters.supplierId === null ? null : String(filters.supplierId)
+              }
+              onChange={(v) => filters.setSupplierId(v ? Number(v) : null)}
+              comboboxProps={{ withinPortal: true }}
             />
             <Select
               size='sm'

@@ -36,6 +36,8 @@ export async function startTestApp() {
         http.post(url).set('Authorization', auth).send(body),
       patch: (url: string, body: object = {}) =>
         http.patch(url).set('Authorization', auth).send(body),
+      put: (url: string, body: object = {}) =>
+        http.put(url).set('Authorization', auth).send(body),
     };
   };
 

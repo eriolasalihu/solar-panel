@@ -106,6 +106,17 @@ export interface StockProductRef {
 /** The photo fields every product shape carries. */
 export type ProductPhoto = Pick<StockProductRef, 'imageUrl' | 'imageCredit'>;
 
+/** One supplier that sells a product. */
+export interface IProductSupplierLine {
+  supplier: { id: number; name: string; country: string };
+  main: boolean;
+}
+
+export interface ProductSuppliersPayload {
+  mainSupplierId: number;
+  supplierIds: number[];
+}
+
 export interface IStockProduct {
   id: number;
   name: string;
@@ -115,7 +126,10 @@ export interface IStockProduct {
   powerWatts: number | null;
   unitCost: number;
   salePrice: number;
+  /** The main supplier (also first in `suppliers`). */
   supplier: { id: number; name: string; country: string };
+  /** Every supplier that sells it, the main one first. */
+  suppliers: IProductSupplierLine[];
   warehouse: { id: number; name: string } | null;
   location: string | null;
   packaging: string | null;

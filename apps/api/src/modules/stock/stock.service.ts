@@ -19,7 +19,10 @@ import {
   CreateAdjustmentDto,
   CreateInMovementDto,
 } from './dto/stock-movement.dto';
-import { UpdateStockProfileDto } from './dto/stock-product.dto';
+import {
+  SetProductSuppliersDto,
+  UpdateStockProfileDto,
+} from './dto/stock-product.dto';
 import {
   ProductImageFields,
   ProductImagesService,
@@ -46,6 +49,13 @@ import {
 
 const productInclude = {
   supplier: { select: { id: true, name: true, country: true } },
+  // Every supplier, the main one first, then in the order they were added.
+  suppliers: {
+    select: {
+      supplier: { select: { id: true, name: true, country: true } },
+    },
+    orderBy: { createdAt: 'asc' },
+  },
   warehouse: { select: { id: true, name: true } },
 } satisfies Prisma.ProductInclude;
 
@@ -123,6 +133,16 @@ function toStockProduct(p: ProductRow, c: Computed, image: ProductImageFields) {
     unitCost: p.unitCost.toNumber(),
     salePrice: p.salePrice.toNumber(),
     supplier: p.supplier,
+    suppliers: [...p.suppliers]
+      .sort(
+        (a, b) =>
+          Number(b.supplier.id === p.supplierId) -
+          Number(a.supplier.id === p.supplierId),
+      )
+      .map((s) => ({
+        supplier: s.supplier,
+        main: s.supplier.id === p.supplierId,
+      })),
     warehouse: p.warehouse,
     location: p.location,
     packaging: p.packaging,
@@ -310,6 +330,42 @@ export class StockService {
   // ---------- Photo ----------
 
   /** Stores the upload as the product's photo (the old one is deleted). */
+  /**
+   * A product's suppliers: the whole list replaces the old one, with one
+   * marked main (it becomes Product.supplierId). A supplier taken off keeps
+   * its history (shipments) but no longer shows on the product.
+   */
+  async setSuppliers(id: number, dto: SetProductSuppliersDto) {
+    await this.stockProduct(id);
+    const ids = dto.supplierIds;
+    if (new Set(ids).size !== ids.length) {
+      throw new BadRequestException('I njëjti furnitor është shtuar dy herë');
+    }
+    if (!ids.includes(dto.mainSupplierId)) {
+      throw new BadRequestException('Furnitori kryesor duhet të jetë në listë');
+    }
+    const found = await this.prisma.supplier.count({
+      where: { id: { in: ids } },
+    });
+    if (found !== ids.length) {
+      throw new BadRequestException('Një nga furnitorët nuk ekziston');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.productSupplier.deleteMany({
+        where: { productId: id, supplierId: { notIn: ids } },
+      });
+      await tx.productSupplier.createMany({
+        data: ids.map((supplierId) => ({ productId: id, supplierId })),
+        skipDuplicates: true,
+      });
+      await tx.product.update({
+        where: { id },
+        data: { supplierId: dto.mainSupplierId },
+      });
+    });
+    return this.productDetail(id);
+  }
+
   async setImage(id: number, file: Express.Multer.File) {
     await this.images.replace(id, file);
     return this.stockProduct(id);
