@@ -14,8 +14,9 @@ import {
   StockRequestStatus,
 } from '@prisma/client';
 import { subDays } from 'date-fns';
-import { STAGE_BY_KEY } from '../../common/phases';
+import { HANDOVER_STEP, STAGE_BY_KEY } from '../../common/phases';
 import { PrismaService } from '../../database/prisma.service';
+import { syncOutcomeFromHandover } from '../projects/project-outcome';
 import { byTime } from '../projects/project-insights';
 import {
   MAX_REPORT_PHOTOS,
@@ -366,6 +367,10 @@ export class EngineerService {
         where: { id: projectId },
         data: { updatedAt: new Date() },
       });
+      // 5.3 Dorëzimi wins (or reopens) the deal, as from the project page.
+      if ((becameDone || leftDone) && item.code === HANDOVER_STEP) {
+        await syncOutcomeFromHandover(tx, projectId, userId);
+      }
     });
     return this.findProject(projectId);
   }
