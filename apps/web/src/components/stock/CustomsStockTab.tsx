@@ -1,17 +1,21 @@
 import { Box } from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
 import { useCustomsStock } from '@/api/queries';
 import { DpPagination, LoadState } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import { customsStockHeaders } from '@/config/tableHeaders';
 import { usePagination } from '@/hooks';
+import { stockProductPath } from '@/routes/paths';
 import StockTable from './StockTable';
 
 /**
  * "Stoku doganor": every product added as customs stock (with "Shto mall
  * në stok" → Doganor) and how much, most first. Only a list for now: how
- * customs goods move into the normal stock is still being decided.
+ * customs goods move into the normal stock is still being decided. A tap
+ * opens the product's page, as in the normal list.
  */
 const CustomsStockTab = () => {
+  const navigate = useNavigate();
   const { data: rows = [], isLoading, isError } = useCustomsStock();
   const page = usePagination(rows);
 
@@ -31,6 +35,12 @@ const CustomsStockTab = () => {
           getRowKey={(r) => r.product.id}
           minWidth={640}
           emptyText={STOCK_LOAD_ERRORS.products}
+          onRowClick={(r) =>
+            void navigate(stockProductPath(r.product.id), {
+              state: { fromCustoms: true },
+            })
+          }
+          rowLabel={(r) => `Hap ${r.product.name}`}
         />
         <DpPagination pagination={page} />
       </Box>

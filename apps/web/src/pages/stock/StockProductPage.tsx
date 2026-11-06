@@ -1,6 +1,6 @@
 import { Box, Button, Text, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useStockProduct } from '@/api/queries';
 import { Card, LoadState, StatusPill } from '@/components/common';
 import {
@@ -26,6 +26,10 @@ import ProductSuppliersPanel from '@/components/stock/ProductSuppliersPanel';
 // actions), the numbers and the product's tabs on the right.
 const StockProductPage = () => {
   const { id } = useParams();
+  // Opened from the Doganor list: the back link returns there.
+  const fromCustoms = Boolean(
+    (useLocation().state as { fromCustoms?: boolean } | null)?.fromCustoms,
+  );
   const productId = Number(id);
   const valid = Number.isInteger(productId) && productId > 0;
   const {
@@ -38,12 +42,16 @@ const StockProductPage = () => {
     <StockActionsProvider>
       <Button
         component={Link}
-        to={`${ROUTE_PATHS.STOCK}?tab=products`}
+        to={
+          fromCustoms
+            ? `${ROUTE_PATHS.STOCK}?stoku=doganor`
+            : `${ROUTE_PATHS.STOCK}?tab=products`
+        }
         size='xs'
         variant='subtle'
         leftSection={<IconArrowLeft size={14} aria-hidden />}
       >
-        Kthehu te produktet
+        {fromCustoms ? 'Kthehu te stoku doganor' : 'Kthehu te produktet'}
       </Button>
 
       <Box mt='sm'>
