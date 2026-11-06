@@ -26,7 +26,12 @@ import {
   REPORT_MAX_PHOTOS,
   STOCK_ACTIONS,
 } from '@/config';
-import { useFieldProject, useFieldReport, useStockPermissions } from '@/hooks';
+import {
+  useFieldProject,
+  useFieldReport,
+  useIsMobile,
+  useStockPermissions,
+} from '@/hooks';
 import { DamageLocation } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { pluralize } from '@/utils';
@@ -35,6 +40,7 @@ import { pluralize } from '@/utils';
 // changed) — photos, a voice message or a note, the phase's checklist,
 // then "Dërgo raportin". The phase-by-phase daily report is in the hub.
 const EngineerFieldPage = () => {
+  const isMobile = useIsMobile();
   const { projects, projectsLoading, projectsFailed, projectId, setProjectId } =
     useFieldProject();
   const { data: project, isLoading, isError } = useEngineerProject(projectId);
@@ -73,10 +79,10 @@ const EngineerFieldPage = () => {
         <Box className='min-w-0'>
           {project ? (
             <>
-              <Text className='text-lg font-bold leading-snug text-navy-fg'>
+              <Text className='text-lg font-bold leading-snug text-navy-fg max-sm:text-base'>
                 {project.name}
               </Text>
-              <Text className='text-base text-secondary'>
+              <Text className='text-base text-secondary max-sm:text-sm'>
                 {PHASE_LABELS[project.phase]}
               </Text>
             </>
@@ -87,7 +93,7 @@ const EngineerFieldPage = () => {
           )}
         </Box>
         <Button
-          size='md'
+          size={isMobile ? 'sm' : 'md'}
           mih={44}
           variant='subtle'
           className='shrink-0'
@@ -157,10 +163,10 @@ const EngineerFieldPage = () => {
               )}
 
               <Button
-                size='xl'
+                size={isMobile ? 'md' : 'xl'}
                 fullWidth
                 mt='md'
-                leftSection={<IconSend size={24} aria-hidden />}
+                leftSection={<IconSend size={isMobile ? 18 : 24} aria-hidden />}
                 disabled={report.empty || photos.preparing || voice.recording}
                 aria-describedby={
                   report.empty ? 'report-empty-hint' : undefined
@@ -175,7 +181,7 @@ const EngineerFieldPage = () => {
               {report.empty && (
                 <Text
                   id='report-empty-hint'
-                  className='-mt-2 text-center text-base text-secondary'
+                  className='-mt-2 text-center text-base text-secondary max-sm:text-sm'
                 >
                   {ENGINEER_TEXT.reportEmpty}
                 </Text>
@@ -183,14 +189,16 @@ const EngineerFieldPage = () => {
 
               {canRequest && (
                 <Box className='mt-4 border-t border-line pt-4'>
-                  <Text className='mb-2 text-base text-secondary'>
+                  <Text className='mb-2 text-base text-secondary max-sm:text-sm'>
                     Gjete diçka të thyer ose të dëmtuar në objekt?
                   </Text>
                   <Button
-                    size='lg'
+                    size={isMobile ? 'md' : 'lg'}
                     fullWidth
                     variant='default'
-                    leftSection={<IconAlertOctagon size={22} aria-hidden />}
+                    leftSection={
+                      <IconAlertOctagon size={isMobile ? 18 : 22} aria-hidden />
+                    }
                     onClick={() => setReportingDamage(true)}
                   >
                     {STOCK_ACTIONS.reportDamage}

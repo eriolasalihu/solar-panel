@@ -9,7 +9,7 @@ type TaskListProps = {
   onToggle: (task: IEngineerTask) => void;
   /** The item being saved. */
   pendingId: number | null;
-  /** The split view on a computer: 20px boxes, 14px text, 36px rows. */
+  /** The split view on a computer: 20px boxes, 14px text, 36px rows (otherwise 32px boxes and 56px rows; 24px and 48px on phones). */
   compact?: boolean;
 };
 
@@ -52,19 +52,23 @@ const TaskList = ({
               'flex w-full items-center text-left hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
               compact
                 ? 'min-h-[36px] gap-2 rounded-lg px-1.5 py-1'
-                : 'min-h-[56px] gap-3 rounded-xl px-2 py-2',
+                : 'min-h-[56px] gap-3 rounded-xl px-2 py-2 max-sm:min-h-[48px] max-sm:py-1.5',
             )}
           >
             {pendingId === task.id ? (
               <Loader
                 size={compact ? 18 : 30}
-                className='shrink-0'
+                className={cx('shrink-0', !compact && 'max-sm:size-6')}
                 aria-hidden
               />
             ) : (
               <look.icon
                 size={compact ? 20 : 32}
-                className={`shrink-0 ${look.className}`}
+                className={cx(
+                  'shrink-0',
+                  !compact && 'max-sm:size-6',
+                  look.className,
+                )}
                 aria-hidden
               />
             )}
