@@ -244,7 +244,7 @@ async function main() {
             })),
           ),
         },
-        phaseChanges: { create: { toPhase: rest.phase } },
+        phaseChanges: { create: { toPhase: rest.phase ?? DealPhase.LEAD } },
         activities: { create: { text: 'Projekti u krijua' } },
       },
       select: { id: true, code: true, title: true },
