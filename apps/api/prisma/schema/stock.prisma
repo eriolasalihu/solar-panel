@@ -91,6 +91,7 @@ model StockMovement {
   /// Entered as "Stoku doganor" (goods in the customs depot). Only a mark
   /// for now: the stock counts it like any other movement.
   customs      Boolean           @default(false)
+  documents    ProductDocument[]
   projectId    Int?
   project      Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
   requestId    Int?

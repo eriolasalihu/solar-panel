@@ -362,6 +362,22 @@ export interface StockInPayload {
   customs?: boolean;
 }
 
+/** A document kept on a product: the invoice of a stock entry, or other. */
+export interface IProductDocument {
+  id: number;
+  productId: number;
+  name: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  uploadedBy: PersonRef | null;
+  /** The stock entry it came with ("Shto mall në stok"), if any. */
+  movement: { id: number; quantity: number; occurredAt: string } | null;
+  /** Signed API paths (through apiFileUrl). */
+  url: string;
+  downloadUrl: string;
+}
+
 /** One line of "Stoku doganor": how much of a product was added there. */
 export interface ICustomsStockRow {
   product: StockProductRef;

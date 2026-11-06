@@ -1,14 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SegmentedControl, Text, Textarea, TextInput } from '@mantine/core';
+import {
+  FileInput,
+  SegmentedControl,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core';
+import { IconFileInvoice } from '@tabler/icons-react';
 import { DateInput } from '@mantine/dates';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useRecordStockIn } from '@/api/queries';
-import { STOCK_ACTIONS, STOCK_TERMS } from '@/config';
+import { useRecordStockIn, useUploadProductDocument } from '@/api/queries';
+import {
+  DOCUMENT_ACCEPT,
+  STOCK_ACTIONS,
+  STOCK_TERMS,
+  UPLOAD_MAX_MB,
+} from '@/config';
 import { useSelectedStockProduct } from '@/hooks';
 import { stockInSchema, type StockInFormValues } from '@/schema';
 import { emptyToNull, formatQuantity, parseCount, toApiDate } from '@/utils';
-import { FormModal } from '@/components/common';
+import { FormModal, UploadProgress } from '@/components/common';
 import ProductSelect from './ProductSelect';
 import UnitSuffix from './UnitSuffix';
 
@@ -40,6 +52,10 @@ const StockInModal = ({
   onClose,
 }: StockInModalProps) => {
   const recordIn = useRecordStockIn();
+  const upload = useUploadProductDocument();
+  // The supplier's invoice, kept on the product with this entry.
+  const [invoice, setInvoice] = useState<File | null>(null);
+  const tooBig = invoice !== null && invoice.size > UPLOAD_MAX_MB * 1024 * 1024;
   const {
     control,
     register,
@@ -53,7 +69,10 @@ const StockInModal = ({
   });
 
   useEffect(() => {
-    if (opened) reset(toFormValues(productId, customs));
+    if (opened) {
+      reset(toFormValues(productId, customs));
+      setInvoice(null);
+    }
   }, [opened, productId, customs, reset]);
 
   const product = useSelectedStockProduct(watch('productId'));
@@ -68,7 +87,7 @@ const StockInModal = ({
       : 'Zgjidhni ku hyn, produktin dhe sa erdhën.';
 
   const onSubmit = (v: StockInFormValues) => {
-    if (!v.occurredAt) return;
+    if (!v.occurredAt || tooBig) return;
     recordIn.mutate(
       {
         productId: Number(v.productId),
@@ -77,7 +96,24 @@ const StockInModal = ({
         note: emptyToNull(v.note),
         customs: v.customs,
       },
-      { onSuccess: onClose },
+      {
+        // Then the invoice, tied to this entry; the dialog closes either
+        // way (a failed upload says so and can be redone on the product).
+        onSuccess: (movement) => {
+          if (!invoice) {
+            onClose();
+            return;
+          }
+          upload.mutate(
+            {
+              productId: movement.product.id,
+              file: invoice,
+              movementId: movement.id,
+            },
+            { onSettled: onClose },
+          );
+        },
+      },
     );
   };
 
@@ -88,8 +124,13 @@ const StockInModal = ({
       title={STOCK_ACTIONS.stockIn}
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       submitLabel='Shto në stok'
-      summary={summary}
-      loading={recordIn.isPending}
+      summary={
+        invoice && product && quantity
+          ? `${summary} Fatura ruhet te produkti.`
+          : summary
+      }
+      loading={recordIn.isPending || upload.isPending}
+      disabled={tooBig}
     >
       <Controller
         control={control}
@@ -170,6 +211,21 @@ const StockInModal = ({
         {...register('note')}
         error={errors.note?.message}
       />
+      <FileInput
+        size='md'
+        label='Fatura (nuk është e detyrueshme)'
+        description='Fatura e furnitorit: sa kushtuan. Ruhet te produkti.'
+        placeholder='Shtypni këtu për ta zgjedhur'
+        accept={DOCUMENT_ACCEPT}
+        leftSection={<IconFileInvoice size={20} aria-hidden />}
+        clearable
+        value={invoice}
+        onChange={setInvoice}
+        error={
+          tooBig ? `Fatura është më e madhe se ${UPLOAD_MAX_MB} MB` : undefined
+        }
+      />
+      <UploadProgress percent={upload.progress} />
     </FormModal>
   );
 };

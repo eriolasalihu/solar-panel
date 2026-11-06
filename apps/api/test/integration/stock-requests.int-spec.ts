@@ -103,6 +103,48 @@ describe('Stock requests (real database)', () => {
     expect((after.body.suppliers as Line[]).length).toBe(1);
   });
 
+  it('keeps the invoice of a stock entry on the product', async () => {
+    const panels = await t.fixtures.product(0);
+    const entry = await t
+      .as(manager)
+      .post('/stock/movements/in', { productId: panels.id, quantity: 3 })
+      .expect(201);
+    const pdf = {
+      buffer: Buffer.from(
+        '%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n',
+      ),
+      name: 'Fatura 2026-11.pdf',
+    };
+    const url = `/stock/products/${panels.id}/documents`;
+
+    const up = await t
+      .as(manager)
+      .upload(url, 'file', pdf, { movementId: String(entry.body.id) })
+      .expect(201);
+    expect(up.body.name).toBe('Fatura 2026-11.pdf');
+    expect(up.body.movement.quantity).toBe(3);
+
+    // A requester can't upload; anyone can open it through its signed link.
+    await t.as(requester).upload(url, 'file', pdf).expect(403);
+    const list = await t.as(requester).get(url).expect(200);
+    expect(list.body).toHaveLength(1);
+    const file = await t.as(manager).public(list.body[0].url).expect(200);
+    expect(file.headers['content-type']).toContain('application/pdf');
+
+    // Not a document (a text file) is refused; a wrong signature too.
+    await t
+      .as(manager)
+      .upload(url, 'file', { buffer: Buffer.from('hello'), name: 'x.pdf' })
+      .expect(400);
+    await t
+      .as(manager)
+      .public(`/stock/documents/${up.body.id}/content?exp=1&sig=bad`)
+      .expect(403);
+
+    await t.as(manager).delete(`/stock/documents/${up.body.id}`).expect(200);
+    expect((await t.as(manager).get(url).expect(200)).body).toHaveLength(0);
+  });
+
   it('does not let a requester approve their own request', async () => {
     const panels = await t.fixtures.product(10);
     const id = await request(panels.id, 1);

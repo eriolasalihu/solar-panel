@@ -31,6 +31,7 @@ model Product {
   supplierId     Int // the main supplier; also in `suppliers`
   supplier       Supplier          @relation(fields: [supplierId], references: [id])
   suppliers      ProductSupplier[]
+  documents      ProductDocument[]
   projectItems   ProjectItem[]
   // ---- Stock profile (see the Stock section below) ----
   // stockQuantity above is the physical quantity; it only changes through
@@ -86,13 +87,35 @@ model Contact {
 /// One supplier that sells a product (a product has 1 or more). The
 /// product's main supplier (Product.supplierId) is always one of them.
 model ProductSupplier {
-  id          Int      @id @default(autoincrement())
-  productId   Int
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  supplierId  Int
-  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  createdAt   DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  supplierId Int
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
 
   @@unique([productId, supplierId])
   @@index([supplierId])
+}
+
+/// A document kept on a product: the supplier's invoice ("fatura") for goods
+/// that came in, or any other paper about it. `movementId` = the stock entry
+/// it came with ("Shto mall në stok"), when it did.
+model ProductDocument {
+  id           Int            @id @default(autoincrement())
+  productId    Int
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  movementId   Int?
+  movement     StockMovement? @relation(fields: [movementId], references: [id], onDelete: SetNull)
+  name         String // the file's own name, for display only
+  mimeType     String
+  size         Int
+  storagePath  String // relative to UPLOADS_DIR: products/{productId}/docs/{uuid}.ext
+  uploadedById Int?
+  uploadedBy   User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+
+  @@index([productId, createdAt])
+  @@index([movementId])
+  @@index([uploadedById])
 }

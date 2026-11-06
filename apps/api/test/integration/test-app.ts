@@ -36,8 +36,22 @@ export async function startTestApp() {
         http.post(url).set('Authorization', auth).send(body),
       patch: (url: string, body: object = {}) =>
         http.patch(url).set('Authorization', auth).send(body),
+      delete: (url: string) => http.delete(url).set('Authorization', auth),
       put: (url: string, body: object = {}) =>
         http.put(url).set('Authorization', auth).send(body),
+      /** multipart/form-data: one file in `field`, plus text fields. */
+      upload: (
+        url: string,
+        field: string,
+        file: { buffer: Buffer; name: string },
+        fields: Record<string, string> = {},
+      ) => {
+        const req = http.post(url).set('Authorization', auth);
+        for (const [k, v] of Object.entries(fields)) void req.field(k, v);
+        return req.attach(field, file.buffer, file.name);
+      },
+      /** No login: a public (signed) link. */
+      public: (url: string) => request(app.getHttpServer()).get(url),
     };
   };
 

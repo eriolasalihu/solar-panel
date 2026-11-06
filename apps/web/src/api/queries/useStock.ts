@@ -1,6 +1,9 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   adjustStock,
+  deleteProductDocument,
+  getProductDocuments,
+  uploadProductDocument,
   getCustomsStock,
   cancelShipment,
   createShipment,
@@ -164,6 +167,41 @@ export const useSetProductSuppliers = () =>
     }) => setProductSuppliers(id, payload),
     invalidate: [...STOCK_AND_PRODUCTS, ['suppliers']],
     successMessage: (product) => `Furnitorët e "${product.name}" u ruajtën`,
+  });
+
+/** A product's documents (the invoices of what came in, and others). */
+export const useProductDocuments = (productId: number | null) =>
+  useQuery({
+    queryKey: ['stock', 'products', productId, 'documents'],
+    queryFn:
+      productId === null ? skipToken : () => getProductDocuments(productId),
+  });
+
+/** One document onto a product, with its upload progress. */
+export function useUploadProductDocument() {
+  const { progress, setProgress, reset } = useUploadProgress();
+  const mutation = useApiMutation({
+    mutationFn: ({
+      productId,
+      file,
+      movementId,
+    }: {
+      productId: number;
+      file: File;
+      movementId?: number;
+    }) => uploadProductDocument(productId, file, movementId, setProgress),
+    onSettled: reset,
+    invalidate: [['stock']],
+    successMessage: (doc) => `«${doc.name}» u ruajt te produkti`,
+  });
+  return { ...mutation, progress };
+}
+
+export const useDeleteProductDocument = () =>
+  useApiMutation({
+    mutationFn: deleteProductDocument,
+    invalidate: [['stock']],
+    successMessage: 'Dokumenti u fshi',
   });
 
 /** The product photo's upload, with its progress (0–100, null when idle). */

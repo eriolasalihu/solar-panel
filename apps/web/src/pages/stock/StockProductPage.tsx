@@ -19,6 +19,7 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
+import ProductDocumentsPanel from '@/components/stock/ProductDocumentsPanel';
 import ProductSuppliersPanel from '@/components/stock/ProductSuppliersPanel';
 
 // One product's page: a sticky card on the left (photo, name, status, the
@@ -120,6 +121,7 @@ const StockProductPage = () => {
               <Box className='flex min-w-0 flex-col gap-4'>
                 <ProductFigures product={product} />
                 <ProductSuppliersPanel product={product} />
+                <ProductDocumentsPanel product={product} />
                 <ProductTabs product={product} />
               </Box>
             </Box>

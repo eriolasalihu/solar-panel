@@ -5,6 +5,8 @@ import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
 import { join, resolve } from 'path';
 import { DamageController } from './damage.controller';
+import { ProductDocumentsController } from './product-documents.controller';
+import { ProductDocumentsService } from './product-documents.service';
 import { DamageService } from './damage.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UploadsModule } from '../../integrations/storage/uploads.module';
@@ -56,9 +58,11 @@ import { WarehousesService } from './warehouses.service';
     ShipmentsController,
     WarehousesController,
     DamageController,
+    ProductDocumentsController,
   ],
   providers: [
     StockService,
+    ProductDocumentsService,
     StockLedgerService,
     StockRequestsService,
     ShipmentsService,

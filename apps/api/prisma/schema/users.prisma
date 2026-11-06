@@ -21,6 +21,7 @@ model User {
   decidedRequests   StockRequest[]         @relation("StockRequestDecidedBy")
   issuedRequests    StockRequest[]         @relation("StockRequestIssuedBy")
   stockMovements    StockMovement[]
+  productDocuments  ProductDocument[]
   damageReported    DamageReport[]         @relation("DamageReportReportedBy")
   damageDecided     DamageReport[]         @relation("DamageReportDecidedBy")
   createdShipments  Shipment[]             @relation("ShipmentCreatedBy")

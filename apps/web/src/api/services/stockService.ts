@@ -1,6 +1,7 @@
 import { apiClient } from '@/api/client';
 import type {
   ICustomsStockRow,
+  IProductDocument,
   ProductSuppliersPayload,
   DamageDecisionPayload,
   DamageReportPayload,
@@ -69,6 +70,38 @@ export async function setProductSuppliers(
     payload,
   );
   return data;
+}
+
+/** A product's documents, newest first. */
+export async function getProductDocuments(
+  productId: number,
+): Promise<IProductDocument[]> {
+  const { data } = await apiClient.get<IProductDocument[]>(
+    `/stock/products/${productId}/documents`,
+  );
+  return data;
+}
+
+/** Multipart: one document on the product (`movementId`: its stock entry). */
+export async function uploadProductDocument(
+  productId: number,
+  file: File,
+  movementId?: number,
+  onProgress?: UploadProgress,
+): Promise<IProductDocument> {
+  const body = new FormData();
+  if (movementId !== undefined) body.append('movementId', String(movementId));
+  body.append('file', file, file.name);
+  const { data } = await apiClient.post<IProductDocument>(
+    `/stock/products/${productId}/documents`,
+    body,
+    { onUploadProgress: toPercent(onProgress) },
+  );
+  return data;
+}
+
+export async function deleteProductDocument(docId: number): Promise<void> {
+  await apiClient.delete(`/stock/documents/${docId}`);
 }
 
 /** Multipart: the product's photo (already resized), replacing any old one. */
