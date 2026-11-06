@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -34,6 +35,11 @@ export class CreateInMovementDto {
   @IsString()
   @MaxLength(500)
   note?: string | null;
+
+  // "Stoku doganor" instead of the normal stock. Default: normal.
+  @IsOptional()
+  @IsBoolean()
+  customs?: boolean;
 }
 
 // POST /stock/movements/adjust: after a physical count.

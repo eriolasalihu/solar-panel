@@ -210,6 +210,8 @@ export interface IStockMovement {
   balanceAfter: number;
   occurredAt: string;
   note: string | null;
+  /** Entered as "Stoku doganor". */
+  customs: boolean;
   product: StockProductRef;
   project: { id: number; title: string } | null;
   requestId: number | null;
@@ -342,6 +344,16 @@ export interface StockInPayload {
   quantity: number;
   occurredAt?: string;
   note?: string | null;
+  /** "Stoku doganor" instead of the normal stock. */
+  customs?: boolean;
+}
+
+/** One line of "Stoku doganor": how much of a product was added there. */
+export interface ICustomsStockRow {
+  product: StockProductRef;
+  quantity: number;
+  /** The last day some was added (yyyy-MM-dd). */
+  lastAt: string | null;
 }
 
 export interface StockAdjustPayload {
@@ -437,7 +449,7 @@ export interface IImportResult {
  */
 export type StockDialog =
   | { kind: 'request'; productId?: number }
-  | { kind: 'in'; productId?: number }
+  | { kind: 'in'; productId?: number; customs?: boolean }
   | { kind: 'adjust'; productId?: number }
   | { kind: 'profile'; product: IStockProduct }
   | { kind: 'product'; product?: IStockProduct }

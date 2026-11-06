@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Text, Textarea, TextInput } from '@mantine/core';
+import { SegmentedControl, Text, Textarea, TextInput } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -15,18 +15,30 @@ import UnitSuffix from './UnitSuffix';
 type StockInModalProps = {
   opened: boolean;
   productId?: number;
+  /** Starts on "Doganor" (opened from the customs stock). */
+  customs?: boolean;
   onClose: () => void;
 };
 
-const toFormValues = (productId?: number): StockInFormValues => ({
+const toFormValues = (
+  productId?: number,
+  customs = false,
+): StockInFormValues => ({
   productId: productId ? String(productId) : '',
   quantity: '',
   occurredAt: new Date(),
   note: '',
+  customs,
 });
 
-// "Shto mall në stok": goods that arrived outside a tracked shipment.
-const StockInModal = ({ opened, productId, onClose }: StockInModalProps) => {
+// "Shto mall në stok": goods that arrived outside a tracked shipment, into
+// the normal stock or the customs one ("Ku hyn?", picked first).
+const StockInModal = ({
+  opened,
+  productId,
+  customs = false,
+  onClose,
+}: StockInModalProps) => {
   const recordIn = useRecordStockIn();
   const {
     control,
@@ -37,20 +49,23 @@ const StockInModal = ({ opened, productId, onClose }: StockInModalProps) => {
     formState: { errors },
   } = useForm<StockInFormValues>({
     resolver: zodResolver(stockInSchema),
-    defaultValues: toFormValues(productId),
+    defaultValues: toFormValues(productId, customs),
   });
 
   useEffect(() => {
-    if (opened) reset(toFormValues(productId));
-  }, [opened, productId, reset]);
+    if (opened) reset(toFormValues(productId, customs));
+  }, [opened, productId, customs, reset]);
 
   const product = useSelectedStockProduct(watch('productId'));
   const quantity = parseCount(watch('quantity'));
+  const toCustoms = watch('customs');
 
   const summary =
     product && quantity
-      ? `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në depo. Pas kësaj do të jenë ${formatQuantity(product.inStock + quantity, product.unit)}.`
-      : 'Zgjidhni produktin dhe shkruani sa erdhën.';
+      ? toCustoms
+        ? `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në stokun doganor.`
+        : `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në depo. Pas kësaj do të jenë ${formatQuantity(product.inStock + quantity, product.unit)}.`
+      : 'Zgjidhni ku hyn, produktin dhe sa erdhën.';
 
   const onSubmit = (v: StockInFormValues) => {
     if (!v.occurredAt) return;
@@ -60,6 +75,7 @@ const StockInModal = ({ opened, productId, onClose }: StockInModalProps) => {
         quantity: Number(v.quantity),
         occurredAt: toApiDate(v.occurredAt),
         note: emptyToNull(v.note),
+        customs: v.customs,
       },
       { onSuccess: onClose },
     );
@@ -75,6 +91,27 @@ const StockInModal = ({ opened, productId, onClose }: StockInModalProps) => {
       summary={summary}
       loading={recordIn.isPending}
     >
+      <Controller
+        control={control}
+        name='customs'
+        render={({ field }) => (
+          <div>
+            <Text component='label' className='text-base font-medium'>
+              Ku hyn?
+            </Text>
+            <SegmentedControl
+              fullWidth
+              mt={4}
+              value={field.value ? 'customs' : 'normal'}
+              onChange={(v) => field.onChange(v === 'customs')}
+              data={[
+                { value: 'normal', label: 'Stoku normal' },
+                { value: 'customs', label: 'Stoku doganor' },
+              ]}
+            />
+          </div>
+        )}
+      />
       <Controller
         control={control}
         name='productId'

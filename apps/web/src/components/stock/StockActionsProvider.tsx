@@ -60,6 +60,7 @@ const StockActionsProvider = ({ children }: { children: ReactNode }) => {
       <StockInModal
         opened={dialog?.kind === 'in'}
         productId={productId}
+        customs={dialog?.kind === 'in' && dialog.customs}
         onClose={close}
       />
       <StockAdjustModal

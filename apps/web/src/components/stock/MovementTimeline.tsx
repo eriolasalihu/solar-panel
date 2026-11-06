@@ -30,7 +30,8 @@ const MovementTimeline = ({
       date: m.occurredAt,
       icon,
       tone,
-      title: label,
+      // Customs stock says so in the title: "Hyri në depo · Doganor".
+      title: m.customs ? `${label} · Doganor` : label,
       amount: formatQuantity(m.quantity, m.product.unit, { signed: true }),
       amountTone: m.quantity > 0 ? 'success' : 'default',
       subtitle: [withProduct && m.product.name, where, m.user?.fullName]

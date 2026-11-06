@@ -23,7 +23,12 @@ import MoreActionsMenu from './MoreActionsMenu';
  * On a phone one row: the main button across, everything else behind a
  * round "…" (the second button first in it).
  */
-const StockHeaderActions = () => {
+const StockHeaderActions = ({
+  customs = false,
+}: {
+  /** On "Stoku doganor": adding stock starts on Doganor. */
+  customs?: boolean;
+}) => {
   const navigate = useNavigate();
   const { canRequest, canManage, isAdmin } = useStockPermissions();
   // The stock manager answers requests, he doesn't make them; admins
@@ -46,7 +51,7 @@ const StockHeaderActions = () => {
         <Button
           size='sm'
           leftSection={<IconPackageImport size={16} aria-hidden />}
-          onClick={() => open({ kind: 'in' })}
+          onClick={() => open({ kind: 'in', customs })}
         >
           {STOCK_ACTIONS.stockIn}
         </Button>

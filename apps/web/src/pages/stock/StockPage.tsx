@@ -17,9 +17,10 @@ import {
 } from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
 import { useStockOverview } from '@/api/queries';
-import { DpPageHeader, EmptyState, IconTile } from '@/components/common';
+import { DpPageHeader, IconTile } from '@/components/common';
 import { TONE_DOT_CLASSES } from '@/config';
 import {
+  CustomsStockTab,
   StockActionsProvider,
   StockDamagedTab,
   StockHeaderActions,
@@ -132,7 +133,7 @@ const StockPage = () => {
                 align='flex-start'
                 className='max-sm:w-full'
               >
-                <StockHeaderActions />
+                <StockHeaderActions customs={kind === 'customs'} />
                 <Tooltip label='Si punohet me stokun'>
                   <ActionIcon
                     size={36}
@@ -214,9 +215,7 @@ const StockPage = () => {
             );
           })
         ) : (
-          <EmptyState>
-            Këtu do të shfaqen produktet në stokun doganor. Së shpejti.
-          </EmptyState>
+          <CustomsStockTab />
         )}
       </Tabs>
 

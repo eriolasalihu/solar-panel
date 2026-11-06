@@ -19,3 +19,4 @@ export { default as DamageReportsTable } from './DamageReportsTable';
 export { default as DamageReportModal } from './DamageReportModal';
 export { default as ShipmentCard } from './ShipmentCard';
 export { default as ReceiveShipmentModal } from './ReceiveShipmentModal';
+export { default as CustomsStockTab } from './CustomsStockTab';

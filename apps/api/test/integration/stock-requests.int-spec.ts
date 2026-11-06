@@ -46,6 +46,28 @@ describe('Stock requests (real database)', () => {
     expect(await t.fixtures.stockOf(panels.id)).toBe(6);
   });
 
+  it('lists stock added as doganor under the customs stock only', async () => {
+    const panels = await t.fixtures.product(10);
+    await t
+      .as(manager)
+      .post('/stock/movements/in', {
+        productId: panels.id,
+        quantity: 5,
+        customs: true,
+      })
+      .expect(201);
+    await t
+      .as(manager)
+      .post('/stock/movements/in', { productId: panels.id, quantity: 2 })
+      .expect(201);
+
+    const res = await t.as(manager).get('/stock/customs').expect(200);
+    const row = (
+      res.body as { product: { id: number }; quantity: number }[]
+    ).find((r) => r.product.id === panels.id);
+    expect(row?.quantity).toBe(5);
+  });
+
   it('does not let a requester approve their own request', async () => {
     const panels = await t.fixtures.product(10);
     const id = await request(panels.id, 1);

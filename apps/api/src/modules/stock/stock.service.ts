@@ -479,10 +479,47 @@ export class StockService {
         quantity: dto.quantity,
         occurredAt,
         note: trimToNull(dto.note) ?? null,
+        customs: dto.customs ?? false,
         userId,
       });
     });
     return toMovement(movement, this.images);
+  }
+
+  /**
+   * "Stoku doganor": per product, how much was added as customs stock,
+   * with the last time (most first). Only what was entered with
+   * "Shto mall në stok" → Doganor.
+   */
+  async customs() {
+    const groups = await this.prisma.stockMovement.groupBy({
+      by: ['productId'],
+      where: { customs: true, type: StockMovementType.IN },
+      _sum: { quantity: true },
+      _max: { occurredAt: true },
+    });
+    if (groups.length === 0) return [];
+    const products = await this.prisma.product.findMany({
+      where: { id: { in: groups.map((g) => g.productId) } },
+      select: movementInclude.product.select,
+    });
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return groups
+      .flatMap((g) => {
+        const product = byId.get(g.productId);
+        return product
+          ? [
+              {
+                product: this.images.view(product),
+                quantity: g._sum.quantity ?? 0,
+                lastAt: g._max.occurredAt
+                  ? g._max.occurredAt.toISOString().slice(0, 10)
+                  : null,
+              },
+            ]
+          : [];
+      })
+      .sort((a, b) => b.quantity - a.quantity);
   }
 
   async adjust(dto: CreateAdjustmentDto, userId: number) {

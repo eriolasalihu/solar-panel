@@ -41,6 +41,7 @@ export const toMovement = (m: MovementRow, images: ProductImagesService) => ({
   balanceAfter: m.balanceAfter,
   occurredAt: day(m.occurredAt),
   note: m.note,
+  customs: m.customs,
   product: images.view(m.product),
   project: m.project,
   requestId: m.requestId,
@@ -69,6 +70,8 @@ export interface MovementInput {
   quantity: number; // signed: + in, - out
   occurredAt?: string; // yyyy-MM-dd, default today
   note?: string | null;
+  /** "Stoku doganor": marked as customs stock. */
+  customs?: boolean;
   projectId?: number | null;
   requestId?: number | null;
   shipmentId?: number | null;
@@ -151,6 +154,7 @@ export class StockLedgerService {
         balanceAfter,
         occurredAt: toDay(input.occurredAt ?? today()),
         note: input.note ?? null,
+        customs: input.customs ?? false,
         projectId: input.projectId ?? null,
         requestId: input.requestId ?? null,
         shipmentId: input.shipmentId ?? null,

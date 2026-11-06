@@ -1,5 +1,6 @@
 import { apiClient } from '@/api/client';
 import type {
+  ICustomsStockRow,
   DamageDecisionPayload,
   DamageReportPayload,
   DamageStatus,
@@ -98,6 +99,12 @@ export async function getStockMovements(
   const { data } = await apiClient.get<IStockMovement[]>('/stock/movements', {
     params,
   });
+  return data;
+}
+
+/** "Stoku doganor": per product, how much was added as customs stock. */
+export async function getCustomsStock(): Promise<ICustomsStockRow[]> {
+  const { data } = await apiClient.get<ICustomsStockRow[]>('/stock/customs');
   return data;
 }
 

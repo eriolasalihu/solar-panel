@@ -1,6 +1,7 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   adjustStock,
+  getCustomsStock,
   cancelShipment,
   createShipment,
   deliverShipment,
@@ -103,6 +104,14 @@ export const useStockActivity = (params: {
   });
 
 /** The ledger, newest first; idle while `filters` is null. */
+/** "Stoku doganor": what was added as customs stock, per product. */
+export const useCustomsStock = (enabled = true) =>
+  useQuery({
+    queryKey: ['stock', 'customs'],
+    queryFn: getCustomsStock,
+    enabled,
+  });
+
 export const useStockMovements = (filters: MovementFilters | null) =>
   useQuery({
     queryKey: ['stock', 'movements', filters],
@@ -168,7 +177,7 @@ export const useRecordStockIn = () =>
     mutationFn: recordStockIn,
     invalidate: STOCK_AND_PRODUCTS,
     successMessage: (m) =>
-      `U shtuan në depo: ${formatQuantity(m.quantity, m.product.unit)} ${m.product.name}`,
+      `U shtuan ${m.customs ? 'në stokun doganor' : 'në depo'}: ${formatQuantity(m.quantity, m.product.unit)} ${m.product.name}`,
   });
 
 export const useAdjustStock = () =>

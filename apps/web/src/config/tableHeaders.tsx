@@ -13,6 +13,7 @@ import {
 } from '@/components/stock/StockBadges';
 import {
   StockRequestStatus,
+  type ICustomsStockRow,
   type IInvoice,
   type IPartner,
   type IProjectListItem,
@@ -334,6 +335,27 @@ export const stockProductHeaders: TableHeader<IStockProduct>[] = [
     label: STOCK_TERMS.minQuantity,
     className: 'tabular-nums whitespace-nowrap',
     render: (p) => formatMinimum(p.minQuantity, p.unit),
+  },
+];
+
+/** "Stoku doganor": the product, how much was added there, the last day. */
+export const customsStockHeaders: TableHeader<ICustomsStockRow>[] = [
+  {
+    key: 'product',
+    label: 'Produkti',
+    render: (r) => productCell(r.product),
+  },
+  {
+    key: 'quantity',
+    label: 'Në stokun doganor',
+    className: 'tabular-nums whitespace-nowrap font-semibold',
+    render: (r) => formatQuantity(r.quantity, r.product.unit),
+  },
+  {
+    key: 'lastAt',
+    label: 'Hyri së fundi',
+    className: 'whitespace-nowrap',
+    render: (r) => (r.lastAt ? formatDayLabel(r.lastAt) : '—'),
   },
 ];
 

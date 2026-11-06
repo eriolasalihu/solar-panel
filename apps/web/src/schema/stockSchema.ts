@@ -30,6 +30,8 @@ export const stockInSchema = z.object({
   quantity: count(1),
   occurredAt: requiredDate('Zgjidhni datën e hyrjes'),
   note: optionalText(500),
+  /** "Stoku doganor" instead of the normal stock. */
+  customs: z.boolean(),
 });
 
 export type StockInFormValues = z.infer<typeof stockInSchema>;

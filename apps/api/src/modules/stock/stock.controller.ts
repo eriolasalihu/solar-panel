@@ -228,6 +228,13 @@ export class StockController {
     });
   }
 
+  /** "Stoku doganor": what was added as customs stock, per product */
+  @Get('customs')
+  @StockRoles('VIEWER')
+  customs() {
+    return this.stock.customs();
+  }
+
   /** Record goods coming in */
   @Post('movements/in')
   @StockRoles('MANAGER')
