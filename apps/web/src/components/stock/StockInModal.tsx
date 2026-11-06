@@ -100,6 +100,7 @@ const StockInModal = ({
               Ku hyn?
             </Text>
             <SegmentedControl
+              aria-label='Ku hyn?'
               fullWidth
               mt={4}
               value={field.value ? 'customs' : 'normal'}

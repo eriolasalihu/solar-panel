@@ -27,7 +27,10 @@ const StockMovementsTab = () => {
   const { data: movements = [], isLoading, isError } = useStockMovements({});
   const { filter, setFilter, search, setSearch, results, countOf } =
     useListFilter(movements, listOptions);
-  const { shown, hasMore, endRef } = useInfiniteList(results);
+  const { shown, hasMore, endRef } = useInfiniteList(
+    results,
+    `${filter}|${search}`,
+  );
 
   return (
     <Box>

@@ -43,6 +43,5 @@ export function useFieldHubView() {
     filter,
     setTab: (t: FieldHubTab) => set({ tab: t }),
     setFilter: (f: FieldHubFilter) => set({ filter: f }),
-    showProjects: (f: FieldHubFilter) => set({ tab: 'projects', filter: f }),
   };
 }

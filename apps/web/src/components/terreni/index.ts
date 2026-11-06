@@ -2,7 +2,6 @@
 // view, workers) and "Fazat e Projektit" (/process). The phase sketches
 // live in @/components/field.
 export { default as FieldCalculator } from './FieldCalculator';
-export { default as FieldHubStat } from './FieldHubStat';
 export { default as FieldHubWide } from './FieldHubWide';
 export { default as FieldProjectCard } from './FieldProjectCard';
 export { default as LiveBadge } from './LiveBadge';
@@ -21,5 +20,4 @@ export { default as SiteMap } from './SiteMap';
 export { default as StaffReportModal } from './StaffReportModal';
 export { default as TodayPhotosStrip } from './TodayPhotosStrip';
 export { default as WeatherStrip } from './WeatherStrip';
-export { default as FieldWeatherSection } from './FieldWeatherSection';
 export { default as WorkerFormModal } from './WorkerFormModal';

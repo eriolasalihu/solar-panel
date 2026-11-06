@@ -68,7 +68,12 @@ export class SuppliersService {
     const supplier = await this.findWithProducts(id);
     // The database won't delete a supplier that still has products; say why
     // instead of failing with a 500.
-    const count = supplier.productLinks.length;
+    // Listed on a product, or still some product's main supplier (rows
+    // made outside the services may lack the list line).
+    const count = Math.max(
+      supplier.productLinks.length,
+      await this.prisma.product.count({ where: { supplierId: id } }),
+    );
     if (count > 0) {
       throw new ConflictException(
         `Ky furnitor ka ${count === 1 ? '1 produkt' : `${count} produkte`} në katalog. Hiqeni nga produktet më parë.`,

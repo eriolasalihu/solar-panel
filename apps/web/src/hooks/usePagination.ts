@@ -3,14 +3,22 @@ import type { PaginationState } from '@/interfaces';
 
 /**
  * Splits a (filtered) list into pages for DpPagination. The page is
- * clamped, so narrowing the list never leaves an empty page.
+ * clamped, so narrowing the list never leaves an empty page. A new
+ * `resetKey` (the filters, the search) goes back to page 1; a refresh of
+ * the same list keeps the page.
  */
 export function usePagination<T>(
   items: T[],
   initialSize = 10,
+  resetKey?: string,
 ): PaginationState<T> {
   const [page, setPage] = useState(1);
   const [pageSize, setSize] = useState(initialSize);
+  const [seenKey, setSeenKey] = useState(resetKey);
+  if (resetKey !== seenKey) {
+    setSeenKey(resetKey);
+    setPage(1);
+  }
 
   const total = items.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));

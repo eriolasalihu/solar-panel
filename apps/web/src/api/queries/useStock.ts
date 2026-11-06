@@ -105,7 +105,6 @@ export const useStockActivity = (params: {
     queryFn: () => getStockActivity(params),
   });
 
-/** The ledger, newest first; idle while `filters` is null. */
 /** "Stoku doganor": what was added as customs stock, per product. */
 export const useCustomsStock = (enabled = true) =>
   useQuery({
@@ -114,6 +113,7 @@ export const useCustomsStock = (enabled = true) =>
     enabled,
   });
 
+/** The ledger, newest first; idle while `filters` is null. */
 export const useStockMovements = (filters: MovementFilters | null) =>
   useQuery({
     queryKey: ['stock', 'movements', filters],
@@ -140,7 +140,6 @@ export const useProjectShipments = (projectId: number) =>
 export const useWarehouses = () =>
   useQuery({ queryKey: ['stock', 'warehouses'], queryFn: getWarehouses });
 
-/** Only admins may list them; idle for everyone else. */
 export const useUpdateStockProfile = () =>
   useApiMutation({
     mutationFn: ({

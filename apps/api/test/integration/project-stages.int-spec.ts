@@ -113,6 +113,30 @@ describe('Project stages and steps (real database)', () => {
     expect(project.closedAt).toBeNull();
   });
 
+  it('wins the deal again when it comes back to stage 5 with 5.3 done', async () => {
+    const id = await newProject();
+    const to = (stage: ProjectStage) =>
+      t
+        .as(admin)
+        .post(`/projects/${id}/stage`, { stage, force: true, reason: 'Test' })
+        .expect(200);
+    const outcome = async () =>
+      (await t.prisma.project.findUniqueOrThrow({ where: { id } })).outcome;
+
+    // 5.3 ticked by mistake at stage 1: nothing is won yet.
+    await tick(id, '5.3');
+    expect(await outcome()).toBe(DealOutcome.OPEN);
+
+    await to(ProjectStage.HANDOVER);
+    expect(await outcome()).toBe(DealOutcome.WON);
+
+    // Back to installation reopens it; forward again wins it again.
+    await to(ProjectStage.INSTALLATION);
+    expect(await outcome()).toBe(DealOutcome.OPEN);
+    await to(ProjectStage.HANDOVER);
+    expect(await outcome()).toBe(DealOutcome.WON);
+  });
+
   it('leaves a deal won without 5.3 alone when other steps change', async () => {
     const id = await newProject();
     await t.prisma.project.update({

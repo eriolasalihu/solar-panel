@@ -104,6 +104,7 @@ export class Fixtures {
         salePrice: 150,
         supplierId: supplier.id,
         stockQuantity,
+        suppliers: { create: { supplierId: supplier.id } },
       },
     });
   }

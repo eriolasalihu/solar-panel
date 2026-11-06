@@ -18,6 +18,7 @@ import {
   ProjectStage,
   SiteType,
 } from '@prisma/client';
+import { STAGES } from '../../src/common/phases';
 
 const prisma = new PrismaClient();
 
@@ -231,6 +232,20 @@ async function main() {
         valueEur,
         ...(batteryKwh === undefined ? {} : { batteryKwh }),
         outcome: DealOutcome.OPEN,
+        // The same start as ProjectsService.createProject: every stage's
+        // numbered steps, the first phase entry and the history line.
+        checklistItems: {
+          create: STAGES.flatMap((s) =>
+            s.checklist.map((step, position) => ({
+              stage: s.key,
+              code: step.code,
+              label: step.label,
+              position,
+            })),
+          ),
+        },
+        phaseChanges: { create: { toPhase: rest.phase } },
+        activities: { create: { text: 'Projekti u krijua' } },
       },
       select: { id: true, code: true, title: true },
     });

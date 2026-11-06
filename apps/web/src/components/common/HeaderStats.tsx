@@ -34,7 +34,7 @@ const HeaderStats = ({
   <Box
     component='ul'
     aria-label={label}
-    className='flex gap-x-4 sm:flex-wrap sm:gap-x-8 sm:gap-y-3'
+    className='flex gap-x-4 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:flex-wrap sm:gap-x-8 sm:gap-y-3 [&::-webkit-scrollbar]:hidden'
   >
     {stats.map((s) => {
       const StatIcon = s.icon;

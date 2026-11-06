@@ -1,11 +1,18 @@
-import { ChecklistState, DealOutcome, Prisma } from '@prisma/client';
+import {
+  ChecklistState,
+  DealOutcome,
+  Prisma,
+  ProjectStage,
+} from '@prisma/client';
 import { HANDOVER_STEP } from '../../common/phases';
 
 type Tx = Prisma.TransactionClient;
 
 /**
- * Handing the job over (step 5.3 Dorëzimi) wins the deal; unticking it
- * reopens a deal won that way. Called after any change to the project's
+ * Handing the job over (step 5.3 Dorëzimi) in "Kyçja & dorëzimi" wins the
+ * deal (ticked earlier by mistake, it waits until the project gets there:
+ * changeStage calls this again on the way in); unticking it reopens a deal
+ * won that way. Called after any change to the project's
  * steps, by hand (ProjectWorkService) or from the field work. A deal lost,
  * or won by hand without 5.3, is left as it is. Returns the new outcome,
  * or null when nothing changed.
@@ -18,7 +25,7 @@ export async function syncOutcomeFromHandover(
   const [project, step] = await Promise.all([
     tx.project.findUnique({
       where: { id: projectId },
-      select: { outcome: true },
+      select: { outcome: true, stage: true },
     }),
     tx.projectChecklistItem.findFirst({
       where: { projectId, code: HANDOVER_STEP },
@@ -29,7 +36,11 @@ export async function syncOutcomeFromHandover(
   const handedOver = step.state === ChecklistState.DONE;
 
   let outcome: DealOutcome | null = null;
-  if (handedOver && project.outcome === DealOutcome.OPEN) {
+  if (
+    handedOver &&
+    project.outcome === DealOutcome.OPEN &&
+    project.stage === ProjectStage.HANDOVER
+  ) {
     outcome = DealOutcome.WON;
   } else if (!handedOver && project.outcome === DealOutcome.WON) {
     outcome = DealOutcome.OPEN;

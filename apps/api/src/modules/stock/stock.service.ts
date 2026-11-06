@@ -133,7 +133,12 @@ function toStockProduct(p: ProductRow, c: Computed, image: ProductImageFields) {
     unitCost: p.unitCost.toNumber(),
     salePrice: p.salePrice.toNumber(),
     supplier: p.supplier,
-    suppliers: [...p.suppliers]
+    // The main supplier first; a product with no list line yet (made
+    // outside the services) still shows its main one.
+    suppliers: (p.suppliers.length > 0
+      ? [...p.suppliers]
+      : [{ supplier: p.supplier }]
+    )
       .sort(
         (a, b) =>
           Number(b.supplier.id === p.supplierId) -

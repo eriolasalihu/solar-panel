@@ -29,7 +29,11 @@ import StockTable from './StockTable';
 const StockProductsTab = () => {
   const { data: products = [], isLoading, isError } = useStockProducts();
   const filters = useStockProductFilters(products);
-  const page = usePagination(filters.results);
+  const page = usePagination(
+    filters.results,
+    10,
+    `${filters.filter}|${filters.search}|${filters.status}|${filters.supplierId}`,
+  );
   const navigate = useNavigate();
 
   const noMatch = (

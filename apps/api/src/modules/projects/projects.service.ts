@@ -23,6 +23,7 @@ import {
 import { differenceInCalendarDays, subDays } from 'date-fns';
 import { toDate, trimToNull } from '../../common/normalize';
 import {
+  HANDOVER_STEP,
   PHASE_TO_STAGE,
   STAGE_BY_KEY,
   STAGE_TO_PHASE,
@@ -47,6 +48,7 @@ import {
 import { CreateProjectDto, NewClientDto } from './dto/create-project.dto';
 import { ChangeStageDto } from './dto/project-stage.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { syncOutcomeFromHandover } from './project-outcome';
 import { ProjectFilesStorage } from '../../integrations/storage/project-files.storage';
 import {
   byTime,
@@ -843,12 +845,19 @@ export class ProjectsService {
 
       const phase = STAGE_TO_PHASE[to.key];
       // Moving back out of "Kyçja & dorëzimi" reopens a deal that was won
-      // by handing it over (5.3 Dorëzimi, see ProjectWorkService).
-      const outcome =
+      // by handing it over (5.3 Dorëzimi ticked, see ProjectWorkService); a
+      // deal won by hand without 5.3 stays won.
+      const handedOver =
         from.key === ProjectStage.HANDOVER &&
-        project.outcome === DealOutcome.WON
-          ? DealOutcome.OPEN
-          : undefined;
+        project.outcome === DealOutcome.WON &&
+        (await tx.projectChecklistItem.count({
+          where: {
+            projectId: id,
+            code: HANDOVER_STEP,
+            state: ChecklistState.DONE,
+          },
+        })) > 0;
+      const outcome = handedOver ? DealOutcome.OPEN : undefined;
 
       await tx.project.update({
         where: { id },
@@ -888,6 +897,11 @@ export class ProjectsService {
       if (!fromField) await catchUpFieldPhases(tx, id, to.key, userId);
       if (outcome) {
         await logActivity(tx, id, userId, OUTCOME_TEXT[outcome]);
+      }
+      // Back in "Kyçja & dorëzimi" with 5.3 still done: the deal is won again
+      // (otherwise it would stay open with the handover already ticked).
+      if (to.key === ProjectStage.HANDOVER) {
+        await syncOutcomeFromHandover(tx, id, userId);
       }
     });
     return this.findOne(id);

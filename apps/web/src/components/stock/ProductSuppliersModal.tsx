@@ -1,5 +1,5 @@
 import { MultiSelect, Select } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSetProductSuppliers, useSuppliers } from '@/api/queries';
 import { FormModal } from '@/components/common';
 import type { IStockProduct } from '@/interfaces';
@@ -21,14 +21,26 @@ const ProductSuppliersModal = ({
   const save = useSetProductSuppliers();
   const [ids, setIds] = useState<string[]>([]);
   const [main, setMain] = useState<string | null>(null);
+  // Filled once per opening (per product id): a refetch of the same
+  // product while it is open keeps what is being edited.
+  const [openFor, setOpenFor] = useState<number | null>(null);
+  const productId = product?.id ?? null;
+  if (productId !== openFor) {
+    setOpenFor(productId);
+    if (product) {
+      setIds(product.suppliers.map((s) => String(s.supplier.id)));
+      setMain(String(product.supplier.id));
+    }
+  }
 
-  useEffect(() => {
-    if (!product) return;
-    setIds(product.suppliers.map((s) => String(s.supplier.id)));
-    setMain(String(product.supplier.id));
-  }, [product]);
-
-  const names = new Map(suppliers.map((s) => [String(s.id), s.name]));
+  // Every supplier by name: the full list, plus the product's own (shown
+  // by name even before the list loads).
+  const names = new Map([
+    ...(product?.suppliers ?? []).map(
+      (s) => [String(s.supplier.id), s.supplier.name] as const,
+    ),
+    ...suppliers.map((s) => [String(s.id), s.name] as const),
+  ]);
   const valid = ids.length > 0 && main !== null && ids.includes(main);
 
   const onSubmit = () => {
@@ -67,7 +79,7 @@ const ProductSuppliersModal = ({
         label='Kush e shet këtë produkt?'
         description='Një ose më shumë furnitorë.'
         searchable
-        data={suppliers.map((s) => ({ value: String(s.id), label: s.name }))}
+        data={[...names].map(([value, label]) => ({ value, label }))}
         value={ids}
         onChange={(next) => {
           setIds(next);

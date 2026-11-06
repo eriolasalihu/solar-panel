@@ -210,7 +210,7 @@ const EngineerFieldProjectPage = () => {
                 </Callout>
               ) : (
                 <Callout tone='info' title={FIELD_TEXT.noPlan} className='mb-4'>
-                  Plotëso blloqet, kontraktorin dhe afatet te «Plani».
+                  Plotëso afatet e fazave te «Plani».
                 </Callout>
               ))}
 

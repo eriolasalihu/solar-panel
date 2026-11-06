@@ -151,6 +151,7 @@ const ShipmentFormModal = ({
                 Ku shkon?
               </Text>
               <SegmentedControl
+                aria-label='Ku shkon?'
                 fullWidth
                 mt={4}
                 value={field.value}

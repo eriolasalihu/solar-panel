@@ -1,8 +1,11 @@
 import { ActionIcon, Menu } from '@mantine/core';
 import {
   IconArrowBackUp,
+  IconArrowRight,
+  IconCalendarEvent,
   IconDots,
   IconFlag,
+  IconPencil,
   IconRotate,
   IconTrash,
 } from '@tabler/icons-react';
@@ -15,7 +18,8 @@ import { DealOutcome } from '@/interfaces';
 
 /**
  * The rarely used actions, out of the way: back one stage, mark the
- * project lost (or reopen it), delete it.
+ * project lost (or reopen it), delete it. On a phone, where the side cards
+ * are hidden, it also holds their actions: next stage, deadline, edit.
  */
 const ProjectMoreMenu = () => {
   const { project, open } = useProjectActions();
@@ -39,6 +43,30 @@ const ProjectMoreMenu = () => {
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
+          {move.next && (
+            <Menu.Item
+              className='min-h-[44px] text-base sm:hidden'
+              leftSection={<IconArrowRight size={20} aria-hidden />}
+              onClick={() => open({ kind: 'advance', force: false })}
+            >
+              Kalo te {move.next.label}
+            </Menu.Item>
+          )}
+          <Menu.Item
+            className='min-h-[44px] text-base sm:hidden'
+            leftSection={<IconCalendarEvent size={20} aria-hidden />}
+            onClick={() => open({ kind: 'dueDate' })}
+          >
+            {PROJECT_ACTIONS.changeDue}
+          </Menu.Item>
+          <Menu.Item
+            className='min-h-[44px] text-base sm:hidden'
+            leftSection={<IconPencil size={20} aria-hidden />}
+            onClick={() => open({ kind: 'edit' })}
+          >
+            {PROJECT_ACTIONS.edit}
+          </Menu.Item>
+          <Menu.Divider className='sm:hidden' />
           {move.previous && (
             <Menu.Item
               className='min-h-[44px] text-base'

@@ -16,6 +16,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useStockOverview } from '@/api/queries';
 import { DpPageHeader, IconTile } from '@/components/common';
 import { TONE_DOT_CLASSES } from '@/config';
@@ -61,7 +62,15 @@ const StockPage = () => {
   const { tabs, tab, setTab } = useStockTab();
   const { data: overview } = useStockOverview();
   const [helpOpen, setHelpOpen] = useState(false);
-  const [kind, setKind] = useState<StockKind>('normal');
+  // In the address (?stoku=doganor), so a link to a tab (a notification's
+  // ?tab=requests) always lands on the normal stock.
+  const [params, setParams] = useSearchParams();
+  const kind: StockKind =
+    params.get('stoku') === 'doganor' ? 'customs' : 'normal';
+  const setKind = (next: StockKind) =>
+    setParams(next === 'customs' ? { stoku: 'doganor' } : {}, {
+      replace: true,
+    });
   // What needs someone, on the tab: low stock, waiting requests, shipments
   // on the way, damage waiting for a decision.
   // `says`: what the badge reads out, not a bare number.
@@ -199,6 +208,11 @@ const StockPage = () => {
                     <span className={open ? undefined : 'max-sm:sr-only'}>
                       {label}
                     </span>
+                    {/* The badge is hidden on a phone's icon tabs: its words
+                        are read here instead. */}
+                    {waits && count && !open && (
+                      <span className='sr-only sm:hidden'>, {count.says}</span>
+                    )}
                   </Tabs.Tab>
                 );
               })}

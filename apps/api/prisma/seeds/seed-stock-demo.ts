@@ -333,6 +333,8 @@ async function main() {
           packaging: p.packaging ?? null,
           storageNote: p.storageNote ?? null,
           specs: p.specs.map(([label, value]) => ({ label, value })),
+          // The main supplier is also the first in the product's list.
+          suppliers: { create: { supplierId: supplierIds.get(p.supplier)! } },
         },
       });
       if (p.inStock > 0) {
