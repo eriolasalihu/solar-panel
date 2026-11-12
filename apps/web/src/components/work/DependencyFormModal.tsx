@@ -36,8 +36,8 @@ const DependencyFormModal = ({
   onClose,
 }: DependencyFormModalProps) => {
   const isMobile = useIsMobile();
-  const { data: employees = [] } = useEmployees();
-  const { data: deals = [] } = useProjects();
+  const { data: employees = [] } = useEmployees(opened);
+  const { data: deals = [] } = useProjects({}, opened);
   const createDependency = useCreateDependency();
   const updateDependency = useUpdateDependency();
 

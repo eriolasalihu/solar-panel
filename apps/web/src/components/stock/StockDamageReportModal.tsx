@@ -18,9 +18,9 @@ const StockDamageReportModal = ({
   productId,
   onClose,
 }: StockDamageReportModalProps) => {
-  const products = useStockProducts();
-  const { data: projects = [] } = useProjects();
-  const { data: shipments = [] } = useShipments();
+  const products = useStockProducts(opened);
+  const { data: projects = [] } = useProjects({}, opened);
+  const { data: shipments = [] } = useShipments(opened);
 
   return (
     <DamageReportModal

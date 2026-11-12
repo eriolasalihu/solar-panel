@@ -39,8 +39,8 @@ const ProjectFormModal = ({
   onClose,
   project,
 }: ProjectFormModalProps) => {
-  const { data: partners = [] } = usePartners();
-  const { data: employees = [] } = useEmployees();
+  const { data: partners = [] } = usePartners(opened);
+  const { data: employees = [] } = useEmployees(opened);
   const [moreOpen, setMoreOpen] = useState(Boolean(project));
   const { form, summary, submit, saving } = useProjectForm({
     project,

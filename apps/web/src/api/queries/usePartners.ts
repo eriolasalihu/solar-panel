@@ -11,8 +11,8 @@ import { useApiMutation } from './useApiMutation';
 // Partner names and contacts show up on deals too.
 const AFFECTED = [['partners'], ['contacts'], ['projects']] as const;
 
-export const usePartners = () =>
-  useQuery({ queryKey: ['partners'], queryFn: getPartners });
+export const usePartners = (enabled = true) =>
+  useQuery({ queryKey: ['partners'], queryFn: getPartners, enabled });
 
 export const useCreatePartner = () =>
   useApiMutation({

@@ -28,6 +28,11 @@ const TodayPage = () => {
   return (
     <Box className='flex flex-col gap-4'>
       <DpPageHeader title='Sot' />
+      {/* The team's tasks from Edon/Vigan first, on their own Sot. They load
+          beside the overview, not after it. */}
+      <MyTasks />
+      <GivenTasks />
+      <WaitingOnMe />
       <LoadState
         loading={isLoading}
         rows={4}
@@ -36,10 +41,6 @@ const TodayPage = () => {
       >
         {overview && (
           <>
-            {/* The team's tasks from Edon/Vigan first, on their own Sot. */}
-            <MyTasks />
-            <GivenTasks />
-            <WaitingOnMe />
             <Box className='grid gap-4 xl:grid-cols-2'>
               <TodayWork items={overview.today} alerts={overview.alerts} />
               <WaitingOn waits={overview.waits} />

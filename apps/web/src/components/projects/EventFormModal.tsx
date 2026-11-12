@@ -65,7 +65,7 @@ const EventFormModal = ({
   event,
 }: EventFormModalProps) => {
   const askProject = projectId === undefined && !event;
-  const { data: projects = [] } = useProjects();
+  const { data: projects = [] } = useProjects({}, opened);
   const save = useSaveProjectEvent();
   const remove = useDeleteProjectEvent();
   const [removing, setRemoving] = useState(false);

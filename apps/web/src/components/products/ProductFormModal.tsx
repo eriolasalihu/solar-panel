@@ -63,7 +63,8 @@ const ProductFormModal = ({
   onClose,
 }: ProductFormModalProps) => {
   const isMobile = useIsMobile();
-  const { data: suppliers = [], isLoading: suppliersLoading } = useSuppliers();
+  const { data: suppliers = [], isLoading: suppliersLoading } =
+    useSuppliers(opened);
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
 

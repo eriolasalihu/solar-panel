@@ -65,7 +65,7 @@ const CalendarEntryModal = ({
   day,
 }: CalendarEntryModalProps) => {
   const entryId = item?.entry?.id;
-  const { data: projects = [] } = useProjects();
+  const { data: projects = [] } = useProjects({}, opened);
   const create = useCreateCalendarEntry();
   const update = useUpdateCalendarEntry();
   const remove = useDeleteCalendarEntry();

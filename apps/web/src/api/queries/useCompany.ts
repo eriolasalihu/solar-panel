@@ -25,8 +25,13 @@ export const useCompanyStructure = () =>
   });
 
 /** Everyone, for "owner" / "assignee" pickers. */
-export const useEmployees = () =>
-  useQuery({ queryKey: ['company', 'employees'], queryFn: getEmployees });
+/** `enabled` false keeps it idle (e.g. while its dialog is closed). */
+export const useEmployees = (enabled = true) =>
+  useQuery({
+    queryKey: ['company', 'employees'],
+    queryFn: getEmployees,
+    enabled,
+  });
 
 export const useRoles = () =>
   useQuery({ queryKey: ['company', 'roles'], queryFn: getRoles });

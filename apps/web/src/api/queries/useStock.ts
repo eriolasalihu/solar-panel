@@ -76,7 +76,8 @@ const STOCK_PRODUCTS_QUERY = {
   queryFn: () => getStockProducts(),
 } as const;
 
-export const useStockProducts = () => useQuery(STOCK_PRODUCTS_QUERY);
+export const useStockProducts = (enabled = true) =>
+  useQuery({ ...STOCK_PRODUCTS_QUERY, enabled });
 
 // Module-level, so react-query keeps the map until the list changes.
 const toProductMap = (products: IStockProduct[]) =>
@@ -130,8 +131,12 @@ export const useStockRequests = (projectId?: number) =>
     queryFn: () => getStockRequests({ projectId }),
   });
 
-export const useShipments = () =>
-  useQuery({ queryKey: ['stock', 'shipments'], queryFn: getShipments });
+export const useShipments = (enabled = true) =>
+  useQuery({
+    queryKey: ['stock', 'shipments'],
+    queryFn: getShipments,
+    enabled,
+  });
 
 /** What is coming straight to this project's site (none: an empty list). */
 export const useProjectShipments = (projectId: number) =>

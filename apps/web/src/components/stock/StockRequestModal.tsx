@@ -40,7 +40,7 @@ const StockRequestModal = ({
   projectId: presetProjectId,
   onClose,
 }: StockRequestModalProps) => {
-  const { data: projects = [] } = useProjects();
+  const { data: projects = [] } = useProjects({}, opened);
   const createRequest = useCreateStockRequest();
 
   const {

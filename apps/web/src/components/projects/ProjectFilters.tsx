@@ -1,3 +1,5 @@
+import { useDebouncedCallback } from '@mantine/hooks';
+import { useState } from 'react';
 import {
   FilterChoices,
   FilterDrawer,
@@ -8,6 +10,36 @@ import type { useProjectBoard } from '@/hooks';
 import { pluralize } from '@/utils';
 
 type Board = ReturnType<typeof useProjectBoard>;
+
+/**
+ * The search box: it answers each key at once, and the board (kept in the
+ * URL) follows a moment after typing stops, not on every key.
+ */
+const ProjectSearch = ({ board }: { board: Board }) => {
+  const [text, setText] = useState(board.filters.q);
+  const [seen, setSeen] = useState(board.filters.q);
+  // "Pastro" or a link changed the search: show that.
+  if (board.filters.q !== seen) {
+    setSeen(board.filters.q);
+    setText(board.filters.q);
+  }
+  const commit = useDebouncedCallback((q: string) => {
+    setSeen(q);
+    board.setQuery(q);
+  }, 250);
+  return (
+    <SearchInput
+      value={text}
+      onChange={(q) => {
+        setText(q);
+        commit(q);
+      }}
+      placeholder='Emri, klienti, kodi, qyteti…'
+      label='Kërko projektin'
+      className='w-full'
+    />
+  );
+};
 
 /**
  * "Filtro" on Projektet: the search and every filter in one panel (on the
@@ -32,13 +64,7 @@ const ProjectFilters = ({
     resultLabel={`Shfaq ${pluralize(board.shown, 'projekt', 'projekte')}`}
   >
     <FilterSection label='Kërko'>
-      <SearchInput
-        value={board.filters.q}
-        onChange={board.setQuery}
-        placeholder='Emri, klienti, kodi, qyteti…'
-        label='Kërko projektin'
-        className='w-full'
-      />
+      <ProjectSearch board={board} />
     </FilterSection>
     <FilterSection label='Gjendja'>
       <FilterChoices

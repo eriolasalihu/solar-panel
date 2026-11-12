@@ -11,8 +11,8 @@ import { useApiMutation } from './useApiMutation';
 // Supplier names show up on products and their stock profiles.
 const AFFECTED = [['suppliers'], ['products'], ['stock']] as const;
 
-export const useSuppliers = () =>
-  useQuery({ queryKey: ['suppliers'], queryFn: getSuppliers });
+export const useSuppliers = (enabled = true) =>
+  useQuery({ queryKey: ['suppliers'], queryFn: getSuppliers, enabled });
 
 export const useCreateSupplier = () =>
   useApiMutation({

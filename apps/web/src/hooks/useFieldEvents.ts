@@ -37,28 +37,36 @@ const setLive = (next: boolean) => {
   statusListeners.forEach((notify) => notify());
 };
 
-/** Every field query but the template; plus what an event changes elsewhere. */
-const refresh = (event?: FieldEvent) => {
+/**
+ * Every field query but the template and the weather (cached on its own);
+ * plus what an event changes elsewhere. `fieldOnly`: the 30-second refresh
+ * while the stream is down, which leaves projects and stock to their own
+ * timing.
+ */
+const refresh = (event?: FieldEvent, fieldOnly = false) => {
   if (!client) return;
   void client.invalidateQueries({
     predicate: ({ queryKey }) =>
-      queryKey[0] === 'field' && queryKey[1] !== 'process',
+      queryKey[0] === 'field' &&
+      queryKey[1] !== 'process' &&
+      queryKey[1] !== 'weather',
   });
+  if (fieldOnly) return;
   // A report opens issues on its project and, approved, may ask the
   // warehouse for material.
-  if (!event || event.type.startsWith('report.')) {
+  const report = !event || event.type.startsWith('report.');
+  if (report) {
     void client.invalidateQueries({ queryKey: ['notifications'] });
-    void client.invalidateQueries({ queryKey: ['projects'] });
     void client.invalidateQueries({ queryKey: ['stock'] });
   }
   // A phase moving can move the project's stage.
-  if (!event || event.type === 'phase.updated') {
+  if (report || event.type === 'phase.updated') {
     void client.invalidateQueries({ queryKey: ['projects'] });
   }
 };
 
 const startPolling = () => {
-  pollTimer ??= setInterval(() => refresh(), POLL_MS);
+  pollTimer ??= setInterval(() => refresh(undefined, true), POLL_MS);
 };
 
 const stopPolling = () => {
