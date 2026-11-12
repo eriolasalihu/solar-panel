@@ -5,7 +5,11 @@
 // of allowed values. Changing it: see "Database" in apps/api/README.md.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Linked records (a product's supplier, a project's manager...) come in
+  // the same SQL query as a JOIN, not one query each: the database is far
+  // from the server, so each query saved is time saved.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

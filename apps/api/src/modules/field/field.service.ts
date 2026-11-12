@@ -346,7 +346,7 @@ export class FieldService {
   private async summaries(projectIds: number[]) {
     const today = this.today();
     const weekAgo = addDays(today, -7);
-    const [projects, plans, states, last, problems, photos, pending] =
+    const [projects, plans, states, last, problems, photos, pending, missing] =
       await Promise.all([
         this.prisma.project.findMany({
           where: { id: { in: projectIds } },
@@ -402,8 +402,8 @@ export class FieldService {
           },
           _count: { _all: true },
         }),
+        this.missingToday(projectIds, today),
       ]);
-    const missing = await this.missingToday(projectIds, today);
     const planBy = new Map(plans.map((p) => [p.projectId, p]));
     const lastBy = new Map(last.map((l) => [l.projectId, l._max.createdAt]));
     const problemsBy = new Map(
@@ -476,7 +476,12 @@ export class FieldService {
       },
       select: { id: true },
     });
-    const items = await this.summaries(listed.map((p) => p.id));
+    const [items, pendingReviewCount] = await Promise.all([
+      this.summaries(listed.map((p) => p.id)),
+      this.prisma.fieldReport.count({
+        where: { status: FieldReportStatus.SUBMITTED },
+      }),
+    ]);
     items.sort(
       (a, b) =>
         Number(!a.hasPlan) - Number(!b.hasPlan) ||
@@ -489,9 +494,7 @@ export class FieldService {
     const now = new Date();
     return {
       projects: items,
-      pendingReviewCount: await this.prisma.fieldReport.count({
-        where: { status: FieldReportStatus.SUBMITTED },
-      }),
+      pendingReviewCount,
       missingReportsToday: items
         .filter((i) => i.reportMissingToday)
         .map((i) => ({ projectId: i.projectId, title: i.title })),

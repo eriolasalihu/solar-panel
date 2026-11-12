@@ -152,6 +152,27 @@ export class UndoRows {
     return rows[0]?.row ?? null;
   }
 
+  /**
+   * `still` for many records of one table in a single query: whether each
+   * is still as its `after` (null: still gone). Same order as `items`.
+   */
+  async stillMany(db: Db, table: string, items: Touched[]) {
+    const cols = (await this.keyColumns(db, table)).map(q).join(', ');
+    const rows = await db.$queryRawUnsafe<{ ord: bigint; same: boolean }[]>(
+      `SELECT k.ord, CASE WHEN jsonb_typeof(k.after) = 'null' THEN c.row IS NULL
+                         ELSE c.row IS NOT NULL AND c.row = k.after END AS same
+       FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS x(e, ord)
+       CROSS JOIN LATERAL (SELECT x.ord, x.e->'key' AS key, x.e->'after' AS after) k
+       LEFT JOIN LATERAL (
+         SELECT to_jsonb(t) AS row FROM ${q(table)} t
+         WHERE (${cols}) = (SELECT ${cols} FROM jsonb_populate_record(NULL::${q(table)}, k.key))
+       ) c ON true`,
+      JSON.stringify(items.map((t) => ({ key: t.key, after: t.after }))),
+    );
+    const same = new Map(rows.map((r) => [Number(r.ord), r.same]));
+    return items.map((_, i) => same.get(i + 1) ?? false);
+  }
+
   /** Compared by Postgres, so numbers and dates match as stored. */
   async equal(db: Db, a: Json, b: Json) {
     const [row] = await db.$queryRawUnsafe<{ same: boolean }[]>(

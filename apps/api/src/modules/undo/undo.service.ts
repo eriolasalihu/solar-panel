@@ -96,20 +96,64 @@ export class UndoService implements OnModuleInit, OnModuleDestroy {
         createdAt: true,
         undoneAt: true,
         restoredAt: true,
+        // In the same query (a join), not one query per action: the list
+        // opens with every page.
+        rows: {
+          orderBy: { id: 'asc' },
+          select: { id: true, table: true, op: true, old: true, new: true },
+        },
       },
     });
+    const rowsBySet = new Map(sets.map((set) => [set.id, set.rows]));
+    await this.rows.loadKeys(sets.flatMap((set) => set.rows));
+    const touchedBySet = new Map(
+      sets.map((set) => [
+        set.id,
+        this.rows.touched(rowsBySet.get(set.id) ?? []),
+      ]),
+    );
+    // Is each record still as its action left it? One query per table for
+    // the whole list (undo itself checks again, under a lock).
+    const open = sets.filter((set) => !set.undoneAt && !set.restoredAt);
+    const checks = open.flatMap((set) =>
+      (touchedBySet.get(set.id) ?? [])
+        .filter((t) => !SOFT_TABLES.has(t.table))
+        .map((t) => ({ setId: set.id, t })),
+    );
+    const byTable = new Map<string, typeof checks>();
+    for (const check of checks) {
+      byTable.set(check.t.table, [
+        ...(byTable.get(check.t.table) ?? []),
+        check,
+      ]);
+    }
+    const changed = new Map<number, Touched>();
+    await Promise.all(
+      [...byTable].map(async ([table, list]) => {
+        const same = await this.rows.stillMany(
+          this.prisma,
+          table,
+          list.map((c) => c.t),
+        );
+        list.forEach((c, i) => {
+          if (!same[i] && !changed.has(c.setId)) changed.set(c.setId, c.t);
+        });
+      }),
+    );
     const items = await Promise.all(
       sets.map(async (set) => {
-        const rows = await this.rows.rowsOf(set.id);
-        await this.rows.loadKeys(rows);
-        const touched = this.rows.touched(rows);
+        const rows = rowsBySet.get(set.id) ?? [];
+        const touched = touchedBySet.get(set.id) ?? [];
         // Created and removed again in the same action: nothing to undo.
         if (touched.length === 0) return null;
+        const hit = changed.get(set.id);
         const reason = set.undoneAt
           ? 'Ky veprim është zhbërë.'
           : set.restoredAt
             ? RESTORED_REASON
-            : await this.conflict(this.prisma, set.id, touched, false);
+            : hit
+              ? await this.whoChanged(this.prisma, set.id, hit)
+              : null;
         return {
           id: set.id,
           label: labelOf(set.kind, rows),

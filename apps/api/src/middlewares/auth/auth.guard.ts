@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PrismaService } from '../../database/prisma.service';
 import { FIELD_WORKER_ALLOWED_KEY } from './field-worker.decorator';
 import { IS_PUBLIC_KEY } from './public.decorator';
+import type { StockRequestContext } from './stock-roles.guard';
 import { JwtPayload } from '../../types/auth.types';
 
 export const FIELD_WORKER_FORBIDDEN = 'Kjo pjesë nuk është e hapur për ju.';
@@ -69,7 +70,8 @@ export class AuthGuard implements CanActivate {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { kind: true, active: true },
+      // The stock role too, so StockRolesGuard needn't ask the database again.
+      select: { kind: true, active: true, stockRole: true },
     });
     // The token is valid but the account was deleted.
     if (!user) {
@@ -79,6 +81,7 @@ export class AuthGuard implements CanActivate {
     }
     if (!user.active) throw new ForbiddenException(ACCOUNT_INACTIVE);
     (request as AuthedRequest).userKind = user.kind;
+    (request as StockRequestContext).stockRole = user.stockRole;
 
     if (user.kind === UserKind.FIELD_WORKER) {
       const allowed = this.reflector.getAllAndOverride<boolean>(

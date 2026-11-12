@@ -294,8 +294,12 @@ export class StockService {
   }
 
   async productDetail(id: number) {
-    const product = await this.stockProduct(id);
-    return { ...product, activity: await this.activity({ productId: id }) };
+    // Both at once; a missing product still answers 404.
+    const [product, activity] = await Promise.all([
+      this.stockProduct(id),
+      this.activity({ productId: id }),
+    ]);
+    return { ...product, activity };
   }
 
   async updateProfile(id: number, dto: UpdateStockProfileDto) {
