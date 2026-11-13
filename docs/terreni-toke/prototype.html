@@ -1,0 +1,2269 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terreni · Projekte në tokë</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: fixed navy sidebar · light page · white cards. Blueprint view = left phase rail + right working panel. */
+:root {
+  --bg: #F1F0EB; --bg-deep: #E9E7E0; --card: #FFFFFF; --card-2: #F7F7F4; --text: #12143A; --muted: #5B6478; --faint: #8A93A8;
+  --line: #E6E4DD; --line-2: #D9D7CF; --sidebar: #12143A; --sidebar-text: rgba(255,255,255,.72);
+  --accent: #2558F7; --accent-ink: #FFFFFF; --accent-soft: #E9EFFF; --accent-line: #BFD0FB;
+  --good: #1B8A4C; --good-soft: #E4F5EA; --warn: #B7791F; --warn-soft: #FFF3DC; --bad: #C8463A; --bad-soft: #FDE8E5; --info-soft: #E2F1FC; --info-ink: #1F4E79;
+  --navy: #12143A; --shadow: 0 1px 2px rgba(18,20,58,.06), 0 8px 24px -16px rgba(18,20,58,.18);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r: 18px; --r-sm: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1226; --bg-deep: #0B0E1F; --card: #171A33; --card-2: #1E2240; --text: #E8EAF4; --muted: #A5ACC4; --faint: #7D86A3;
+    --line: #272C4B; --line-2: #343A5E; --sidebar: #0B0E22; --sidebar-text: rgba(255,255,255,.7);
+    --accent: #5B82FF; --accent-ink: #FFFFFF; --accent-soft: #1C2750; --accent-line: #35468A;
+    --good: #4CC27E; --good-soft: #15321F; --warn: #E2B04A; --warn-soft: #3A2F14; --bad: #F07A6E; --bad-soft: #3D1B18; --info-soft: #16304A; --info-ink: #BBD8F5;
+    --navy: #E8EAF4; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1226; --bg-deep: #0B0E1F; --card: #171A33; --card-2: #1E2240; --text: #E8EAF4; --muted: #A5ACC4; --faint: #7D86A3;
+  --line: #272C4B; --line-2: #343A5E; --sidebar: #0B0E22; --sidebar-text: rgba(255,255,255,.7);
+  --accent: #5B82FF; --accent-ink: #FFFFFF; --accent-soft: #1C2750; --accent-line: #35468A;
+  --good: #4CC27E; --good-soft: #15321F; --warn: #E2B04A; --warn-soft: #3A2F14; --bad: #F07A6E; --bad-soft: #3D1B18; --info-soft: #16304A; --info-ink: #BBD8F5;
+  --navy: #E8EAF4; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+svg.ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100%; }
+.sidebar { background: var(--sidebar); color: var(--sidebar-text); padding: 18px 14px; position: sticky; top: 0; height: 100vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: #fff; }
+.brand .logo { width: 26px; height: 30px; border-radius: 5px; background: var(--accent); position: relative; }
+.brand .logo::after { content: ""; position: absolute; left: 6px; right: 6px; top: 5px; bottom: 5px; border: 2px solid rgba(255,255,255,.75); border-radius: 2px; }
+.brand b { font-size: 15px; line-height: 1.05; display: block; font-weight: 700; }
+.brand .tag { margin-left: auto; font-size: 9.5px; letter-spacing: .08em; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+.nav-group { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.42); padding: 14px 10px 6px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: var(--sidebar-text); text-decoration: none; font-weight: 500; font-size: 14.5px; background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+.nav-item svg { width: 18px; height: 18px; flex: none; opacity: .9; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: var(--accent); color: #fff; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 28px; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+.search { flex: 1 1 200px; max-width: 420px; min-width: 0; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; color: var(--faint); box-shadow: var(--shadow); }
+.search svg { width: 16px; height: 16px; }
+.search kbd { margin-left: auto; font: 600 11px var(--font); border: 1px solid var(--line-2); border-radius: 6px; padding: 2px 6px; color: var(--muted); background: var(--card-2); }
+.topbar .spacer { flex: 1; }
+.demo-chip { white-space: nowrap; font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--card); border: 1px dashed var(--line-2); padding: 6px 10px; border-radius: 999px; }
+.bell { position: relative; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.bell svg { width: 20px; height: 20px; }
+.bell i { position: absolute; top: 0; right: 0; background: #E53E3E; color: #fff; font: 700 10px var(--font); border-radius: 999px; padding: 1px 5px; font-style: normal; }
+.user { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.user .av { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+.content { padding: 8px 28px 48px; display: flex; flex-direction: column; gap: 18px; }
+
+/* ---------- common ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+.card-h h3 { font-size: 15.5px; font-weight: 700; }
+.card-h .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.card-b { padding: 16px 20px 20px; }
+.eyebrow { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--text); white-space: nowrap; }
+.chip.soft { border-color: transparent; background: var(--card-2); color: var(--muted); }
+.chip.blue { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.green { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.chip.amber { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.red { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.navy { background: var(--navy); color: var(--bg); border-color: transparent; }
+.chip.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tag-prop { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 6px; text-transform: uppercase; vertical-align: middle; }
+.tag-opt { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--muted); background: var(--card-2); border: 1px dashed var(--line-2); border-radius: 6px; padding: 2px 6px; text-transform: uppercase; vertical-align: middle; }
+.tag-ctl { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 6px; text-transform: uppercase; vertical-align: middle; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; cursor: pointer; font-size: 13.5px; box-shadow: var(--shadow); }
+.btn svg { width: 16px; height: 16px; }
+.btn:hover { border-color: var(--line-2); background: var(--card-2); }
+.btn.primary { background: var(--navy); color: var(--bg); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.accent { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+.btn.block { width: 100%; justify-content: center; padding: 14px; font-size: 14.5px; }
+.bar { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; position: relative; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--navy); border-radius: 999px; }
+.bar.blue > i { background: var(--accent); }
+.bar.green > i { background: var(--good); }
+.bar.thin { height: 5px; }
+.bar.steps > i { border-radius: 0; }
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 14px; font-size: 13.5px; }
+.banner.info { background: var(--info-soft); color: var(--info-ink); }
+.banner.warn { background: var(--warn-soft); color: var(--warn); }
+.banner.bad { background: var(--bad-soft); color: var(--bad); }
+.banner.good { background: var(--good-soft); color: var(--good); }
+.banner b { font-weight: 700; }
+.banner svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.banner .body { color: var(--text); }
+.banner.info .body, .banner.warn .body, .banner.bad .body, .banner.good .body { color: inherit; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; box-shadow: var(--shadow); }
+.seg button { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; color: var(--muted); }
+.seg button svg { width: 15px; height: 15px; }
+.seg button.active { background: var(--navy); color: var(--bg); }
+.filters { display: inline-flex; gap: 6px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.filters button { border: 0; background: none; padding: 7px 12px; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--muted); font-size: 13px; }
+.filters button.active { background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table tr.row { cursor: pointer; }
+.table tr.row:hover td { background: var(--card-2); }
+.table .name b { display: block; font-weight: 700; }
+.table .name span { color: var(--muted); font-size: 12.5px; }
+.table-wrap { overflow-x: auto; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.small { font-size: 12.5px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); z-index: 50; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: min(92vw, 560px); text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+.fab { position: fixed; right: 28px; bottom: 28px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; border: 0; display: grid; place-items: center; box-shadow: 0 12px 28px -10px rgba(37,88,247,.7); cursor: pointer; z-index: 6; }
+.fab svg { width: 24px; height: 24px; }
+
+/* ---------- page header ---------- */
+.page-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.page-h h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.page-h .actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.backlink { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; text-decoration: none; background: none; border: 0; cursor: pointer; padding: 0; }
+.backlink svg { width: 18px; height: 18px; }
+
+/* ---------- project header ---------- */
+.proj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; padding: 22px 26px; align-items: center; }
+.proj-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.proj-head .loc { color: var(--muted); margin-top: 2px; }
+.proj-head .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.proj-head a.link { color: var(--accent); font-weight: 600; text-decoration: none; }
+.ring { width: 104px; height: 104px; position: relative; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .val { text-align: center; line-height: 1; }
+.ring .val b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.ring .val small { display: block; font-size: 10px; color: var(--muted); margin-top: 4px; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+.qty-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.qty { padding: 14px 18px; border-right: 1px solid var(--line); }
+.qty:last-child { border-right: 0; }
+.qty b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.qty span { font-size: 12px; color: var(--muted); }
+.qty-note { padding: 10px 26px 14px; color: var(--faint); font-size: 12px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- blueprint layout ---------- */
+.bp { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.rail { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
+.rail-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 6px; width: 100%; background: none; border: 0; cursor: pointer; text-align: left; }
+.rail-sec .t { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.rail-sec .c { font-size: 11.5px; color: var(--muted); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.rail-sec svg { width: 14px; height: 14px; transition: transform .2s; }
+.rail-sec.open svg { transform: rotate(180deg); }
+.rail-sec .ok { color: var(--good); }
+.rail-summary { margin: 0 6px 6px; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); color: var(--good); font-size: 12.5px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.rail-summary svg { width: 16px; height: 16px; flex: none; }
+.ph { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 10px; border-radius: 14px; border: 1.5px solid transparent; background: none; cursor: pointer; text-align: left; width: 100%; position: relative; }
+.ph:hover { background: var(--card-2); }
+.ph.active { background: var(--accent-soft); border-color: var(--accent-line); }
+.ph.active::before { content: ""; position: absolute; left: -10px; top: 12px; bottom: 12px; width: 4px; border-radius: 4px; background: var(--warn); }
+.ph .thumb { width: 50px; height: 38px; border-radius: 8px; overflow: hidden; background: var(--card-2); }
+.ph .thumb svg { width: 100%; height: 100%; display: block; }
+.ph .n { font-weight: 700; font-size: 13.5px; display: flex; gap: 6px; align-items: flex-start; line-height: 1.2; }
+.ph .n .tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ph .n .nr { color: var(--muted); font-weight: 700; font-size: 12.5px; flex: none; }
+.ph.active .n { color: var(--accent); }
+.ph .s { font-size: 11.5px; color: var(--muted); margin-top: 1px; display: flex; gap: 6px; align-items: center; }
+.ph .s.blue { color: var(--accent); }
+.ph .s.good { color: var(--good); }
+.ph .s.bad { color: var(--bad); }
+.ph .p { display: grid; grid-template-columns: 1fr 34px; gap: 8px; align-items: center; margin-top: 5px; font-size: 11px; color: var(--muted); font-weight: 600; text-align: right; }
+.ph.na { opacity: .55; }
+.ph.na .thumb { filter: grayscale(1); }
+.ph .warn-i { color: var(--warn); width: 14px; height: 14px; flex: none; }
+.ph .done-i { color: var(--good); width: 16px; height: 16px; }
+.gate { margin: 6px 6px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-2); background: var(--card-2); font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.gate svg { width: 16px; height: 16px; flex: none; color: var(--good); }
+.gate.closed svg { color: var(--warn); }
+.gate b { color: var(--text); }
+
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tabs { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; box-shadow: var(--shadow); flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13.5px; }
+.tabs button svg { width: 15px; height: 15px; }
+.tabs button.active { background: var(--navy); color: var(--bg); }
+
+/* faza hero */
+.hero { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; padding: 22px; align-items: start; }
+.hero .art { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--card-2); }
+.hero .art svg { width: 100%; height: 100%; display: block; }
+.hero .meta { min-width: 0; }
+.hero .over { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12.5px; font-weight: 600; flex-wrap: wrap; }
+.hero h2 { font-size: 21px; font-weight: 800; letter-spacing: -.015em; margin-top: 6px; }
+.hero .nen { color: var(--muted); margin-top: 4px; }
+.hero .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; margin-top: 16px; }
+.hero .fact small { display: block; font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin-bottom: 3px; }
+.hero .fact b { font-weight: 600; font-size: 13.5px; }
+.hero .fact .edit { color: var(--faint); margin-left: 6px; font-size: 12px; }
+.prog { padding: 20px 22px; }
+.prog .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.prog .top .lbl { font-size: 12.5px; color: var(--muted); }
+.prog .big { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.prog .big small { font-size: 15px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.prog .pct { font-size: 28px; font-weight: 800; }
+.prog .pct small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.stat { background: var(--card-2); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; }
+.stat .ic { width: 34px; height: 34px; border-radius: 50%; background: var(--card); display: grid; place-items: center; border: 1px solid var(--line); }
+.stat .ic svg { width: 16px; height: 16px; }
+.stat small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.stat b { font-size: 15px; font-weight: 700; }
+.stat span { display: block; font-size: 11.5px; color: var(--muted); }
+.timeline { margin-top: 14px; border-radius: 14px; padding: 14px 16px; }
+.timeline .track { position: relative; height: 6px; background: var(--line); border-radius: 999px; margin: 10px 0 6px; }
+.timeline .track i { position: absolute; top: -5px; width: 3px; height: 16px; border-radius: 2px; background: var(--navy); }
+.timeline .track i.plan { background: var(--text); }
+.timeline .track i.today { background: var(--accent); }
+.timeline .track i.fc { background: var(--good); }
+.timeline .track i.fc.late { background: var(--bad); }
+.timeline .lbls { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.timeline .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+.timeline .legend i { display: inline-block; width: 3px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+
+/* nënfazat */
+.steps { display: flex; flex-direction: column; }
+.step { display: grid; grid-template-columns: 72px minmax(0, 1fr) 150px 20px; gap: 14px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; }
+.step:hover { background: var(--card-2); }
+.step .thumb { width: 72px; height: 54px; border-radius: 10px; overflow: hidden; background: var(--card-2); }
+.step .thumb svg { width: 100%; height: 100%; display: block; }
+.step .t { font-weight: 700; font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; line-height: 1.25; }
+.step .t .nr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); font-weight: 600; background: var(--card-2); border-radius: 6px; padding: 1px 6px; }
+.step .d { color: var(--muted); font-size: 12.5px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.step .st { text-align: right; font-size: 12.5px; }
+.step .st b { display: block; font-weight: 700; font-size: 13.5px; }
+.step .st .bar { margin-top: 6px; }
+.step .st .who { color: var(--muted); font-size: 11.5px; display: block; }
+.step .chev { color: var(--faint); width: 18px; height: 18px; }
+.step.na { opacity: .5; }
+.step.na .thumb { filter: grayscale(1); }
+.step .ck { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--line-2); display: inline-grid; place-items: center; margin-left: auto; }
+.step .ck.on { background: var(--good); border-color: var(--good); color: #fff; }
+.step .ck svg { width: 15px; height: 15px; }
+.step.add { display: flex; gap: 8px; align-items: center; color: var(--accent); font-weight: 600; padding: 14px 20px; }
+.order-note { display: inline-flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); background: var(--card-2); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+.order-note svg { width: 13px; height: 13px; }
+
+/* kontrollet */
+.checks { display: flex; flex-direction: column; }
+.check { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 20px; border-top: 1px solid var(--line); }
+.check .box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line-2); display: grid; place-items: center; color: #fff; }
+.check .box.on { background: var(--good); border-color: var(--good); }
+.check .box svg { width: 14px; height: 14px; }
+.check .tx { font-size: 13.5px; }
+.check .tx .meta { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.check .acts { display: flex; gap: 6px; }
+.check .acts button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.check .acts button:hover { color: var(--text); border-color: var(--line-2); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.list-plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.list-plain li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.list-plain li svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.dep { display: flex; flex-wrap: wrap; gap: 8px; }
+.dep button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.dep button svg { width: 13px; height: 13px; }
+.dep button.ok { color: var(--good); }
+.dep button.pend { color: var(--muted); }
+.docs { display: flex; flex-wrap: wrap; gap: 8px; }
+.doc { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2); font-size: 12.5px; font-weight: 600; }
+.doc svg { width: 15px; height: 15px; color: var(--accent); }
+.doc.ok svg { color: var(--good); }
+.problem { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); align-items: start; }
+.problem svg { width: 18px; height: 18px; color: var(--warn); }
+.problem .d { color: var(--muted); font-size: 12px; }
+.report { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line); align-items: start; }
+.report .when b { display: block; font-weight: 700; }
+.report .when span { color: var(--muted); font-size: 12px; }
+.report .vals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.report .vals span { background: var(--card-2); border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.report .note { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.report .ph-c { color: var(--muted); font-size: 12px; display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.report .ph-c svg { width: 14px; height: 14px; }
+.empty { border: 1.5px dashed var(--line-2); border-radius: var(--r); padding: 48px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.empty .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--card-2); display: grid; place-items: center; }
+.empty .ic svg { width: 20px; height: 20px; }
+
+/* harta */
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.block h4 { font-size: 15px; font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
+.block h4 span { color: var(--muted); font-weight: 500; font-size: 13px; }
+.cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+.cell { height: 36px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--text); background: var(--line); position: relative; overflow: hidden; }
+.cell > i { position: absolute; inset: 0; }
+.cell > span { position: relative; }
+.cell.l0 { background: var(--line); color: var(--muted); }
+.cell.l1 { background: #DCE6FF; } .cell.l2 { background: #C3D3FF; } .cell.l3 { background: #A6BEFF; } .cell.l4 { background: #86A5FF; color: #fff; } .cell.l5 { background: #5F86F7; color: #fff; } .cell.l6 { background: var(--navy); color: var(--bg); }
+.cell.pan { background: var(--line); }
+.cell.pan > i { background: var(--navy); }
+.cell.pan.full { color: var(--bg); }
+.cell .mk { position: absolute; right: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--good); border: 1.5px solid var(--card); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: var(--muted); margin-top: 14px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+.trench { display: grid; grid-template-columns: 190px 1fr; gap: 10px 12px; align-items: center; margin-top: 14px; font-size: 12.5px; }
+.trench .lbl { font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.trench .lbl span { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.trench .segs { display: grid; grid-template-columns: repeat(17, 1fr); gap: 3px; }
+.trench .segs i { height: 14px; border-radius: 3px; background: var(--line); display: block; }
+.trench .segs i.on { background: var(--accent); }
+.trench .segs i.done { background: var(--navy); }
+.trench .segs i.part { background: var(--accent-line); }
+.trench .scale { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); }
+
+/* plani */
+.gantt { display: grid; grid-template-columns: 200px 1fr; gap: 0; font-size: 12.5px; }
+.gantt .hd { display: contents; }
+.gantt .lbl { padding: 8px 8px 8px 0; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; align-items: center; }
+.gantt .lbl .nr { color: var(--muted); font-weight: 600; font-size: 11.5px; width: 30px; flex: none; }
+.gantt .lbl.na { color: var(--faint); font-weight: 500; }
+.gantt .row { position: relative; height: 34px; border-bottom: 1px solid var(--line); }
+.gantt .lbl { border-bottom: 1px solid var(--line); }
+.gantt .bar-plan { position: absolute; top: 9px; height: 16px; border-radius: 6px; border: 1.5px solid var(--accent-line); background: var(--accent-soft); }
+.gantt .bar-plan.done { border-color: var(--good); background: var(--good-soft); }
+.gantt .bar-plan.late { border-color: var(--bad); background: var(--bad-soft); }
+.gantt .bar-plan.na { border-style: dashed; border-color: var(--line-2); background: transparent; }
+.gantt .bar-act { position: absolute; top: 9px; height: 16px; border-radius: 6px; background: var(--accent); opacity: .9; }
+.gantt .bar-act.done { background: var(--good); }
+.gantt .today { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--accent); z-index: 1; }
+.gantt .axis .today-lbl { position: absolute; top: 2px; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; }
+.gantt .axis { position: relative; height: 26px; }
+.gantt .axis span { position: absolute; top: 4px; font-size: 10.5px; color: var(--faint); transform: translateX(-50%); white-space: nowrap; }
+.gantt .axis i { position: absolute; top: 20px; bottom: -6px; width: 1px; background: var(--line); }
+.gantt .sec { grid-column: 1 / -1; padding: 14px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.milestones { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ms { padding: 10px 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); min-width: 0; }
+.ms b { display: block; font-size: 12px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ms span { font-size: 11.5px; color: var(--muted); display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+.ms span svg { width: 13px; height: 13px; }
+.ms.done { border-color: var(--good-soft); background: var(--good-soft); }
+.ms.done span { color: var(--good); }
+.ms.cur { border-color: var(--accent-line); background: var(--accent-soft); }
+.ms.cur span { color: var(--accent); }
+.toggle-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--line); }
+.toggle-row b { display: block; font-weight: 700; font-size: 13.5px; }
+.toggle-row span { color: var(--muted); font-size: 12px; }
+.switch { width: 44px; height: 26px; border-radius: 999px; background: var(--line-2); border: 0; position: relative; cursor: pointer; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch[aria-checked="true"] { background: var(--good); }
+.switch[aria-checked="true"]::after { left: 21px; }
+.qty-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.qty-edit label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.qty-edit input { width: 100%; margin-top: 4px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 14px var(--font); }
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.member { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card-2); }
+.member .av { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.member .av.g { background: var(--steel, #7C879C); }
+.member b { display: block; font-size: 13px; }
+.member span { font-size: 11.5px; color: var(--muted); }
+
+/* blueprint tab */
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.flow .node { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px 6px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 12px; font-weight: 600; cursor: pointer; }
+.flow .node .thumb { width: 30px; height: 22px; border-radius: 5px; overflow: hidden; }
+.flow .node .thumb svg { width: 100%; height: 100%; display: block; }
+.flow .node.done { border-color: var(--good-soft); background: var(--good-soft); color: var(--good); }
+.flow .node.cur { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.flow .node.na { opacity: .5; border-style: dashed; }
+.flow .arr { color: var(--faint); font-size: 14px; }
+.flow .gate-node { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 11.5px; font-weight: 700; }
+.bp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bp-table th { text-align: left; font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bp-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bp-table tr.phase td { background: var(--card-2); font-weight: 700; }
+.bp-table tr.phase td ul, .bp-table tr.phase td .pr { font-weight: 500; }
+.bp-table col.c-nr { width: 60px; } .bp-table col.c-un { width: 120px; } .bp-table col.c-ko { width: 36%; }
+.bp-table tr.phase td .thumb { width: 56px; height: 42px; border-radius: 6px; overflow: hidden; display: inline-block; flex: none; }
+.bp-table tr.phase td .thumb svg { width: 100%; height: 100%; display: block; }
+.bp-table td.nr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.bp-table td .d { color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+.bp-table ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
+.bp-table ul li { margin: 2px 0; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12.5px; color: var(--muted); }
+
+/* modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(18,20,58,.45); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 20px; z-index: 40; }
+.modal { background: var(--card); border-radius: 20px; width: min(760px, 100%); max-height: calc(100vh - 40px); overflow: auto; box-shadow: 0 30px 80px -30px rgba(0,0,0,.5); border: 1px solid var(--line); }
+.modal .m-h { display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px 0; }
+.modal .m-h h3 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.modal .x { margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; display: grid; place-items: center; flex: none; }
+.modal .x svg { width: 16px; height: 16px; }
+.modal .m-b { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+.modal .m-f { padding: 0 22px 22px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.m-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; }
+.m-grid .art { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--card-2); }
+.m-grid .art svg { width: 100%; height: 100%; display: block; }
+.kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
+.photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.photos div { aspect-ratio: 1; border-radius: 10px; background: var(--card-2); border: 1px dashed var(--line-2); display: grid; place-items: center; color: var(--faint); }
+.photos div svg { width: 18px; height: 18px; }
+.form { display: grid; gap: 12px; }
+.form label { font-size: 12px; color: var(--muted); font-weight: 600; display: block; }
+.form input, .form textarea, .form select { width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 500 14px var(--font); }
+.form textarea { min-height: 70px; resize: vertical; }
+.form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form .qty-in { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.form .qty-in b { font-size: 13px; }
+.form .qty-in span { color: var(--muted); font-size: 12px; display: block; }
+.form .qty-in input { margin: 0; text-align: right; }
+.form .ck-in { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.form .ck-in input { width: 18px; height: 18px; margin: 0; }
+.notice-ill { width: 160px; margin: 0 auto; }
+.notice-ill svg { width: 100%; display: block; }
+
+/* list page */
+.list-tabs { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pager { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 8px; }
+.pager b { color: var(--text); }
+.review { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line); align-items: center; }
+.review:first-of-type { border-top: 0; }
+
+/* responsive */
+@media (max-width: 1180px) {
+  .bp { grid-template-columns: 260px minmax(0, 1fr); }
+  .hero { grid-template-columns: 190px minmax(0, 1fr); }
+  .milestones { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) { .demo-chip, .user > span:last-of-type { display: none; } }
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
+  .sidebar .brand { width: 100%; padding-bottom: 6px; }
+  .nav-group { display: none; }
+  .nav-item { width: auto; padding: 8px 10px; font-size: 13px; }
+  .bp { grid-template-columns: 1fr; }
+  .rail { position: static; max-height: none; }
+  .content, .topbar { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .two { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .m-grid { grid-template-columns: 1fr; }
+  .step { grid-template-columns: 56px minmax(0, 1fr); }
+  .step .st { grid-column: 2; text-align: left; }
+  .step .chev { display: none; }
+  .report { grid-template-columns: 1fr; }
+  .gantt { grid-template-columns: 120px 1fr; }
+  .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: 1fr; }
+  .proj-head { grid-template-columns: 1fr; }
+  .trench { grid-template-columns: 1fr; }
+  .trench .scale { grid-column: 1; }
+  .review { grid-template-columns: 1fr; }
+  .fab { right: 16px; bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   ACE Solar — Fazat e punës: PROJEKTE NË TOKË
+   Burimi i fazave dhe nënfazave: dokumenti i inxhinierit të ACE Solar
+   ("Fazat e punes_Projekte ne toke"). Çdo gjë që NUK është në atë dokument
+   (kontrollet e inxhinierit, përgjegjësit, varësitë, rreziqet, rezultatet)
+   mban shenjën  propozim: true  dhe shfaqet në UI si "Propozim".
+   Fazat për kulme / fabrika / shtëpi NUK janë këtu — ato ndërtohen veçmas.
+   ===================================================================== */
+
+const BLUEPRINT = {
+  tipi: 'toke',
+  titulli: 'Projekte në tokë',
+  burimi: 'Dokumenti i inxhinierit · "Fazat e punës – Projekte në tokë"',
+
+  /* Opsionet që ndryshojnë nga projekti në projekt — dokumenti i shënon "në rast nevoje" */
+  opsionet: [
+    { id: 'kontejneri',   emri: 'Kontejneri në punishte',          shenim: 'Dokumenti: 8a.i "në rast nevoje"' },
+    { id: 'rrethoja',     emri: 'Rrethimi i parcelës',             shenim: 'Dokumenti: 7b dhe 8b "në rast nevoje"' },
+    { id: 'trafostacioni',emri: 'Ndërtimi i objektit të trafostacionit', shenim: 'Dokumenti: 8i "në rast nevoje"' },
+  ],
+
+  seksionet: [
+    { id: 'para',   emri: 'Para terrenit',  nen: 'Zyra · inxhinieria · porositë', pershkrim: 'Fazat 1–7 të dokumentit. Kryhen në zyrë ose me palë të jashtme (gjeodeti, Isotec). Secila mbyllet si pikë kontrolli, me dokumentin që prodhon.' },
+    { id: 'terren', emri: 'Në terren',      nen: 'Implementimi i projektit solar në tokë', pershkrim: 'Faza 8 e dokumentit, e ndarë në 12 faza terreni (8a–8l). Raportohen çdo ditë nga punishtja me sasi dhe lista kontrolli.' },
+  ],
+
+  fazat: [
+    /* ───────────────────────── PARA TERRENIT ───────────────────────── */
+    {
+      id: 'P1', seksion: 'para', nr: '1', ref: '1', titulli: 'Projektimi', shkurt: 'Projektimi',
+      nen: 'Vlerësimi paraprak i parcelës dhe drafti i sistemit',
+      pergjegjesi: 'Rroni · Edon', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P1.1', nr: '1.1', ref: '1a', titulli: 'Definimi i kufijve të parcelës',
+          pershkrim: 'Përcaktohen kufijtë e saktë të parcelës ku do të ndërtohet parku: numri kadastral, sipërfaqja, qasja nga rruga.' },
+        { id: 'P1.2', nr: '1.2', ref: '1b', titulli: 'Definimi i kapacitetit instalues',
+          pershkrim: 'Sa kWp mund të instalohen në këtë parcelë, duke marrë parasysh sipërfaqen, orientimin, pjerrësinë dhe hijet.' },
+        { id: 'P1.3', nr: '1.3', ref: '1c', titulli: 'Draft projekti i sistemit solar',
+          pershkrim: 'Skica e parë e parkut: rreshtat e tabelave, pozicioni i përafërt i inverterëve dhe i pikës së kyçjes.' },
+      ],
+      rezultatet: [
+        { emri: 'Kufijtë e parcelës (hartë)', propozim: true },
+        { emri: 'Kapaciteti instalues (kWp)', propozim: true },
+        { emri: 'Draft projekti (PDF / DWG)', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Kufijtë e parcelës krahasohen me certifikatën e pronës / planin kadastral.', propozim: true },
+        { teksti: 'Kapaciteti llogaritet me të njëjtin model paneli që do të ofertohet.', propozim: true },
+      ],
+      rreziqet: ['Parcelë me kufij të paqartë ose pronësi të ndarë.'],
+      varet: [], mundeson: ['P2'],
+    },
+    {
+      id: 'P2', seksion: 'para', nr: '2', ref: '2', titulli: 'Ofertimi', shkurt: 'Ofertimi',
+      nen: 'Paramasa dhe oferta për klientin',
+      pergjegjesi: 'Rroni · miratimi: Edon / Vigan', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P2.1', nr: '2.1', ref: '2a', titulli: 'Përpilimi i paramasës',
+          pershkrim: 'Lista e sasive: panele, konstruksion, inverterë, kabllo, kanale, rrethojë. Është baza për çmimin dhe më vonë për listën e materialeve.' },
+        { id: 'P2.2', nr: '2.2', ref: '2b', titulli: 'Përpilimi i ofertës',
+          pershkrim: 'Oferta teknike dhe financiare për klientin, mbi bazën e paramasës.' },
+      ],
+      rezultatet: [
+        { emri: 'Paramasa (Excel)', propozim: true },
+        { emri: 'Oferta (PDF) · statusi: dërguar / pranuar', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Sasitë e paramasës përputhen me draft projektin (numri i tabelave, paneleve, inverterëve).', propozim: true },
+        { teksti: 'Oferta miratohet nga Edon ose Vigan para se t’i dërgohet klientit.', propozim: true },
+      ],
+      rreziqet: ['Çmime të ndryshuara të materialit mes ofertës dhe porosisë.'],
+      varet: ['P1'], mundeson: ['P3'],
+    },
+    {
+      id: 'P3', seksion: 'para', nr: '3', ref: '3', titulli: 'Pull Out Testi', shkurt: 'Pull Out Testi',
+      nen: 'Testimi i tokës për pilat e konstruksionit',
+      pergjegjesi: 'Rroni · Agoni (terren) · Isotec (analiza)', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P3.1', nr: '3.1', ref: '3a', titulli: 'Testimi i tokës',
+          pershkrim: 'Pila provë ngulen në pika të ndryshme të parcelës dhe matet forca e tërheqjes (pull-out), për të parë sa mban toka.' },
+        { id: 'P3.2', nr: '3.2', ref: '3b', titulli: 'Përmbledhja e rezultateve',
+          pershkrim: 'Rezultatet e çdo pike (forca, thellësia, lloji i tokës) mblidhen në një raport të vetëm.' },
+        { id: 'P3.3', nr: '3.3', ref: '3c', titulli: 'Dërgimi i rezultateve tek Isotec-u për analizë',
+          pershkrim: 'Isotec analizon rezultatet dhe përcakton llojin dhe thellësinë e pilave për këtë tokë. Pa këtë përgjigje nuk porositet konstruksioni.' },
+      ],
+      rezultatet: [
+        { emri: 'Raporti i pull-out testit', propozim: true },
+        { emri: 'Analiza e Isotec-ut: lloji dhe thellësia e pilave', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Pikat e testit shpërndahen në gjithë parcelën dhe mbulojnë çdo zonë me tokë të ndryshme.', propozim: true },
+        { teksti: 'Çdo pikë ka foto, koordinata GPS dhe vlerën e forcës (kN).', propozim: true },
+        { teksti: 'Përgjigja e Isotec-ut ruhet në projekt para se të porositet konstruksioni.', propozim: true },
+      ],
+      rreziqet: ['Tokë jo-uniforme: një zonë mban, tjetra jo.'],
+      varet: ['P2'], mundeson: ['P5', 'P6'],
+    },
+    {
+      id: 'P4', seksion: 'para', nr: '4', ref: '4', titulli: 'Matjet gjeodezike të parcelës së parkut solar', shkurt: 'Matjet gjeodezike',
+      nen: 'Rilevimi gjeodezik i terrenit',
+      pergjegjesi: 'Gjeodeti (i jashtëm) · koordinon Rroni', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [],
+      rezultatet: [
+        { emri: 'Rilevimi gjeodezik (DWG / DXF) me nivelet e terrenit', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Matjet përfshijnë nivelet e terrenit, pengesat ekzistuese (shtylla, rrugë, ujë) dhe kufijtë.', propozim: true },
+        { teksti: 'Sistemi koordinativ është i njëjti që do të përdoret për piketim.', propozim: true },
+      ],
+      rreziqet: ['Terren me pjerrësi që ndryshon distancën mes rreshtave.'],
+      varet: ['P2'], mundeson: ['P5'],
+    },
+    {
+      id: 'P5', seksion: 'para', nr: '5', ref: '5', titulli: 'Projektimi i sistemit solar', shkurt: 'Projektimi i sistemit',
+      nen: 'Projekti përfundimtar për ekzekutim — këtu dalin sasitë e projektit',
+      pergjegjesi: 'Rroni · Agoni · Edon', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P5.1', nr: '5.1', ref: '5a', titulli: 'Definimi i saktë i kapacitetit të parkut solar', shenim: 'nëse ndryshon nga oferta',
+          pershkrim: 'Kapaciteti përfundimtar pas matjeve gjeodezike. Nëse ndryshon nga oferta, njoftohet klienti dhe përditësohet oferta.' },
+        { id: 'P5.2', nr: '5.2', ref: '5b', titulli: 'Projektimi i situacionit të parkut solar',
+          pershkrim: 'Vendosja e saktë e tabelave në parcelë sipas rilevimit: rreshtat, blloqet, distanca mes rreshtave.' },
+        { id: 'P5.3', nr: '5.3', ref: '5c', titulli: 'Pozicionimi i inverterëve, kanaleve të kabllove etj.',
+          pershkrim: 'Ku vendosen inverterët, nga kalojnë kanalet e kabllove, ku është trafostacioni dhe pika e kyçjes.' },
+        { id: 'P5.4', nr: '5.4', ref: '5d', titulli: 'Përpilimi i listës së materialeve të nevojshme për implementimin e projektit',
+          pershkrim: 'Lista e plotë e materialeve me sasi. Është baza për porosinë dhe për sasitë e fazave në terren (pila, tabela, panele, metra kanal).' },
+        { id: 'P5.5', nr: '5.5', ref: '5e', titulli: 'Nxjerrja e pikave të konstruksionit të tabelave për gjeodetin',
+          pershkrim: 'Koordinatat e çdo pile / tabele që gjeodeti do t’i piketojë në terren.' },
+      ],
+      rezultatet: [
+        { emri: 'Situacioni i parkut (DWG)', propozim: true },
+        { emri: 'Lista e materialeve (BOM)', propozim: true },
+        { emri: 'Pikat e konstruksionit për gjeodetin (DXF / CSV)', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Distanca mes rreshtave kontrollohet për hije në ditën më të shkurtër (21 dhjetor).', propozim: true },
+        { teksti: 'Sasitë e listës së materialeve përputhen me situacionin: nr. tabelash × pila, panele, inverterë, metra kanal, metra rrethojë.', propozim: true },
+        { teksti: 'Pikat e tabelave dorëzohen në formatin që kërkon gjeodeti (DXF / CSV).', propozim: true },
+      ],
+      rreziqet: ['Ndryshim i kapacitetit pas ofertës që kërkon rinegocim me klientin.'],
+      varet: ['P3', 'P4'], mundeson: ['P6', 'P7', 'F6'],
+    },
+    {
+      id: 'P6', seksion: 'para', nr: '6', ref: '6', titulli: 'Porosia e materialeve', shkurt: 'Porosia e materialeve',
+      nen: 'Porositja dhe arritja e materialeve',
+      pergjegjesi: 'Edon · Vigan (porosia) · Besi (logjistika, stoku)', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P6.1', nr: '6.1', ref: '6a', titulli: 'Porosia e konstruksionit',
+          pershkrim: 'Konstruksioni porositet sipas analizës së Isotec-ut (lloji i pilave) dhe listës së materialeve.' },
+        { id: 'P6.2', nr: '6.2', ref: '6b', titulli: 'Porosia e inverterëve',
+          pershkrim: 'Inverterët sipas situacionit (numri, fuqia, pozicionet).' },
+        { id: 'P6.3', nr: '6.3', ref: '6c', titulli: 'Porosia e rrethojës',
+          pershkrim: 'Rrethoja sipas perimetrit të parcelës. Vetëm kur projekti ka rrethim.', opsion: 'rrethoja' },
+        { id: 'P6.4', nr: '6.4', ref: '6d', titulli: 'Etj.', editueshme: true,
+          pershkrim: 'Vend i lirë në dokumentin e inxhinierit për porosi të tjera. Plotësohet për çdo projekt.' },
+      ],
+      shenimDokumenti: 'Pika 6e e dokumentit është bosh — e lënë si vend i lirë.',
+      rezultatet: [
+        { emri: 'Konfirmimet e porosive me datat e arritjes', propozim: true },
+        { emri: 'Statusi për çdo porosi: Porositur → Në transport → Në depo → Në punishte', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Çdo porosi ka datën e pritur të arritjes, e krahasuar me fillimin e fazës që e përdor.', propozim: true },
+        { teksti: 'Materiali që arrin regjistrohet në Stok nga Besi para se të dërgohet në punishte.', propozim: true },
+      ],
+      rreziqet: ['Vonesë në transport që shtyn fillimin e konstruksionit.'],
+      varet: ['P3', 'P5'], mundeson: ['F1'],
+    },
+    {
+      id: 'P7', seksion: 'para', nr: '7', ref: '7', titulli: 'Piketimi nga gjeodeti', shkurt: 'Piketimi',
+      nen: 'Shënimi i pikave në terren — porta për fillimin e punës në terren',
+      pergjegjesi: 'Gjeodeti · Agoni (prezent në terren)', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'P7.1', nr: '7.1', ref: '7a', titulli: 'Piketimi i kufijve të parcelës',
+          pershkrim: 'Qoshet e parcelës shënohen me piketa në terren.' },
+        { id: 'P7.2', nr: '7.2', ref: '7b', titulli: 'Piketimi i rrethojës', shenim: 'në rast nevoje', opsion: 'rrethoja',
+          pershkrim: 'Vija e rrethojës dhe pozicioni i portës shënohen me piketa.' },
+        { id: 'P7.3', nr: '7.3', ref: '7c', titulli: 'Piketimi i tabelave të paneleve solare',
+          pershkrim: 'Pikat e pilave / tabelave nga projekti (faza 5.5) shënohen në terren. Këtu ngulen pilat.' },
+      ],
+      rezultatet: [
+        { emri: 'Procesverbali i piketimit', propozim: true },
+      ],
+      kontrollet: [
+        { teksti: 'Pikat e piketuara kontrollohen kundrejt situacionit (mostër: 1 në 10 tabela).', propozim: true },
+        { teksti: 'Piketat shënohen qartë dhe mbrohen deri në fillimin e ngulitjes së pilave.', propozim: true },
+      ],
+      rreziqet: ['Piketa të lëvizura nga makineritë ose bagëtia para fillimit.'],
+      varet: ['P5'], mundeson: ['F2', 'F3'],
+      porte: true,
+    },
+
+    /* ───────────────────────── NË TERREN (8a–8l) ───────────────────────── */
+    {
+      id: 'F1', seksion: 'terren', nr: '8.1', ref: '8a', titulli: 'Përgatitjet e punishtes për fillimin e punës', shkurt: 'Përgatitja e punishtes',
+      nen: 'Makineria dhe materiali arrijnë në punishte',
+      pergjegjesi: 'Nënkontraktori · Besi (logjistika)', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'F1.1', nr: '8.1.1', ref: '8a.i', titulli: 'Dërgimi i kontejnerit në punishte', shenim: 'në rast nevoje', opsion: 'kontejneri',
+          pershkrim: 'Kontejneri shërben si depo e mbyllur për veglat dhe materialin e vogël, dhe si zyrë në punishte.' },
+        { id: 'F1.2', nr: '8.1.2', ref: '8a.ii', titulli: 'Dërgimi i teleskopit në punishte',
+          pershkrim: 'Teleskopi (ngarkuesi teleskopik) për shkarkimin e kamionëve dhe lëvizjen e materialit brenda punishtes.' },
+        { id: 'F1.3', nr: '8.1.3', ref: '8a.iii', titulli: 'Shkarkimi i konstruksionit në punishte',
+          pershkrim: 'Konstruksioni shkarkohet pranë blloqeve ku do të montohet, jo mbi rreshtat e piketuara.' },
+        { id: 'F1.4', nr: '8.1.4', ref: '8a.iv', titulli: 'Shkarkimi i rrethojës në punishte', opsion: 'rrethoja',
+          pershkrim: 'Shtyllat dhe rrjeta e rrethojës shkarkohen përgjatë perimetrit.' },
+      ],
+      kontrollet: [
+        { teksti: 'Materiali i shkarkuar përputhet me listën e porosisë: sasia, dëmtimet, numrat serikë. Besi e shënon në Stok, Rroni e konfirmon për projektin.', propozim: true },
+        { teksti: 'Rruga e qasjes mban kamionët; zona e shkarkimit nuk bllokon rreshtat e tabelave.', propozim: true },
+      ],
+      rreziqet: ['Material i dëmtuar në transport që zbulohet vonë.', 'Qasje e vështirë për kamionë pas shiut.'],
+      varet: ['P6'], mundeson: ['F2', 'F3'],
+    },
+    {
+      id: 'F2', seksion: 'terren', nr: '8.2', ref: '8b', titulli: 'Rrethimi i parcelës', shkurt: 'Rrethimi i parcelës', shenim: 'në rast nevoje', opsion: 'rrethoja',
+      nen: 'Rrethoja dhe porta përgjatë vijës së piketuar',
+      pergjegjesi: 'Nënkontraktori', pergjegjesiPropozim: true,
+      njesia: { emri: 'm', emriGjate: 'metra rrethojë', sasia: 'rrethoja' },
+      nenfazat: [],
+      kontrollet: [
+        { teksti: 'Rrethoja ndjek pikat e piketuara nga gjeodeti (faza 7.2).', propozim: true },
+        { teksti: 'Porta vendoset sipas situacionit dhe lejon hyrjen e kamionëve dhe të teleskopit.', propozim: true },
+      ],
+      rreziqet: ['Kufi i kontestuar me parcelat fqinje.'],
+      varet: ['P7', 'F1'], mundeson: [],
+    },
+    {
+      id: 'F3', seksion: 'terren', nr: '8.3', ref: '8c', titulli: 'Montimi i konstruksionit të paneleve solare', shkurt: 'Montimi i konstruksionit',
+      nen: 'Pilat → beams → purlinat → X-at → testimi i bulonave, tabelë pas tabele',
+      pergjegjesi: 'Nënkontraktori · mbikëqyr Agoni', pergjegjesiPropozim: true,
+      njesia: { emri: 'tabela', emriGjate: 'tabela të përfunduara', sasia: 'tabela' },
+      sekuencial: true,
+      nenfazat: [
+        { id: 'F3.1', nr: '8.3.1', ref: '8c.i', titulli: 'Ngulitja e pilave', njesia: { emri: 'pila', sasia: 'pila' },
+          pershkrim: 'Pilat (shtyllat e çelikut) ngulen në tokë në pikat e piketuara, me makinën e ngulitjes, në thellësinë e përcaktuar nga analiza e Isotec-ut.' },
+        { id: 'F3.2', nr: '8.3.2', ref: '8c.ii', titulli: 'Montimi i Beams', njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Beams (traversat kryesore) montohen mbi pila dhe japin pjerrësinë e tabelës.' },
+        { id: 'F3.3', nr: '8.3.3', ref: '8c.iii', titulli: 'Montimi i purlinave', njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Purlinat (profilet gjatësore) montohen mbi beams. Mbi to vendosen panelet.' },
+        { id: 'F3.4', nr: '8.3.4', ref: '8c.iv', titulli: 'Montimi i X-ave të shkurtër', njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Diagonalet e shkurtra (X) mes pilës së përparme dhe të pasme — shtangojnë tabelën në drejtimin veri–jug.' },
+        { id: 'F3.5', nr: '8.3.5', ref: '8c.v', titulli: 'Montimi i X-ave të gjatë', njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Diagonalet e gjata (X) mes pilave fqinje përgjatë rreshtit — shtangojnë tabelën në drejtimin lindje–perëndim.' },
+        { id: 'F3.6', nr: '8.3.6', ref: '8c.vi', titulli: 'Testimi i të gjithë bulonave të konstruksionit dhe shënjëzimi i tyre', kontroll: true, njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Çdo bulon shtrëngohet me momentin e kërkuar dhe shënohet me marker. Bulon pa shenjë = bulon pa kontroll. Tabela quhet e përfunduar vetëm pas këtij hapi.' },
+      ],
+      kontrollet: [
+        { teksti: 'Thellësia e ngulitjes dhe vertikaliteti i pilave sipas analizës së Isotec-ut (mostër për çdo tabelë).', propozim: true },
+        { teksti: 'Pozicioni i pilave brenda tolerancës nga pikat e gjeodetit.', propozim: true },
+        { teksti: 'Pilat që hasin gurë ose devijojnë regjistrohen me foto dhe raportohen te Rroni para se të vazhdohet.', propozim: true },
+      ],
+      rreziqet: ['Toka më e fortë ose më e butë se te pull-out testi: pila nuk arrin thellësinë ose nuk mban.', 'Shiu e kthen terrenin në baltë dhe ndalon makinën e ngulitjes.'],
+      varet: ['P7', 'F1'], mundeson: ['F4', 'F5', 'F8'],
+    },
+    {
+      id: 'F4', seksion: 'terren', nr: '8.4', ref: '8d', titulli: 'Montimi i paneleve solare', shkurt: 'Montimi i paneleve',
+      nen: 'Panelet vendosen mbi purlina, bllok pas blloku, pas konstruksionit',
+      pergjegjesi: 'Nënkontraktori · mbikëqyr Agoni', pergjegjesiPropozim: true,
+      njesia: { emri: 'panele', emriGjate: 'panele të montuara', sasia: 'panele' },
+      nenfazat: [
+        { id: 'F4.1', nr: '8.4.1', ref: '8d.i', titulli: 'Testimi i bulonave të mesoreve dhe fundoreve', kontroll: true, njesia: { emri: 'tabela', sasia: 'tabela' },
+          pershkrim: 'Bulonat e mesoreve (mid-clamps) dhe të fundoreve (end-clamps) që mbajnë panelet shtrëngohen me momentin e kërkuar dhe testohen tabelë pas tabele.' },
+      ],
+      kontrollet: [
+        { teksti: 'Panelet kontrollohen për dëmtime (xham, kornizë) para montimit; dëmtimet fotografohen dhe raportohen.', propozim: true },
+        { teksti: 'Konektorët lidhen deri në "klik" dhe kabllot e stringjeve fiksohen nën panel, pa prekur tokën.', propozim: true },
+        { teksti: 'Rreshtimi i paneleve në tabelë: hapësira uniforme, asnjë panel jashtë vijës.', propozim: true },
+      ],
+      rreziqet: ['Erë e fortë gjatë montimit.', 'Thyerje xhami nga trajtimi i gabuar.'],
+      varet: ['F3'], mundeson: ['F10'],
+    },
+    {
+      id: 'F5', seksion: 'terren', nr: '8.5', ref: '8e', titulli: 'Montimi i inverterëve', shkurt: 'Montimi i inverterëve',
+      nen: 'Profilet mbajtëse → inverterët → kanalet metalike',
+      pergjegjesi: 'Nënkontraktori · elektricisti · mbikëqyr Rroni', pergjegjesiPropozim: true,
+      njesia: { emri: 'inverterë', emriGjate: 'inverterë të montuar', sasia: 'invertere' },
+      sekuencial: true,
+      nenfazat: [
+        { id: 'F5.1', nr: '8.5.1', ref: '8e.i', titulli: 'Montimi i profileve mbajtëse të zinktuara të inverterëve', njesia: { emri: 'inverterë', sasia: 'invertere' },
+          pershkrim: 'Profilet e zinktuara montohen në konstruksion (ose në shtylla të veçanta) në pozicionin e inverterit sipas situacionit.' },
+        { id: 'F5.2', nr: '8.5.2', ref: '8e.ii', titulli: 'Montimi i inverterëve', njesia: { emri: 'inverterë', sasia: 'invertere' },
+          pershkrim: 'Inverteri fiksohet në profilet mbajtëse. Numri serik regjistrohet me pozicionin e tij.' },
+        { id: 'F5.3', nr: '8.5.3', ref: '8e.iii', titulli: 'Montimi i kanaleve metalike të kabllove', njesia: { emri: 'inverterë', sasia: 'invertere' },
+          pershkrim: 'Kanalet metalike që çojnë kabllot DC dhe AC deri te inverteri montohen dhe tokëzohen.' },
+      ],
+      kontrollet: [
+        { teksti: 'Pozicioni i inverterëve sipas situacionit: distancat e ventilimit sipas prodhuesit, pa diell direkt në mesditë ku është e mundur.', propozim: true },
+        { teksti: 'Numri serik i çdo inverteri regjistrohet me pozicionin e tij (duhet për emërtimet në fund).', propozim: true },
+        { teksti: 'Kanalet metalike tokëzohen dhe kanë vazhdimësi elektrike.', propozim: true },
+      ],
+      rreziqet: ['Dëmtim i inverterit gjatë transportit ose montimit.'],
+      varet: ['F3'], mundeson: ['F10'],
+    },
+    {
+      id: 'F6', seksion: 'terren', nr: '8.6', ref: '8f', titulli: 'Hapja e kanaleve nëpër shtrirjen e kabllove', shkurt: 'Hapja e kanaleve',
+      nen: 'Traseja miratohet, pastaj hapet kanali',
+      pergjegjesi: 'Nënkontraktori · Rroni (traseja)', pergjegjesiPropozim: true,
+      njesia: { emri: 'm', emriGjate: 'metra kanal të hapur', sasia: 'kanale' },
+      nenfazat: [
+        { id: 'F6.1', nr: '8.6.1', ref: '8f.i', titulli: 'Definimi i trasesë së kanalit',
+          pershkrim: 'Traseja shënohet në terren sipas situacionit (faza 5.3), duke shmangur rreshtat e pilave dhe rrugët e brendshme.' },
+        { id: 'F6.2', nr: '8.6.2', ref: '8f.ii', titulli: 'Definimi i pozicionit të trafostacionit',
+          pershkrim: 'Pozicioni i trafostacionit konfirmohet në terren para hapjes së kanalit kryesor AC.' },
+      ],
+      kontrollet: [
+        { teksti: 'Thellësia dhe gjerësia e kanalit sipas projektit, e matur çdo 50 m.', propozim: true },
+        { teksti: 'Kanali nuk hapet para se traseja të miratohet nga Rroni.', propozim: true },
+        { teksti: 'Kanali i hapur sinjalizohet dhe nuk lihet pa mbrojtje gjatë natës.', propozim: true },
+      ],
+      rreziqet: ['Shi që mbush kanalin.', 'Kabllo ose instalime ekzistuese nëntokësore.'],
+      varet: ['P5'], mundeson: ['F7', 'F9'],
+    },
+    {
+      id: 'F7', seksion: 'terren', nr: '8.7', ref: '8g', titulli: 'Punimet në kanalin e kabllove', shkurt: 'Punimet në kanal',
+      nen: 'Shtatë shtresa, në këtë radhë të saktë — nga fundi lart',
+      pergjegjesi: 'Nënkontraktori · elektricisti · mbikëqyr Rroni', pergjegjesiPropozim: true,
+      njesia: { emri: 'm', emriGjate: 'metra kanal të mbuluar', sasia: 'kanale' },
+      sekuencial: true,
+      nenfazat: [
+        { id: 'F7.1', nr: '8.7.1', ref: '8g.i', titulli: 'Shtrirja e shiritit të tokëzimit', shkurt: 'Shiriti i tokëzimit', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Shiriti i tokëzimit (çelik i zinktuar) vendoset në fund të kanalit, në kontakt me tokën.' },
+        { id: 'F7.2', nr: '8.7.2', ref: '8g.ii', titulli: 'Mbulimi i pjesës së parë me rërë', shkurt: 'Rëra · shtresa 1', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Shtresa e parë e rërës: shtrati mbi të cilin shtrihen kabllot, që gurët të mos i dëmtojnë.' },
+        { id: 'F7.3', nr: '8.7.3', ref: '8g.iii', titulli: 'Shtrirja e kabllove AC', shkurt: 'Kabllot AC', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Kabllot AC (nga inverterët drejt trafostacionit) shtrihen mbi rërë.' },
+        { id: 'F7.4', nr: '8.7.4', ref: '8g.iv', titulli: 'Shtrirja e kabllove DC me gypa mbrojtës', shkurt: 'Kabllot DC në gypa', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Kabllot DC futen në gypa mbrojtës dhe shtrihen pranë kabllove AC.' },
+        { id: 'F7.5', nr: '8.7.5', ref: '8g.v', titulli: 'Mbulimi i pjesës së dytë me rërë', shkurt: 'Rëra · shtresa 2', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Shtresa e dytë e rërës mbulon kabllot nga lart.' },
+        { id: 'F7.6', nr: '8.7.6', ref: '8g.vi', titulli: 'Shtrirja e shiritit sinjalizues', shkurt: 'Shiriti sinjalizues', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Shiriti paralajmërues vendoset mbi rërë: kushdo që gërmon më vonë e sheh para se të arrijë te kabllot.' },
+        { id: 'F7.7', nr: '8.7.7', ref: '8g.vii', titulli: 'Mbulimi i kanalit', shkurt: 'Mbulimi i kanalit', njesia: { emri: 'm', sasia: 'kanale' },
+          pershkrim: 'Kanali mbushet me dhe dhe ngjeshet. Pas këtij hapi kanali nuk hapet më.' },
+      ],
+      kontrollet: [
+        { teksti: 'Lidhjet e shiritit të tokëzimit shtrëngohen / saldohen dhe matet vazhdimësia para mbulimit.', propozim: true },
+        { teksti: 'Trashësia e shtresave të rërës sipas projektit.', propozim: true },
+        { teksti: 'Kanali fotografohet me kabllot e shtrira PARA mbulimit. Pa foto nuk mbulohet.', propozim: true },
+        { teksti: 'Skajet e kabllove mbyllen dhe etiketohen.', propozim: true },
+      ],
+      rreziqet: ['Mbulimi i kanalit para kontrollit.', 'Dëmtim i gypave DC nga gurët ose nga makineria.'],
+      varet: ['F6'], mundeson: ['F10'],
+    },
+    {
+      id: 'F8', seksion: 'terren', nr: '8.8', ref: '8h', titulli: 'Montimi i senzorëve', shkurt: 'Montimi i senzorëve',
+      nen: 'Senzorët e rrezatimit dhe të temperaturës për monitorim',
+      pergjegjesi: 'Elektricisti · Rroni', pergjegjesiPropozim: true,
+      njesia: { emri: 'copë', emriGjate: 'senzorë të montuar', sasia: 'senzore' },
+      nenfazat: [],
+      kontrollet: [
+        { teksti: 'Senzori i rrezatimit vendoset me të njëjtin kënd dhe orientim si panelet, pa hije.', propozim: true },
+        { teksti: 'Senzori i temperaturës së panelit ngjitet në anën e pasme të një paneli përfaqësues.', propozim: true },
+      ],
+      rreziqet: ['Senzor i montuar në hije: të dhëna monitorimi të gabuara.'],
+      varet: ['F3'], mundeson: ['F12'],
+    },
+    {
+      id: 'F9', seksion: 'terren', nr: '8.9', ref: '8i', titulli: 'Ndërtimi i objektit të trafostacionit', shkurt: 'Objekti i trafostacionit', shenim: 'në rast nevoje', opsion: 'trafostacioni',
+      nen: 'Themeli dhe objekti ku vendoset trafostacioni',
+      pergjegjesi: 'Nënkontraktori · Rroni', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [],
+      kontrollet: [
+        { teksti: 'Themeli sipas vizatimit të furnizuesit të trafostacionit.', propozim: true },
+        { teksti: 'Hyrjet e kabllove drejtohen nga kanali kryesor AC.', propozim: true },
+        { teksti: 'Koordinimi me operatorin e rrjetit për kyçjen bëhet para përfundimit të objektit.', propozim: true },
+      ],
+      rreziqet: ['Vonesë e operatorit të rrjetit për kyçjen.'],
+      varet: ['F6'], mundeson: ['F10'],
+    },
+    {
+      id: 'F10', seksion: 'terren', nr: '8.10', ref: '8j', titulli: 'Lidhjet e kabllove', shkurt: 'Lidhjet e kabllove',
+      nen: 'AC dhe DC në inverterë, AC në trafostacion',
+      pergjegjesi: 'Elektricisti · Rroni', pergjegjesiPropozim: true,
+      njesia: { emri: 'inverterë', emriGjate: 'inverterë të lidhur', sasia: 'invertere' },
+      nenfazat: [
+        { id: 'F10.1', nr: '8.10.1', ref: '8j.i', titulli: 'Lidhjet e kabllove AC në inverterë', njesia: { emri: 'inverterë', sasia: 'invertere' },
+          pershkrim: 'Kablloja AC e çdo inverteri lidhet në terminalet AC, me momentin e shtrëngimit sipas prodhuesit.' },
+        { id: 'F10.2', nr: '8.10.2', ref: '8j.ii', titulli: 'Lidhjet e kabllove DC në inverterë', njesia: { emri: 'inverterë', sasia: 'invertere' },
+          pershkrim: 'Stringjet lidhen në hyrjet DC të inverterit. Çdo string matet para lidhjes.' },
+        { id: 'F10.3', nr: '8.10.3', ref: '8j.iii', titulli: 'Lidhjet e kabllove AC në trafostacion',
+          pershkrim: 'Kabllot AC nga inverterët lidhen në trafostacion / pikën e kyçjes.' },
+      ],
+      kontrollet: [
+        { teksti: 'Çdo string matet (Voc dhe polariteti) dhe regjistrohet para lidhjes në inverter.', propozim: true },
+        { teksti: 'Rezistenca e izolimit të kabllove AC matet para lidhjes.', propozim: true },
+        { teksti: 'Momenti i shtrëngimit në terminale sipas prodhuesit; renditja e fazave kontrollohet në trafostacion.', propozim: true },
+      ],
+      rreziqet: ['Polaritet i ndërruar në string.', 'Lidhje e lirë që nxehet.'],
+      varet: ['F4', 'F5', 'F7', 'F9'], mundeson: ['F11'],
+    },
+    {
+      id: 'F11', seksion: 'terren', nr: '8.11', ref: '8k', titulli: 'Punët përfundimtare', shkurt: 'Punët përfundimtare',
+      nen: 'Emërtimet, izolimet, fashetimi — sistemi bëhet i lexueshëm',
+      pergjegjesi: 'Nënkontraktori · Agoni', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [
+        { id: 'F11.1', nr: '8.11.1', ref: '8k.i', titulli: 'Emërtimet e inverterëve',
+          pershkrim: 'Çdo inverter etiketohet me numrin e tij sipas skemës.' },
+        { id: 'F11.2', nr: '8.11.2', ref: '8k.ii', titulli: 'Emërtimet e stringjeve',
+          pershkrim: 'Çdo string etiketohet në të dy skajet (te paneli dhe te inverteri).' },
+        { id: 'F11.3', nr: '8.11.3', ref: '8k.iii', titulli: 'Izolimet e gypave të kabllove DC',
+          pershkrim: 'Skajet e gypave mbyllen që të mos hyjnë uji dhe brejtësit.' },
+        { id: 'F11.4', nr: '8.11.4', ref: '8k.iv', titulli: 'Fashetimi i kabllove',
+          pershkrim: 'Kabllot lidhen me fasheta rezistente ndaj UV nën panele dhe përgjatë konstruksionit.' },
+        { id: 'F11.5', nr: '8.11.5', ref: '8k.v', titulli: 'Etj.', editueshme: true,
+          pershkrim: 'Vend i lirë në dokumentin e inxhinierit për punë të tjera përfundimtare.' },
+      ],
+      kontrollet: [
+        { teksti: 'Emërtimet përputhen me skemën njëvijore dhe planin e stringjeve.', propozim: true },
+        { teksti: 'Punishtja pastrohet; materiali i mbetur kthehet në depo dhe regjistrohet në Stok.', propozim: true },
+      ],
+      rreziqet: ['Etiketa që nuk përputhen me skemën: humbje kohe në çdo defekt të ardhshëm.'],
+      varet: ['F10'], mundeson: ['F12'],
+    },
+    {
+      id: 'F12', seksion: 'terren', nr: '8.12', ref: '8l', titulli: 'Komisionimi i sistemit solar', shkurt: 'Komisionimi',
+      nen: 'Testet, ndezja dhe dorëzimi te klienti',
+      pergjegjesi: 'Rroni · Edon · klienti', pergjegjesiPropozim: true,
+      njesia: null,
+      nenfazat: [],
+      kontrollet: [
+        { teksti: 'Inspektimi vizual i gjithë sistemit.', propozim: true },
+        { teksti: 'Vazhdimësia e tokëzimit dhe rezistenca e izolimit (me protokoll).', propozim: true },
+        { teksti: 'Voc / Isc për çdo string krahasohen me vlerat e pritura.', propozim: true },
+        { teksti: 'Inverterët ndizen, parametrat e rrjetit vendosen, monitorimi online.', propozim: true },
+        { teksti: 'Dokumentacioni i dorëzimit: as-built, protokollet e testeve, garancitë.', propozim: true },
+      ],
+      rreziqet: ['Kyçje e vonuar nga operatori i rrjetit.'],
+      varet: ['F8', 'F11'], mundeson: [],
+    },
+  ],
+};
+
+/* ---------------------------------------------------------------------
+   PROJEKTET DEMO — të dhëna shembull për prototipin (jo të dhëna reale)
+   --------------------------------------------------------------------- */
+const PROJEKTET = [
+  {
+    id: 'drenas', emri: 'Parku Solar Drenas', vendi: 'Drenas', tipi: 'toke', tipiEmri: 'Në tokë',
+    kapaciteti: '1.22 MWp', klienti: 'Investitor privat', nenkontraktori: 'Nënkontraktori A',
+    opsionet: { kontejneri: true, rrethoja: true, trafostacioni: true },
+    sasite: { panele: 2080, tabela: 40, pila: 280, invertere: 10, kanale: 850, rrethoja: 620, senzore: 3, stringje: 80, blloqe: 3 },
+    sasiteShenim: 'Nga lista e materialeve (faza 5.4): 40 tabela × 52 panele × 585 W · 7 pila / tabelë · 10 inverterë × 110 kW',
+    blloqet: [ { id: 'A', tabela: 14 }, { id: 'B', tabela: 14 }, { id: 'C', tabela: 12 } ],
+    fillimiTerren: '2026-10-19', planiMbarimi: '2027-01-09',
+    /* statusi për fazë: kryer | nePune | planifikuar  + progres për nënfaza */
+    statuset: {
+      P1: { statusi: 'kryer', data: '2026-06-15', nenfazat: { 'P1.1': true, 'P1.2': true, 'P1.3': true } },
+      P2: { statusi: 'kryer', data: '2026-06-29', nenfazat: { 'P2.1': true, 'P2.2': true } },
+      P3: { statusi: 'kryer', data: '2026-07-24', nenfazat: { 'P3.1': true, 'P3.2': true, 'P3.3': true } },
+      P4: { statusi: 'kryer', data: '2026-08-07', nenfazat: {} },
+      P5: { statusi: 'kryer', data: '2026-09-04', nenfazat: { 'P5.1': true, 'P5.2': true, 'P5.3': true, 'P5.4': true, 'P5.5': true } },
+      P6: { statusi: 'kryer', data: '2026-10-09', nenfazat: { 'P6.1': true, 'P6.2': true, 'P6.3': true, 'P6.4': true } },
+      P7: { statusi: 'kryer', data: '2026-10-15', nenfazat: { 'P7.1': true, 'P7.2': true, 'P7.3': true } },
+      F1: { statusi: 'kryer', plani: ['2026-10-19', '2026-10-23'], nenfazat: { 'F1.1': true, 'F1.2': true, 'F1.3': true, 'F1.4': true } },
+      F2: { statusi: 'kryer', plani: ['2026-10-21', '2026-11-01'], kryer: 620, nenfazat: {} },
+      F3: { statusi: 'nePune', plani: ['2026-10-26', '2026-12-05'], kryer: 12, ritmi: 1.2, parashikimi: '2026-12-02',
+            nenfazat: { 'F3.1': 196, 'F3.2': 24, 'F3.3': 20, 'F3.4': 18, 'F3.5': 16, 'F3.6': 12 } },
+      F4: { statusi: 'nePune', plani: ['2026-11-04', '2026-12-19'], kryer: 416, ritmi: 104, parashikimi: '2026-12-16',
+            nenfazat: { 'F4.1': 6 } },
+      F5: { statusi: 'nePune', plani: ['2026-11-09', '2026-11-28'], kryer: 0, ritmi: null, parashikimi: null,
+            nenfazat: { 'F5.1': 4, 'F5.2': 0, 'F5.3': 0 } },
+      F6: { statusi: 'nePune', plani: ['2026-11-02', '2026-11-21'], kryer: 320, ritmi: 58, parashikimi: '2026-11-20',
+            nenfazat: { 'F6.1': true, 'F6.2': true } },
+      F7: { statusi: 'nePune', plani: ['2026-11-05', '2026-12-05'], kryer: 60, ritmi: 30, parashikimi: '2026-12-09',
+            nenfazat: { 'F7.1': 180, 'F7.2': 180, 'F7.3': 120, 'F7.4': 120, 'F7.5': 90, 'F7.6': 60, 'F7.7': 60 } },
+      F8: { statusi: 'planifikuar', plani: ['2026-12-08', '2026-12-10'], kryer: 0, nenfazat: {} },
+      F9: { statusi: 'planifikuar', plani: ['2026-11-17', '2026-12-12'], nenfazat: {} },
+      F10:{ statusi: 'planifikuar', plani: ['2026-12-08', '2026-12-19'], kryer: 0, nenfazat: { 'F10.1': 0, 'F10.2': 0, 'F10.3': false } },
+      F11:{ statusi: 'planifikuar', plani: ['2026-12-15', '2026-12-23'], nenfazat: { 'F11.1': false, 'F11.2': false, 'F11.3': false, 'F11.4': false, 'F11.5': false } },
+      F12:{ statusi: 'planifikuar', plani: ['2027-01-06', '2027-01-09'], nenfazat: {} },
+    },
+    /* gjendja e çdo tabele (për Hartën): numri i hapave të konstruksionit të kryer (0–6) dhe panelet e montuara */
+    tabelat: (function () {
+      const t = [];
+      const order = [['A', 14], ['B', 14], ['C', 12]];
+      let i = 0;
+      order.forEach(([b, n]) => {
+        for (let k = 1; k <= n; k++) {
+          i++;
+          // hapat: 1 pila(28 tabela) 2 beams(24) 3 purlina(20) 4 Xshk(18) 5 Xgj(16) 6 bulona(12)
+          let hapa = 0;
+          if (i <= 28) hapa = 1; if (i <= 24) hapa = 2; if (i <= 20) hapa = 3; if (i <= 18) hapa = 4; if (i <= 16) hapa = 5; if (i <= 12) hapa = 6;
+          const panele = i <= 8 ? 52 : 0;
+          const klampa = i <= 6;
+          t.push({ id: b + k, blloku: b, nr: k, hapa, panele, klampa });
+        }
+      });
+      return t;
+    })(),
+    probleme: [
+      { faza: 'F3', teksti: 'Tabela B7: pila nr. 4 hasi gur në 1,1 m — nuk arrin thellësinë 1,6 m. Pritet përgjigja e Rronit.', data: '2026-11-06', hapur: true },
+      { faza: 'F7', teksti: 'Segmenti 120–180 m: shiriti sinjalizues mungon në punishte — nuk vazhdohet mbulimi.', data: '2026-11-08', hapur: true },
+    ],
+    raportet: [
+      { data: '2026-11-09', ora: '16:40', faza: 'F3', nga: 'Fatos · nënkontraktori', vlerat: ['+14 pila', '+2 tabela beams', '+2 tabela purlina'], foto: 6, shenim: 'Makina e ngulitjes punoi gjithë ditën në bllokun B.' },
+      { data: '2026-11-09', ora: '16:20', faza: 'F4', nga: 'Fatos · nënkontraktori', vlerat: ['+104 panele (A7, A8)'], foto: 4, shenim: '' },
+      { data: '2026-11-09', ora: '15:50', faza: 'F7', nga: 'Arben · elektricisti', vlerat: ['+30 m shirit tokëzimi', '+30 m rërë 1', '+30 m kabllo AC'], foto: 5, shenim: 'Mbulimi i segmentit 120–180 m pezullohet: mungon shiriti sinjalizues.' },
+      { data: '2026-11-08', ora: '17:05', faza: 'F6', nga: 'Fatos · nënkontraktori', vlerat: ['+60 m kanal'], foto: 3, shenim: '' },
+      { data: '2026-11-07', ora: '16:55', faza: 'F3', nga: 'Fatos · nënkontraktori', vlerat: ['+12 pila', '+2 tabela X të gjatë', '+2 tabela testim bulonash'], foto: 7, shenim: 'Agoni kontrolloi shenjat e bulonave në A11–A12.' },
+      { data: '2026-11-06', ora: '16:30', faza: 'F3', nga: 'Fatos · nënkontraktori', vlerat: ['+10 pila'], foto: 5, shenim: 'Problem: pila B7-4 hasi gur. Foto të bashkangjitura.', problem: true },
+    ],
+    raportiSot: false,
+  },
+  {
+    id: 'kline', emri: 'Parku Solar Klinë', vendi: 'Klinë', tipi: 'toke', tipiEmri: 'Në tokë',
+    kapaciteti: '2.4 MWp', klienti: 'Pinarch', nenkontraktori: '—',
+    opsionet: { kontejneri: true, rrethoja: true, trafostacioni: false },
+    sasite: { panele: 4104, tabela: 76, pila: 532, invertere: 20, kanale: 1400, rrethoja: 900, senzore: 4, stringje: 152, blloqe: 4 },
+    sasiteShenim: 'Sasitë paraprake nga paramasa (faza 2.1). Përfundimtare pas fazës 5.4.',
+    blloqet: [ { id: 'A', tabela: 20 }, { id: 'B', tabela: 20 }, { id: 'C', tabela: 20 }, { id: 'D', tabela: 16 } ],
+    fillimiTerren: '2027-03-15', planiMbarimi: '2027-06-30',
+    statuset: {
+      P1: { statusi: 'kryer', data: '2026-09-21', nenfazat: { 'P1.1': true, 'P1.2': true, 'P1.3': true } },
+      P2: { statusi: 'kryer', data: '2026-10-05', nenfazat: { 'P2.1': true, 'P2.2': true } },
+      P3: { statusi: 'kryer', data: '2026-10-28', nenfazat: { 'P3.1': true, 'P3.2': true, 'P3.3': true } },
+      P4: { statusi: 'kryer', data: '2026-11-03', nenfazat: {} },
+      P5: { statusi: 'nePune', nenfazat: { 'P5.1': true, 'P5.2': true, 'P5.3': false, 'P5.4': false, 'P5.5': false } },
+      P6: { statusi: 'planifikuar', nenfazat: {} },
+      P7: { statusi: 'planifikuar', nenfazat: {} },
+      F1: { statusi: 'planifikuar', plani: ['2027-03-15', '2027-03-19'], nenfazat: {} },
+      F2: { statusi: 'planifikuar', plani: ['2027-03-17', '2027-03-31'], kryer: 0, nenfazat: {} },
+      F3: { statusi: 'planifikuar', plani: ['2027-03-22', '2027-05-14'], kryer: 0, nenfazat: {} },
+      F4: { statusi: 'planifikuar', plani: ['2027-04-05', '2027-05-28'], kryer: 0, nenfazat: {} },
+      F5: { statusi: 'planifikuar', plani: ['2027-04-19', '2027-05-14'], kryer: 0, nenfazat: {} },
+      F6: { statusi: 'planifikuar', plani: ['2027-03-29', '2027-04-23'], kryer: 0, nenfazat: {} },
+      F7: { statusi: 'planifikuar', plani: ['2027-04-05', '2027-05-14'], kryer: 0, nenfazat: {} },
+      F8: { statusi: 'planifikuar', plani: ['2027-05-17', '2027-05-19'], kryer: 0, nenfazat: {} },
+      F9: { statusi: 'nukAplikohet', nenfazat: {} },
+      F10:{ statusi: 'planifikuar', plani: ['2027-05-24', '2027-06-11'], kryer: 0, nenfazat: {} },
+      F11:{ statusi: 'planifikuar', plani: ['2027-06-07', '2027-06-18'], nenfazat: {} },
+      F12:{ statusi: 'planifikuar', plani: ['2027-06-21', '2027-06-30'], nenfazat: {} },
+    },
+    tabelat: [],
+    probleme: [],
+    raportet: [],
+    raportiSot: null,
+  },
+  { id: 'ferizaj', emri: 'Fabrika Ferizaj', vendi: 'Ferizaj', tipi: 'kulm', tipiEmri: 'Në kulm · fabrikë', kapaciteti: '600 kWp', fazaTeksti: 'Fazat për kulme: në përgatitje', progres: 0, raportiFundit: '—' },
+  { id: 'fushekosove', emri: 'Depo logjistike Fushë Kosovë', vendi: 'Fushë Kosovë', tipi: 'kulm', tipiEmri: 'Në kulm · depo', kapaciteti: '450 kWp', fazaTeksti: 'Fazat për kulme: në përgatitje', progres: 0, raportiFundit: '—' },
+];
+
+const SOT = '2026-11-09';
+
+
+/* =====================================================================
+   SKICAT — ilustrime të sheshta (flat) në paletën e ACE Solar.
+   Çdo skicë ndërtohet nga primitiva të përbashkëta, që të duken si një
+   familje: e njëjta tokë, i njëjti diell, i njëjti stil konstruksioni.
+   Pjesa që montohet NË KËTË HAP është gjithmonë me blu ACE; pjesët e
+   montuara më parë janë gri çeliku; pjesët që vijnë më vonë — vijë e ndërprerë.
+   ===================================================================== */
+
+const SK = {
+  sky: '#E8F0FA', skyDk: '#D9E6F6', ground: '#DCC9A4', groundDk: '#C8B289', grass: '#A4CC86',
+  soil: '#B48E5E', soilDk: '#8F6E47', cut: '#CDB38C',
+  navy: '#12143A', blue: '#2558F7', blueLt: '#C9D7FD', blueMd: '#7D9BFA', blueXl: '#E6EDFF',
+  steel: '#AEB7C9', steelDk: '#7C879C', steelLt: '#DADFE9',
+  panel: '#1E3F96', panelLn: '#4A6FD6', frame: '#DEE4F0',
+  sun: '#F6B73C', machine: '#F5B83D', machineDk: '#D4961A',
+  red: '#E25A4A', green: '#2E9E5B', sand: '#EEDFAE', tape: '#F2C522', cable: '#2B2F45', cableDC: '#D7483B',
+  white: '#FFFFFF', paper: '#FFFFFF', ink: '#5B6478', dim: '#A6AEBF',
+};
+
+let _skId = 0;
+const _u = () => 'sk' + (++_skId);
+
+/* ----- primitiva bazë ----- */
+const R = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${extra}/>`;
+const C = (cx, cy, r, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${extra}/>`;
+const L = (x1, y1, x2, y2, s, w = 2, extra = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const P = (d, f = 'none', s = 'none', w = 2, extra = '') => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const T = (x, y, t, size = 8, f = SK.navy, anchor = 'middle', weight = 700, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${f}" text-anchor="${anchor}" font-weight="${weight}" font-family="Inter, system-ui, sans-serif" ${extra}>${t}</text>`;
+const G = (inner, extra = '') => `<g ${extra}>${inner}</g>`;
+
+const col = (state) => state === 'hl' ? SK.blue : state === 'ghost' ? 'none' : SK.steel;
+const strokeOf = (state) => state === 'hl' ? SK.blue : state === 'ghost' ? SK.steelDk : SK.steelDk;
+const ghostAttr = (state) => state === 'ghost' ? 'stroke-dasharray="3 2.5" opacity="0.75"' : '';
+
+/* ----- skena ----- */
+function scene(inner, o = {}) {
+  const hz = o.hz ?? 86;
+  const id = _u();
+  const ground = o.ground !== false;
+  return `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.label || ''}">
+<defs><clipPath id="${id}"><rect width="160" height="120" rx="14"/></clipPath></defs>
+<g clip-path="url(#${id})">
+<rect width="160" height="120" fill="${o.paper ? SK.blueXl : SK.sky}"/>
+${ground ? R(0, hz, 160, 120 - hz, SK.ground) + R(0, hz, 160, 3, SK.grass) : ''}
+${o.sun !== false && !o.paper ? C(134, 22, 9, SK.sun) : ''}
+${inner}
+</g></svg>`;
+}
+
+/* ----- objekte ----- */
+function pile(x, top, hz, state = 'done', w = 4.5, depth = 18) {
+  const f = col(state), s = strokeOf(state);
+  const above = `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${hz - top}" fill="${f}" stroke="${s}" stroke-width="1.2" ${ghostAttr(state)}/>`;
+  const below = state === 'ghost' ? '' : `<rect x="${x - w / 2}" y="${hz}" width="${w}" height="${depth}" fill="${f}" stroke="${s}" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.55"/>`;
+  return above + below;
+}
+
+/* tabela në pamje anësore: fronti majtas (i ulët), shpina djathtas (e lartë) */
+function tableSide(x0, hz, o = {}) {
+  const fx = x0 + 12, bx = x0 + 54, fT = hz - 22, bT = hz - 43;
+  const dx = fx - bx, dy = fT - bT;              // drejtimi i beam-it (nga shpina te fronti)
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;            // njësi përgjatë beam-it
+  const nx = uy, ny = -ux;                       // normalja lart (dx<0 → nx<0? kontroll)
+  // normalja duhet të tregojë lart (y negativ)
+  const NX = ny < 0 ? nx : -nx, NY = ny < 0 ? ny : -ny;
+  const pt = (t, off) => [bx + dx * t + NX * off, bT + dy * t + NY * off];
+  let s = '';
+  // X të shkurtër (pas pilave)
+  if (o.xShort) {
+    const st = o.xShort;
+    s += L(fx, hz - 5, bx, bT + 14, st === 'hl' ? SK.blue : SK.steelDk, st === 'hl' ? 2.2 : 1.6, ghostAttr(st));
+    s += L(fx, fT + 7, bx, hz - 5, st === 'hl' ? SK.blue : SK.steelDk, st === 'hl' ? 2.2 : 1.6, ghostAttr(st));
+  }
+  if (o.piles) { s += pile(fx, fT, hz, o.piles); s += pile(bx, bT, hz, o.piles); }
+  if (o.beam) {
+    const [ax, ay] = pt(-0.12, 0), [cx, cy] = pt(1.12, 0);
+    s += L(ax, ay, cx, cy, o.beam === 'hl' ? SK.blue : o.beam === 'ghost' ? SK.steelDk : SK.steel, 4, ghostAttr(o.beam));
+    if (o.beam !== 'ghost') s += L(ax, ay, cx, cy, strokeOf(o.beam), 4, 'fill="none" opacity="0.35"');
+  }
+  if (o.purlins) {
+    [0.08, 0.5, 0.92].forEach(t => {
+      const [px, py] = pt(t, 4);
+      s += `<rect x="${px - 2.4}" y="${py - 2.4}" width="4.8" height="4.8" rx="1" fill="${col(o.purlins)}" stroke="${strokeOf(o.purlins)}" stroke-width="1.1" ${ghostAttr(o.purlins)} transform="rotate(${Math.atan2(dy, dx) * 180 / Math.PI} ${px} ${py})"/>`;
+    });
+  }
+  if (o.panels) {
+    const [ax, ay] = pt(-0.16, 9), [cx, cy] = pt(1.16, 9);
+    const f = o.panels === 'hl' ? SK.blue : o.panels === 'ghost' ? 'none' : SK.panel;
+    s += L(ax, ay, cx, cy, f === 'none' ? SK.steelDk : f, 7.5, ghostAttr(o.panels));
+    if (o.panels !== 'ghost') {
+      const [mx, my] = pt(0.5, 9);
+      s += L(mx + NX * 4.2, my + NY * 4.2, mx - NX * 4.2, my - NY * 4.2, SK.frame, 1.2);
+      const [tx, ty] = pt(-0.16, 12.6), [t2x, t2y] = pt(1.16, 12.6);
+      s += L(tx, ty, t2x, t2y, SK.frame, 1);
+    }
+  }
+  if (o.profiles) {
+    const st = o.profiles;
+    s += L(bx + 6, hz - 40, bx + 6, hz - 16, col(st) === 'none' ? SK.steelDk : col(st), 2.4, ghostAttr(st));
+    s += L(bx + 16, hz - 40, bx + 16, hz - 16, col(st) === 'none' ? SK.steelDk : col(st), 2.4, ghostAttr(st));
+    s += L(bx + 2, hz - 36, bx + 6, hz - 36, SK.steelDk, 1.6); s += L(bx + 2, hz - 20, bx + 6, hz - 20, SK.steelDk, 1.6);
+  }
+  if (o.inverter) s += inverterBox(bx + 4, hz - 38, 14, 18, o.inverter);
+  if (o.tray) {
+    const st = o.tray;
+    s += `<rect x="${bx + 2}" y="${hz - 13}" width="34" height="5" rx="1" fill="${col(st)}" stroke="${strokeOf(st)}" stroke-width="1.1" ${ghostAttr(st)}/>`;
+    for (let i = 1; i < 6; i++) s += L(bx + 2 + i * 5.6, hz - 13, bx + 2 + i * 5.6, hz - 8, SK.white, 0.8, 'opacity="0.7"');
+  }
+  return { svg: s, fx, bx, fT, bT, pt };
+}
+
+/* tabela në pamje ballore: 3 pila, binari sipër, X-at e gjatë mes tyre */
+function tableFront(x0, hz, o = {}) {
+  const xs = [x0, x0 + 36, x0 + 72], top = hz - 36;
+  let s = '';
+  if (o.xLong) {
+    for (let i = 0; i < 2; i++) {
+      const a = xs[i], b = xs[i + 1], st = o.xLong;
+      s += L(a, hz - 6, b, top + 8, st === 'hl' ? SK.blue : SK.steelDk, st === 'hl' ? 2.4 : 1.6, ghostAttr(st));
+      s += L(a, top + 8, b, hz - 6, st === 'hl' ? SK.blue : SK.steelDk, st === 'hl' ? 2.4 : 1.6, ghostAttr(st));
+    }
+  }
+  xs.forEach(x => s += pile(x, top, hz, o.piles || 'done'));
+  if (o.rail) s += L(x0 - 8, top, x0 + 80, top, col(o.rail) === 'none' ? SK.steelDk : col(o.rail), 4, ghostAttr(o.rail));
+  if (o.panels) {
+    const f = o.panels === 'hl' ? SK.blue : SK.panel;
+    s += R(x0 - 10, top - 26, 92, 24, f, 2);
+    for (let i = 1; i < 4; i++) s += L(x0 - 10 + i * 23, top - 26, x0 - 10 + i * 23, top - 2, SK.frame, 1);
+    s += L(x0 - 10, top - 14, x0 + 82, top - 14, SK.frame, 1);
+  }
+  return s;
+}
+
+function inverterBox(x, y, w, h, state = 'done') {
+  const f = state === 'hl' ? SK.blue : state === 'ghost' ? 'none' : SK.steelLt;
+  const s = state === 'hl' ? SK.blue : SK.steelDk;
+  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${f}" stroke="${s}" stroke-width="1.2" ${ghostAttr(state)}/>`;
+  if (state !== 'ghost') {
+    out += R(x + 2.5, y + 2.5, w - 5, 3, state === 'hl' ? SK.white : SK.navy, 0.6, 'opacity="0.9"');
+    for (let i = 0; i < 3; i++) out += L(x + 3, y + h - 3 - i * 2.6, x + w - 3, y + h - 3 - i * 2.6, state === 'hl' ? SK.white : SK.steelDk, 0.8, 'opacity="0.7"');
+  }
+  return out;
+}
+
+function pileDriver(x, hz) {
+  // makina e ngulitjes: zinxhirë, trup, kullë (mast) me çekiç
+  let s = '';
+  s += R(x + 8, hz - 9, 40, 9, SK.navy, 4.5);
+  s += R(x + 12, hz - 24, 30, 16, SK.machine, 2);
+  s += R(x + 30, hz - 36, 12, 13, SK.machine, 2); s += R(x + 32, hz - 34, 8, 7, SK.skyDk, 1);
+  s += R(x - 3, hz - 74, 6, 66, SK.navy, 1);                        // mast
+  s += L(x + 3, hz - 66, x + 14, hz - 24, SK.navy, 3);              // krahu
+  s += R(x - 7, hz - 60, 14, 10, SK.machineDk, 1.5);                 // çekiçi
+  s += P(`M${x - 5} ${hz - 50} l10 0 l-5 6 z`, SK.navy);
+  return s;
+}
+
+function excavator(x, hz, flip = false) {
+  let s = '';
+  s += R(x, hz - 9, 40, 9, SK.navy, 4.5);
+  s += R(x + 4, hz - 26, 28, 18, SK.machine, 3);
+  s += R(x + 18, hz - 24, 11, 10, SK.skyDk, 1.5);
+  s += L(x + 6, hz - 24, x + 44, hz - 52, SK.navy, 4);
+  s += L(x + 44, hz - 52, x + 60, hz - 20, SK.navy, 4);
+  s += P(`M${x + 54} ${hz - 24} l14 0 l-3 10 l-9 0 z`, SK.navy);
+  return flip ? G(s, `transform="translate(${2 * x + 68} 0) scale(-1 1)"`) : s;
+}
+
+function pencil(x, y, rot = -45) {
+  return G(R(0, -3, 34, 6, SK.navy, 1.5) + R(4, -3, 5, 6, SK.machine) + P('M34 -3 l9 3 l-9 3 z', SK.machine) + P('M39.5 -1.2 l3.5 1.2 l-3.5 1.2 z', SK.navy), `transform="translate(${x} ${y}) rotate(${rot})"`);
+}
+
+function telehandler(x, hz, o = {}) {
+  const f = o.state === 'hl' ? SK.blue : SK.machine;
+  if (o.flip) { const inner = telehandler(x, hz, { ...o, flip: false }); return G(inner, `transform="translate(${2 * (x + 58)} 0) scale(-1 1)"`); }
+  let s = '';
+  s += C(x + 8, hz - 5, 5.5, SK.navy); s += C(x + 38, hz - 5, 5.5, SK.navy);
+  s += C(x + 8, hz - 5, 2.2, SK.steelLt); s += C(x + 38, hz - 5, 2.2, SK.steelLt);
+  s += R(x, hz - 20, 46, 13, f, 3);
+  s += R(x + 4, hz - 32, 14, 13, f, 2); s += R(x + 6, hz - 30, 10, 8, SK.skyDk, 1);
+  // krahu teleskopik
+  s += L(x + 40, hz - 18, x + 80, hz - 52, SK.navy, 5);
+  s += L(x + 46, hz - 23, x + 80, hz - 52, f === SK.blue ? SK.blueMd : SK.machineDk, 2.4);
+  // pirunët + ngarkesa
+  s += L(x + 80, hz - 52, x + 86, hz - 46, SK.navy, 3);
+  s += L(x + 86, hz - 46, x + 100, hz - 46, SK.navy, 2.5);
+  s += bundle(x + 86, hz - 47, 3, o.load === 'hl' ? 'hl' : 'done');
+  return s;
+}
+
+function truck(x, hz, load = '') {
+  let s = '';
+  s += R(x + 28, hz - 24, 62, 14, SK.steelLt, 1.5, `stroke="${SK.steelDk}" stroke-width="1.2"`);
+  s += R(x, hz - 30, 28, 22, SK.navy, 3);
+  s += R(x + 4, hz - 27, 14, 9, SK.skyDk, 1.5);
+  s += C(x + 12, hz - 5, 5.5, SK.navy); s += C(x + 44, hz - 5, 5.5, SK.navy); s += C(x + 76, hz - 5, 5.5, SK.navy);
+  s += C(x + 12, hz - 5, 2, SK.steelLt); s += C(x + 44, hz - 5, 2, SK.steelLt); s += C(x + 76, hz - 5, 2, SK.steelLt);
+  s += R(x, hz - 10, 90, 2.5, SK.navy);
+  if (load) s += load;
+  return s;
+}
+
+function bundle(x, yBottom, n = 4, state = 'done') {
+  const f = state === 'hl' ? SK.blue : SK.steel, st = state === 'hl' ? SK.blue : SK.steelDk;
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<rect x="${x + (i % 2) * 1.5}" y="${yBottom - 4 - i * 4}" width="30" height="3.6" rx="1" fill="${f}" stroke="${st}" stroke-width="0.9"/>`;
+  s += L(x + 6, yBottom - 1, x + 6, yBottom - n * 4 - 2, SK.navy, 1); s += L(x + 25, yBottom - 1, x + 25, yBottom - n * 4 - 2, SK.navy, 1);
+  return s;
+}
+
+function container(x, hz, state = 'done') {
+  const f = state === 'hl' ? SK.blue : SK.steelDk;
+  let s = R(x, hz - 30, 56, 30, f, 2);
+  for (let i = 1; i < 8; i++) s += L(x + i * 7, hz - 28, x + i * 7, hz - 2, state === 'hl' ? SK.blueMd : SK.steel, 1.2);
+  s += R(x + 44, hz - 27, 9, 24, state === 'hl' ? SK.blueMd : SK.steel, 1);
+  s += L(x + 48.5, hz - 22, x + 48.5, hz - 7, SK.navy, 1);
+  return s;
+}
+
+function fenceRun(x0, x1, hz, state = 'done', gateAt = null) {
+  const f = state === 'hl' ? SK.blue : SK.steelDk;
+  let s = '';
+  const top = hz - 26;
+  // rrjeta
+  s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${hz - top}" fill="none"/>`;
+  for (let y = top + 4; y < hz; y += 5) s += L(x0, y, x1, y, f, 0.6, 'opacity="0.55"');
+  for (let x = x0 + 4; x < x1; x += 5) s += L(x, top + 1, x, hz - 1, f, 0.6, 'opacity="0.55"');
+  for (let x = x0; x <= x1; x += 18) s += L(x, top - 2, x, hz + 2, f, 2.4);
+  s += L(x0, top, x1, top, f, 1.6);
+  if (gateAt != null) {
+    s += R(gateAt - 10, top - 1, 20, hz - top + 1, SK.ground);
+    s += R(gateAt - 9, top + 2, 18, hz - top - 3, 'none', 1, `stroke="${f}" stroke-width="1.8"`);
+    s += L(gateAt - 9, top + 2, gateAt + 9, hz - 1, f, 1.4); s += L(gateAt, top + 2, gateAt, hz - 1, f, 1.4);
+  }
+  return s;
+}
+
+function fenceRoll(x, hz, state = 'done') {
+  const f = state === 'hl' ? SK.blue : SK.steelDk;
+  let s = C(x, hz - 11, 11, SK.steelLt, `stroke="${f}" stroke-width="1.6"`);
+  for (let i = -8; i <= 8; i += 4) s += L(x + i, hz - 21, x + i, hz - 1, f, 0.7, 'opacity="0.6"');
+  for (let i = -8; i <= 8; i += 4) s += L(x - 10, hz - 11 + i, x + 10, hz - 11 + i, f, 0.7, 'opacity="0.6"');
+  s += C(x, hz - 11, 3, SK.ground, `stroke="${f}" stroke-width="1.2"`);
+  return s;
+}
+
+function tripod(x, hz) {
+  let s = '';
+  s += L(x, hz - 34, x - 12, hz, SK.navy, 1.8); s += L(x, hz - 34, x + 12, hz, SK.navy, 1.8); s += L(x, hz - 34, x + 2, hz - 2, SK.navy, 1.2);
+  s += R(x - 5, hz - 44, 10, 10, SK.navy, 1.5); s += C(x + 5.5, hz - 39, 2.4, SK.blue); s += R(x - 2, hz - 48, 4, 4, SK.machine, 0.8);
+  return s;
+}
+function prismPole(x, hz, state = 'done') {
+  return L(x, hz, x, hz - 40, SK.navy, 1.6) + C(x, hz - 42, 4, state === 'hl' ? SK.blue : SK.steelLt, `stroke="${SK.navy}" stroke-width="1.2"`);
+}
+function peg(x, hz, state = 'hl', h = 14) {
+  const f = state === 'hl' ? SK.blue : state === 'red' ? SK.red : SK.steelDk;
+  return L(x, hz + 2, x, hz - h, SK.navy, 1.6) + P(`M${x} ${hz - h} l9 3 l-9 3 z`, f);
+}
+function pegTop(x, y, state = 'hl') {        // piketa në pamje nga lart (pikë + flamur)
+  const f = state === 'hl' ? SK.blue : SK.steelDk;
+  return C(x, y, 2.2, SK.navy) + P(`M${x} ${y} l0 -8 l6 2 l-6 2`, 'none', f, 1.4);
+}
+function worker(x, hz, helmet = SK.machine) {
+  let s = '';
+  s += C(x, hz - 27, 4.2, SK.navy); s += P(`M${x - 5} ${hz - 27} a5 5 0 0 1 10 0 z`, helmet);
+  s += R(x - 4.5, hz - 22, 9, 13, SK.blue, 2.5);
+  s += L(x - 2.5, hz - 9, x - 3, hz, SK.navy, 3); s += L(x + 2.5, hz - 9, x + 3, hz, SK.navy, 3);
+  return s;
+}
+
+/* kanali — prerje tërthore me shtresa; steps = sa shtresa janë vendosur (0–7), hl = cila theksohet */
+function trenchSection(steps = 7, hl = 0) {
+  const x0 = 62, x1 = 98, topY = 44, botY = 108, W = x1 - x0;
+  const acX = [x0 + 7, x0 + 15], dcX = [x0 + 23.5, x0 + 31], cy = botY - 18;
+  let s = '';
+  s += R(0, topY, 160, 120 - topY, SK.soil);
+  s += R(0, topY, 160, 3, SK.grass);
+  s += R(x0, topY + 3, W, botY - topY - 3, SK.cut);                 // kanali i hapur
+  const layer = (n, draw) => { if (steps >= n) s += draw(hl === n); };
+  const outline = (x, y, w, h, on) => on ? `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" rx="1.5" fill="none" stroke="${SK.blue}" stroke-width="1.8"/>` : '';
+  const strip = (on) => R(x0 + 5, botY - 4, W - 10, 3, on ? SK.blue : SK.steelDk, 0.8);
+  layer(1, on => strip(on) + outline(x0 + 5, botY - 4, W - 10, 3, on));
+  layer(2, on => R(x0, botY - 14, W, 14, SK.sand) + strip(hl === 1) + (on ? R(x0, botY - 14, W, 14, 'none', 0, `stroke="${SK.blue}" stroke-width="1.8"`) : ''));
+  layer(3, on => acX.map(cx => C(cx, cy, 3.8, on ? SK.blue : SK.cable) + C(cx, cy, 1.5, SK.steelLt)).join('') + (on ? C((acX[0] + acX[1]) / 2, cy, 9, 'none', `stroke="${SK.blue}" stroke-width="1.6" stroke-dasharray="2 1.5"`) : ''));
+  layer(4, on => dcX.map(cx => C(cx, cy, 4.2, on ? SK.blue : SK.steelLt, `stroke="${on ? SK.blue : SK.steelDk}" stroke-width="1.1"`) + C(cx, cy, 1.7, SK.cableDC)).join('') + (on ? C((dcX[0] + dcX[1]) / 2, cy, 9, 'none', `stroke="${SK.blue}" stroke-width="1.6" stroke-dasharray="2 1.5"`) : ''));
+  layer(5, on => {
+    let o = R(x0, botY - 32, W, 18, SK.sand, 0, 'opacity="0.93"');
+    o += acX.map(cx => C(cx, cy, 3.8, SK.cable, 'opacity="0.3"')).join('') + dcX.map(cx => C(cx, cy, 4.2, SK.steelDk, 'opacity="0.3"')).join('');
+    if (on) o += R(x0, botY - 32, W, 18, 'none', 0, `stroke="${SK.blue}" stroke-width="1.8"`);
+    return o;
+  });
+  layer(6, on => {
+    let o = R(x0 + 2, botY - 37.5, W - 4, 4.5, SK.tape, 0.8);
+    for (let x = x0 + 4; x < x1 - 4; x += 7) o += P(`M${x} ${botY - 37.5} l3 0 l-3 4.5 l-3 0 z`, SK.navy);
+    if (on) o += outline(x0 + 2, botY - 37.5, W - 4, 4.5, true);
+    return o;
+  });
+  layer(7, on => R(x0, topY + 3, W, botY - 37.5 - topY - 3, on ? SK.soilDk : SK.soil) + (on ? R(x0, topY + 3, W, botY - 37.5 - topY - 3, 'none', 0, `stroke="${SK.blue}" stroke-width="1.8"`) : '') + R(x0, topY, W, 3, SK.grass));
+  return s;
+}
+
+function trenchOpen(x0, x1, hz, depth = 24) {
+  let s = R(x0, hz, x1 - x0, depth, SK.soilDk);
+  s += R(x0, hz, x1 - x0, 3, SK.soil);
+  s += P(`M${x0 - 34} ${hz} q17 -16 34 0 z`, SK.soil);                 // dheu i gërmuar
+  return s;
+}
+
+function tsBuilding(x, hz, state = 'done') {
+  const f = state === 'hl' ? SK.blue : SK.steelLt, s2 = state === 'hl' ? SK.blue : SK.steelDk;
+  let s = R(x, hz - 38, 50, 38, f, 2, `stroke="${s2}" stroke-width="1.4" ${ghostAttr(state)}`);
+  if (state !== 'ghost') {
+    s += R(x - 2, hz - 42, 54, 5, SK.navy, 1);
+    s += R(x + 6, hz - 26, 12, 26, state === 'hl' ? SK.blueMd : SK.steel, 1);
+    s += P(`M${x + 34} ${hz - 30} l9 0 l-4.5 8 z`, 'none', state === 'hl' ? SK.white : SK.navy, 1.4);
+    s += P(`M${x + 39.5} ${hz - 27.5} l-1.5 2.5 l2 0 l-1.5 2.5`, 'none', state === 'hl' ? SK.white : SK.navy, 1.1);
+    s += R(x - 4, hz - 2, 58, 4, SK.steelDk, 0.5);
+  }
+  return s;
+}
+
+function docSheet(x, y, w, h, o = {}) {
+  let s = `<rect x="${x + 2}" y="${y + 2}" width="${w}" height="${h}" rx="2.5" fill="${SK.navy}" opacity="0.08"/>`;
+  s += R(x, y, w, h, SK.paper, 2.5, `stroke="${SK.steel}" stroke-width="1"`);
+  if (o.header !== false) s += R(x + 5, y + 5, w * 0.55, 3.5, o.accent || SK.navy, 1);
+  const lines = o.lines ?? 5;
+  for (let i = 0; i < lines; i++) s += R(x + 5, y + 13 + i * 6, w - 10 - (i % 3) * 7, 2.2, SK.steelLt, 1);
+  return s;
+}
+function laptop(x, y, screenInner = '') {
+  let s = R(x, y, 70, 44, SK.navy, 3);
+  s += R(x + 4, y + 3, 62, 38, SK.sky, 1.5);
+  s += R(x - 8, y + 44, 86, 5, SK.steelDk, 2);
+  s += R(x + 28, y + 44, 14, 2, SK.steel, 1);
+  return s + G(screenInner, `transform="translate(${x + 4} ${y + 3})"`);
+}
+function clipboard(x, y, inner = '') {
+  let s = R(x, y, 44, 56, SK.navy, 3); s += R(x + 3, y + 5, 38, 48, SK.paper, 2); s += R(x + 14, y - 3, 16, 7, SK.steelDk, 2);
+  return s + G(inner, `transform="translate(${x + 3} ${y + 5})"`);
+}
+function checkBadge(x, y, r = 7) {
+  return C(x, y, r, SK.green) + P(`M${x - r * 0.45} ${y} l${r * 0.3} ${r * 0.35} l${r * 0.6} -${r * 0.65}`, 'none', SK.white, 2);
+}
+function wrench(x, y, rot = -35, state = 'hl') {
+  const f = state === 'hl' ? SK.blue : SK.navy;
+  return G(P(`M0 0 l22 0`, 'none', f, 4) + C(-2, 0, 5.5, f) + C(-2, 0, 2.2, SK.sky) + C(24, 0, 5, f) + R(21, -2, 7, 4, SK.sky, 0.5), `transform="translate(${x} ${y}) rotate(${rot})"`);
+}
+function tag(x, y, text, state = 'hl') {
+  const f = state === 'hl' ? SK.blue : SK.white;
+  let s = P(`M${x} ${y} l${22} 0 l5 5 l-5 5 l-22 0 z`, f, SK.navy, 1);
+  s += C(x + 23.5, y + 5, 1.3, SK.sky);
+  s += T(x + 10, y + 7.2, text, 5.2, state === 'hl' ? SK.white : SK.navy, 'middle', 700);
+  return s;
+}
+function arrow(x1, y1, x2, y2, f = SK.blue, w = 2) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 5;
+  return L(x1, y1, x2, y2, f, w) + P(`M${x2} ${y2} l${-h * Math.cos(a - 0.45)} ${-h * Math.sin(a - 0.45)} M${x2} ${y2} l${-h * Math.cos(a + 0.45)} ${-h * Math.sin(a + 0.45)}`, 'none', f, w);
+}
+function planRows(x, y, cols, rows, state = 'done', gapX = 3, w = 16, h = 4, gapY = 7) {
+  const f = state === 'hl' ? SK.blue : state === 'ghost' ? 'none' : SK.navy;
+  let s = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    s += `<rect x="${x + c * (w + gapX)}" y="${y + r * gapY}" width="${w}" height="${h}" rx="0.8" fill="${f}" ${state === 'ghost' ? `stroke="${SK.steelDk}" stroke-width="0.9" stroke-dasharray="2 1.5"` : ''}/>`;
+  return s;
+}
+function parcel(d, state = 'hl') {
+  return P(d, SK.white, state === 'hl' ? SK.blue : SK.steelDk, 1.8, 'stroke-dasharray="4 2.5"');
+}
+const PARCEL_D = 'M22 28 L128 20 L142 92 L34 104 Z';
+
+/* ============================  SKICAT  ============================ */
+const SKICAT = {};
+
+/* ---- 1 Projektimi ---- */
+SKICAT.P1 = () => scene(
+  parcel(PARCEL_D) + planRows(40, 40, 4, 6, 'ghost', 3, 16, 4, 8) +
+  C(118, 36, 7, SK.sun) + pencil(28, 108, -42),
+  { paper: true, ground: false, sun: false, label: 'Projektimi' });
+SKICAT['P1.1'] = () => scene(
+  parcel(PARCEL_D) + [[22, 28], [128, 20], [142, 92], [34, 104]].map(([x, y]) => C(x, y, 3.6, SK.blue) + C(x, y, 1.4, SK.white)).join('') +
+  L(22, 28, 128, 20, SK.blue, 1) + T(75, 18, '312 m', 6.5, SK.blue) + T(146, 58, '210 m', 6.5, SK.blue, 'start', 700, 'transform="rotate(80 146 58)"') + T(84, 68, 'Parcela', 7, SK.ink, 'middle', 600),
+  { paper: true, ground: false, sun: false, label: 'Kufijtë e parcelës' });
+SKICAT['P1.2'] = () => scene(
+  docSheet(28, 18, 104, 88, { lines: 0 }) + T(80, 50, '1.22', 22, SK.blue) + T(80, 64, 'MWp', 9, SK.navy) +
+  [0, 1, 2, 3, 4].map(i => R(44 + i * 15, 92 - (8 + i * 4), 10, 8 + i * 4, i === 4 ? SK.blue : SK.blueLt, 1)).join('') + L(40, 92, 122, 92, SK.steel, 1),
+  { paper: true, ground: false, sun: false, label: 'Kapaciteti instalues' });
+SKICAT['P1.3'] = () => scene(
+  parcel(PARCEL_D, 'done') + planRows(40, 36, 4, 7, 'hl', 3, 16, 4, 8) + R(118, 70, 8, 8, 'none', 1, `stroke="${SK.blue}" stroke-width="1.4" stroke-dasharray="2 1.5"`) + T(136, 76, 'INV', 5, SK.blue, 'start'),
+  { paper: true, ground: false, sun: false, label: 'Draft projekti' });
+
+/* ---- 2 Ofertimi ---- */
+SKICAT.P2 = () => scene(
+  docSheet(24, 16, 84, 92, { lines: 7 }) + C(118, 86, 18, SK.blue) + T(118, 92, '€', 18, SK.white) ,
+  { paper: true, ground: false, sun: false, label: 'Ofertimi' });
+SKICAT['P2.1'] = () => scene(
+  (() => { let s = R(20, 20, 120, 80, SK.paper, 3, `stroke="${SK.steel}" stroke-width="1"`);
+    for (let r = 0; r < 6; r++) { s += L(20, 34 + r * 11, 140, 34 + r * 11, SK.steelLt, 1); }
+    s += R(20, 20, 120, 11, SK.navy, 3); s += L(86, 31, 86, 100, SK.steelLt, 1); s += L(112, 31, 112, 100, SK.steelLt, 1);
+    ['Panele', 'Pila', 'Beams', 'Inverterë', 'Kabllo AC', 'Rrethojë'].forEach((t, i) => s += T(26, 42 + i * 11, t, 5.2, SK.ink, 'start', 600));
+    ['2080', '280', '40', '10', '850', '620'].forEach((t, i) => s += T(108, 42 + i * 11, t, 5.4, SK.navy, 'end', 700));
+    ['copë', 'copë', 'tab.', 'copë', 'm', 'm'].forEach((t, i) => s += T(116, 42 + i * 11, t, 4.8, SK.blue, 'start', 600));
+    s += T(26, 28, 'PARAMASA', 5, SK.white, 'start'); return s; })(),
+  { paper: true, ground: false, sun: false, label: 'Paramasa' });
+SKICAT['P2.2'] = () => scene(
+  docSheet(40, 14, 84, 92, { lines: 6, accent: SK.blue }) + L(50, 92, 92, 92, SK.navy, 1) + P('M52 90 q6 -10 12 -2 t14 -2', 'none', SK.navy, 1.2) +
+  C(108, 84, 13, SK.blue) + T(108, 89, '€', 13, SK.white),
+  { paper: true, ground: false, sun: false, label: 'Oferta' });
+
+/* ---- 3 Pull-out ---- */
+function pullOutRig(x, hz, hl = true) {
+  let s = pile(x, hz - 26, hz, 'done', 5, 26);
+  s += L(x - 26, hz, x - 26, hz - 50, SK.navy, 2.4); s += L(x + 26, hz, x + 26, hz - 50, SK.navy, 2.4); s += L(x - 30, hz - 50, x + 30, hz - 50, SK.navy, 3);
+  s += R(x - 5, hz - 44, 10, 12, hl ? SK.blue : SK.steelDk, 1.5);                       // xheku hidraulik
+  s += L(x, hz - 32, x, hz - 26, SK.navy, 2);
+  s += arrow(x + 40, hz - 10, x + 40, hz - 44, hl ? SK.blue : SK.navy, 2.4);
+  s += C(x - 42, hz - 36, 9, SK.paper, `stroke="${SK.navy}" stroke-width="1.6"`); s += L(x - 42, hz - 36, x - 37, hz - 42, SK.red, 1.4); s += T(x - 42, hz - 20, 'kN', 6, SK.navy);
+  return s;
+}
+SKICAT.P3 = () => scene(pullOutRig(80, 86), { label: 'Pull Out Testi' });
+SKICAT['P3.1'] = () => scene(pullOutRig(80, 86, true) + R(0, 100, 160, 20, SK.soilDk, 0, 'opacity="0.35"') + T(14, 112, 'toka', 6, SK.white, 'start', 600), { label: 'Testimi i tokës' });
+SKICAT['P3.2'] = () => scene(
+  clipboard(58, 26, [0, 1, 2, 3, 4].map(i => R(4 + i * 7, 40 - [18, 26, 14, 30, 22][i], 5, [18, 26, 14, 30, 22][i], i === 3 ? SK.blue : SK.blueLt, 0.8)).join('') + L(3, 41, 35, 41, SK.steel, 1) + T(19, 9, 'kN', 6, SK.navy)) + checkBadge(108, 78, 8),
+  { paper: true, ground: false, sun: false, label: 'Përmbledhja e rezultateve' });
+SKICAT['P3.3'] = () => scene(
+  docSheet(18, 34, 44, 54, { lines: 4 }) + arrow(68, 60, 94, 60, SK.blue, 2.6) +
+  R(100, 36, 46, 52, SK.white, 3, `stroke="${SK.navy}" stroke-width="1.4"`) + R(100, 36, 46, 9, SK.navy, 3) + T(123, 43, 'ISOTEC', 5.5, SK.white) +
+  C(123, 66, 10, 'none', `stroke="${SK.blue}" stroke-width="2"`) + L(130, 73, 138, 81, SK.blue, 2.4) + T(123, 69, 'kN', 5.5, SK.blue),
+  { paper: true, ground: false, sun: false, label: 'Dërgimi tek Isotec' });
+
+/* ---- 4 Matjet gjeodezike ---- */
+SKICAT.P4 = () => scene(
+  P('M0 100 q40 -8 80 0 t80 0', 'none', SK.groundDk, 1.2) + P('M0 110 q40 -8 80 0 t80 0', 'none', SK.groundDk, 1.2) +
+  tripod(46, 86) + prismPole(124, 86, 'hl') + L(50, 46, 122, 44, SK.blue, 1, 'stroke-dasharray="3 2"') + worker(136, 86),
+  { label: 'Matjet gjeodezike' });
+
+/* ---- 5 Projektimi i sistemit ---- */
+SKICAT.P5 = () => scene(laptop(45, 24, planRows(6, 6, 3, 4, 'done', 2, 15, 3.5, 7) + R(50, 24, 7, 7, SK.blue, 1) + L(50, 27, 26, 27, SK.blue, 1, 'stroke-dasharray="2 1.5"')) + pencil(14, 104, -38), { paper: true, ground: false, sun: false, label: 'Projektimi i sistemit solar' });
+SKICAT['P5.1'] = () => scene(docSheet(26, 16, 108, 90, { lines: 0 }) + T(62, 58, '1.20', 15, SK.dim, 'middle', 700, 'text-decoration="line-through"') + arrow(78, 54, 94, 54, SK.blue, 2) + T(118, 58, '1.22', 15, SK.blue) + T(80, 74, 'MWp', 8, SK.navy) + T(80, 90, 'nëse ndryshon nga oferta', 5.5, SK.ink, 'middle', 500), { paper: true, ground: false, sun: false, label: 'Kapaciteti i saktë' });
+SKICAT['P5.2'] = () => scene(parcel(PARCEL_D, 'done') + planRows(36, 34, 2, 7, 'hl', 3, 17, 4, 8) + planRows(80, 36, 2, 7, 'hl', 3, 17, 4, 8) + T(54, 30, 'A', 6, SK.blue) + T(98, 32, 'B', 6, SK.blue) + L(36, 98, 36, 106, SK.navy, 1) + L(36, 102, 56, 102, SK.navy, 1) + L(56, 98, 56, 106, SK.navy, 1) + T(46, 112, '4,6 m', 5, SK.navy), { paper: true, ground: false, sun: false, label: 'Situacioni' });
+SKICAT['P5.3'] = () => scene(parcel(PARCEL_D, 'done') + planRows(36, 34, 2, 7, 'done', 3, 17, 4, 8) + planRows(80, 36, 2, 7, 'done', 3, 17, 4, 8) +
+  [38, 76, 82, 118].map((x, i) => R(x, [92, 94, 96, 90][i], 6, 6, SK.blue, 1)).join('') + P('M41 98 L41 104 L124 100 L124 94', 'none', SK.blue, 1.6, 'stroke-dasharray="3 2"') + R(124, 76, 12, 12, SK.white, 1, `stroke="${SK.blue}" stroke-width="1.6"`) + T(130, 85, 'TS', 5.5, SK.blue), { paper: true, ground: false, sun: false, label: 'Pozicionimi i inverterëve dhe kanaleve' });
+SKICAT['P5.4'] = () => scene(docSheet(30, 14, 100, 92, { lines: 0 }) + ['Pila', 'Beams', 'Purlina', 'Panele', 'Inverterë', 'Kabllo DC'].map((t, i) => R(38, 26 + i * 12, 6, 6, SK.white, 1, `stroke="${SK.blue}" stroke-width="1.2"`) + P(`M39.5 ${29 + i * 12} l1.6 1.8 l3 -3.6`, 'none', SK.blue, 1.2) + T(48, 31.5 + i * 12, t, 5.6, SK.ink, 'start', 600) + T(120, 31.5 + i * 12, ['280', '40', '120', '2080', '10', '3400 m'][i], 5.6, SK.navy, 'end', 700)).join(''), { paper: true, ground: false, sun: false, label: 'Lista e materialeve' });
+SKICAT['P5.5'] = () => scene(parcel(PARCEL_D, 'done') + planRows(40, 38, 3, 5, 'ghost', 4, 20, 4, 10) +
+  (() => { let s = ''; for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { const x = 40 + c * 24, y = 40 + r * 10; s += L(x - 2.5, y, x + 2.5, y, SK.blue, 1.2) + L(x, y - 2.5, x, y + 2.5, SK.blue, 1.2); } return s; })() +
+  R(104, 84, 40, 14, SK.white, 2, `stroke="${SK.navy}" stroke-width="1"`) + T(124, 93, 'X · Y · Z', 5.5, SK.navy), { paper: true, ground: false, sun: false, label: 'Pikat e konstruksionit për gjeodetin' });
+
+/* ---- 6 Porosia ---- */
+SKICAT.P6 = () => scene(truck(22, 86, bundle(56, 62, 4) + R(90, 50, 16, 12, SK.machine, 1)) + C(132, 70, 10, SK.blue) + P('M127 70 l3.5 3.5 l7 -7', 'none', SK.white, 2.2), { label: 'Porosia e materialeve' });
+SKICAT['P6.1'] = () => scene(R(30, 82, 50, 5, SK.soilDk, 1) + bundle(40, 82, 6, 'hl') + docSheet(100, 30, 40, 52, { lines: 4 }) + checkBadge(136, 78, 7) + T(55, 98, 'konstruksioni', 6, SK.navy), { label: 'Porosia e konstruksionit' });
+SKICAT['P6.2'] = () => scene(R(36, 54, 30, 32, SK.machine, 2) + R(70, 54, 30, 32, SK.machine, 2) + R(36, 54, 64, 5, SK.machineDk, 1) + inverterBox(44, 62, 14, 18, 'hl') + inverterBox(78, 62, 14, 18, 'hl') + docSheet(110, 30, 34, 46, { lines: 3 }) + checkBadge(140, 74, 6) + T(68, 98, 'inverterët', 6, SK.navy), { label: 'Porosia e inverterëve' });
+SKICAT['P6.3'] = () => scene(fenceRoll(44, 86, 'hl') + fenceRoll(68, 86, 'hl') + bundle(84, 86, 3, 'hl') + docSheet(120, 30, 30, 44, { lines: 3 }) + checkBadge(146, 72, 6) + T(70, 100, 'rrethoja', 6, SK.navy), { label: 'Porosia e rrethojës' });
+SKICAT['P6.4'] = () => scene(R(40, 26, 80, 68, SK.white, 6, `stroke="${SK.blue}" stroke-width="2" stroke-dasharray="5 3"`) + C(80, 56, 12, SK.blueXl) + L(80, 48, 80, 64, SK.blue, 2.6) + L(72, 56, 88, 56, SK.blue, 2.6) + T(80, 84, 'etj.', 7, SK.ink, 'middle', 600), { paper: true, ground: false, sun: false, label: 'Porosi të tjera' });
+
+/* ---- 7 Piketimi ---- */
+SKICAT.P7 = () => scene(tripod(34, 86) + [70, 92, 114, 136].map(x => peg(x, 86, 'hl')).join('') + L(38, 44, 136, 70, SK.blue, 1, 'stroke-dasharray="3 2"') + worker(150, 86), { label: 'Piketimi' });
+SKICAT['P7.1'] = () => scene(parcel(PARCEL_D, 'done') + [[22, 28], [128, 20], [142, 92], [34, 104]].map(([x, y]) => pegTop(x, y, 'hl')).join(''), { paper: true, ground: false, sun: false, label: 'Piketimi i kufijve' });
+SKICAT['P7.2'] = () => scene(parcel(PARCEL_D, 'done') + P('M30 36 L120 28 L134 88 L40 96 Z', 'none', SK.blue, 1.2, 'stroke-dasharray="2 2"') + [[30, 36], [75, 32], [120, 28], [127, 58], [134, 88], [87, 92], [40, 96], [35, 66]].map(([x, y]) => pegTop(x, y, 'hl')).join('') + R(80, 90, 14, 5, SK.blue, 1) + T(87, 102, 'porta', 5, SK.blue), { paper: true, ground: false, sun: false, label: 'Piketimi i rrethojës' });
+SKICAT['P7.3'] = () => scene(parcel(PARCEL_D, 'done') + planRows(40, 38, 3, 5, 'ghost', 4, 20, 4, 10) + (() => { let s = ''; for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) s += pegTop(40 + c * 24, 40 + r * 10, 'hl'); return s; })(), { paper: true, ground: false, sun: false, label: 'Piketimi i tabelave' });
+
+/* ---- 8.1 Përgatitja e punishtes ---- */
+SKICAT.F1 = () => scene(container(6, 86) + telehandler(66, 86, { load: 'done' }) + bundle(120, 86, 3) + peg(150, 86, 'done', 10), { label: 'Përgatitja e punishtes' });
+SKICAT['F1.1'] = () => scene(container(8, 86, 'hl') + truck(72, 86, '') + peg(68, 86, 'done', 10), { label: 'Kontejneri' });
+SKICAT['F1.2'] = () => scene(telehandler(30, 86, { state: 'hl', load: 'done' }) + arrow(130, 60, 150, 60, SK.blue, 2.2), { label: 'Teleskopi' });
+SKICAT['F1.3'] = () => scene(truck(2, 86, bundle(40, 62, 3)) + telehandler(44, 86, { load: 'hl', flip: true }), { label: 'Shkarkimi i konstruksionit' });
+SKICAT['F1.4'] = () => scene(truck(-12, 86, fenceRoll(38, 62, 'done')) + fenceRoll(100, 86, 'hl') + fenceRoll(122, 86, 'hl') + L(140, 86, 140, 56, SK.blue, 2.4) + L(146, 86, 146, 56, SK.blue, 2.4) + L(152, 86, 152, 56, SK.blue, 2.4), { label: 'Shkarkimi i rrethojës' });
+
+/* ---- 8.2 Rrethimi ---- */
+SKICAT.F2 = () => scene(fenceRun(8, 152, 86, 'hl', 110) + peg(8, 86, 'done', 10) + peg(152, 86, 'done', 10) + worker(30, 86), { label: 'Rrethimi i parcelës' });
+
+/* ---- 8.3 Konstruksioni ---- */
+SKICAT.F3 = () => scene(tableSide(8, 86, { piles: 'done', beam: 'hl', purlins: 'hl', xShort: 'hl' }).svg + pileDriver(104, 86), { label: 'Montimi i konstruksionit' });
+SKICAT['F3.1'] = () => scene(tableSide(20, 86, { piles: 'hl', beam: 'ghost' }).svg + pileDriver(74, 86) + L(42, 86, 42, 104, SK.navy, 1) + L(39, 86, 45, 86, SK.navy, 1) + L(39, 104, 45, 104, SK.navy, 1) + T(46, 97, '1,6 m', 5, SK.navy, 'start'), { label: 'Ngulitja e pilave' });
+SKICAT['F3.2'] = () => scene(tableSide(30, 86, { piles: 'done', beam: 'hl', purlins: 'ghost' }).svg + worker(118, 86), { label: 'Montimi i Beams' });
+SKICAT['F3.3'] = () => scene(tableSide(30, 86, { piles: 'done', beam: 'done', purlins: 'hl' }).svg + worker(118, 86), { label: 'Montimi i purlinave' });
+SKICAT['F3.4'] = () => scene(tableSide(30, 86, { piles: 'done', beam: 'done', purlins: 'done', xShort: 'hl' }).svg + T(82, 110, 'veri – jug', 5.5, SK.ink, 'middle', 600), { label: 'X-at e shkurtër' });
+SKICAT['F3.5'] = () => scene(tableFront(44, 86, { piles: 'done', rail: 'done', xLong: 'hl' }) + T(80, 110, 'lindje – perëndim', 5.5, SK.ink, 'middle', 600), { label: 'X-at e gjatë' });
+SKICAT['F3.6'] = () => { const t = tableSide(14, 86, { piles: 'done', beam: 'done', purlins: 'done', xShort: 'done' });
+  const joints = [[t.fx, t.fT], [t.bx, t.bT], ...[0.08, 0.5, 0.92].map(k => t.pt(k, 0))];
+  return scene(t.svg + joints.map(([x, y]) => C(x, y, 2.6, SK.machine, `stroke="${SK.navy}" stroke-width="1"`)).join('') + wrench(104, 60, -30) + checkBadge(140, 84, 8), { label: 'Testimi dhe shënjëzimi i bulonave' }); };
+
+/* ---- 8.4 Panelet ---- */
+SKICAT.F4 = () => scene(tableSide(14, 86, { piles: 'done', beam: 'done', purlins: 'done', xShort: 'done', panels: 'hl' }).svg + worker(118, 86) + G(R(-9, -3, 18, 6, SK.blue, 0.8) + L(-9, 0, 9, 0, SK.frame, 0.8), 'transform="translate(104 58) rotate(-27)"') + arrow(100, 50, 90, 44, SK.blue, 1.6), { label: 'Montimi i paneleve' });
+SKICAT['F4.1'] = () => scene(
+  R(16, 60, 54, 10, SK.panel, 1) + R(90, 60, 54, 10, SK.panel, 1) + L(16, 60, 70, 60, SK.frame, 1.5) + L(90, 60, 144, 60, SK.frame, 1.5) +
+  R(72, 48, 16, 8, SK.blue, 1.5) + L(80, 56, 80, 72, SK.blue, 3) + R(74, 50, 12, 4, SK.blueMd, 1) +           // mesore (mid-clamp)
+  R(6, 48, 12, 8, SK.blue, 1.5) + L(10, 56, 10, 72, SK.blue, 3) + R(142, 48, 12, 8, SK.blue, 1.5) + L(148, 56, 148, 72, SK.blue, 3) +   // fundore
+  L(0, 73, 160, 73, SK.steelDk, 3) + wrench(104, 30, 20) + T(80, 92, 'mesore  ·  fundore', 6, SK.navy) + T(80, 102, 'momenti i shtrëngimit', 5.5, SK.ink, 'middle', 500),
+  { paper: true, ground: false, sun: false, label: 'Testimi i bulonave të mesoreve dhe fundoreve' });
+
+/* ---- 8.5 Inverterët ---- */
+SKICAT.F5 = () => scene(tableSide(6, 86, { piles: 'done', beam: 'done', purlins: 'done', panels: 'done', profiles: 'done', inverter: 'hl', tray: 'hl' }).svg, { label: 'Montimi i inverterëve' });
+SKICAT['F5.1'] = () => scene(tableSide(6, 86, { piles: 'done', beam: 'done', purlins: 'done', panels: 'done', profiles: 'hl', inverter: 'ghost' }).svg + worker(122, 86), { label: 'Profilet mbajtëse' });
+SKICAT['F5.2'] = () => scene(tableSide(6, 86, { piles: 'done', beam: 'done', purlins: 'done', panels: 'done', profiles: 'done', inverter: 'hl' }).svg + worker(122, 86), { label: 'Montimi i inverterëve' });
+SKICAT['F5.3'] = () => scene(tableSide(6, 86, { piles: 'done', beam: 'done', purlins: 'done', panels: 'done', profiles: 'done', inverter: 'done', tray: 'hl' }).svg, { label: 'Kanalet metalike të kabllove' });
+
+/* ---- 8.6 Hapja e kanaleve ---- */
+SKICAT.F6 = () => scene(trenchOpen(60, 104, 86) + excavator(94, 86, true) + peg(20, 86, 'done', 10), { label: 'Hapja e kanaleve' });
+SKICAT['F6.1'] = () => scene(parcel(PARCEL_D, 'done') + planRows(36, 34, 2, 7, 'done', 3, 17, 4, 8) + planRows(80, 36, 2, 7, 'done', 3, 17, 4, 8) + P('M41 98 L41 104 L124 100 L124 94', 'none', SK.blue, 2.4, 'stroke-dasharray="4 2.5"') + [[41, 104], [82, 102], [124, 100]].map(([x, y]) => pegTop(x, y, 'hl')).join('') + R(124, 76, 12, 12, SK.white, 1, `stroke="${SK.steelDk}" stroke-width="1.4"`) + T(130, 85, 'TS', 5.5, SK.steelDk), { paper: true, ground: false, sun: false, label: 'Traseja e kanalit' });
+SKICAT['F6.2'] = () => scene(parcel(PARCEL_D, 'done') + planRows(36, 34, 2, 7, 'done', 3, 17, 4, 8) + planRows(80, 36, 2, 7, 'done', 3, 17, 4, 8) + P('M41 98 L41 104 L124 100 L124 94', 'none', SK.steelDk, 1.6, 'stroke-dasharray="3 2"') + R(122, 74, 16, 16, SK.blue, 1.5) + T(130, 85, 'TS', 6, SK.white) + [[122, 74], [138, 74], [138, 90], [122, 90]].map(([x, y]) => pegTop(x, y, 'hl')).join(''), { paper: true, ground: false, sun: false, label: 'Pozicioni i trafostacionit' });
+
+/* ---- 8.7 Punimet në kanal ---- */
+SKICAT.F7 = () => scene(trenchSection(7, 0) + T(80, 20, 'prerje tërthore', 6.5, SK.ink, 'middle', 600) + T(80, 32, '7 shtresa, nga fundi lart', 5.5, SK.ink, 'middle', 500), { ground: false, sun: false, label: 'Punimet në kanal' });
+['F7.1', 'F7.2', 'F7.3', 'F7.4', 'F7.5', 'F7.6', 'F7.7'].forEach((id, i) => {
+  const labels = ['shiriti i tokëzimit', 'rëra — shtresa 1', 'kabllot AC', 'kabllot DC në gypa', 'rëra — shtresa 2', 'shiriti sinjalizues', 'mbulimi i kanalit'];
+  SKICAT[id] = () => scene(trenchSection(i + 1, i + 1) + T(80, 26, `${i + 1}. ${labels[i]}`, 7.5, SK.blue, 'middle', 700), { ground: false, sun: false, label: labels[i] });
+});
+
+/* ---- 8.8 Senzorët ---- */
+SKICAT.F8 = () => scene(tableSide(4, 86, { piles: 'done', beam: 'done', purlins: 'done', panels: 'done' }).svg +
+  L(122, 86, 122, 44, SK.navy, 2) + G(R(-9, -3, 18, 5, SK.blue, 1) + P('M-5 -3 a5 5 0 0 1 10 0 z', SK.white) , 'transform="translate(122 44) rotate(-27)"') +
+  P('M140 60 l0 -22', 'none', SK.navy, 1.6) + P('M133 38 l14 0 M136 34 l8 0', 'none', SK.blue, 1.6) + C(140, 62, 2.4, SK.blue), { label: 'Montimi i senzorëve' });
+
+/* ---- 8.9 Trafostacioni ---- */
+SKICAT.F9 = () => scene(R(34, 86, 84, 7, SK.steelDk, 0.5) + tsBuilding(50, 86, 'hl') + worker(132, 86) + P('M24 92 L8 92 L8 84', 'none', SK.cable, 2.4) + T(14, 80, 'AC', 5, SK.navy), { label: 'Objekti i trafostacionit' });
+
+/* ---- 8.10 Lidhjet ---- */
+function inverterClose(acState, dcState) {
+  let s = inverterBox(60, 30, 40, 50, 'done');
+  s += R(66, 36, 28, 8, SK.navy, 1); s += C(70, 40, 1.6, SK.green);
+  // DC nga lart (dy stringje)
+  const dc = dcState === 'hl' ? SK.blue : dcState === 'ghost' ? SK.steelDk : SK.cableDC;
+  s += P('M70 30 L70 8', 'none', dc, 2.4, ghostAttr(dcState)); s += P('M78 30 L78 8', 'none', dc, 2.4, ghostAttr(dcState));
+  s += T(74, 6, 'DC', 6, dc);
+  // AC nga poshtë
+  const ac = acState === 'hl' ? SK.blue : acState === 'ghost' ? SK.steelDk : SK.cable;
+  s += P('M80 80 L80 100 L124 100 L124 112', 'none', ac, 3, ghostAttr(acState)); s += T(94, 95, 'AC', 6, ac);
+  return s;
+}
+SKICAT.F10 = () => scene(inverterClose('hl', 'hl'), { ground: false, sun: false, label: 'Lidhjet e kabllove' });
+SKICAT['F10.1'] = () => scene(inverterClose('hl', 'ghost'), { ground: false, sun: false, label: 'Lidhjet AC në inverterë' });
+SKICAT['F10.2'] = () => scene(inverterClose('done', 'hl') + C(108, 20, 7, SK.white, `stroke="${SK.navy}" stroke-width="1.4"`) + L(108, 20, 112, 15, SK.red, 1.4) + T(108, 34, 'Voc', 5, SK.navy), { ground: false, sun: false, label: 'Lidhjet DC në inverterë' });
+SKICAT['F10.3'] = () => scene(inverterBox(14, 50, 14, 18, 'done') + inverterBox(36, 50, 14, 18, 'done') + inverterBox(58, 50, 14, 18, 'done') + P('M21 68 L21 80 L102 80 L102 74', 'none', SK.blue, 2.6) + P('M43 68 L43 80', 'none', SK.blue, 2.6) + P('M65 68 L65 80', 'none', SK.blue, 2.6) + tsBuilding(90, 86, 'done') + T(60, 92, 'AC', 6, SK.blue), { label: 'Lidhjet AC në trafostacion' });
+
+/* ---- 8.11 Punët përfundimtare ---- */
+SKICAT.F11 = () => scene(inverterBox(30, 30, 40, 50, 'done') + tag(36, 20, 'INV 03') + P('M40 30 L40 10', 'none', SK.cableDC, 2) + P('M48 30 L48 10', 'none', SK.cableDC, 2) + tag(60, 8, 'S-12') +
+  P('M50 80 L50 98 L120 98', 'none', SK.cable, 3) + [70, 82, 94].map(x => R(x - 1.2, 94.5, 2.4, 7, SK.blue, 0.6)).join('') + R(118, 92, 10, 12, SK.blue, 1.5) + R(128, 94, 20, 8, SK.steelLt, 1, `stroke="${SK.steelDk}" stroke-width="1"`), { ground: false, sun: false, label: 'Punët përfundimtare' });
+SKICAT['F11.1'] = () => scene(inverterBox(60, 30, 40, 50, 'done') + tag(66, 18, 'INV 03') + T(80, 100, 'emërtimi i inverterit', 6, SK.navy), { ground: false, sun: false, label: 'Emërtimet e inverterëve' });
+SKICAT['F11.2'] = () => scene(P('M20 60 L140 60', 'none', SK.cableDC, 3) + P('M20 76 L140 76', 'none', SK.cableDC, 3) + tag(40, 44, 'S-11') + tag(100, 44, 'S-12') + L(52, 54, 52, 60, SK.navy, 1) + L(112, 54, 112, 60, SK.navy, 1) + T(80, 100, 'etiketë në të dy skajet', 6, SK.navy), { ground: false, sun: false, label: 'Emërtimet e stringjeve' });
+SKICAT['F11.3'] = () => scene(R(20, 52, 90, 16, SK.steelLt, 3, `stroke="${SK.steelDk}" stroke-width="1.2"`) + P('M30 60 L100 60', 'none', SK.cableDC, 2.2) + R(106, 48, 16, 24, SK.blue, 3) + P('M122 60 L140 60', 'none', SK.cableDC, 2.2) +
+  P('M136 36 q-6 8 0 12 q6 -4 0 -12 z', SK.blueMd) + L(130, 34, 144, 50, SK.red, 1.8) + T(80, 96, 'gypi DC i izoluar në skaj', 6, SK.navy), { ground: false, sun: false, label: 'Izolimet e gypave DC' });
+SKICAT['F11.4'] = () => scene(P('M10 56 Q80 44 150 56', 'none', SK.cable, 3) + P('M10 62 Q80 50 150 62', 'none', SK.cableDC, 3) + P('M10 68 Q80 56 150 68', 'none', SK.cable, 3) +
+  [40, 80, 120].map(x => R(x - 2, 44 + (x === 80 ? -2 : 0), 4, 26, SK.blue, 1.2)).join('') + T(80, 100, 'fasheta UV çdo ~1 m', 6, SK.navy), { ground: false, sun: false, label: 'Fashetimi i kabllove' });
+SKICAT['F11.5'] = SKICAT['P6.4'];
+
+/* ---- 8.12 Komisionimi ---- */
+SKICAT.F12 = () => scene(inverterBox(24, 34, 36, 46, 'done') + C(32, 42, 2.4, SK.green) + R(30, 48, 24, 6, SK.navy, 1) + T(42, 52.6, '110 kW', 4.6, SK.green) +
+  R(74, 40, 26, 40, SK.navy, 3) + R(78, 44, 18, 12, SK.sky, 1.5) + T(87, 52.5, '1000 V', 4.4, SK.navy) + C(82, 66, 2.6, SK.red) + C(92, 66, 2.6, SK.navy) + P('M82 69 q-6 16 -14 20', 'none', SK.red, 1.4) + P('M92 69 q6 16 14 20', 'none', SK.navy, 1.4) +
+  clipboard(108, 30, [0, 1, 2].map(i => R(4, 8 + i * 12, 6, 6, SK.white, 1, `stroke="${SK.green}" stroke-width="1.2"`) + P(`M5.5 ${11 + i * 12} l1.6 1.8 l3 -3.6`, 'none', SK.green, 1.3) + R(13, 10 + i * 12, 20, 2.2, SK.steelLt, 1)).join('')) + C(20, 20, 7, SK.sun), { ground: false, sun: false, label: 'Komisionimi' });
+
+/* fallback */
+function sketch(id) {
+  const f = SKICAT[id];
+  if (!f) return scene(R(50, 36, 60, 48, SK.white, 6, `stroke="${SK.steelDk}" stroke-width="1.5" stroke-dasharray="4 3"`) + T(80, 64, 'skicë', 7, SK.ink), { paper: true, ground: false, sun: false });
+  return f();
+}
+
+
+/* =====================================================================
+   ACE Solar · Terreni — prototip UI për fazat e punës në tokë
+   Vanilla JS, pa varësi. Gjendja mbahet në memorie (prototip).
+   ===================================================================== */
+
+/* ---------- ndihmës ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MUAJT = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gush', 'sht', 'tet', 'nën', 'dhj'];
+const MUAJT_GJ = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+const toDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fmt = (iso, year = false) => { if (!iso) return '—'; const [y, m, d] = iso.split('-').map(Number); return `${d} ${MUAJT[m - 1]}${year ? ' ' + y : ''}`; };
+const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const addDays = (iso, n) => { const t = toDate(iso); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const nf = (n, dec = 0) => Number(n).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const pctf = (p) => Math.round(p * 100) + '%';
+const relDays = (iso) => { const n = daysBetween(SOT, iso); if (n === 0) return 'sot'; if (n === 1) return 'nesër'; if (n === -1) return 'dje'; return n > 0 ? `pas ${n} ditësh` : `${-n} ditë më parë`; };
+const by = (arr, key) => Object.fromEntries(arr.map(x => [x[key], x]));
+const FAZAT = by(BLUEPRINT.fazat, 'id');
+const STATUS_TXT = { kryer: 'E kryer', nePune: 'Në punë', planifikuar: 'E planifikuar', nukAplikohet: 'Nuk aplikohet', vonese: 'Me vonesë' };
+const STATUS_CLS = { kryer: 'green', nePune: 'blue', planifikuar: 'soft', nukAplikohet: 'soft', vonese: 'red' };
+
+/* ikona (stroke currentColor) */
+const I = {
+  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',
+  brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
+  pin: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6z"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',
+  box: '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9zM3 7.5l9 4.5 9-4.5M12 12v9"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  note: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6M15 3v4h4"/>',
+  org: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11 5 17M12 11l7 6"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-5-5.9"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  warn: '<path d="M12 3 2 21h20zM12 10v5M12 18h0"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h0"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  flag: '<path d="M5 21V4h12l-2 4 2 4H5"/>',
+  gauge: '<path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-5"/>',
+  hour: '<path d="M7 3h10M7 21h10M8 3c0 5 4 6 4 9s-4 4-4 9M16 3c0 5-4 6-4 9s4 4 4 9"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h1M4 12h1M4 18h1"/>',
+  map: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+  plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M13 15h3"/>',
+  doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h6M9 17h6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5 12 22l9-4.5"/>',
+  ruler: '<path d="m3 17 14-14 4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  edit: '<path d="M4 20h4l10-10-4-4L4 16zM13 7l4 4"/>',
+  play: '<path d="M7 5v14l11-7z"/>',
+  dots: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  gate: '<path d="M4 21V9l8-5 8 5v12M4 13h16M9 21v-6h6v6"/>',
+};
+const ic = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- gjendja ---------- */
+const state = {
+  view: 'lista', projektId: null, fazaId: 'F3', tab: 'faza', listTab: 'terren', filter: 'te-gjitha', paraOpen: null, modal: null, toast: null,
+};
+const PROJ = by(PROJEKTET, 'id');
+
+/* ---------- llogaritje ---------- */
+function fazaState(proj, f) {
+  const st = proj.statuset[f.id] || { statusi: 'planifikuar', nenfazat: {} };
+  const optOff = f.opsion && proj.opsionet[f.opsion] === false;
+  const applicable = !optOff && st.statusi !== 'nukAplikohet';
+  const steps = f.nenfazat.map(n => {
+    const app = applicable && !(n.opsion && proj.opsionet[n.opsion] === false);
+    const v = (st.nenfazat || {})[n.id];
+    if (n.njesia) {
+      const target = proj.sasite[n.njesia.sasia] || 0; const done = typeof v === 'number' ? v : 0;
+      return { ...n, app, kind: 'unit', done, target, pct: target ? Math.min(1, done / target) : 0, unit: n.njesia.emri };
+    }
+    return { ...n, app, kind: 'check', done: v === true, pct: v === true ? 1 : 0 };
+  });
+  const appSteps = steps.filter(s => s.app);
+  let done, target, pct, unit, unitLong;
+  if (f.njesia) { target = proj.sasite[f.njesia.sasia] || 0; done = st.kryer || 0; pct = target ? Math.min(1, done / target) : 0; unit = f.njesia.emri; unitLong = f.njesia.emriGjate; }
+  else if (appSteps.length) { done = appSteps.filter(s => s.kind === 'check' ? s.done : s.pct >= 1).length; target = appSteps.length; pct = target ? done / target : 0; unit = 'hapa'; unitLong = 'hapa të kryer'; }
+  else { done = st.statusi === 'kryer' ? 1 : 0; target = 1; pct = done; unit = null; }
+  if (st.statusi === 'kryer') pct = 1;
+  const late = applicable && st.statusi !== 'kryer' && st.plani && st.plani[1] < SOT;
+  const statusi = !applicable ? 'nukAplikohet' : st.statusi;
+  const probleme = (proj.probleme || []).filter(p => p.faza === f.id && p.hapur);
+  return { ...st, statusi, applicable, steps, appSteps, done, target, pct, unit, unitLong, late, probleme };
+}
+function projektState(proj) {
+  const states = {}; let sum = 0, n = 0, kryer = 0, nePune = [];
+  BLUEPRINT.fazat.forEach(f => { const s = fazaState(proj, f); states[f.id] = s; if (s.applicable) { n++; sum += s.pct; if (s.statusi === 'kryer') kryer++; if (s.statusi === 'nePune') nePune.push(f); } });
+  const gateOpen = states.P7.statusi === 'kryer' && states.P6.statusi === 'kryer';
+  return { states, pct: n ? sum / n : 0, kryer, total: n, nePune, gateOpen };
+}
+function tabelat(proj) {
+  if (proj.tabelat && proj.tabelat.length) return proj.tabelat;
+  const t = []; proj.blloqet.forEach(b => { for (let k = 1; k <= b.tabela; k++) t.push({ id: b.id + k, blloku: b.id, nr: k, hapa: 0, panele: 0, klampa: false }); }); return t;
+}
+
+/* ---------- veprime ---------- */
+function go(view, projektId = null) {
+  state.view = view; state.projektId = projektId;
+  if (view === 'projekt') {
+    const proj = PROJ[projektId]; const ps = projektState(proj);
+    const first = ps.nePune[0] || BLUEPRINT.fazat.find(f => ps.states[f.id].statusi !== 'kryer' && ps.states[f.id].applicable) || BLUEPRINT.fazat[0];
+    state.fazaId = first.id; state.tab = 'faza'; state.paraOpen = null;
+  }
+  const hash = view === 'projekt' ? projektId : 'lista';
+  if (location.hash !== '#' + hash) history.replaceState(null, '', '#' + hash);
+  render(); window.scrollTo(0, 0);
+}
+function toast(msg) { state.toast = msg; render(); clearTimeout(toast._t); toast._t = setTimeout(() => { state.toast = null; render(); }, 2600); }
+
+/* ---------- render ---------- */
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <div class="app">
+    ${renderSidebar()}
+    <div class="main">
+      ${renderTopbar()}
+      <div class="content">${state.view === 'projekt' ? renderProjekt() : renderLista()}</div>
+    </div>
+  </div>
+  <button class="fab" title="Asistenti AI" data-act="toast" data-msg="Asistenti AI: në prototip nuk është aktiv.">${ic('spark')}</button>
+  ${state.modal ? renderModal() : ''}
+  <div class="toast ${state.toast ? 'show' : ''}" role="status">${esc(state.toast || '')}</div>`;
+}
+
+function renderSidebar() {
+  const item = (icon, label, active = false) => `<button class="nav-item ${active ? 'active' : ''}" data-act="${active ? 'go-lista' : 'toast'}" data-msg="${esc(label)}: jashtë fushës së këtij prototipi">${ic(icon)}<span>${label}</span></button>`;
+  return `<aside class="sidebar">
+    <div class="brand"><div class="logo"></div><b>ACE<br>Solar</b><span class="tag">ADMIN</span></div>
+    <div class="nav-group">Përmbledhje</div>
+    ${item('grid', 'Pasqyra')}${item('sun', 'Sot')}${item('clip', 'Raporti javor')}
+    <div class="nav-group">Puna</div>
+    ${item('brief', 'Projektet')}${item('pin', 'Terreni', true)}${item('calc', 'Kalkulo')}${item('box', 'Stoku')}${item('cal', 'Takimet')}${item('note', 'Shënime')}
+    <div class="nav-group">Kompania</div>
+    ${item('org', 'Struktura e kompanisë')}${item('users', 'Përdoruesit')}
+    <div class="nav-group">Llogaria</div>
+    ${item('user', 'Profili')}${item('trash', 'Koshi')}
+  </aside>`;
+}
+function renderTopbar() {
+  return `<div class="topbar">
+    <div class="search">${ic('search')}<span>Kërko...</span><kbd>⌘ K</kbd></div>
+    <div class="spacer"></div>
+    <span class="demo-chip">Prototip · të dhëna demo</span>
+    <button class="bell" data-act="toast" data-msg="14 njoftime (demo)">${ic('bell')}<i>14</i></button>
+    <div class="user"><span class="av">VI</span><span>Vigan</span>${ic('chev')}</div>
+  </div>`;
+}
+
+/* ===================== LISTA ===================== */
+function renderLista() {
+  const groundProjects = PROJEKTET.filter(p => p.tipi === 'toke').map(p => ({ p, ps: projektState(p) }));
+  const rows = PROJEKTET.filter(p => {
+    if (state.filter === 'toke') return p.tipi === 'toke';
+    if (state.filter === 'kulm') return p.tipi === 'kulm';
+    if (state.filter === 'probleme') return (p.probleme || []).some(x => x.hapur);
+    if (state.filter === 'pa-raport') return p.tipi === 'toke' && p.raportiSot === false;
+    return true;
+  });
+  const review = PROJ.drenas.raportet.filter(r => r.data === SOT);
+  const paRaport = PROJEKTET.filter(p => p.raportiSot === false);
+  return `
+  <div class="page-h">
+    <h1>Terreni</h1><span class="chip live">Drejtpërdrejt</span>
+    <div class="actions">
+      <button class="btn" data-act="toast" data-msg="Punëtorët: jashtë këtij prototipi">${ic('users')} Punëtorët</button>
+      <button class="btn" data-act="toast" data-msg="Raporti i shpejtë hapet nga faza aktive e projektit">${ic('cam')} Raport i shpejtë</button>
+      <button class="btn primary" data-act="open-report" data-proj="drenas">${ic('clip')} Raport ditor</button>
+    </div>
+  </div>
+  <div class="list-tabs">
+    <div class="seg">
+      <button class="${state.listTab === 'shqyrtim' ? 'active' : ''}" data-act="list-tab" data-tab="shqyrtim">${ic('clip')} Për shqyrtim (${review.length})</button>
+      <button class="${state.listTab === 'terren' ? 'active' : ''}" data-act="list-tab" data-tab="terren">${ic('pin')} Projektet në terren (${PROJEKTET.length})</button>
+    </div>
+  </div>
+  ${state.listTab === 'shqyrtim' ? renderShqyrtim(review) : `
+  ${paRaport.length ? `<div class="banner info">${ic('info')}<div class="body"><b>Ende pa raport sot (afati 17:00)</b><br>${paRaport.map(p => esc(p.emri)).join(' · ')}</div></div>` : ''}
+  <div class="banner warn">${ic('warn')}<div class="body"><b>Fazat e punës në këtë ekran vlejnë vetëm për projekte në tokë.</b> Projektet në kulme, fabrika dhe shtëpi kanë faza të tjera terreni, që do të ndërtohen veçmas — për to lista tregon “në përgatitje”.</div></div>
+  <div>
+    <div class="filters">
+      ${[['te-gjitha', `Të gjitha ${PROJEKTET.length}`], ['toke', `Në tokë ${PROJEKTET.filter(p => p.tipi === 'toke').length}`], ['kulm', `Në kulm ${PROJEKTET.filter(p => p.tipi === 'kulm').length}`], ['pa-raport', `Pa raport ${paRaport.length}`], ['probleme', `Probleme ${PROJEKTET.filter(p => (p.probleme || []).some(x => x.hapur)).length}`]]
+        .map(([k, l]) => `<button class="${state.filter === k ? 'active' : ''}" data-act="filter" data-f="${k}">${l}</button>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Projekti</th><th>Tipi</th><th>Progresi</th><th>Faza aktive</th><th>Gjendja</th><th>Raporti i fundit</th><th></th></tr></thead>
+      <tbody>
+      ${rows.map(p => p.tipi === 'toke' ? renderRowToke(p, projektState(p)) : renderRowKulm(p)).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div class="pager"><span>Duke shfaqur <b>1–${rows.length}</b> nga <b>${rows.length}</b></span><span>10 për faqe · faqja 1</span></div>
+  </div>`}`;
+}
+function renderRowToke(p, ps) {
+  const active = ps.nePune.length ? ps.nePune : [BLUEPRINT.fazat.find(f => ps.states[f.id].statusi !== 'kryer' && ps.states[f.id].applicable)].filter(Boolean);
+  const fazaTxt = active.length > 1 ? `Fazat ${active.map(f => f.nr).join(', ')} · ${esc(active[0].shkurt)} +${active.length - 1}` : active.length ? `Faza ${active[0].nr} nga ${active[0].seksion === 'para' ? '7 (para terrenit)' : '8.12'} · ${esc(active[0].shkurt)}` : 'Përfunduar';
+  const prob = (p.probleme || []).filter(x => x.hapur).length;
+  const lastR = p.raportet && p.raportet[0];
+  const lastTxt = lastR ? (lastR.data === SOT ? `Sot, ${lastR.ora}` : fmt(lastR.data)) : (p.raportiSot === null ? 'Ende në zyrë' : 'Ende pa raporte');
+  return `<tr class="row" data-act="open-proj" data-proj="${p.id}" tabindex="0">
+    <td class="name"><b>${esc(p.emri)}, ${esc(p.kapaciteti)}</b><span>${esc(p.vendi)} · ${esc(p.klienti)}</span></td>
+    <td><span class="chip blue">${esc(p.tipiEmri)}</span></td>
+    <td><div style="display:grid;grid-template-columns:90px auto;gap:10px;align-items:center"><div class="bar"><i style="width:${ps.pct * 100}%"></i></div><b class="num">${pctf(ps.pct)}</b></div></td>
+    <td>${fazaTxt}</td>
+    <td>${prob ? `<span class="chip amber">${ic('warn')} ${prob} probleme</span>` : (ps.gateOpen ? '<span class="muted">—</span>' : '<span class="chip soft">Para terrenit</span>')}</td>
+    <td class="${lastR && lastR.data === SOT ? '' : 'muted'}">${lastTxt}</td>
+    <td>${ic('chevR', 'faint')}</td>
+  </tr>`;
+}
+function renderRowKulm(p) {
+  return `<tr class="row" data-act="kulm-notice" data-proj="${p.id}" tabindex="0">
+    <td class="name"><b>${esc(p.emri)}, ${esc(p.kapaciteti)}</b><span>${esc(p.vendi)}</span></td>
+    <td><span class="chip soft">${esc(p.tipiEmri)}</span></td>
+    <td><div style="display:grid;grid-template-columns:90px auto;gap:10px;align-items:center"><div class="bar"><i style="width:0%"></i></div><b class="num muted">—</b></div></td>
+    <td class="muted">${ic('lock', 'faint')} ${esc(p.fazaTeksti)}</td>
+    <td><span class="muted">—</span></td>
+    <td class="muted">—</td><td>${ic('chevR', 'faint')}</td>
+  </tr>`;
+}
+function renderShqyrtim(review) {
+  if (!review.length) return `<div class="empty"><div class="ic">${ic('clip')}</div><div>Asnjë raport për shqyrtim.</div></div>`;
+  return `<div class="card">
+    <div class="card-h"><div><h3>Raportet e sotme për shqyrtim</h3><div class="sub">Raportuesit e terrenit kanë dërguar ${review.length} raporte sot. Inxhinieri i shqyrton dhe i miraton.</div></div></div>
+    <div class="card-b" style="padding:8px 0 0">
+    ${review.map(r => { const f = FAZAT[r.faza]; return `<div class="review">
+      <div><b>Parku Solar Drenas</b> · <span class="chip blue">${f.nr} ${esc(f.shkurt)}</span><div class="small muted" style="margin-top:4px">${esc(r.nga)} · sot ${r.ora} · ${r.foto} foto</div></div>
+      <div class="vals" style="display:flex;flex-wrap:wrap;gap:6px">${r.vlerat.map(v => `<span class="chip soft num">${esc(v)}</span>`).join('')}${r.problem ? `<span class="chip amber">${ic('warn')} problem</span>` : ''}</div>
+      <div style="display:flex;gap:8px"><button class="btn sm" data-act="open-proj-tab" data-proj="drenas" data-tab="raportet">Shqyrto</button><button class="btn sm primary" data-act="toast" data-msg="Raporti u miratua (demo)">${ic('check')} Mirato</button></div>
+    </div>`; }).join('')}
+    </div></div>`;
+}
+
+/* ===================== PROJEKTI ===================== */
+function renderProjekt() {
+  const proj = PROJ[state.projektId]; const ps = projektState(proj);
+  const f = FAZAT[state.fazaId]; const fs = ps.states[f.id];
+  const nePuneTxt = ps.nePune.length ? `Në punë: ${ps.nePune.length > 1 ? 'fazat' : 'faza'} ${ps.nePune.map(x => x.nr).join(', ')}` : (ps.gateOpen ? 'Terreni: gati për fillim' : 'Në përgatitje (para terrenit)');
+  const q = proj.sasite;
+  const ring = (() => { const r = 44, c = 2 * Math.PI * r; return `<div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="${r}" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="4 7" /><circle cx="52" cy="52" r="${r}" fill="none" stroke="var(--good)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * ps.pct} ${c}"/></svg><div class="val"><b class="num">${Math.round(ps.pct * 100)}<span style="font-size:13px">%</span></b><small>${ps.kryer}/${ps.total} faza</small></div></div>`; })();
+  return `
+  <button class="backlink" data-act="go-lista">${ic('back')} Terreni</button>
+  <div class="card">
+    <div class="proj-head">
+      <div>
+        <h2>${esc(proj.emri)}, ${esc(proj.kapaciteti)}</h2>
+        <div class="loc">${esc(proj.vendi)} · ${esc(proj.klienti)} · nënkontraktori: ${esc(proj.nenkontraktori)}</div>
+        <div class="chips">
+          <span class="chip blue">${esc(proj.tipiEmri)} · fazat e punës në tokë</span>
+          <span class="chip amber">${nePuneTxt}</span>
+          <span class="chip live">Drejtpërdrejt</span>
+          <a class="link" href="#" data-act="toast" data-msg="Profili i projektit: jashtë këtij prototipi">Profili i projektit →</a>
+        </div>
+      </div>
+      ${ring}
+    </div>
+    <div class="qty-strip">
+      ${[[q.panele, 'panele'], [q.tabela, 'tabela'], [q.pila, 'pila'], [q.invertere, 'inverterë'], [q.kanale + ' m', 'kanale kabllosh'], [q.rrethoja + ' m', 'rrethojë'], [q.stringje, 'stringje']].map(([v, l]) => `<div class="qty"><b class="num">${typeof v === 'number' ? nf(v) : esc(v)}</b><span>${l}</span></div>`).join('')}
+    </div>
+    <div class="qty-note">${ic('ruler')} <span><b>Sasitë e projektit</b> — ${esc(proj.sasiteShenim)}.</span> <span class="tag-prop">Propozim</span> <span>sasitë vijnë nga faza 5.4 dhe janë objektivat e fazave në terren.</span></div>
+  </div>
+  <div class="bp">
+    ${renderRail(proj, ps)}
+    <div class="panel">
+      <div class="tabs">
+        ${[['faza', 'list', 'Faza'], ['harta', 'map', 'Harta'], ['plani', 'plan', 'Plani'], ['raportet', 'clip', `Raportet (${proj.raportet.length})`], ['blueprint', 'layers', 'Fazat e punës']].map(([k, i, l]) => `<button class="${state.tab === k ? 'active' : ''}" data-act="tab" data-tab="${k}">${ic(i)} ${l}</button>`).join('')}
+      </div>
+      ${state.tab === 'faza' ? renderFaza(proj, ps, f, fs) : state.tab === 'harta' ? renderHarta(proj, ps, f, fs) : state.tab === 'plani' ? renderPlani(proj, ps) : state.tab === 'raportet' ? renderRaportet(proj, ps) : renderBlueprint(proj, ps)}
+    </div>
+  </div>`;
+}
+
+/* ---- rail ---- */
+function renderRail(proj, ps) {
+  const para = BLUEPRINT.fazat.filter(f => f.seksion === 'para'), terren = BLUEPRINT.fazat.filter(f => f.seksion === 'terren');
+  const paraDone = para.filter(f => ps.states[f.id].statusi === 'kryer').length;
+  const allParaDone = paraDone === para.length;
+  const paraOpen = state.paraOpen ?? (!allParaDone || FAZAT[state.fazaId].seksion === 'para');
+  const terrenDone = terren.filter(f => ps.states[f.id].statusi === 'kryer').length, terrenApp = terren.filter(f => ps.states[f.id].applicable).length;
+  const lastPara = ps.states.P7.data ? `piketimi ${fmt(ps.states.P7.data)}` : '';
+  return `<div class="card rail">
+    <button class="rail-sec ${paraOpen ? 'open' : ''}" data-act="toggle-para"><span class="t">Para terrenit</span><span class="c">${allParaDone ? `<span class="ok">${paraDone}/${para.length} ✓</span>` : `${paraDone}/${para.length}`} ${ic('chev')}</span></button>
+    ${paraOpen ? para.map(f => renderPhaseCard(proj, ps, f)).join('') : `<div class="rail-summary">${ic('check')}<span>${paraDone} faza të kryera${lastPara ? ' · ' + lastPara : ''}</span></div>`}
+    <div class="gate ${ps.gateOpen ? '' : 'closed'}">${ic(ps.gateOpen ? 'check' : 'lock')}<span>${ps.gateOpen ? '<b>Porta e terrenit e hapur</b> — materiali në punishte dhe piketimi i kryer.' : '<b>Porta e terrenit e mbyllur</b> — puna në terren fillon pas porosisë (6) dhe piketimit (7).'}</span></div>
+    <button class="rail-sec open" data-act="noop"><span class="t">Në terren</span><span class="c">${terrenDone}/${terrenApp} të kryera · ${ps.nePune.filter(f => f.seksion === 'terren').length} në punë</span></button>
+    ${terren.map(f => renderPhaseCard(proj, ps, f)).join('')}
+  </div>`;
+}
+function renderPhaseCard(proj, ps, f) {
+  const s = ps.states[f.id]; const active = f.id === state.fazaId;
+  let line, cls = '';
+  if (s.statusi === 'nukAplikohet') { line = 'nuk aplikohet për këtë projekt'; }
+  else if (s.statusi === 'kryer') { line = s.data ? `e kryer · ${fmt(s.data)}` : (s.plani ? `e kryer · ${fmt(s.plani[1])}` : 'e kryer'); cls = 'good'; }
+  else if (s.statusi === 'nePune') { line = s.unit && s.unit !== 'hapa' ? `në punë · ${nf(s.done)}/${nf(s.target)} ${s.unit}` : `në punë · ${s.done}/${s.target} hapa`; cls = s.late ? 'bad' : 'blue'; if (s.late) line = `me vonesë · afati ${fmt(s.plani[1])}`; }
+  else { line = s.plani ? `e planifikuar · ${fmt(s.plani[0])}` : 'e planifikuar'; }
+  return `<button class="ph ${active ? 'active' : ''} ${s.statusi === 'nukAplikohet' ? 'na' : ''}" data-act="faza" data-id="${f.id}">
+    <div class="thumb">${sketch(f.id)}</div>
+    <div style="min-width:0">
+      <div class="n"><span class="nr">${f.nr}</span><span class="tt">${esc(f.shkurt)}</span>${s.probleme.length ? ic('warn', 'warn-i') : ''}${s.statusi === 'kryer' ? ic('check', 'done-i') : ''}</div>
+      <div class="s ${cls}">${line}</div>
+      ${s.statusi !== 'nukAplikohet' ? `<div class="p"><div class="bar thin ${s.statusi === 'kryer' ? 'green' : 'blue'}"><i style="width:${Math.round(s.pct * 100)}%"></i></div><span class="num">${Math.round(s.pct * 100)}%</span></div>` : ''}
+    </div>
+  </button>`;
+}
+
+/* ---- Faza ---- */
+function renderFaza(proj, ps, f, s) {
+  const isPara = f.seksion === 'para';
+  const statusChip = `<span class="chip ${s.late ? 'red' : STATUS_CLS[s.statusi]}">${s.late ? 'Me vonesë' : STATUS_TXT[s.statusi]}</span>`;
+  const afati = isPara ? (s.data ? `Kryer më ${fmt(s.data, true)}` : (s.statusi === 'nePune' ? 'Në punë' : 'Pa afat të caktuar')) : (s.plani ? `${fmt(s.plani[0])} – ${fmt(s.plani[1], true)}` : '—');
+  const facts = [
+    ['Përgjegjësi', `${esc(f.pergjegjesi)} ${f.pergjegjesiPropozim ? '<span class="tag-prop">Propozim</span>' : ''}<span class="edit">${ic('edit')}</span>`],
+    ['Statusi', statusChip],
+    [isPara ? 'Data' : 'Afati i planifikuar', afati],
+    ['Njësia e raportimit', s.unit && s.unit !== 'hapa' ? `${esc(s.unitLong || s.unit)} <span class="faint small">· objektivi ${nf(s.target)} ${esc(s.unit)}</span>` : (f.nenfazat.length ? 'Lista e hapave (✓ për çdo nënfazë)' : 'Faza shënohet e kryer si tërësi')],
+    ['Ref. në dokument', `<span class="num">${f.ref}</span> <span class="faint small">· ${isPara ? 'Para terrenit' : 'Implementimi (8)'}</span>`],
+  ];
+  if (f.opsion) facts.push(['Opsionale', s.applicable ? '<span class="chip green">Aktive për këtë projekt</span>' : '<span class="chip soft">Nuk aplikohet</span> <span class="faint small">ndrysho te Plani</span>']);
+  return `
+  <div class="card hero">
+    <div class="art">${sketch(f.id)}</div>
+    <div class="meta">
+      <div class="over"><span>Faza ${f.nr}</span>${f.shenim ? `<span class="tag-opt">${esc(f.shenim)}</span>` : ''}${f.sekuencial ? `<span class="order-note">${ic('list')} radhë e detyrueshme</span>` : ''}</div>
+      <h2>${esc(f.titulli)}</h2>
+      <div class="nen">${esc(f.nen)}</div>
+      <div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+    </div>
+  </div>
+  ${s.statusi !== 'nukAplikohet' ? renderProgress(proj, ps, f, s) : `<div class="banner info">${ic('info')}<div class="body"><b>Kjo fazë nuk aplikohet për këtë projekt.</b> Dokumenti e shënon “në rast nevoje”. Mund ta aktivizosh te Plani → Konfigurimi i projektit.</div></div>`}
+  ${s.probleme.length ? `<div class="card"><div class="card-h"><h3>Probleme të hapura (${s.probleme.length})</h3><span class="chip amber">${ic('warn')} kërkon vendim</span></div><div class="card-b" style="padding:8px 0 0">${s.probleme.map(p => `<div class="problem">${ic('warn')}<div>${esc(p.teksti)}<div class="d">${fmt(p.data)} · ${relDays(p.data)}</div></div><button class="btn sm" data-act="toast" data-msg="Zgjidhja e problemit: jashtë këtij prototipi">Zgjidh</button></div>`).join('')}</div></div>` : ''}
+  ${renderSteps(proj, ps, f, s)}
+  ${renderChecks(f, s)}
+  ${f.rezultatet ? `<div class="card"><div class="card-h"><div><h3>Rezultati i fazës</h3><div class="sub">Dokumentet që duhet të ekzistojnë kur faza mbyllet</div></div></div><div class="card-b"><div class="docs">${f.rezultatet.map(r => `<span class="doc ${s.statusi === 'kryer' ? 'ok' : ''}">${ic(s.statusi === 'kryer' ? 'check' : 'doc')} ${esc(r.emri)} ${r.propozim ? '<span class="tag-prop">Propozim</span>' : ''}</span>`).join('')}</div></div></div>` : ''}
+  <div class="two">
+    <div class="card"><div class="card-h"><div><h3>Varësitë</h3><div class="sub">Çfarë duhet të jetë gati para, çfarë hap kjo fazë <span class="tag-prop">Propozim</span></div></div></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+        <div><div class="eyebrow" style="margin-bottom:8px">Varet nga</div><div class="dep">${f.varet.length ? f.varet.map(id => depBtn(ps, id)).join('') : '<span class="muted small">— fillimi i projektit</span>'}</div></div>
+        <div><div class="eyebrow" style="margin-bottom:8px">Mundëson</div><div class="dep">${f.mundeson.length ? f.mundeson.map(id => depBtn(ps, id)).join('') : '<span class="muted small">— mbyllja e projektit</span>'}</div></div>
+      </div></div>
+    <div class="card"><div class="card-h"><div><h3>Rreziqet</h3><div class="sub">Për çfarë duhet të jetë vigjilent ekipi <span class="tag-prop">Propozim</span></div></div></div>
+      <div class="card-b"><ul class="list-plain">${f.rreziqet.map(r => `<li>${ic('warn', 'warn-i')}<span>${esc(r)}</span></li>`).join('')}</ul></div></div>
+  </div>
+  ${isPara ? '' : renderFazaReports(proj, f)}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${s.statusi !== 'nukAplikohet' && !isPara ? `<button class="btn primary block" style="flex:1" data-act="open-report" data-proj="${proj.id}" data-faza="${f.id}">${ic('clip')} Raporto për këtë fazë</button>` : ''}
+    ${s.statusi !== 'kryer' && s.statusi !== 'nukAplikohet' ? `<button class="btn ghost" data-act="toast" data-msg="Mbyllja e fazës kërkon të gjitha nënfazat dhe kontrollet (demo)">${ic('check')} Shëno fazën të kryer</button>` : ''}
+  </div>`;
+}
+function depBtn(ps, id) {
+  const f = FAZAT[id], s = ps.states[id];
+  return `<button class="${s.statusi === 'kryer' ? 'ok' : 'pend'}" data-act="faza" data-id="${id}">${ic(s.statusi === 'kryer' ? 'check' : s.statusi === 'nePune' ? 'play' : 'clock')} ${f.nr} ${esc(f.shkurt)}</button>`;
+}
+function renderProgress(proj, ps, f, s) {
+  const unitPhase = s.unit && s.unit !== 'hapa';
+  const big = unitPhase ? `${nf(s.done)} <small>/ ${nf(s.target)} ${esc(s.unit)}</small>` : (f.nenfazat.length ? `${s.done} <small>/ ${s.target} hapa</small>` : `${s.statusi === 'kryer' ? 'E kryer' : 'Pa filluar'}`);
+  let stats = '', timeline = '';
+  if (f.seksion === 'terren' && s.plani) {
+    const remaining = unitPhase ? s.target - s.done : s.target - s.done;
+    const rate = s.ritmi;
+    const fc = s.parashikimi;
+    const late = fc && s.plani && fc > s.plani[1];
+    const firstStat = unitPhase
+      ? `<div class="stat"><div class="ic">${ic('gauge')}</div><div><small>Ritmi</small><b>${rate ? `${nf(rate, rate < 10 ? 1 : 0)} ${esc(s.unit)}/ditë` : (s.statusi === 'kryer' ? 'përfunduar' : 'ende pa raporte')}</b><span>${rate ? 'mesatarja e 7 ditëve të fundit' : (s.statusi === 'kryer' ? `${fmt(s.plani[0])} – ${fmt(s.plani[1])}` : 'llogaritet pas raportit të parë')}</span></div></div>`
+      : `<div class="stat"><div class="ic">${ic('play')}</div><div><small>Fillimi</small><b>${fmt(s.plani[0])}</b><span>${s.statusi === 'kryer' ? 'e kryer' : SOT >= s.plani[0] ? 'në punë që nga fillimi' : relDays(s.plani[0])}</span></div></div>`;
+    const remTxt = s.statusi === 'kryer' ? '0' : unitPhase ? `${nf(remaining)} ${esc(s.unit)}` : f.nenfazat.length ? `${remaining} hapa` : 'faza e tërë';
+    stats = `<div class="stats">
+      ${firstStat}
+      <div class="stat"><div class="ic">${ic('hour')}</div><div><small>Mbeten</small><b>${remTxt}</b><span>${unitPhase && rate && remaining > 0 ? `≈ ${Math.ceil(remaining / rate)} ditë pune me këtë ritëm` : unitPhase ? 'sipas sasive të projektit' : 'shënohet nga inxhinieri'}</span></div></div>
+      <div class="stat"><div class="ic">${ic('flag')}</div><div><small>Mbarimi</small><b>${s.statusi === 'kryer' ? fmt(s.plani[1]) : (fc ? fmt(fc) : '—')}</b><span>plani: ${fmt(s.plani[1])}${fc && s.statusi !== 'kryer' ? (late ? ` · ${daysBetween(s.plani[1], fc)} ditë vonesë` : ' · brenda planit') : ''}</span></div></div>
+    </div>`;
+    const t0 = s.plani[0], t1 = s.plani[1];
+    const endIso = [t1, fc || t1, SOT > t0 ? SOT : t0].sort().slice(-1)[0];
+    const span = Math.max(1, daysBetween(t0, endIso) + 3);
+    const pos = (iso) => Math.min(100, Math.max(0, daysBetween(t0, iso) / span * 100));
+    const msg = s.statusi === 'kryer' ? `Faza u krye ${fmt(s.plani[1])}.` : fc ? (late ? `Me këtë ritëm faza mbaron ${fmt(fc)} — ${daysBetween(t1, fc)} ditë pas planit.` : `Sipas ritmit, faza mbaron brenda planit.`) : (SOT >= t0 ? 'Ende pa ritëm — parashikimi del pas raporteve të para.' : `Fillon ${fmt(t0)} (${relDays(t0)}).`);
+    timeline = `<div class="timeline ${s.statusi === 'kryer' ? 'banner good' : late ? 'banner bad' : fc ? 'banner good' : 'banner info'}" style="display:block">
+      <div style="display:flex;gap:8px;align-items:center;font-weight:600">${ic(late ? 'warn' : 'check')} ${msg}</div>
+      <div class="track" style="margin-top:12px"><i class="plan" style="left:${pos(t1)}%" title="Plani ${fmt(t1)}"></i>${SOT >= t0 ? `<i class="today" style="left:${pos(SOT)}%" title="Sot"></i>` : ''}${fc && s.statusi !== 'kryer' ? `<i class="fc ${late ? 'late' : ''}" style="left:${pos(fc)}%" title="Parashikimi"></i>` : ''}<div style="position:absolute;left:0;top:0;bottom:0;width:${Math.round(s.pct * pos(t1))}%;background:var(--accent);border-radius:999px;opacity:.9"></div></div>
+      <div class="lbls"><span>${fmt(t0)}</span><span>${fmt(addDays(t0, span))}</span></div>
+      <div class="legend"><span><i style="background:var(--accent);width:10px;border-radius:3px"></i>Progresi ${Math.round(s.pct * 100)}%</span><span><i style="background:var(--text)"></i>Plani ${fmt(t1)}</span>${SOT >= t0 ? `<span><i style="background:var(--accent)"></i>Sot ${fmt(SOT)}</span>` : ''}${fc && s.statusi !== 'kryer' ? `<span><i style="background:${late ? 'var(--bad)' : 'var(--good)'}"></i>Parashikimi ${fmt(fc)}</span>` : ''}</div>
+    </div>`;
+  }
+  const lbl = unitPhase ? `Progresi · nga raportet e pranuara` : `Progresi · nga hapat e shënuar`;
+  return `<div class="card prog">
+    <div class="top"><div><div class="lbl">${lbl}</div><div class="big num">${big}</div></div><div class="pct num">${Math.round(s.pct * 100)}<small>%</small></div></div>
+    <div class="bar ${s.statusi === 'kryer' ? 'green' : ''}" style="margin-top:12px;height:9px"><i style="width:${Math.round(s.pct * 100)}%"></i></div>
+    ${stats}${timeline}
+  </div>`;
+}
+function renderSteps(proj, ps, f, s) {
+  const done = s.appSteps.filter(x => x.kind === 'check' ? x.done : x.pct >= 1).length;
+  const allUnit = s.appSteps.length && s.appSteps.every(x => x.kind === 'unit');
+  const head = `<div class="card-h"><div><h3>Nënfazat ${f.nenfazat.length ? (allUnit && !done ? `(${s.appSteps.length} hapa)` : `(${done} nga ${s.appSteps.length})`) : ''}</h3><div class="sub">${f.sekuencial ? 'Radha është e detyrueshme: hapi tjetër fillon kur i pari është kryer për tabelën / segmentin.' : f.nenfazat.length ? 'Siç janë në dokumentin e inxhinierit.' : 'Dokumenti nuk ka nënfaza për këtë fazë.'}</div></div>${f.sekuencial ? `<span class="order-note">${ic('list')} 1 → ${f.nenfazat.length}</span>` : ''}</div>`;
+  if (!f.nenfazat.length) {
+    return `<div class="card">${head}<div class="card-b"><div class="banner info" style="margin-bottom:12px">${ic('info')}<div class="body">${s.unit && s.unit !== 'hapa' ? `Faza raportohet si tërësi, në <b>${esc(s.unit)}</b> (${nf(s.done)} / ${nf(s.target)}). ` : 'Faza shënohet e kryer si tërësi. '}Inxhinieri mund të shtojë nënfaza kur të dojë.</div></div><button class="btn sm" data-act="toast" data-msg="Shtimi i nënfazave: UI vetëm (demo)">${ic('plus')} Shto nënfazë</button></div></div>`;
+  }
+  return `<div class="card">${head}
+    <div class="steps" style="margin-top:12px">
+      ${s.steps.map(st => renderStepRow(proj, f, st)).join('')}
+      <button class="step add" data-act="toast" data-msg="Shtimi i nënfazave: UI vetëm (demo)">${ic('plus')} Shto nënfazë</button>
+    </div></div>`;
+}
+function renderStepRow(proj, f, st) {
+  let right;
+  if (!st.app) right = `<div class="st"><span class="chip soft">Nuk aplikohet</span></div>`;
+  else if (st.kind === 'unit') right = `<div class="st"><b class="num">${nf(st.done)} / ${nf(st.target)} ${esc(st.unit)}</b><div class="bar thin ${st.pct >= 1 ? 'green' : 'blue'}"><i style="width:${Math.round(st.pct * 100)}%"></i></div><span class="who">${Math.round(st.pct * 100)}% · ${st.pct >= 1 ? 'e kryer' : st.done > 0 ? 'në punë' : 'pa filluar'}</span></div>`;
+  else right = `<div class="st" style="display:flex;justify-content:flex-end;align-items:center;gap:10px"><span class="who">${st.done ? 'e kryer' : st.editueshme ? 'vend i lirë' : 'pa kryer'}</span><span class="ck ${st.done ? 'on' : ''}">${st.done ? ic('check') : ''}</span></div>`;
+  return `<button class="step ${st.app ? '' : 'na'}" data-act="open-step" data-faza="${f.id}" data-step="${st.id}">
+    <div class="thumb">${sketch(st.id)}</div>
+    <div style="min-width:0">
+      <div class="t"><span class="nr">${st.nr}</span><span>${esc(st.titulli)}</span>${st.shenim ? `<span class="tag-opt">${esc(st.shenim)}</span>` : ''}${st.kontroll ? `<span class="tag-ctl">Kontroll</span>` : ''}${st.editueshme ? `<span class="tag-opt">editueshme</span>` : ''}</div>
+      <div class="d">${esc(st.pershkrim || '')}</div>
+    </div>
+    ${right}
+    ${ic('chevR', 'chev')}
+  </button>`;
+}
+function renderChecks(f, s) {
+  const n = f.kontrollet.length;
+  const approved = s.statusi === 'kryer' ? n : 0;
+  return `<div class="card">
+    <div class="card-h"><div><h3>Kontrolli i inxhinierit (${approved}/${n})</h3><div class="sub">Pikat e kontrollit para se faza të quhet e kryer. <span class="tag-prop">Propozim</span> = nuk është në dokumentin e inxhinierit; Rroni e miraton ose e fshin.</div></div></div>
+    <div class="checks" style="margin-top:12px">
+      ${f.kontrollet.map(k => `<div class="check"><span class="box ${s.statusi === 'kryer' ? 'on' : ''}">${s.statusi === 'kryer' ? ic('check') : ''}</span><div class="tx">${esc(k.teksti)}<div class="meta">${k.propozim ? '<span class="tag-prop">Propozim</span> ' : ''}${s.statusi === 'kryer' ? 'U krye · ' + esc(f.pergjegjesi.split(' ·')[0]) : 'pa kryer'}</div></div><div class="acts">${k.propozim ? `<button data-act="toast" data-msg="Kontrolli u miratua si pjesë e blueprint-it (demo)">Mirato</button><button data-act="toast" data-msg="Kontrolli u hoq nga kjo fazë (demo)">Fshi</button>` : ''}</div></div>`).join('')}
+      <div class="check" style="border-top:1px solid var(--line)"><span></span><button class="btn sm ghost" style="justify-self:start;padding-left:0" data-act="toast" data-msg="Shtimi i kontrolleve: UI vetëm (demo)">${ic('plus')} Shto kontroll</button><span></span></div>
+    </div></div>`;
+}
+function renderFazaReports(proj, f) {
+  const rs = proj.raportet.filter(r => r.faza === f.id);
+  return `<div class="card"><div class="card-h"><div><h3>Raportet e fazës (${rs.length})</h3><div class="sub">${rs.length ? 'Raportet nga terreni për këtë fazë' : 'Ende nuk ka raporte nga terreni për këtë fazë.'}</div></div>${rs.length ? `<button class="btn sm" data-act="tab" data-tab="raportet">Të gjitha ${ic('arrowR')}</button>` : ''}</div>
+    ${rs.length ? `<div style="margin-top:8px">${rs.slice(0, 3).map(renderReportRow).join('')}</div>` : `<div class="card-b" style="padding-top:8px"><div class="empty" style="padding:28px"><div class="ic">${ic('clip')}</div><div class="small">Raporti i parë mbushet nga raportuesi i terrenit me butonin “Raporto për këtë fazë”.</div></div></div>`}
+  </div>`;
+}
+function renderReportRow(r) {
+  const f = FAZAT[r.faza];
+  return `<div class="report">
+    <div class="when"><b>${r.data === SOT ? 'Sot' : fmt(r.data)}</b><span>${r.ora}</span></div>
+    <div style="min-width:0"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chip blue">${f.nr} ${esc(f.shkurt)}</span><span class="small muted">${esc(r.nga)}</span>${r.problem ? `<span class="chip amber">${ic('warn')} problem</span>` : ''}</div>
+      <div class="vals">${r.vlerat.map(v => `<span>${esc(v)}</span>`).join('')}</div>${r.shenim ? `<div class="note">${esc(r.shenim)}</div>` : ''}</div>
+    <div class="ph-c">${ic('cam')} ${r.foto} foto</div>
+  </div>`;
+}
+
+/* ---- Harta ---- */
+function renderHarta(proj, ps, f, s) {
+  const tabs = tabelat(proj);
+  const perTable = Math.round(proj.sasite.panele / proj.sasite.tabela);
+  const blocksHtml = (cellFn, legend) => `<div class="blocks">${proj.blloqet.map(b => `<div class="card block"><div class="card-b"><h4>Blloku ${b.id} <span>${b.tabela} tabela</span></h4><div class="cells">${tabs.filter(t => t.blloku === b.id).map(cellFn).join('')}</div></div></div>`).join('')}</div>${legend}`;
+  if (f.id === 'F3') {
+    const names = ['pa filluar', 'pila', 'beams', 'purlina', 'X të shkurtër', 'X të gjatë', 'bulonat ✓ (tabela e përfunduar)'];
+    return `<div class="banner info">${ic('info')}<div class="body"><b>Harta e konstruksionit</b> — çdo tabelë ngjyroset sipas hapit të fundit të kryer (1 → 6). Tabela quhet e përfunduar vetëm pas testimit të bulonave.</div></div>
+      ${blocksHtml(t => `<div class="cell l${t.hapa}" title="${t.id}: ${names[t.hapa]}"><span>${t.id}</span></div>`, `<div class="card"><div class="card-b legend">${names.map((n, i) => `<span><i class="cell l${i}" style="display:inline-block;height:12px;width:12px;border-radius:3px"></i>${i ? i + '. ' : ''}${n}</span>`).join('')}</div></div>`)}`;
+  }
+  if (f.id === 'F4') {
+    return `<div class="banner info">${ic('info')}<div class="body"><b>Harta e paneleve</b> — mbushja tregon panelet e montuara në tabelë (${perTable} panele / tabelë); pika e gjelbër = bulonat e mesoreve dhe fundoreve të testuara.</div></div>
+      ${blocksHtml(t => `<div class="cell pan ${t.panele >= perTable ? 'full' : ''}" title="${t.id}: ${t.panele}/${perTable} panele"><i style="width:${Math.round(t.panele / perTable * 100)}%"></i><span>${t.id}</span>${t.klampa ? '<span class="mk"></span>' : ''}</div>`, `<div class="card"><div class="card-b legend"><span><i style="background:var(--line)"></i>pa panele</span><span><i style="background:var(--navy)"></i>panele të montuara</span><span><i style="background:var(--good);border-radius:50%"></i>bulonat e testuara</span></div></div>`)}`;
+  }
+  if (f.id === 'F6' || f.id === 'F7') {
+    const total = proj.sasite.kanale, segLen = 50, nSeg = Math.ceil(total / segLen);
+    const rowFor = (label, sub, metres, cls = 'on') => `<div class="lbl">${label} <span>${sub}</span></div><div class="segs">${Array.from({ length: nSeg }, (_, i) => { const a = i * segLen, b = Math.min(total, (i + 1) * segLen); const st = metres >= b ? cls : metres > a ? 'part' : ''; return `<i class="${st}" title="${a}–${b} m"></i>`; }).join('')}</div>`;
+    let rows = '';
+    if (f.id === 'F6') rows = rowFor('Kanal i hapur', `${nf(s.done)} / ${nf(total)} m`, s.done, 'on');
+    else rows = s.steps.map((st, i) => rowFor(`${i + 1}. ${esc(st.shkurt || st.titulli)}`, `${nf(st.done)} m`, st.done, i === 6 ? 'done' : 'on')).join('');
+    return `<div class="banner info">${ic('info')}<div class="body"><b>Harta e kanalit</b> — gjatësia ${nf(total)} m e ndarë në segmente ${segLen} m, nga tabelat drejt trafostacionit. ${f.id === 'F7' ? 'Një segment mbulohet vetëm kur ka të 7 shtresat.' : ''}</div></div>
+      <div class="card"><div class="card-b"><div class="trench">${rows}<div class="scale"><span>0 m</span><span>${nf(total / 2)} m</span><span>${nf(total)} m</span></div></div>
+      <div class="legend"><span><i style="background:var(--line)"></i>pa filluar</span><span><i style="background:var(--accent-line)"></i>segment i pjesshëm</span><span><i style="background:var(--accent)"></i>i kryer</span>${f.id === 'F7' ? '<span><i style="background:var(--navy)"></i>kanali i mbuluar</span>' : ''}</div></div></div>`;
+  }
+  return `<div class="banner info">${ic('info')}<div class="body">Faza <b>${f.nr} ${esc(f.shkurt)}</b> nuk raportohet sipas tabelave; harta tregon vetëm planin e blloqeve.</div></div>
+    ${blocksHtml(t => `<div class="cell l0"><span>${t.id}</span></div>`, '')}`;
+}
+
+/* ---- Plani ---- */
+function renderPlani(proj, ps) {
+  const para = BLUEPRINT.fazat.filter(f => f.seksion === 'para'), terren = BLUEPRINT.fazat.filter(f => f.seksion === 'terren');
+  const planned = terren.map(f => ps.states[f.id].plani).filter(Boolean);
+  const t0 = addDays(planned.map(p => p[0]).sort()[0], -4), t1 = addDays(planned.map(p => p[1]).sort().slice(-1)[0], 6);
+  const span = daysBetween(t0, t1);
+  const pos = (iso) => Math.min(100, Math.max(0, daysBetween(t0, iso) / span * 100));
+  const months = []; let m = toDate(t0); m.setUTCDate(1); m.setUTCMonth(m.getUTCMonth() + 1);
+  while (m < toDate(t1)) { months.push(m.toISOString().slice(0, 10)); m = new Date(m); m.setUTCMonth(m.getUTCMonth() + 1); }
+  const showToday = SOT >= t0 && SOT <= t1;
+  return `
+  <div class="card">
+    <div class="card-h"><div><h3>Konfigurimi i projektit</h3><div class="sub">Pjesët “në rast nevoje” të dokumentit ndizen ose fiken për çdo projekt. Fazat e fikura dalin si “nuk aplikohet”.</div></div></div>
+    <div style="margin-top:12px">
+      ${BLUEPRINT.opsionet.map(o => { const on = proj.opsionet[o.id] !== false; const affected = BLUEPRINT.fazat.flatMap(f => [f.opsion === o.id ? f.nr + ' ' + f.shkurt : null, ...f.nenfazat.filter(n => n.opsion === o.id).map(n => n.nr)]).filter(Boolean); return `<div class="toggle-row"><div><b>${esc(o.emri)}</b><span>${esc(o.shenim)} · ndikon: ${affected.join(', ')}</span></div><button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(o.emri)}" data-act="toggle-opt" data-opt="${o.id}"></button></div>`; }).join('')}
+    </div>
+    <div class="card-b" style="border-top:1px solid var(--line)">
+      <div class="eyebrow" style="margin-bottom:10px">Sasitë e projektit <span class="tag-prop">Propozim</span> <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:500">· nga lista e materialeve (5.4); janë objektivat e progresit</span></div>
+      <div class="qty-edit">
+        ${[['panele', 'Panele (copë)'], ['tabela', 'Tabela'], ['pila', 'Pila'], ['invertere', 'Inverterë'], ['kanale', 'Kanale kabllosh (m)'], ['rrethoja', 'Rrethoja (m)'], ['senzore', 'Senzorë'], ['stringje', 'Stringje']].map(([k, l]) => `<label>${l}<input type="number" id="qty-${k}" value="${proj.sasite[k]}" data-act-change="qty" data-k="${k}"></label>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><h3>Afatet e fazave</h3><div class="sub">Fazat mbivendosen: konstruksioni prin, panelet ndjekin bllok pas blloku, kanalet ecin paralel.</div></div><button class="btn sm" data-act="toast" data-msg="Ndryshimi i afateve: UI vetëm (demo)">${ic('cal')} Ndrysho</button></div>
+    <div class="card-b">
+      <div class="eyebrow" style="margin-bottom:10px">Para terrenit · pika kontrolli</div>
+      <div class="milestones">${para.map(f => { const s = ps.states[f.id]; return `<button class="ms ${s.statusi === 'kryer' ? 'done' : s.statusi === 'nePune' ? 'cur' : ''}" data-act="faza" data-id="${f.id}" style="text-align:left;cursor:pointer;font:inherit"><b>${f.nr}. ${esc(f.shkurt)}</b><span>${s.statusi === 'kryer' ? ic('check') + ' ' + fmt(s.data) : s.statusi === 'nePune' ? ic('play') + ' në punë' : ic('clock') + ' pritet'}</span></button>`; }).join('')}</div>
+      <div class="eyebrow" style="margin:22px 0 6px">Në terren · ${fmt(t0, true)} → ${fmt(t1, true)}</div>
+      <div class="gantt">
+        <div class="lbl" style="border-bottom:0"></div>
+        <div class="axis">${months.map(d => `<span style="left:${pos(d)}%">${MUAJT_GJ[toDate(d).getUTCMonth()]}</span><i style="left:${pos(d)}%"></i>`).join('')}${showToday ? `<span class="today-lbl" style="left:${pos(SOT)}%">Sot</span>` : ''}</div>
+        ${terren.map(f => { const s = ps.states[f.id]; if (!s.plani) return `<div class="lbl na"><span class="nr">${f.nr}</span>${esc(f.shkurt)}</div><div class="row"><span class="faint small" style="position:absolute;left:0;top:8px">nuk aplikohet</span></div>`;
+          const l = pos(s.plani[0]), w = Math.max(1.2, pos(s.plani[1]) - l);
+          const na = s.statusi === 'nukAplikohet';
+          const actW = s.statusi === 'kryer' ? w : (s.pct > 0 ? Math.max(0, Math.min(w, w * s.pct)) : 0);
+          return `<div class="lbl ${na ? 'na' : ''}"><span class="nr">${f.nr}</span>${esc(f.shkurt)}</div>
+            <div class="row">${showToday ? `<div class="today" style="left:${pos(SOT)}%"></div>` : ''}<div class="bar-plan ${na ? 'na' : s.statusi === 'kryer' ? 'done' : s.late ? 'late' : ''}" style="left:${l}%;width:${w}%" title="${fmt(s.plani[0])} – ${fmt(s.plani[1])}"></div>${!na && actW > 0 ? `<div class="bar-act ${s.statusi === 'kryer' ? 'done' : ''}" style="left:${l}%;width:${actW}%"></div>` : ''}${na ? `<span class="faint small" style="position:absolute;left:calc(${l + w}% + 8px);top:8px">nuk aplikohet</span>` : ''}</div>`; }).join('')}
+      </div>
+      <div class="legend" style="margin-top:14px"><span><i style="background:var(--accent-soft);border:1.5px solid var(--accent-line)"></i>plani</span><span><i style="background:var(--accent)"></i>progresi real</span><span><i style="background:var(--good)"></i>e kryer</span><span><i style="background:var(--bad-soft);border:1.5px solid var(--bad)"></i>me vonesë</span><span><i style="border:1.5px dashed var(--line-2)"></i>nuk aplikohet</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><h3>Ekipi i projektit</h3><div class="sub">Kush raporton, kush mbikëqyr, kush vendos <span class="tag-prop">Propozim</span></div></div></div>
+    <div class="card-b team">
+      <div class="member"><span class="av">RR</span><div><b>Rroni</b><span>inxhinieri · planifikon, miraton kontrollet</span></div></div>
+      <div class="member"><span class="av">AG</span><div><b>Agoni</b><span>inxhinier · mbikëqyr terrenin</span></div></div>
+      <div class="member"><span class="av">BE</span><div><b>Besi</b><span>logjistika · stoku dhe shkarkimet</span></div></div>
+      <div class="member"><span class="av g">FA</span><div><b>Fatos</b><span>raportuesi i terrenit · ${esc(proj.nenkontraktori)}</span></div></div>
+      <div class="member"><span class="av g">AR</span><div><b>Arben</b><span>elektricisti · kanalet dhe lidhjet</span></div></div>
+      <div class="member"><span class="av g">GJ</span><div><b>Gjeodeti</b><span>i jashtëm · matjet dhe piketimi</span></div></div>
+    </div>
+  </div>`;
+}
+
+/* ---- Raportet ---- */
+function renderRaportet(proj, ps) {
+  if (!proj.raportet.length) return `<div class="empty"><div class="ic">${ic('clip')}</div><div><b>Ende nuk ka raporte nga terreni.</b></div><div class="small">Raportet fillojnë kur hapet porta e terrenit (pas fazës 7). Deri atëherë fazat para terrenit mbyllen nga zyra.</div></div>`;
+  return `<div class="card"><div class="card-h"><div><h3>Raportet nga terreni</h3><div class="sub">Çdo raport lidhet me një fazë dhe përditëson sasitë e saj pasi inxhinieri e pranon.</div></div><button class="btn sm primary" data-act="open-report" data-proj="${proj.id}">${ic('plus')} Raport i ri</button></div>
+    <div style="margin-top:8px">${proj.raportet.map(renderReportRow).join('')}</div></div>`;
+}
+
+/* ---- Blueprint (Fazat e punës) ---- */
+function renderBlueprint(proj, ps) {
+  const para = BLUEPRINT.fazat.filter(f => f.seksion === 'para'), terren = BLUEPRINT.fazat.filter(f => f.seksion === 'terren');
+  const node = (f) => { const s = ps.states[f.id]; return `<button class="node ${s.statusi === 'kryer' ? 'done' : s.statusi === 'nePune' ? 'cur' : s.statusi === 'nukAplikohet' ? 'na' : ''}" data-act="faza-tab" data-id="${f.id}"><span class="thumb">${sketch(f.id)}</span>${f.nr} ${esc(f.shkurt)}</button>`; };
+  const tableFor = (list) => `<div class="table-wrap"><table class="bp-table"><colgroup><col class="c-nr"><col><col class="c-un"><col class="c-ko"></colgroup>
+    <thead><tr><th>Nr</th><th>Faza / nënfaza · përgjegjësi</th><th>Njësia</th><th>Kontrolli i inxhinierit</th></tr></thead>
+    <tbody>${list.map(f => `<tr class="phase"><td class="nr">${f.nr}<div class="d">ref. ${f.ref}</div></td><td><div style="display:flex;gap:10px;align-items:flex-start"><span class="thumb">${sketch(f.id)}</span><div><div>${esc(f.titulli)} ${f.opsion ? `<span class="tag-opt">${esc(f.shenim || 'opsionale')}</span>` : ''}</div><div class="d">${esc(f.nen)}</div><div class="d" style="margin-top:4px"><span class="pr">${esc(f.pergjegjesi)}</span> <span class="tag-prop">P</span></div>${f.shenimDokumenti ? `<div class="d">${esc(f.shenimDokumenti)}</div>` : ''}</div></div></td><td>${f.njesia ? esc(f.njesia.emriGjate) : f.nenfazat.length ? 'lista e hapave' : 'tërësi'}</td><td><ul>${f.kontrollet.map(k => `<li>${esc(k.teksti)}${k.propozim ? ' <span class="tag-prop">P</span>' : ''}</li>`).join('')}</ul></td></tr>` +
+      f.nenfazat.map(n => `<tr><td class="nr">${n.nr}<div class="d">${n.ref}</div></td><td>${esc(n.titulli)}${n.shenim ? ` <span class="tag-opt">${esc(n.shenim)}</span>` : n.opsion ? ' <span class="tag-opt">varet nga opsioni</span>' : ''}${n.kontroll ? ' <span class="tag-ctl">Kontroll</span>' : ''}${n.editueshme ? ' <span class="tag-opt">editueshme</span>' : ''}</td><td class="muted">${n.njesia ? esc(n.njesia.emri) : '✓ hap'}</td><td></td></tr>`).join('')).join('')}</tbody></table></div>`;
+  return `
+  <div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+    <div><div class="eyebrow">Blueprint · Projekte në tokë</div><h3 style="font-size:18px;margin-top:4px">Fazat e punës, siç i ka shkruar inxhinieri — të renditura për ekzekutim</h3>
+    <div class="muted" style="margin-top:6px">Burimi: ${esc(BLUEPRINT.burimi)}. Fazat 1–7 bëhen në zyrë ose me palë të jashtme; faza 8 është e gjithë puna në terren, e ndarë në 12 faza (8a–8l). Fazat për kulme, fabrika dhe shtëpi ndërtohen veçmas.</div></div>
+    <div class="legend-row"><span><span class="tag-prop">Propozim / P</span> nuk është në dokument — miratohet nga Rroni</span><span><span class="tag-opt">në rast nevoje</span> ndizet / fiket për projekt</span><span><span class="tag-ctl">Kontroll</span> hap kontrolli i shkruar nga inxhinieri</span><span><span class="tag-opt">editueshme</span> vend i lirë (“Etj.”) në dokument</span></div>
+    <div class="flow">${para.map((f, i) => node(f) + (i < para.length - 1 ? '<span class="arr">→</span>' : '')).join('')}<span class="arr">→</span><span class="gate-node">${ic('gate')} porta e terrenit</span><span class="arr">→</span>${terren.map((f, i) => node(f) + (i < terren.length - 1 ? '<span class="arr">→</span>' : '')).join('')}</div>
+  </div></div>
+  <div class="card"><div class="card-h"><div><h3>A · Para terrenit (fazat 1–7)</h3><div class="sub">Pika kontrolli me dokumentin që prodhojnë</div></div></div><div style="margin-top:10px">${tableFor(para)}</div></div>
+  <div class="card"><div class="card-h"><div><h3>B · Në terren — Implementimi i projektit solar në tokë (8a–8l)</h3><div class="sub">Raportohen çdo ditë me sasi dhe lista kontrolli</div></div></div><div style="margin-top:10px">${tableFor(terren)}</div></div>
+  <div class="banner warn">${ic('warn')}<div class="body"><b>Shënime nga leximi i dokumentit:</b> pika 6e është bosh; pikat “Etj.” (6d, 8k.v) janë lënë si vende të lira editueshme; “në rast nevoje” del te 7b, 8a.i, 8b dhe 8i dhe është kthyer në opsione projekti. Asgjë nuk është hequr dhe asnjë fazë nuk është shtuar — vetëm kontrollet, përgjegjësit, varësitë dhe rreziqet janë propozime për miratim.</div></div>`;
+}
+
+/* ===================== MODALET ===================== */
+function renderModal() {
+  const m = state.modal;
+  const close = `<button class="x" data-act="close" aria-label="Mbyll">${ic('x')}</button>`;
+  if (m.type === 'step') {
+    const proj = PROJ[m.proj], f = FAZAT[m.faza], s = fazaState(proj, f), st = s.steps.find(x => x.id === m.step);
+    const how = st.kind === 'unit' ? `Raportuesi shënon çdo ditë sasinë e re në <b>${esc(st.unit)}</b>. Progresi llogaritet ndaj objektivit ${nf(st.target)} ${esc(st.unit)} nga sasitë e projektit.` : `Shënohet ✓ kur hapi është kryer plotësisht; inxhinieri e konfirmon.`;
+    return `<div class="modal-bg" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true">
+      <div class="m-h"><div><div class="over small muted" style="font-weight:600">Faza ${f.nr} · ${esc(f.shkurt)} · nënfaza ${st.nr} <span class="faint">(ref. ${st.ref})</span></div><h3 style="margin-top:4px">${esc(st.titulli)}</h3></div>${close}</div>
+      <div class="m-b">
+        <div class="m-grid">
+          <div class="art">${sketch(st.id)}</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${st.shenim ? `<span class="tag-opt">${esc(st.shenim)}</span>` : ''}${st.kontroll ? '<span class="tag-ctl">Kontroll</span>' : ''}${st.editueshme ? '<span class="tag-opt">editueshme</span>' : ''}${!st.app ? '<span class="chip soft">Nuk aplikohet për këtë projekt</span>' : st.kind === 'unit' ? `<span class="chip ${st.pct >= 1 ? 'green' : st.done ? 'blue' : 'soft'}">${nf(st.done)} / ${nf(st.target)} ${esc(st.unit)}</span>` : `<span class="chip ${st.done ? 'green' : 'soft'}">${st.done ? 'E kryer' : 'Pa kryer'}</span>`}</div>
+            <div><div class="eyebrow" style="margin-bottom:4px">Çfarë bëhet</div><div>${esc(st.pershkrim || '—')}</div><div class="faint small" style="margin-top:4px">Përshkrim ndihmës i propozuar — verifikohet nga inxhinieri. <span class="tag-prop">Propozim</span></div></div>
+            <div><div class="eyebrow" style="margin-bottom:4px">Si raportohet</div><div>${how}</div></div>
+            ${st.kind === 'unit' ? `<div class="bar" style="height:9px"><i style="width:${Math.round(st.pct * 100)}%"></i></div>` : ''}
+          </div>
+        </div>
+        ${f.kontrollet.length ? `<div><div class="eyebrow" style="margin-bottom:8px">Kontrollet e fazës që lidhen me këtë hap</div><ul class="list-plain">${f.kontrollet.slice(0, 2).map(k => `<li>${ic('check', 'faint')}<span>${esc(k.teksti)} ${k.propozim ? '<span class="tag-prop">Propozim</span>' : ''}</span></li>`).join('')}</ul></div>` : ''}
+        <div><div class="eyebrow" style="margin-bottom:8px">Fotot nga terreni</div><div class="photos">${[0, 1, 2, 3].map(() => `<div>${ic('cam')}</div>`).join('')}</div></div>
+      </div>
+      <div class="m-f"><button class="btn" data-act="close">Mbyll</button>${st.app ? `<button class="btn primary" data-act="open-report" data-proj="${proj.id}" data-faza="${f.id}">${ic('clip')} Raporto për këtë hap</button>` : ''}</div>
+    </div></div>`;
+  }
+  if (m.type === 'report') {
+    const proj = PROJ[m.proj]; const ps = projektState(proj);
+    const f = m.faza ? FAZAT[m.faza] : (ps.nePune.find(x => x.seksion === 'terren') || FAZAT.F3); const s = ps.states[f.id];
+    const options = BLUEPRINT.fazat.filter(x => x.seksion === 'terren' && ps.states[x.id].applicable).map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${x.nr} ${esc(x.shkurt)}</option>`).join('');
+    const inputs = s.steps.filter(x => x.app).map(x => x.kind === 'unit' ? `<div class="qty-in"><div><b>${x.nr} ${esc(x.titulli)}</b><span>deri tani ${nf(x.done)} / ${nf(x.target)} ${esc(x.unit)}</span></div><input type="number" min="0" id="rep-${x.id}" placeholder="+ ${esc(x.unit)} sot"></div>` : `<label class="ck-in"><input type="checkbox" id="rep-${x.id}" ${x.done ? 'checked disabled' : ''}><span><b>${x.nr}</b> ${esc(x.titulli)} ${x.done ? '<span class="faint">(e kryer)</span>' : ''}</span></label>`).join('');
+    const unitIn = s.unit && s.unit !== 'hapa' && !f.sekuencial ? `<div class="qty-in" style="border-top:0"><div><b>${esc(s.unitLong)}</b><span>deri tani ${nf(s.done)} / ${nf(s.target)} ${esc(s.unit)}</span></div><input type="number" min="0" id="rep-main" placeholder="+ ${esc(s.unit)} sot"></div>` : '';
+    return `<div class="modal-bg" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true">
+      <div class="m-h"><div><div class="small muted" style="font-weight:600">${esc(proj.emri)} · raport nga terreni</div><h3 style="margin-top:4px">Raporto për fazën ${f.nr} — ${esc(f.shkurt)}</h3></div>${close}</div>
+      <div class="m-b"><form class="form" data-act-submit="report">
+        <div class="row"><label>Data<input type="date" id="rep-date" value="${SOT}"></label><label>Raportuesi<select id="rep-who"><option>Fatos · nënkontraktori</option><option>Arben · elektricisti</option><option>Agoni · ACE</option></select></label></div>
+        <label>Faza<select id="rep-faza" data-act-change="rep-faza">${options}</select></label>
+        <div><div class="eyebrow" style="margin-bottom:6px">Sasitë e sotme</div>${unitIn}${inputs || '<div class="muted small">Kjo fazë shënohet si tërësi.</div>'}</div>
+        <div class="row"><label>Fotot <span class="faint">(min. 3 për fazat e kanalit)</span><input type="file" id="rep-foto" multiple accept="image/*"></label><label>Shënim zanor<button type="button" class="btn" style="width:100%;margin-top:4px" data-act="toast" data-msg="Regjistrimi zanor: në aplikacionin mobil">${ic('mic')} Regjistro</button></label></div>
+        <label>Shënim / problem<textarea id="rep-note" placeholder="p.sh. pila B7-4 hasi gur në 1,1 m"></textarea></label>
+        <label class="ck-in" style="border-top:0"><input type="checkbox" id="rep-problem"><span>Ka problem që ndalon punën — njofto Rronin menjëherë</span></label>
+      </form></div>
+      <div class="m-f"><button class="btn" data-act="close">Anulo</button><button class="btn primary" data-act="submit-report">${ic('check')} Dërgo raportin</button></div>
+    </div></div>`;
+  }
+  if (m.type === 'kulm') {
+    const p = PROJ[m.proj];
+    return `<div class="modal-bg" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true" style="width:min(520px,100%)">
+      <div class="m-h"><div><h3>${esc(p.emri)}, ${esc(p.kapaciteti)}</h3><div class="small muted" style="margin-top:4px">${esc(p.tipiEmri)}</div></div>${close}</div>
+      <div class="m-b"><div class="notice-ill">${sketch('P1.3')}</div>
+        <div class="banner warn">${ic('warn')}<div class="body"><b>Fazat e terrenit për kulme nuk janë ende në aplikacion.</b> Ky blueprint vlen vetëm për projekte në tokë. Fazat për kulme, fabrika dhe shtëpi dallojnë dhe do të ndërtohen veçmas, me dokumentin e inxhinierit për to.</div></div>
+      </div>
+      <div class="m-f"><button class="btn primary" data-act="close">Në rregull</button></div>
+    </div></div>`;
+  }
+  return '';
+}
+
+/* ===================== ngjarjet ===================== */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (el.tagName === 'A') e.preventDefault();
+  switch (act) {
+    case 'go-lista': go('lista'); break;
+    case 'open-proj': go('projekt', el.dataset.proj); break;
+    case 'open-proj-tab': go('projekt', el.dataset.proj); state.tab = el.dataset.tab; render(); break;
+    case 'kulm-notice': state.modal = { type: 'kulm', proj: el.dataset.proj }; render(); break;
+    case 'list-tab': state.listTab = el.dataset.tab; render(); break;
+    case 'filter': state.filter = el.dataset.f; render(); break;
+    case 'tab': state.tab = el.dataset.tab; render(); break;
+    case 'faza': state.fazaId = el.dataset.id; if (state.tab === 'blueprint' || state.tab === 'plani') state.tab = 'faza'; if (FAZAT[state.fazaId].seksion === 'para') state.paraOpen = true; render(); scrollPanelTop(); break;
+    case 'faza-tab': state.fazaId = el.dataset.id; state.tab = 'faza'; if (FAZAT[state.fazaId].seksion === 'para') state.paraOpen = true; render(); scrollPanelTop(); break;
+    case 'toggle-para': { const proj = PROJ[state.projektId]; const ps = projektState(proj); const allDone = BLUEPRINT.fazat.filter(f => f.seksion === 'para').every(f => ps.states[f.id].statusi === 'kryer'); const cur = state.paraOpen ?? (!allDone || FAZAT[state.fazaId].seksion === 'para'); state.paraOpen = !cur; render(); break; }
+    case 'open-step': state.modal = { type: 'step', proj: state.projektId, faza: el.dataset.faza, step: el.dataset.step }; render(); break;
+    case 'open-report': state.modal = { type: 'report', proj: el.dataset.proj || state.projektId, faza: el.dataset.faza || null }; render(); break;
+    case 'submit-report': state.modal = null; toast('Raporti u dërgua për shqyrtim te inxhinieri (demo — nuk ruhet).'); break;
+    case 'close': state.modal = null; render(); break;
+    case 'close-bg': if (e.target === el) { state.modal = null; render(); } break;
+    case 'toggle-opt': { const proj = PROJ[state.projektId]; proj.opsionet[el.dataset.opt] = !(proj.opsionet[el.dataset.opt] !== false); render(); break; }
+    case 'toast': toast(el.dataset.msg || '…'); break;
+    case 'noop': break;
+  }
+});
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-act-change]'); if (!el) return;
+  if (el.dataset.actChange === 'qty') { const proj = PROJ[state.projektId]; const v = parseInt(el.value, 10); if (v > 0) { proj.sasite[el.dataset.k] = v; render(); toast('Sasia u përditësua (demo — nuk ruhet).'); } }
+  if (el.dataset.actChange === 'rep-faza') { state.modal.faza = el.value; render(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.modal) { state.modal = null; render(); }
+  if (e.key === 'Enter' && e.target.matches('tr.row')) e.target.click();
+});
+function scrollPanelTop() { const p = document.querySelector('.panel'); if (p) { const y = p.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > y) window.scrollTo({ top: y }); } }
+window.addEventListener('hashchange', route);
+function route() {
+  const h = location.hash.replace('#', '');
+  if (h && PROJ[h] && PROJ[h].tipi === 'toke') { if (state.view !== 'projekt' || state.projektId !== h) go('projekt', h); }
+  else if (state.view !== 'lista') { state.view = 'lista'; render(); }
+  else render();
+}
+route();
+
+</script>
+</body>
+</html>
