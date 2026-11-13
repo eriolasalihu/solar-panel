@@ -19,9 +19,10 @@ type StatsHeroProps = {
 };
 
 /**
- * The navy card on top of "Pasqyra": the value of the active projects in
- * big numbers, what the period brought in against the one before, a line
- * of the value added month by month, and the two ways into the work.
+ * The soft blue card on top of "Pasqyra": the value of the active
+ * projects in big numbers, what the period brought in against the one
+ * before, a line of the value added month by month, and, under a rule,
+ * how many projects that is with the two ways into the work.
  */
 const StatsHero = ({
   valueEur,
@@ -31,60 +32,52 @@ const StatsHero = ({
   monthlyValue,
   periodLabel,
 }: StatsHeroProps) => (
-  <Box className='keep-colors relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-navy p-5 text-on-navy sm:p-6'>
-    <Box className='flex items-start justify-between gap-4'>
+  <Box className='flex h-full flex-col rounded-card bg-primary-soft p-5 sm:p-7'>
+    <Box className='flex items-start justify-between gap-6'>
       <Box className='min-w-0'>
-        <Text className='text-sm font-medium text-navy-muted'>
+        <Text className='text-lead font-medium text-default'>
           Vlera e projekteve aktive
         </Text>
-        <Text className='mt-1 text-4xl font-bold tabular-nums tracking-tight sm:text-5xl'>
+        <Text className='mt-1 text-[40px] font-extrabold leading-tight tabular-nums tracking-tightest text-navy-fg sm:text-[60px]'>
           <CountUp value={valueEur} format={formatEuro} />
         </Text>
-        <Box className='mt-2 flex flex-wrap items-center gap-2 text-sm text-navy-muted'>
-          <TrendPill trend={newValue} onDark />
+        <Box className='mt-2 flex flex-wrap items-center gap-2.5 text-body text-secondary'>
+          <TrendPill trend={newValue} />
           <span>
             {formatEuro(newValue.current)} të reja {periodLabel}
           </span>
         </Box>
       </Box>
-      {/* Brand blue 3 (#84ADFE): passes 3:1 on the navy (dataviz validator). */}
-      <Box className='hidden w-40 shrink-0 sm:block' c='#84ADFE'>
+      <Box className='hidden w-56 shrink-0 text-navy-fg sm:block'>
         <Sparkline
           values={monthlyValue}
           label='Vlera e projekteve të reja, 12 muajt e fundit'
-          ringColor='rgb(var(--c-navy))'
+          ringColor='rgb(var(--c-primary-soft))'
           className='w-full'
         />
-        <Text className='mt-1 text-right text-[11px] text-navy-muted'>
+        <Text className='mt-1 text-right text-caption text-secondary'>
           Vlera e re, 12 muaj
         </Text>
       </Box>
     </Box>
-    <Box className='flex flex-wrap items-center justify-between gap-3'>
-      <Text className='text-sm text-navy-muted'>
+    <Box className='mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-primary/15 pt-5 max-sm:mt-6'>
+      <Text className='text-body text-secondary'>
         {pluralize(activeCount, 'projekt aktiv', 'projekte aktive')}
         {unvaluedCount > 0 && ` · ${unvaluedCount} ende pa vlerë`}
       </Text>
-      <Box className='flex flex-wrap gap-2'>
+      <Box className='flex flex-wrap gap-2.5'>
         <Button
           component={Link}
           to={ROUTE_PATHS.PROJECTS}
-          size='sm'
-          radius='xl'
-          variant='white'
-          color='navy'
-          leftSection={<IconBriefcase size={16} aria-hidden />}
+          leftSection={<IconBriefcase size={18} aria-hidden />}
         >
           Projektet
         </Button>
         <Button
           component={Link}
           to={ROUTE_PATHS.TODAY}
-          size='sm'
-          radius='xl'
-          variant='outline'
-          color='gray.0'
-          leftSection={<IconSun size={16} aria-hidden />}
+          variant='default'
+          leftSection={<IconSun size={18} aria-hidden />}
         >
           Punët e sotme
         </Button>

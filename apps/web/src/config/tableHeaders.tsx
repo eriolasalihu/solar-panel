@@ -66,7 +66,21 @@ export const projectHeaders: TableHeader<IProjectListItem>[] = [
     key: 'stageDueAt',
     label: 'Afati',
     className: 'whitespace-nowrap tabular-nums',
-    render: (p) => (p.stageDueAt ? formatDate(p.stageDueAt, 'dd.MM') : '–'),
+    // Bold; red once the stage is late.
+    render: (p) =>
+      p.stageDueAt ? (
+        <span
+          className={
+            p.daysLate > 0
+              ? 'font-bold text-danger-fg'
+              : 'font-semibold text-default'
+          }
+        >
+          {formatDate(p.stageDueAt, 'dd.MM')}
+        </span>
+      ) : (
+        '–'
+      ),
   },
   {
     key: 'status',

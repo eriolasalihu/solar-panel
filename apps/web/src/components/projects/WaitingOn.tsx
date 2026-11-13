@@ -11,7 +11,7 @@ import { IconCheck, IconChevronDown, IconMoodCheck } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useUpdateDependency } from '@/api/queries';
-import { EmptyState, Panel } from '@/components/common';
+import { EmptyState, Panel, SectionLabel } from '@/components/common';
 import { TONE_CLASSES, type Tone } from '@/config';
 import type { IWaitItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
@@ -37,17 +37,17 @@ const AgePill = ({ days }: { days: number }) => (
 );
 
 /** One thing we wait for: what, for which project, how long; ✓ closes a Pritje. */
-const WaitRow = ({ wait }: { wait: IWaitItem }) => {
+export const WaitRow = ({ wait }: { wait: IWaitItem }) => {
   const resolve = useUpdateDependency();
   return (
     <Box
       component='li'
-      className='flex items-center gap-1 rounded-xl bg-surface'
+      className='flex items-center gap-1 rounded-[14px] bg-surface-muted'
     >
       <UnstyledButton
         component={Link}
         to={projectPath(wait.project.id)}
-        className='flex min-h-[56px] min-w-0 flex-1 items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+        className='flex min-h-[60px] min-w-0 flex-1 items-center gap-3 rounded-[14px] px-4 py-3 transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
       >
         <Box className='min-w-0 flex-1'>
           <Text className='break-words text-sm font-bold text-default'>
@@ -80,6 +80,55 @@ const WaitRow = ({ wait }: { wait: IWaitItem }) => {
   );
 };
 
+/** The stock rule, as the three short steps under the stock's waits. */
+const STOCK_RULE = ['Raporto marrjen', 'Stoku miraton', 'Konfirmo shkarkimin'];
+
+export const StockRule = () => (
+  <Box className='mt-3.5 border-t border-line pt-3.5'>
+    <SectionLabel>Rregulli i stokut</SectionLabel>
+    <Box
+      component='ol'
+      className='mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sub font-medium text-default'
+    >
+      {STOCK_RULE.map((step, i) => (
+        <Box component='li' key={step} className='flex items-center gap-2'>
+          <span
+            aria-hidden
+            className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-fg'
+          >
+            {i + 1}
+          </span>
+          {step}
+        </Box>
+      ))}
+    </Box>
+  </Box>
+);
+
+/** "+ 1 tjetër" / "+ 3 të tjera" under a folded list, "Më pak" when open. */
+export const FoldButton = ({
+  open,
+  rest,
+  onToggle,
+}: {
+  open: boolean;
+  rest: number;
+  onToggle: () => void;
+}) => (
+  <UnstyledButton
+    onClick={onToggle}
+    aria-expanded={open}
+    className='mt-2 flex min-h-[40px] w-full items-center gap-1.5 rounded-xl px-2 text-sub font-semibold text-primary-fg hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+  >
+    <IconChevronDown
+      size={16}
+      aria-hidden
+      className={`transition-transform ${open ? 'rotate-180' : ''}`}
+    />
+    {open ? 'Më pak' : rest === 1 ? '+ 1 tjetër' : `+ ${rest} të tjera`}
+  </UnstyledButton>
+);
+
 type Group = { who: string; waits: IWaitItem[]; oldest: number };
 
 /** Everyone we wait on, the longest wait first. */
@@ -103,14 +152,15 @@ const WaitGroup = ({ group }: { group: Group }) => {
   const rest = group.waits.slice(FOLD_AFTER);
 
   return (
-    <Box className='rounded-tile bg-surface-muted p-3 sm:p-4'>
-      <Box className='flex items-center gap-3 px-1 pb-3'>
+    <Box component='section' aria-label={group.who}>
+      <Box className='flex items-center gap-3 pb-3'>
         <Avatar
           name={group.who}
           color='initials'
-          radius={10}
-          size={32}
-          classNames={{ placeholder: 'font-bold' }}
+          variant='light'
+          radius={11}
+          size={36}
+          classNames={{ placeholder: 'text-xs font-bold' }}
         />
         <Text className='min-w-0 flex-1 truncate text-lead font-bold text-default'>
           {group.who}
@@ -133,20 +183,14 @@ const WaitGroup = ({ group }: { group: Group }) => {
               ))}
             </Box>
           </Collapse>
-          <UnstyledButton
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            className='mt-2 flex min-h-[40px] w-full items-center gap-1.5 rounded-xl px-2 text-sub font-semibold text-primary-fg hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
-          >
-            <IconChevronDown
-              size={16}
-              aria-hidden
-              className={`transition-transform ${open ? 'rotate-180' : ''}`}
-            />
-            {open ? 'Më pak' : `+ ${rest.length} të tjera`}
-          </UnstyledButton>
+          <FoldButton
+            open={open}
+            rest={rest.length}
+            onToggle={() => setOpen((o) => !o)}
+          />
         </>
       )}
+      {group.waits.some((w) => w.source === 'STOCK_REQUEST') && <StockRule />}
     </Box>
   );
 };
@@ -155,13 +199,21 @@ const WaitGroup = ({ group }: { group: Group }) => {
  * "Në pritje": what we are waiting for from others, grouped by who (KEDS,
  * a client, Stoku…), the longest wait first. Each line says what and for
  * which project, with its age as a pill: grey, amber from a week, red
- * from two. Long groups (all of Stoku's requests) fold after two lines.
+ * from two. Long groups (all of Stoku's requests) fold after two lines;
+ * under the stock's waits, the stock rule in three steps.
  */
-const WaitingOn = ({ waits }: { waits: IWaitItem[] }) => {
+const WaitingOn = ({
+  waits,
+  className,
+}: {
+  waits: IWaitItem[];
+  className?: string;
+}) => {
   const groups = groupByWho(waits);
   return (
     <Panel
       title='Në pritje'
+      className={className}
       description={
         waits.length > 0
           ? `${pluralize(waits.length, 'përgjigje', 'përgjigje')} nga ${pluralize(groups.length, 'palë', 'palë')}`
@@ -173,7 +225,7 @@ const WaitingOn = ({ waits }: { waits: IWaitItem[] }) => {
           Askush nuk po pritet tani.
         </EmptyState>
       ) : (
-        <Box className='flex flex-col gap-3'>
+        <Box className='flex flex-col gap-5 divide-y divide-line [&>*+*]:pt-5'>
           {groups.map((group) => (
             <WaitGroup key={group.who} group={group} />
           ))}

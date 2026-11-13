@@ -5,7 +5,7 @@ import { projectHeaders } from '@/config/tableHeaders';
 import { usePagination } from '@/hooks';
 import type { IProjectListItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
-import ProjectCard from './ProjectCard';
+import ProjectListCard from './ProjectListCard';
 
 /**
  * "Të gjitha projektet": compact cards on a phone (nothing scrolls
@@ -21,9 +21,9 @@ const ProjectsOverviewList = ({
   const page = usePagination(projects);
   return (
     <Box className='flex flex-col gap-3'>
-      <Box className='flex flex-col gap-2 md:hidden'>
+      <Box className='flex flex-col gap-2.5 md:hidden'>
         {page.pageItems.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectListCard key={project.id} project={project} />
         ))}
       </Box>
       {/* DpTable draws its own card; this box only hides it on phones (the

@@ -15,7 +15,7 @@ type Board = ReturnType<typeof useProjectBoard>;
  * The search box: it answers each key at once, and the board (kept in the
  * URL) follows a moment after typing stops, not on every key.
  */
-const ProjectSearch = ({ board }: { board: Board }) => {
+export const ProjectSearch = ({ board }: { board: Board }) => {
   const [text, setText] = useState(board.filters.q);
   const [seen, setSeen] = useState(board.filters.q);
   // "Pastro" or a link changed the search: show that.

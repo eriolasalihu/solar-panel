@@ -28,7 +28,7 @@ const CategoryFilter = ({
   <Box
     role='group'
     aria-label='Shfaq llojet'
-    className='-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden'
+    className='-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden'
   >
     {CALENDAR_CATEGORY_ORDER.map((category) => {
       const { label, tone } = CALENDAR_CATEGORIES[category];
@@ -40,10 +40,10 @@ const CategoryFilter = ({
           aria-pressed={on}
           onClick={() => onToggle(category)}
           className={cx(
-            'flex h-8 shrink-0 items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
             on
-              ? 'border-line-strong bg-surface text-default'
-              : 'border-line bg-surface-muted text-tertiary line-through',
+              ? 'bg-surface text-default shadow-card dark:ring-1 dark:ring-line'
+              : 'bg-transparent text-tertiary ring-1 ring-line',
           )}
         >
           <span
@@ -55,9 +55,7 @@ const CategoryFilter = ({
             )}
           />
           {label}
-          <span className='rounded-full bg-surface-muted px-1.5 py-0.5 text-xs leading-none text-secondary tabular-nums'>
-            {counts[category]}
-          </span>
+          <span className='font-bold tabular-nums'>{counts[category]}</span>
         </button>
       );
     })}

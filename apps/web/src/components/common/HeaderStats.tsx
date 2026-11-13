@@ -11,49 +11,89 @@ export type HeaderStat = {
   label: string;
   /** A small tinted note beside the number: "+2 këtë javë", "3 vonohen". */
   badge?: { label: string; tone: Tone };
-  /** Colours the icon and the number; only when it is news (> 0). */
+  /** The colour of the icon square: what the number is about. */
   tone?: Tone;
+  /** News (> 0): the whole tile takes the tone's tint, the number its colour. */
+  alarm?: boolean;
+  /** The tile is a filter that is on right now. */
+  pressed?: boolean;
   to?: string;
   onClick?: () => void;
 };
 
+/** The icon square on a white tile: the tone's tint and colour. */
+const CHIP: Record<Tone, string> = {
+  primary: 'bg-primary-soft text-primary-fg',
+  accent: 'bg-accent-soft text-accent-fg',
+  success: 'bg-success-soft text-success-fg',
+  warning: 'bg-warning-soft text-warning-fg',
+  danger: 'bg-danger-soft text-danger-fg',
+  info: 'bg-info-soft text-info-fg',
+  neutral: 'bg-neutral-soft text-neutral-fg',
+};
+
+/** A tile that is news: the tone's tint over the whole tile. */
+const ALARM_TILE: Record<Tone, string> = {
+  primary: 'bg-primary-soft',
+  accent: 'bg-accent-soft',
+  success: 'bg-success-soft',
+  warning: 'bg-warning-soft',
+  danger: 'bg-danger-soft',
+  info: 'bg-info-soft',
+  neutral: 'bg-neutral-soft',
+};
+
+const TILE =
+  'flex h-full w-full min-w-0 items-center gap-3.5 rounded-card-sm p-4 text-left transition-[box-shadow,transform]';
+const PLAIN_TILE = 'bg-surface shadow-card';
+const CLICKABLE =
+  'cursor-pointer hover:-translate-y-px hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
 /**
- * The page's few numbers right under its title, light and in one row:
- * a round icon, the number with an optional badge, a small label. Each
- * can open the list behind it. Replaces big KPI cards where the numbers
- * only summarise the page; on a phone they stay in one row, a bit
- * smaller.
+ * The page's few numbers right under its title, as a row of small tiles:
+ * an icon square in the colour of what it counts, the number in bold, a
+ * small label under it. A tile that is news (something is late) takes its
+ * tone's tint; one that filters the list says so when it is on. Two by
+ * two on a tablet, one row on a wide screen.
  */
 const HeaderStats = ({
   stats,
   label = 'Përmbledhje',
+  className,
 }: {
   stats: HeaderStat[];
   label?: string;
+  className?: string;
 }) => (
   <Box
     component='ul'
     aria-label={label}
-    className='flex gap-x-4 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] sm:flex-wrap sm:gap-x-8 sm:gap-y-3 [&::-webkit-scrollbar]:hidden'
+    className={cx(
+      'grid grid-cols-2 gap-3 sm:grid-cols-[repeat(2,minmax(0,268px))] xl:grid-cols-[repeat(4,minmax(0,268px))] xl:gap-[18px]',
+      className,
+    )}
   >
     {stats.map((s) => {
       const StatIcon = s.icon;
+      const tone = s.tone ?? 'neutral';
+      const alarm = Boolean(s.alarm);
       const body = (
         <>
           <span
+            aria-hidden
             className={cx(
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface ring-1 ring-line sm:h-10 sm:w-10',
-              s.tone ? TONE_TEXT_CLASSES[s.tone] : 'text-secondary',
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px]',
+              alarm ? cx('bg-surface', TONE_TEXT_CLASSES[tone]) : CHIP[tone],
             )}
           >
-            <StatIcon size={16} aria-hidden />
+            <StatIcon size={22} stroke={1.8} />
           </span>
-          <Box className='min-w-0 text-left'>
+          <Box className='min-w-0'>
             <Box className='flex items-center gap-2'>
               <Text
                 className={cx(
-                  'whitespace-nowrap text-lg font-semibold leading-tight tabular-nums sm:text-xl',
-                  s.tone ? TONE_TEXT_CLASSES[s.tone] : 'text-default',
+                  'whitespace-nowrap text-[24px] font-extrabold leading-none tracking-tightest tabular-nums',
+                  alarm ? TONE_TEXT_CLASSES[tone] : 'text-default',
                 )}
               >
                 {s.value}
@@ -69,25 +109,37 @@ const HeaderStats = ({
                 </span>
               )}
             </Box>
-            <Text className='whitespace-nowrap text-xs text-secondary'>
+            <Text
+              className={cx(
+                'mt-1.5 truncate text-sub leading-tight',
+                alarm ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
+              )}
+            >
               {s.label}
             </Text>
           </Box>
         </>
       );
-      const cls =
-        'flex items-center gap-2 rounded-xl -m-1.5 p-1.5 transition-colors sm:gap-3';
+      const cls = cx(
+        TILE,
+        alarm ? ALARM_TILE[tone] : PLAIN_TILE,
+        // On: a ring in the brand colour. Off: the dark scheme's hairline.
+        s.pressed
+          ? 'ring-2 ring-primary'
+          : !alarm && 'dark:ring-1 dark:ring-line',
+      );
       return (
-        <li key={s.label}>
+        <li key={s.label} className='min-w-0'>
           {s.to ? (
-            <Link to={s.to} className={cx(cls, 'hover:bg-surface-hover')}>
+            <Link to={s.to} className={cx(cls, CLICKABLE)}>
               {body}
             </Link>
           ) : s.onClick ? (
             <button
               type='button'
               onClick={s.onClick}
-              className={cx(cls, 'hover:bg-surface-hover')}
+              aria-pressed={s.pressed}
+              className={cx(cls, CLICKABLE)}
             >
               {body}
             </button>

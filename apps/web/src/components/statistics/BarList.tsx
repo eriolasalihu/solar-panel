@@ -26,15 +26,56 @@ export type BarListRow = {
 const BarList = ({
   rows,
   formatValue = (v) => String(Math.round(v)),
+  stacked = false,
 }: {
   rows: BarListRow[];
   formatValue?: (value: number) => string;
+  /** The name and the number above a full-width bar. */
+  stacked?: boolean;
 }) => {
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
     <Box component='ul' className='-mx-2 flex flex-1 flex-col justify-around'>
       {rows.map((row) => {
         const RowIcon = row.icon;
+        const fill = (
+          <Box
+            className={cx(
+              'min-w-0 flex-1 rounded-full bg-surface-muted',
+              stacked ? 'h-2.5' : 'h-3',
+            )}
+          >
+            {row.value > 0 && (
+              <Box
+                className={cx(
+                  'grow-x h-full rounded-full transition-[width] duration-500',
+                  row.barClass ?? 'bg-primary',
+                )}
+                style={{ width: `${(row.value / max) * 100}%` }}
+              />
+            )}
+          </Box>
+        );
+        if (stacked) {
+          return (
+            <Box component='li' key={row.key} className='px-2 py-2.5'>
+              <Box className='mb-2 flex items-center justify-between gap-3'>
+                <Text className='truncate text-body text-default'>
+                  {row.label}
+                </Text>
+                <Text
+                  className={cx(
+                    'text-lead font-bold tabular-nums',
+                    row.value > 0 ? 'text-default' : 'text-tertiary',
+                  )}
+                >
+                  <CountUp value={row.value} format={formatValue} />
+                </Text>
+              </Box>
+              {fill}
+            </Box>
+          );
+        }
         const body: ReactNode = (
           <>
             <Box className='flex w-36 shrink-0 items-center gap-1.5 sm:w-44'>
@@ -47,17 +88,7 @@ const BarList = ({
               )}
               <Text className='truncate text-sm text-default'>{row.label}</Text>
             </Box>
-            <Box className='h-3 min-w-0 flex-1 rounded-full bg-surface-muted'>
-              {row.value > 0 && (
-                <Box
-                  className={cx(
-                    'grow-x h-full rounded-full transition-[width] duration-500',
-                    row.barClass ?? 'bg-primary',
-                  )}
-                  style={{ width: `${(row.value / max) * 100}%` }}
-                />
-              )}
-            </Box>
+            {fill}
             <Text className='w-14 shrink-0 text-right text-sm font-semibold tabular-nums text-default'>
               <CountUp value={row.value} format={formatValue} />
             </Text>

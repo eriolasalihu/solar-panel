@@ -118,15 +118,15 @@ const StockPage = () => {
             // white on the soft track.
             aside={
               <SegmentedControl
-                size='xs'
-                radius='xl'
+                size='sm'
+                radius={13}
                 aria-label='Cili stok'
-                classNames={{ label: 'px-3 py-1' }}
+                classNames={{ label: 'px-4 py-1.5' }}
                 data={STOCK_KINDS.map(({ value, label, icon: KindIcon }) => ({
                   value,
                   label: (
-                    <span className='flex items-center gap-1.5 text-[13px] font-medium'>
-                      <KindIcon size={15} aria-hidden />
+                    <span className='flex items-center gap-2 text-[15px]'>
+                      <KindIcon size={17} aria-hidden />
                       {label}
                     </span>
                   ),

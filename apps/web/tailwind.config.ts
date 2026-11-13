@@ -82,10 +82,19 @@ export default {
         },
         'on-accent': v('on-accent'),
         canvas: v('canvas'),
+        // The five stages, light to dark (Pasqyra's stage colours).
+        stage: {
+          1: v('stage-1'),
+          2: v('stage-2'),
+          3: v('stage-3'),
+          4: v('stage-4'),
+          5: v('stage-5'),
+        },
         surface: {
           DEFAULT: v('surface'),
           muted: v('surface-muted'),
           hover: v('surface-hover'),
+          sunken: v('surface-sunken'),
         },
         // Fields and the white (second) button.
         control: {

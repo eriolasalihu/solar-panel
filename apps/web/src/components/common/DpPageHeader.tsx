@@ -1,7 +1,6 @@
 import { Box, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { cx } from './cx';
-import HeaderStats, { type HeaderStat } from './HeaderStats';
 
 type DpPageHeaderProps = {
   title: string;
@@ -9,10 +8,12 @@ type DpPageHeaderProps = {
   eyebrow?: ReactNode;
   /** A small badge right beside the title: a StatusPill, "Drejtpërdrejt". */
   aside?: ReactNode;
+  /** One quiet line under the title: the day and what it holds ("Sot"). */
+  description?: ReactNode;
+  /** Extra classes for that line, e.g. 'sm:hidden' (a phone-only summary). */
+  descriptionClassName?: string;
   /** The page's buttons (one or a few, as a fragment): on the right. */
   action?: ReactNode;
-  /** The page's few numbers, in one light row under the title. */
-  stats?: HeaderStat[];
   className?: string;
 };
 
@@ -20,15 +21,17 @@ type DpPageHeaderProps = {
  * The header of every page (admin and Inxhinieri), the same everywhere:
  * the title (h1, brand navy) with an optional small badge right beside
  * it ("Drejtpërdrejt"), and the page's buttons on the right, top-aligned
- * with the title. No description line under it. On a phone the buttons
- * wrap under the title and share the width.
+ * with the title. A page may add one quiet line under the title (the day
+ * on "Sot"); its numbers go right under the header as tiles (HeaderStats).
+ * On a phone the buttons wrap under the title and share the width.
  */
 const DpPageHeader = ({
   title,
   eyebrow,
   aside,
+  description,
+  descriptionClassName,
   action,
-  stats,
   className,
 }: DpPageHeaderProps) => (
   <Box
@@ -54,12 +57,18 @@ const DpPageHeader = ({
         >
           {title}
         </Title>
-        {aside && <Box className='shrink-0'>{aside}</Box>}
+        {aside && <Box className='min-w-0 max-w-full'>{aside}</Box>}
       </Box>
-      {stats && stats.length > 0 && (
-        <Box className='mt-4'>
-          <HeaderStats stats={stats} />
-        </Box>
+      {description && (
+        <Text
+          component='div'
+          className={cx(
+            'mt-1.5 text-body text-secondary',
+            descriptionClassName,
+          )}
+        >
+          {description}
+        </Text>
       )}
     </Box>
     {action && (

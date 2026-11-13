@@ -17,9 +17,11 @@ const ItemCell = ({ media, title, subtitle }: ItemCellProps) => (
   <Box className='flex min-w-0 items-center gap-3'>
     {media && <Box className='shrink-0'>{media}</Box>}
     <Box className='min-w-0'>
-      <Text className='text-sm font-semibold text-default'>{title}</Text>
+      <Text className='text-body font-bold leading-snug text-default'>
+        {title}
+      </Text>
       {subtitle && (
-        <Text component='div' className='text-xs text-secondary'>
+        <Text component='div' className='mt-0.5 text-caption text-secondary'>
           {subtitle}
         </Text>
       )}

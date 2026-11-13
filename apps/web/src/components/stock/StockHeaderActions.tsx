@@ -76,6 +76,8 @@ const StockHeaderActions = ({
                   label: STOCK_ACTIONS.request,
                   description: 'Material nga depoja për një projekt.',
                   icon: IconHandFinger,
+                  tone: 'primary' as const,
+                  group: 'Depoja',
                   onClick: () => open({ kind: 'request' }),
                 },
               ]
@@ -84,6 +86,8 @@ const StockHeaderActions = ({
             label: STOCK_ACTIONS.reportDamage,
             description: 'Diçka erdhi ose u gjet e thyer. Me foto.',
             icon: IconAlertOctagon,
+            tone: 'danger',
+            group: 'Depoja',
             onClick: () => open({ kind: 'damage' }),
           },
           ...(canManage
@@ -92,19 +96,9 @@ const StockHeaderActions = ({
                   label: STOCK_ACTIONS.count,
                   description: 'Rregulloni stokun pasi numëroni me dorë.',
                   icon: IconClipboardCheck,
+                  tone: 'primary' as const,
+                  group: 'Depoja',
                   onClick: () => open({ kind: 'adjust' }),
-                },
-                {
-                  label: STOCK_ACTIONS.newProduct,
-                  description: 'Një produkt që nuk është ende në listë.',
-                  icon: IconPlus,
-                  onClick: () => open({ kind: 'product' }),
-                },
-                {
-                  label: STOCK_ACTIONS.import,
-                  description: 'Shumë produkte njëherësh, nga një skedar.',
-                  icon: IconFileSpreadsheet,
-                  onClick: () => open({ kind: 'import' }),
                 },
               ]
             : []),
@@ -116,7 +110,28 @@ const StockHeaderActions = ({
                   description:
                     'Një porosi që është nisur për në depon doganore.',
                   icon: IconTruckDelivery,
+                  tone: 'warning' as const,
+                  group: 'Depoja',
                   onClick: () => open({ kind: 'shipment' }),
+                },
+              ]
+            : []),
+          ...(canManage
+            ? [
+                {
+                  label: STOCK_ACTIONS.newProduct,
+                  description: 'Një produkt që nuk është ende në listë.',
+                  icon: IconPlus,
+                  group: 'Produktet',
+                  onClick: () => open({ kind: 'product' }),
+                },
+                {
+                  label: STOCK_ACTIONS.import,
+                  description: 'Shumë produkte njëherësh, nga një skedar.',
+                  icon: IconFileSpreadsheet,
+                  tone: 'success' as const,
+                  group: 'Produktet',
+                  onClick: () => open({ kind: 'import' }),
                 },
               ]
             : []),
@@ -126,6 +141,8 @@ const StockHeaderActions = ({
                   label: 'Kush çka mund të bëjë',
                   description: 'Rolet caktohen te Përdoruesit.',
                   icon: IconUsers,
+                  tone: 'info' as const,
+                  group: 'Rregullat',
                   onClick: () => void navigate(ROUTE_PATHS.USERS),
                 },
               ]

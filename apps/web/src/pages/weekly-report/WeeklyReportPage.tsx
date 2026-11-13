@@ -1,4 +1,6 @@
 import { Box, Button, Group, Skeleton } from '@mantine/core';
+import { format, parseISO } from 'date-fns';
+import { sq } from 'date-fns/locale';
 import { IconFileDownload, IconRefresh, IconSend } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
@@ -7,7 +9,7 @@ import {
   useDownloadStockWeekPdf,
   useStockWeekReport,
 } from '@/api/queries';
-import { Callout, DpPageHeader } from '@/components/common';
+import { Callout, DpPageHeader, TagPill } from '@/components/common';
 import {
   ReportStockWeek,
   ReportWeek,
@@ -50,18 +52,46 @@ const WeeklyReportPage = () => {
   const { isLoading, isFetching, refetch, isError } = logistics
     ? stockWeek
     : company;
-  const label = (logistics ? stockWeek.data : company.data)?.week.label;
+  const data = logistics ? stockWeek.data : company.data;
+  const label = data?.week.label;
+  // The stock week carries no date of its own; the company report does.
+  const generatedAt = logistics ? null : (company.data?.generatedAt ?? null);
   const downloadPdf = useDownloadReportPdf();
   const downloadStockPdf = useDownloadStockWeekPdf();
   const [sending, setSending] = useState(false);
 
   return (
     <>
-      <Box className='mb-4 flex flex-col gap-3'>
+      <Box className='mb-6'>
         <DpPageHeader
           title='Raporti javor'
+          aside={
+            <Box className='flex flex-wrap items-center gap-2.5'>
+              <WeekPicker
+                label={label ?? null}
+                isThisWeek={week.isThisWeek}
+                onPrevious={week.previous}
+                onNext={week.next}
+                onThisWeek={week.goToThisWeek}
+              />
+              {generatedAt && (
+                <TagPill
+                  tone='success'
+                  label={`Gjeneruar ${format(parseISO(generatedAt), 'EEEE dd.MM, HH:mm', { locale: sq }).toLowerCase()}`}
+                />
+              )}
+            </Box>
+          }
           action={
             <Group gap='xs'>
+              <Button
+                variant='default'
+                leftSection={<IconRefresh size={16} />}
+                loading={isFetching}
+                onClick={() => void refetch()}
+              >
+                Rigjenero
+              </Button>
               {/* The stock manager's own PDF: the week's stock. */}
               {logistics && (
                 <Button
@@ -83,7 +113,6 @@ const WeeklyReportPage = () => {
                     Shkarko PDF
                   </Button>
                   <Button
-                    variant='default'
                     leftSection={<IconSend size={16} />}
                     onClick={() => setSending(true)}
                   >
@@ -91,23 +120,8 @@ const WeeklyReportPage = () => {
                   </Button>
                 </>
               )}
-              <Button
-                variant={logistics ? 'default' : 'filled'}
-                leftSection={<IconRefresh size={16} />}
-                loading={isFetching}
-                onClick={() => void refetch()}
-              >
-                Rigjenero
-              </Button>
             </Group>
           }
-        />
-        <WeekPicker
-          label={label ?? null}
-          isThisWeek={week.isThisWeek}
-          onPrevious={week.previous}
-          onNext={week.next}
-          onThisWeek={week.goToThisWeek}
         />
       </Box>
 

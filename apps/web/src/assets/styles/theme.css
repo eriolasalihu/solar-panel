@@ -67,6 +67,7 @@
   --c-surface: 255 255 255; /* #FFFFFF cards */
   --c-surface-muted: 244 247 252; /* #F4F7FC tiles inside a card */
   --c-surface-hover: 233 239 246; /* #E9EFF6 */
+  --c-surface-sunken: 227 234 242; /* #E3EAF2 wells on the page: board lanes, a switch's track */
   /* Fields and the white (second) button */
   --c-control: 255 255 255; /* #FFFFFF */
   --c-control-line: 216 224 232; /* #D8E0E8 */
@@ -383,6 +384,7 @@
   --c-surface: 21 29 42; /* #151D2A */
   --c-surface-muted: 27 36 53; /* #1B2435 */
   --c-surface-hover: 34 44 63; /* #222C3F */
+  --c-surface-sunken: 17 25 38; /* #111926 */
   /* Fields and the second button */
   --c-control: 30 39 54; /* #1E2736 */
   --c-control-line: 49 57 76; /* #31394C */

@@ -18,7 +18,7 @@ const StageProgress = ({ project }: { project: { stage: ProjectStage } }) => {
       <Box
         role='img'
         aria-label={stageSentence(project)}
-        className='flex gap-0.5'
+        className='flex gap-1'
       >
         {PROJECT_STAGES.map((s) => (
           <span
@@ -27,7 +27,7 @@ const StageProgress = ({ project }: { project: { stage: ProjectStage } }) => {
           />
         ))}
       </Box>
-      <Text aria-hidden className='mt-1 text-xs text-secondary'>
+      <Text aria-hidden className='mt-1.5 text-caption text-secondary'>
         {stageShort(project)}
       </Text>
     </Box>

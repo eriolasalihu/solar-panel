@@ -31,6 +31,19 @@ const MeetingsPage = () => {
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Takimet'
+            aside={
+              <Tabs.List className='sm:ml-3'>
+                {tabs.map(({ value, label, icon: TabIcon }) => (
+                  <Tabs.Tab
+                    key={value}
+                    value={value}
+                    leftSection={<TabIcon size={18} aria-hidden />}
+                  >
+                    {label}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            }
             action={
               tab === 'calendar' ? (
                 <Button
@@ -42,17 +55,6 @@ const MeetingsPage = () => {
               ) : undefined
             }
           />
-          <Tabs.List mt='md'>
-            {tabs.map(({ value, label, icon: TabIcon }) => (
-              <Tabs.Tab
-                key={value}
-                value={value}
-                leftSection={<TabIcon size={18} aria-hidden />}
-              >
-                {label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
         </Box>
         <Tabs.Panel value='calendar'>
           <CalendarTab

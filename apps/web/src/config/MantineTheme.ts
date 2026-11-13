@@ -285,8 +285,8 @@ export const theme: MantineThemeOverride = {
     SegmentedControl: {
       defaultProps: { radius: 12, size: 'sm' },
       classNames: {
-        root: 'bg-neutral-soft p-1',
-        indicator: 'rounded-[9px] bg-surface shadow-sm',
+        root: 'bg-surface-sunken p-1',
+        indicator: 'rounded-[9px] bg-surface shadow-sm dark:bg-surface-hover',
         label:
           'font-medium text-secondary data-[active]:font-bold data-[active]:text-default',
       },

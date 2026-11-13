@@ -5,9 +5,9 @@ import { cx } from '@/components/common/cx';
 type ManagerOption = { value: string; label: string; count: number };
 
 /**
- * Who leads the projects, as a row of avatars beside the board (as in a
- * sales pipeline): one tap shows only that person's projects, a second
- * tap shows everyone again. Several can be picked.
+ * Who leads the projects, as a stack of round avatars beside the board
+ * (as in a sales pipeline): one tap shows only that person's projects, a
+ * second tap shows everyone again. Several can be picked.
  */
 const ManagerAvatars = ({
   options,
@@ -29,7 +29,7 @@ const ManagerAvatars = ({
     <Box
       role='group'
       aria-label='Filtro sipas përgjegjësit'
-      className='flex items-center gap-1'
+      className='flex items-center -space-x-1.5 pl-0.5'
     >
       {people.map((p) => {
         const on = value.includes(p.value);
@@ -40,18 +40,22 @@ const ManagerAvatars = ({
               aria-pressed={on}
               aria-label={`Vetëm projektet e ${p.label}`}
               onClick={() => toggle(p.value)}
+              // The ring in the page's colour cuts each avatar out of the
+              // one under it; the picked ones take the brand colour and
+              // come to the front.
               className={cx(
-                'rounded-full p-0.5 ring-2 transition',
+                'relative rounded-full ring-2 transition hover:z-20 hover:-translate-y-0.5 focus-visible:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                 on
-                  ? 'ring-primary'
+                  ? 'z-10 ring-primary'
                   : value.length > 0
-                    ? 'opacity-50 ring-transparent hover:opacity-100'
-                    : 'ring-transparent hover:ring-line-strong',
+                    ? 'opacity-50 ring-canvas hover:opacity-100'
+                    : 'ring-canvas',
               )}
             >
               <PersonAvatar
                 person={{ id: Number(p.value), fullName: p.label }}
-                size={32}
+                size={34}
+                round
                 withTooltip={false}
               />
             </button>

@@ -13,7 +13,7 @@ const DayHeading = ({
   component?: 'h3' | 'h4';
 }) => (
   <Box className='flex items-center gap-2'>
-    <Text component={component} className='text-sm font-semibold text-default'>
+    <Text component={component} className='text-title text-default'>
       {formatWeekdayDate(day)}
     </Text>
     {isToday(parseISO(day)) && <TagPill label='Sot' tone='primary' />}

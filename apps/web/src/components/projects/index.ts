@@ -1,9 +1,13 @@
 export { default as EventFormModal } from './EventFormModal';
 export { default as TodayWork } from './TodayWork';
 export { default as WaitingOn } from './WaitingOn';
+export { default as StockApprovals } from './StockApprovals';
+export { default as WaitBanners } from './WaitBanners';
+export { default as TerreniToday } from './TerreniToday';
 export { default as WeekStrip } from './WeekStrip';
 export { default as ProjectsBoardActions } from './ProjectsBoardActions';
 export { default as ProjectsBoardTab } from './ProjectsBoardTab';
+export { default as ProjectsViewControls } from './ProjectsViewControls';
 export { default as ProjectIssuesTab } from './ProjectIssuesTab';
 export { default as ProjectsHowTab } from './ProjectsHowTab';
 export { default as ProjectFormModal } from './ProjectFormModal';

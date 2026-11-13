@@ -41,6 +41,17 @@ type StatCardProps = {
   className?: string;
 };
 
+/** A highlighted tile: the whole card takes its tone's soft tint. */
+const TILE_TINT: Record<Tone, string> = {
+  primary: '!bg-primary-soft',
+  accent: '!bg-accent-soft',
+  success: '!bg-success-soft',
+  warning: '!bg-warning-soft',
+  danger: '!bg-danger-soft',
+  info: '!bg-info-soft',
+  neutral: '!bg-neutral-soft',
+};
+
 const Chevron = ({ size }: { size: number }) => (
   <IconChevronRight
     size={size}
@@ -70,7 +81,9 @@ const StatCard = ({
 }: StatCardProps) => {
   const interactive = Boolean(to ?? onClick);
   const isTile = layout === 'tile';
-  // A tile doesn't tint the card; a highlighted one colours its number.
+  // A highlighted tile is tinted whole: a white icon square, and the
+  // label, the number and the note in the tone's colour.
+  const tinted = isTile && highlight;
   const valueClass =
     colorValue || (isTile && highlight)
       ? TONE_TEXT_CLASSES[tone]
@@ -84,15 +97,32 @@ const StatCard = ({
           <IconTile
             icon={icon}
             tone={tone}
-            className='mb-3.5 h-11 w-11 !rounded-[14px]'
+            className={cx(
+              'mb-3.5 h-11 w-11 !rounded-[14px]',
+              tinted && '!bg-surface',
+            )}
           />
         )}
-        <Text className='min-w-0 text-lead text-secondary'>{label}</Text>
+        <Text
+          className={cx(
+            'min-w-0 text-lead',
+            tinted ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
+          )}
+        >
+          {label}
+        </Text>
         <Text className={cx('mt-1.5 text-kpi tabular-nums', valueClass)}>
           {value}
         </Text>
         {note && (
-          <Text className='mt-2 truncate text-sub text-secondary'>{note}</Text>
+          <Text
+            className={cx(
+              'mt-2 line-clamp-2 text-sub',
+              tinted ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
+            )}
+          >
+            {note}
+          </Text>
         )}
       </Box>
     );
@@ -176,6 +206,7 @@ const StatCard = ({
       className={cx(
         'h-full',
         isTile && 'transition-transform duration-150 hover:-translate-y-0.5',
+        tinted && cx('!shadow-none dark:!ring-transparent', TILE_TINT[tone]),
         className,
       )}
     >

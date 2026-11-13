@@ -15,8 +15,8 @@ type DayPanelProps = {
 
 /** The selected day in full, beside the month grid (under it on phones). */
 const DayPanel = ({ day, items, onAdd, onEdit }: DayPanelProps) => (
-  <Card component='section' padding='sm' aria-live='polite'>
-    <Box className='mb-3 flex items-center justify-between gap-2'>
+  <Card component='section' padding='md' aria-live='polite'>
+    <Box className='mb-4 flex items-center justify-between gap-2'>
       <DayHeading day={day} />
       <Button
         size='compact-sm'

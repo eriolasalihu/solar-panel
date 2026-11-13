@@ -6,7 +6,7 @@ import {
   IconBriefcase,
   IconTrophy,
 } from '@tabler/icons-react';
-import { AreaChart } from '@/components/charts';
+import { ColumnChart } from '@/components/charts';
 import { CountUp, DpPageHeader, LoadState, Panel } from '@/components/common';
 import {
   BarList,
@@ -14,15 +14,10 @@ import {
   RecentProjects,
   StageBlocks,
   StatsHero,
-  TeamTable,
+  StatusDonut,
   TrendTile,
 } from '@/components/statistics';
-import {
-  PROJECT_LOAD_ERRORS,
-  PROJECT_STATUS_LOOKS,
-  TONE_DOT_CLASSES,
-  TONE_TEXT_CLASSES,
-} from '@/config';
+import { PROJECT_LOAD_ERRORS, PROJECT_STATUS_LOOKS } from '@/config';
 import { useProjectStats, type StatsPeriod } from '@/hooks';
 import { ProjectStatus } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
@@ -44,10 +39,6 @@ const PERIODS: { value: StatsPeriod; label: string; words: string }[] = [
   { value: 'year', label: '12 muaj', words: 'në 12 muajt e fundit' },
 ];
 
-/** The line of "Projekte të reja": the brand blue (passes 3:1 on both
- * themes' surfaces, dataviz validator). One series, so no legend. */
-const LINE_COLOR = '#2667FF';
-
 /** What the monthly chart measures. */
 type Metric = 'count' | 'kw' | 'eur';
 
@@ -60,11 +51,16 @@ const compact = (v: number) =>
       : formatNumber(v);
 
 /**
- * The board's five columns, in order, as one ordinal blue ramp (light =
- * early in the work); a ramp per theme, in theme.css. The legend names
- * every part.
+ * The five stages, in order, as one blue ramp (light = early in the
+ * work); a ramp per theme, in theme.css. Names sit beside every colour.
  */
-const COLUMN_COLORS = [1, 2, 3, 4, 5].map((n) => `rgb(var(--c-stage-${n}))`);
+const STAGE_FILLS = [
+  'bg-stage-1',
+  'bg-stage-2',
+  'bg-stage-3',
+  'bg-stage-4',
+  'bg-stage-5',
+];
 
 /** Where a status bar leads: the board, filtered. */
 const STATUS_LINKS: Partial<Record<ProjectStatus, string>> = {
@@ -78,11 +74,10 @@ const formatPower = (kw: number) =>
 
 /**
  * "Pasqyra", the app's first page: how the company is doing. A greeting
- * with the period switch; the navy value card beside the latest changes;
- * four pastel numbers with their twelve months; where the active projects
- * stand (tall blocks); the new projects, power or value by month (a
- * smooth line with its year's total); the team; the site types. Today's
- * work is on "Sot".
+ * with the period switch; the value card beside the status ring; four
+ * numbers; the latest changes beside where the active projects stand;
+ * the new projects, power or value by month (columns, with the year's
+ * total) beside the count per stage. Today's work is on "Sot".
  */
 const StatisticsPage = () => {
   const stats = useProjectStats();
@@ -128,7 +123,7 @@ const StatisticsPage = () => {
   const yearTotal = stats.monthly.reduce((sum, m) => sum + measure.of(m), 0);
 
   return (
-    <Box className='flex flex-col gap-4'>
+    <Box className='flex flex-col gap-5'>
       <DpPageHeader
         title={name ? `${greeting()}, ${firstName(name)}` : greeting()}
         action={
@@ -146,83 +141,98 @@ const StatisticsPage = () => {
         error={stats.failed ? PROJECT_LOAD_ERRORS.projects : null}
         empty={null}
       >
-        <Box className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-          <Box className='flex min-w-0 flex-col gap-4'>
-            <StatsHero
-              valueEur={stats.valueEur}
-              unvaluedCount={stats.unvaluedCount}
-              activeCount={stats.activeCount}
-              newValue={stats.newValueEur}
-              monthlyValue={stats.monthly.map((m) => m.valueEur)}
-              periodLabel={period.words}
-            />
-            <Box className='grid gap-3 sm:grid-cols-2 2xl:grid-cols-4'>
-              <TrendTile
-                label='Projekte të reja'
-                icon={IconBriefcase}
-                tone='primary'
-                value={<CountUp value={stats.newProjects.current} />}
-                trend={stats.newProjects}
-                series={stats.monthly.map((m) => m.count)}
-                seriesLabel='Projekte të reja, 12 muajt e fundit'
-                note={period.words}
-                to={BOARD}
-              />
-              <TrendTile
-                label='Fuqi e re'
-                icon={IconBolt}
-                tone='accent'
-                value={
-                  <CountUp
-                    value={stats.newCapacityKw.current}
-                    format={formatPower}
-                  />
-                }
-                trend={stats.newCapacityKw}
-                series={stats.monthly.map((m) => m.capacityKw)}
-                seriesLabel='Fuqia e projekteve të reja, 12 muajt e fundit'
-                note={`${formatPower(stats.capacityKw)} në punë gjithsej`}
-              />
-              <TrendTile
-                label='Shkalla e fitimit'
-                icon={IconTrophy}
-                tone='success'
-                value={
-                  stats.winRate == null ? (
-                    '–'
-                  ) : (
-                    <CountUp
-                      value={stats.winRate * 100}
-                      format={(v) => `${Math.round(v)}%`}
-                    />
-                  )
-                }
-                note={`${stats.won} të fituara · ${stats.lost} të humbura`}
-              />
-              <TrendTile
-                label='Me vonesë'
-                icon={IconAlertTriangle}
-                tone={stats.lateCount > 0 ? 'danger' : 'neutral'}
-                alert={stats.lateCount > 0}
-                value={<CountUp value={stats.lateCount} />}
-                note={`nga ${pluralize(stats.activeCount, 'projekt aktiv', 'projekte aktive')}`}
-                to={`${BOARD}&show=late`}
-              />
-            </Box>
-          </Box>
+        <Box className='grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+          <StatsHero
+            valueEur={stats.valueEur}
+            unvaluedCount={stats.unvaluedCount}
+            activeCount={stats.activeCount}
+            newValue={stats.newValueEur}
+            monthlyValue={stats.monthly.map((m) => m.valueEur)}
+            periodLabel={period.words}
+          />
           <Panel
-            title='Lëvizjet e fundit'
-            description='Projektet e ndryshuara së fundi'
-            compact
+            title='Gjendja'
+            action={
+              <OpenLink
+                to={`${BOARD}&view=list`}
+                label='Hap listën e projekteve'
+              />
+            }
           >
-            <RecentProjects projects={stats.recent} />
+            <StatusDonut
+              rows={stats.byStatus.map(({ key, value }) => {
+                const look = PROJECT_STATUS_LOOKS[key];
+                return {
+                  key,
+                  label: look.label,
+                  value,
+                  tone: look.tone,
+                  to: STATUS_LINKS[key],
+                };
+              })}
+            />
           </Panel>
         </Box>
 
-        <Box className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+        <Box className='grid gap-5 sm:grid-cols-2 xl:grid-cols-4'>
+          <TrendTile
+            label='Projekte të reja'
+            icon={IconBriefcase}
+            tone='primary'
+            value={<CountUp value={stats.newProjects.current} />}
+            trend={stats.newProjects}
+            note={period.words}
+            to={BOARD}
+          />
+          <TrendTile
+            label='Fuqi e re'
+            icon={IconBolt}
+            tone='accent'
+            value={
+              <CountUp
+                value={stats.newCapacityKw.current}
+                format={formatPower}
+              />
+            }
+            trend={stats.newCapacityKw}
+            note={`${formatPower(stats.capacityKw)} në punë gjithsej`}
+          />
+          <TrendTile
+            label='Shkalla e fitimit'
+            icon={IconTrophy}
+            tone='success'
+            value={
+              stats.winRate == null ? (
+                '–'
+              ) : (
+                <CountUp
+                  value={stats.winRate * 100}
+                  format={(v) => `${Math.round(v)}%`}
+                />
+              )
+            }
+            note={`${stats.won} të fituara · ${stats.lost} të humbura`}
+          />
+          <TrendTile
+            label='Me vonesë'
+            icon={IconAlertTriangle}
+            tone={stats.lateCount > 0 ? 'danger' : 'neutral'}
+            alert={stats.lateCount > 0}
+            value={<CountUp value={stats.lateCount} />}
+            note={`nga ${pluralize(stats.activeCount, 'projekt aktiv', 'projekte aktive')}`}
+            to={`${BOARD}&show=late`}
+          />
+        </Box>
+
+        <Box className='grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+          <Panel
+            title='Lëvizjet e fundit'
+            description='Projektet e ndryshuara së fundi'
+          >
+            <RecentProjects projects={stats.recent} />
+          </Panel>
           <Panel
             title='Ku janë projektet aktive'
-            compact
             headline={{
               value: <CountUp value={stats.activeCount} />,
               note: 'projekte aktive',
@@ -233,41 +243,15 @@ const StatisticsPage = () => {
               unit='projekte'
               segments={stats.byColumn.map((c, i) => ({
                 ...c,
-                color: COLUMN_COLORS[i] ?? COLUMN_COLORS[0]!,
+                colorClass: STAGE_FILLS[i] ?? STAGE_FILLS[0]!,
               }))}
-            />
-          </Panel>
-          <Panel
-            title='Gjendja'
-            compact
-            action={
-              <OpenLink
-                to={`${BOARD}&view=list`}
-                label='Hap listën e projekteve'
-              />
-            }
-          >
-            <BarList
-              rows={stats.byStatus.map(({ key, value }) => {
-                const look = PROJECT_STATUS_LOOKS[key];
-                return {
-                  key,
-                  label: look.label,
-                  value,
-                  icon: look.icon,
-                  iconClass: TONE_TEXT_CLASSES[look.tone],
-                  barClass: TONE_DOT_CLASSES[look.tone],
-                  to: STATUS_LINKS[key],
-                };
-              })}
             />
           </Panel>
         </Box>
 
-        <Box className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+        <Box className='grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
           <Panel
             title='Projekte të reja sipas muajit'
-            compact
             headline={{
               value: (
                 <CountUp
@@ -295,23 +279,20 @@ const StatisticsPage = () => {
               </Group>
             }
           >
-            <AreaChart
-              name={measure.name}
-              color={LINE_COLOR}
+            <ColumnChart
+              series={[{ name: measure.name, color: 'rgb(var(--c-primary))' }]}
               formatValue={measure.value}
               formatTick={measure.tick}
-              integer={metric === 'count'}
-              height={240}
+              height={260}
               data={stats.monthly.map((m) => ({
                 label: formatDate(m.date, 'LLL'),
                 tooltipTitle: formatDate(m.date, 'LLLL yyyy'),
-                value: measure.of(m),
+                values: [measure.of(m)],
               }))}
             />
           </Panel>
           <Panel
             title='Sipas fazës'
-            compact
             action={
               <OpenLink
                 to={`${BOARD}&view=list`}
@@ -319,20 +300,13 @@ const StatisticsPage = () => {
               />
             }
           >
-            <BarList rows={stats.byStage} />
-          </Panel>
-        </Box>
-
-        <Box className='grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-          <Panel
-            title='Ekipi'
-            description='Kush i mban projektet aktive'
-            compact
-          >
-            <TeamTable rows={stats.team} />
-          </Panel>
-          <Panel title='Sipas llojit të objektit' compact>
-            <BarList rows={stats.bySiteType} />
+            <BarList
+              stacked
+              rows={stats.byStage.map((row, i) => ({
+                ...row,
+                barClass: STAGE_FILLS[i],
+              }))}
+            />
           </Panel>
         </Box>
       </LoadState>
