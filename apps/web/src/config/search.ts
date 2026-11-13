@@ -7,22 +7,18 @@ import {
   IconUsers,
   type Icon,
 } from '@tabler/icons-react';
+import { REPORT_STATUS_LABELS } from '@/features/terreni/shared/terreni-blueprint';
+import type { ReportStatusCode } from '@/features/terreni/shared/terreni-blueprint';
+import { TERRENI_PATHS, terreniProjectPath } from '@/features/terreni/routes';
 import type {
   Department,
-  FieldPhaseKey,
   ProductCategory,
   ProjectStage,
   SearchModule,
   SearchResult,
 } from '@/interfaces';
-import {
-  engineerFieldProjectPath,
-  projectPath,
-  ROUTE_PATHS,
-  stockProductPath,
-} from '@/routes/paths';
+import { projectPath, ROUTE_PATHS, stockProductPath } from '@/routes/paths';
 import { DEPARTMENT_LABELS } from './company';
-import { FIELD_PHASE_SHORT } from './field';
 import { PRODUCT_CATEGORY_LABELS } from './products';
 import { STAGE_BY_KEY } from './projects';
 
@@ -50,7 +46,8 @@ export const searchTagText = (result: SearchResult): string | null => {
     case 'PROJECT':
       return STAGE_BY_KEY[tag as ProjectStage]?.label ?? null;
     case 'REPORT':
-      return FIELD_PHASE_SHORT[tag as FieldPhaseKey] ?? null;
+      // The report's status (SENT / APPROVED / REJECTED), in words.
+      return REPORT_STATUS_LABELS[tag as ReportStatusCode] ?? null;
     case 'PRODUCT':
       return PRODUCT_CATEGORY_LABELS[tag as ProductCategory] ?? null;
     case 'PERSON':
@@ -66,13 +63,11 @@ export const searchResultPath = (result: SearchResult): string => {
     case 'PROJECT':
       return projectPath(result.id);
     case 'REPORT':
-      // On its project, on its phase, with the report open.
+      // On its project's Terreni page, on the reports tab, with the
+      // report open (a Terreni report id is a UUID).
       return result.projectId
-        ? `${engineerFieldProjectPath(result.projectId)}?${new URLSearchParams({
-            ...(result.tag && { faza: result.tag }),
-            report: String(result.id),
-          }).toString()}`
-        : `${ROUTE_PATHS.ENGINEER_FIELD}?report=${result.id}`;
+        ? `${terreniProjectPath(result.projectId, { tab: 'raportet' })}&report=${encodeURIComponent(String(result.id))}`
+        : TERRENI_PATHS.LIST;
     case 'PRODUCT':
       return stockProductPath(result.id);
     case 'MEETING':

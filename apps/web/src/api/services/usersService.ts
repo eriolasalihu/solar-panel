@@ -6,7 +6,7 @@ import type {
 } from '@/interfaces';
 
 // "Përdoruesit" (admins only). Passwords: resetUserPassword (authService);
-// field workers: fieldService.
+// field reporters: reportersService.
 
 export async function getUsers(): Promise<IAppUser[]> {
   const { data } = await apiClient.get<IAppUser[]>('/users');

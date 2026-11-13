@@ -12,8 +12,8 @@ const OPERATION_KEYS = [
   'reports',
   // Won projects and their value feed the finance summary.
   'finance',
-  // A stage moved by hand closes the field phases behind it.
-  'field',
+  // A stage moved by hand shows on the project's Terreni header.
+  'terreni',
 ];
 
 export const invalidateOperations = (queryClient: QueryClient) =>

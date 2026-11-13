@@ -6,7 +6,6 @@ import {
   createEngineerNote,
   deleteEngineerNote,
   deleteEngineerNotePhoto,
-  createFieldReport,
   downloadOffer,
   getCalcSettings,
   getCalculations,
@@ -23,14 +22,9 @@ import {
   updateEngineerTask,
 } from '@/api/services';
 import { ENGINEER_TEXT } from '@/config';
-import type {
-  FieldReportPayload,
-  ISolarCalculation,
-  SolarCalculationPayload,
-} from '@/interfaces';
+import type { ISolarCalculation, SolarCalculationPayload } from '@/interfaces';
 import { forProject, pluralize } from '@/utils';
 import { useApiMutation } from './useApiMutation';
-import { useUploadProgress } from './useUploadProgress';
 
 // Everything of the engineer's workspace lives under 'engineer': a change
 // on one screen (a ticked item, a confirmed pickup) shows on the others.
@@ -76,19 +70,6 @@ export const useCalculations = (projectId: number) =>
 
 export const useUpdateEngineerTask = () =>
   useApiMutation({ mutationFn: updateEngineerTask, invalidate: ENGINEER });
-
-/** The field report's upload, with its progress (0–100, null when idle). */
-export function useCreateFieldReport() {
-  const { progress, setProgress, reset } = useUploadProgress();
-  const mutation = useApiMutation({
-    mutationFn: (payload: FieldReportPayload) =>
-      createFieldReport(payload, setProgress),
-    onSettled: reset,
-    invalidate: ENGINEER,
-    successMessage: ENGINEER_TEXT.reportSent,
-  });
-  return { ...mutation, progress };
-}
 
 export const useConfirmMaterialPickup = () =>
   useApiMutation({

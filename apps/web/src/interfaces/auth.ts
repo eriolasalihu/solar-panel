@@ -1,5 +1,10 @@
-import type { UserKind } from './field';
 import type { StockRole } from './stock';
+
+/** STAFF logs in with email; FIELD_WORKER (the contractor's reporter) with phone + PIN. */
+export enum UserKind {
+  STAFF = 'STAFF',
+  FIELD_WORKER = 'FIELD_WORKER',
+}
 
 export interface IAuthUser {
   id: number;
@@ -14,11 +19,11 @@ export interface IAuthUser {
    */
   stockRole?: StockRole;
   /**
-   * STAFF (email login) or FIELD_WORKER (the contractor's phone + PIN
-   * login, /terren). Missing on older sessions: treat as STAFF.
+   * STAFF (email login) or FIELD_WORKER (the reporter's phone + PIN
+   * login, /raportuesi). Missing on older sessions: treat as STAFF.
    */
   kind?: UserKind;
-  /** Field workers' login phone ("+38344…"). */
+  /** Field reporters' login phone ("+38344…"). */
   phone?: string | null;
 }
 
@@ -32,6 +37,15 @@ export interface LoginPayload {
   email: string;
   password: string;
 }
+
+/** POST /auth/pin-login (phone as typed: 044…, +383 44…, 38344…). */
+export interface PinLoginPayload {
+  phone: string;
+  pin: string;
+}
+
+/** Same as the email login (user.kind = FIELD_WORKER). */
+export type PinLoginResponse = AuthResponse;
 
 export type UpdateProfilePayload = Partial<
   Pick<IAuthUser, 'fullName' | 'email'>

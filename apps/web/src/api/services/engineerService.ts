@@ -3,7 +3,6 @@ import type {
   AgendaItemPayload,
   CalcSettingsPayload,
   EngineerNotePayload,
-  FieldReportPayload,
   IAgendaItem,
   ICalcSettings,
   IDownloadedFile,
@@ -17,9 +16,8 @@ import type {
   MaterialRequestPayload,
   SolarCalculationPayload,
   TaskUpdatePayload,
-  UploadProgress,
 } from '@/interfaces';
-import { getFile, toPercent } from './transfer';
+import { getFile } from './transfer';
 
 // The engineer workspace's API (nestjs-api's /engineer). The server works
 // out the 7 phases, the status and the agenda from the projects module.
@@ -102,26 +100,6 @@ export async function advanceEngineerPhase(
 ): Promise<IEngineerProject> {
   const { data } = await apiClient.post<IEngineerProject>(
     `/engineer/projects/${projectId}/advance`,
-  );
-  return data;
-}
-
-/** Multipart: the note, the photos and the voice message, with progress. */
-export async function createFieldReport(
-  { projectId, note, photos, voice, voiceSeconds }: FieldReportPayload,
-  onProgress?: UploadProgress,
-): Promise<IEngineerProject> {
-  const body = new FormData();
-  body.append('note', note);
-  photos.forEach((photo) => body.append('photos', photo, photo.name));
-  if (voice) {
-    body.append('voice', voice, voice.name);
-    body.append('voiceSeconds', String(voiceSeconds));
-  }
-  const { data } = await apiClient.post<IEngineerProject>(
-    `/engineer/projects/${projectId}/reports`,
-    body,
-    { onUploadProgress: toPercent(onProgress) },
   );
   return data;
 }

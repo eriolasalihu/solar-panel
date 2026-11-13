@@ -27,6 +27,10 @@ const targets = args.filter((a) => !a.startsWith('--'));
 const ALLOW = [
   'src/components/solar3d/',
   'src/components/charts/',
+  // The engineer's sketch library (docs/terreni-toke/sketches.js): illustrations.
+  'src/features/terreni/sketches/',
+  // The mock adapter's placeholder photo (demo data).
+  'src/features/terreni/api/mock/',
   'src/assets/',
   'src/config/MantineTheme.ts',
   'src/config/colors.ts',

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { PageLoader } from '@/components/common';
 import { COMING_SOON_PATHS } from '@/config';
+import { TERRENI_PATHS } from '@/features/terreni/routes';
 import AdminLayout from '@/layouts/AdminLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import ErrorPage from '@/pages/errors/ErrorPage';
@@ -15,6 +16,7 @@ import {
 } from './guards';
 import { ROUTE_PATHS } from './paths';
 import ToProject from './ToProject';
+import ToTerreniProject from './ToTerreniProject';
 
 // Each page is its own chunk, downloaded the first time it is opened, so
 // the initial load only carries the layout and the page you land on.
@@ -30,11 +32,18 @@ const released = (
   load: () => Promise<{ default: ComponentType }>,
 ) => ({ path, lazy: COMING_SOON_PATHS.has(path) ? comingSoon : page(load) });
 
+const terreniList = page(
+  () => import('@/features/terreni/pages/TerreniListPage'),
+);
+const terreniProject = page(
+  () => import('@/features/terreni/pages/TerreniProjectPage'),
+);
+
 export const router = createBrowserRouter([
-  // The contractor's app (/terren): its own PIN login and its own shell,
+  // The reporter's app (/raportuesi): its own PIN login and its own shell,
   // never the admin one. Staff who open it go to Terreni.
   {
-    path: ROUTE_PATHS.TERREN_LOGIN,
+    path: ROUTE_PATHS.REPORTER_LOGIN,
     errorElement: <ErrorPage />,
     HydrateFallback: PageLoader,
     element: (
@@ -45,12 +54,12 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        lazy: page(() => import('@/pages/field-worker/FieldLoginPage')),
+        lazy: page(() => import('@/features/terreni/pages/ReporterLoginPage')),
       },
     ],
   },
   {
-    path: ROUTE_PATHS.TERREN,
+    path: ROUTE_PATHS.REPORTER,
     errorElement: <ErrorPage />,
     HydrateFallback: PageLoader,
     element: (
@@ -60,27 +69,36 @@ export const router = createBrowserRouter([
     ),
     children: [
       {
-        lazy: page(() => import('@/layouts/FieldWorkerLayout')),
+        lazy: page(() => import('@/features/terreni/pages/ReporterLayout')),
         children: [
           {
             index: true,
-            lazy: page(() => import('@/pages/field-worker/FieldHomePage')),
+            lazy: page(
+              () => import('@/features/terreni/pages/ReporterHomePage'),
+            ),
           },
           {
-            path: ROUTE_PATHS.TERREN_REPORT,
-            lazy: page(() => import('@/pages/field-worker/FieldReportPage')),
-          },
-          {
-            path: ROUTE_PATHS.TERREN_REPORTS,
-            lazy: page(() => import('@/pages/field-worker/FieldReportsPage')),
+            path: TERRENI_PATHS.REPORTER_REPORT,
+            lazy: page(
+              () => import('@/features/terreni/pages/ReporterReportPage'),
+            ),
           },
           {
             path: '*',
-            element: <Navigate to={ROUTE_PATHS.TERREN} replace />,
+            element: <Navigate to={ROUTE_PATHS.REPORTER} replace />,
           },
         ],
       },
     ],
+  },
+  // The old contractor app's addresses.
+  {
+    path: '/terren/hyr',
+    element: <Navigate to={ROUTE_PATHS.REPORTER_LOGIN} replace />,
+  },
+  {
+    path: '/terren/*',
+    element: <Navigate to={ROUTE_PATHS.REPORTER} replace />,
   },
   {
     errorElement: <ErrorPage />,
@@ -131,10 +149,18 @@ export const router = createBrowserRouter([
         path: ROUTE_PATHS.PROJECT,
         lazy: page(() => import('@/pages/projects/ProjectPage')),
       },
+      // Terreni: the list (with the review panel over it), one project
+      // (with the phase, the report sheet over it). SPEC §7.1 URLs.
+      { path: TERRENI_PATHS.LIST, lazy: terreniList },
+      { path: TERRENI_PATHS.REVIEW, lazy: terreniList },
+      { path: TERRENI_PATHS.PROJECT, lazy: terreniProject },
+      { path: TERRENI_PATHS.PHASE, lazy: terreniProject },
+      { path: TERRENI_PATHS.REPORT, lazy: terreniProject },
       {
-        // Kalkulo, Terreni and Shënime, the engineer's own tools, keep
-        // their addresses. Inxhinieri's copies of Today, Projects and
-        // Stock are gone: their old links open the shared pages.
+        // Kalkulo and Shënime, the engineer's own tools, keep their
+        // addresses. Inxhinieri's copies of Today, Projects and Stock are
+        // gone, and so is its old Terreni: their old links open the
+        // shared pages.
         path: ROUTE_PATHS.ENGINEER,
         lazy: page(() => import('@/layouts/EngineerLayout')),
         children: [
@@ -156,25 +182,18 @@ export const router = createBrowserRouter([
             element: <Navigate to={ROUTE_PATHS.STOCK} replace />,
           },
           {
-            path: ROUTE_PATHS.ENGINEER_FIELD,
-            lazy: page(() => import('@/pages/engineer/EngineerFieldHubPage')),
+            path: '/engineer/field',
+            element: <Navigate to={ROUTE_PATHS.TERRENI} replace />,
           },
           {
-            path: ROUTE_PATHS.ENGINEER_FIELD_QUICK,
-            lazy: page(() => import('@/pages/engineer/EngineerFieldPage')),
+            path: '/engineer/field/workers',
+            element: <Navigate to={ROUTE_PATHS.USERS} replace />,
           },
           {
-            path: ROUTE_PATHS.ENGINEER_FIELD_WORKERS,
-            lazy: page(
-              () => import('@/pages/engineer/EngineerFieldWorkersPage'),
-            ),
+            path: '/engineer/field/raport',
+            element: <Navigate to={ROUTE_PATHS.TERRENI} replace />,
           },
-          {
-            path: ROUTE_PATHS.ENGINEER_FIELD_PROJECT,
-            lazy: page(
-              () => import('@/pages/engineer/EngineerFieldProjectPage'),
-            ),
-          },
+          { path: '/engineer/field/:projectId', element: <ToTerreniProject /> },
           {
             path: ROUTE_PATHS.ENGINEER_NOTES,
             lazy: page(() => import('@/pages/engineer/EngineerNotesPage')),
@@ -188,7 +207,7 @@ export const router = createBrowserRouter([
       {
         // "Fazat e Projektit" became "Terreni".
         path: ROUTE_PATHS.PROCESS,
-        element: <Navigate to={ROUTE_PATHS.ENGINEER_FIELD} replace />,
+        element: <Navigate to={ROUTE_PATHS.TERRENI} replace />,
       },
       released(
         ROUTE_PATHS.MEETINGS,

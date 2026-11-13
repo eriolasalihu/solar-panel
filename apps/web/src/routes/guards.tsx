@@ -6,7 +6,7 @@ import { UserKind } from '@/interfaces';
 import { useAuthStore } from '@/stores';
 import { ROUTE_PATHS } from './paths';
 
-/** A contractor's login (phone + PIN): he only ever sees /terren. */
+/** A contractor's login (phone + PIN): he only ever sees /raportuesi. */
 const useIsFieldWorker = () =>
   useAuthStore((s) => s.user?.kind === UserKind.FIELD_WORKER);
 
@@ -25,7 +25,7 @@ export const RequireAuth = ({ children }: { children: ReactNode }) => {
     );
   }
   if (token && fieldWorker) {
-    return <Navigate to={ROUTE_PATHS.TERREN} replace />;
+    return <Navigate to={ROUTE_PATHS.REPORTER} replace />;
   }
   return children;
 };
@@ -44,7 +44,7 @@ export const GuestOnly = ({ children }: { children: ReactNode }) => {
   if (token) {
     return (
       <Navigate
-        to={fieldWorker ? ROUTE_PATHS.TERREN : ROUTE_PATHS.DASHBOARD}
+        to={fieldWorker ? ROUTE_PATHS.REPORTER : ROUTE_PATHS.DASHBOARD}
         replace
       />
     );
@@ -53,14 +53,14 @@ export const GuestOnly = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * The field worker app (/terren): logged-out → the PIN login; staff →
- * their own field hub in Inxhinieri.
+ * The reporter app (/raportuesi): logged-out → the PIN login; staff →
+ * Terreni.
  */
 export const RequireFieldWorker = ({ children }: { children: ReactNode }) => {
   const token = useAuthStore((s) => s.token);
   const fieldWorker = useIsFieldWorker();
-  if (!token) return <Navigate to={ROUTE_PATHS.TERREN_LOGIN} replace />;
-  if (!fieldWorker) return <Navigate to={ROUTE_PATHS.ENGINEER_FIELD} replace />;
+  if (!token) return <Navigate to={ROUTE_PATHS.REPORTER_LOGIN} replace />;
+  if (!fieldWorker) return <Navigate to={ROUTE_PATHS.TERRENI} replace />;
   return children;
 };
 
@@ -71,7 +71,7 @@ export const FieldGuestOnly = ({ children }: { children: ReactNode }) => {
   if (token) {
     return (
       <Navigate
-        to={fieldWorker ? ROUTE_PATHS.TERREN : ROUTE_PATHS.ENGINEER_FIELD}
+        to={fieldWorker ? ROUTE_PATHS.REPORTER : ROUTE_PATHS.TERRENI}
         replace
       />
     );

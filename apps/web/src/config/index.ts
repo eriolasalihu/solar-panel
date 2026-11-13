@@ -9,7 +9,7 @@ export * from './calendar';
 export * from './company';
 export * from './deals';
 export * from './engineer';
-export * from './field';
+export * from './fieldWorkers';
 export * from './finance';
 export * from './leads';
 export * from './navigation';

@@ -1,11 +1,7 @@
 import { Badge, Box, Button, Tabs } from '@mantine/core';
 import type { ComponentType } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Callout, Panel } from '@/components/common';
-import {
-  ProjectDailyReportsSection,
-  ProjectFieldSection,
-} from '@/components/terreni';
 import {
   useProjectActions,
   useProjectProfileTab,
@@ -18,7 +14,7 @@ import {
   ProjectStage,
   type ProjectProfileTab,
 } from '@/interfaces';
-import { engineerFieldProjectPath } from '@/routes/paths';
+import { terreniProjectPath } from '@/features/terreni/routes';
 import AlertList from './AlertList';
 import ChecklistSection from './ChecklistSection';
 import NextStepCard from './NextStepCard';
@@ -42,23 +38,32 @@ import StageStepper from './StageStepper';
 import StageSummarySection from './StageSummarySection';
 
 /**
- * The field section takes the id; the provider has the project. With
- * another stage picked, that stage's field reports instead of today's.
+ * The Terreni tab opens the project's own Terreni page (the tab click
+ * navigates); reached by its URL, it links there. With another stage
+ * picked, that stage's field lines show instead.
  */
 const FieldTab = () => {
   const { project } = useProjectActions();
   const stage = useStageFilter();
   return (
     <>
-      {/* A picked stage: its field reports; else today's field progress
-          and every daily report. */}
       {stage.active ? (
         <StageFieldReports />
       ) : (
-        <>
-          <ProjectFieldSection projectId={project.id} />
-          <ProjectDailyReportsSection projectId={project.id} />
-        </>
+        <Panel
+          title='Terreni'
+          description='Fazat e punës në tokë, raportet nga terreni, harta dhe plani janë te Terreni.'
+          compact
+        >
+          <Button
+            component={Link}
+            to={terreniProjectPath(project.id)}
+            size='sm'
+            className='self-start'
+          >
+            Hap Terrenin →
+          </Button>
+        </Panel>
       )}
       <ProjectReportsSection />
     </>
@@ -133,7 +138,7 @@ const ProjectProfile = () => {
         value={tab}
         onChange={(value) => {
           if (value === 'field') {
-            void navigate(engineerFieldProjectPath(project.id));
+            void navigate(terreniProjectPath(project.id));
           } else if (value) setTab(value as ProjectProfileTab);
         }}
         // Only the open tab mounts, so each tab loads its data when opened.

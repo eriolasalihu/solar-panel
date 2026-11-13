@@ -372,15 +372,6 @@ export interface MaterialRequestPayload {
   lines: { itemId: number; quantity: number }[];
 }
 
-/** Sent as multipart; photos already resized. */
-export interface FieldReportPayload {
-  projectId: number;
-  note: string;
-  photos: File[];
-  voice: File | null;
-  voiceSeconds: number;
-}
-
 export interface AgendaItemPayload {
   projectId: number;
   /** 'HH:mm'; the day is today. */

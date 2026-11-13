@@ -23,16 +23,12 @@ export const ROUTE_PATHS = {
   ENGINEER_PROJECT: '/engineer/projects/:id',
   ENGINEER_CALC: '/engineer/calc',
   ENGINEER_STOCK: '/engineer/stock',
-  ENGINEER_FIELD: '/engineer/field',
-  ENGINEER_FIELD_PROJECT: '/engineer/field/:projectId',
-  ENGINEER_FIELD_WORKERS: '/engineer/field/workers',
-  ENGINEER_FIELD_QUICK: '/engineer/field/raport',
   ENGINEER_NOTES: '/engineer/notes',
-  // The field worker app (the contractor's phone + PIN login).
-  TERREN: '/terren',
-  TERREN_LOGIN: '/terren/hyr',
-  TERREN_REPORT: '/terren/raporto/:projectId',
-  TERREN_REPORTS: '/terren/raportet',
+  /** Terreni, the ground projects' phases (the rest: src/features/terreni/routes.ts). */
+  TERRENI: '/terreni',
+  /** The field reporter's app (the contractor's phone + PIN login). */
+  REPORTER: '/raportuesi',
+  REPORTER_LOGIN: '/login/telefon',
   LOGIN: '/login',
   /** Admins only: create a login for someone on the team. */
   // Old "Shto një llogari" address: opens Përdoruesit.
@@ -56,21 +52,6 @@ const withProject = (path: string, projectId?: number | null) =>
 /** "Kalkulo", for a project's client when given. */
 export const engineerCalcPath = (projectId?: number | null) =>
   withProject('/engineer/calc', projectId);
-
-/** "Raport i shpejtë" (photos, voice, note), on a project when given. */
-export const engineerFieldPath = (projectId?: number | null) =>
-  withProject('/engineer/field/raport', projectId);
-
-/** A project's field view in Inxhinieri > Terreni (phase rail, plan, reports). */
-export const engineerFieldProjectPath = (projectId: number) =>
-  `/engineer/field/${projectId}`;
-
-/**
- * The field worker's report screen for a project; with `reportId`, it
- * fixes and resends that (returned) report.
- */
-export const terrenReportPath = (projectId: number, reportId?: number) =>
-  `/terren/raporto/${projectId}${reportId ? `?report=${reportId}` : ''}`;
 
 /** The search page: '/kerko?q=gjilan&modul=PROJECT'. */
 export const searchPath = (q: string, module?: string | null) => {

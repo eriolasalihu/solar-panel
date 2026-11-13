@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { StockRole } from '@/interfaces';
+import { StockRole, TerreniRole } from '@/interfaces';
 
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -21,6 +21,7 @@ const userFields = {
   fullName: z.string().trim().min(2, 'Shkruani emrin e plotë'),
   email: z.string().trim().email('Shkruani një email të vlefshëm'),
   role: z.nativeEnum(StockRole),
+  terreniRole: z.nativeEnum(TerreniRole),
   employeeId: z.string(),
 };
 

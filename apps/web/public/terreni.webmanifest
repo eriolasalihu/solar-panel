@@ -1,0 +1,18 @@
+{
+  "name": "ACE Terreni",
+  "short_name": "Terreni",
+  "description": "Raportet nga terreni për projektet në tokë të ACE Solar.",
+  "lang": "sq",
+  "start_url": "/raportuesi",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F2EE",
+  "theme_color": "#101545",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

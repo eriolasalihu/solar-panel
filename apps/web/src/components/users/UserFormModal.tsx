@@ -14,8 +14,13 @@ import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { useCreateUser, useEmployees, useUpdateUser } from '@/api/queries';
 import { PasswordStrength } from '@/components/auth';
 import { FormModal } from '@/components/common';
-import { STOCK_ROLE_DESCRIPTIONS, STOCK_ROLE_LABELS } from '@/config';
-import { StockRole, type IAppUser } from '@/interfaces';
+import {
+  STOCK_ROLE_DESCRIPTIONS,
+  STOCK_ROLE_LABELS,
+  TERRENI_ROLE_DESCRIPTIONS,
+  TERRENI_ROLE_LABELS,
+} from '@/config';
+import { StockRole, TerreniRole, type IAppUser } from '@/interfaces';
 import {
   editUserSchema,
   newUserSchema,
@@ -43,6 +48,7 @@ const toFormValues = (user?: IAppUser): NewUserFormValues => ({
   fullName: user?.fullName ?? '',
   email: user?.email ?? '',
   role: user?.role ?? StockRole.REQUESTER,
+  terreniRole: user?.terreniRole ?? TerreniRole.NONE,
   employeeId: user?.employee ? String(user.employee.id) : '',
   password: '',
   confirmPassword: '',
@@ -97,6 +103,7 @@ const UserFormModal = ({
       fullName: v.fullName.trim(),
       email: v.email.trim(),
       role: v.role,
+      terreniRole: v.terreniRole,
       employeeId: v.employeeId ? Number(v.employeeId) : null,
     };
     if (isNew) {
@@ -205,6 +212,28 @@ const UserFormModal = ({
           </Radio.Group>
         )}
       />
+
+      <Controller
+        control={control}
+        name='terreniRole'
+        render={({ field }) => (
+          <Select
+            size='md'
+            label='Roli në Terreni'
+            description='Fazat e punës në tokë. Administratorët dhe pronarët kanë gjithçka pavarësisht.'
+            allowDeselect={false}
+            data={Object.values(TerreniRole).map((r) => ({
+              value: r,
+              label: TERRENI_ROLE_LABELS[r],
+            }))}
+            value={field.value}
+            onChange={(v) => field.onChange(v ?? TerreniRole.NONE)}
+          />
+        )}
+      />
+      <Text className='-mt-2 text-xs text-secondary'>
+        {TERRENI_ROLE_DESCRIPTIONS[watch('terreniRole')]}
+      </Text>
 
       <Controller
         control={control}

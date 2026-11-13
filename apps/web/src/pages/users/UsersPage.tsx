@@ -11,8 +11,8 @@ import {
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
-  useFieldWorkers,
-  useUpdateFieldWorker,
+  useReporters,
+  useUpdateReporter,
   useUpdateUser,
   useUsers,
 } from '@/api/queries';
@@ -26,10 +26,14 @@ import {
   SearchInput,
   StatusPill,
 } from '@/components/common';
-import { ResetPinModal, WorkerFormModal } from '@/components/terreni';
-import { ResetPasswordModal, UserFormModal } from '@/components/users';
+import {
+  ResetPasswordModal,
+  ResetPinModal,
+  UserFormModal,
+  WorkerFormModal,
+} from '@/components/users';
 import { STOCK_ROLE_LABELS, type StatusLook } from '@/config';
-import type { FieldWorker, IAppUser, TableHeader } from '@/interfaces';
+import type { IAppUser, ReporterView, TableHeader } from '@/interfaces';
 import { useAuthStore } from '@/stores';
 
 const ACTIVE: StatusLook = {
@@ -43,10 +47,10 @@ const INACTIVE: StatusLook = {
   icon: IconUserOff,
 };
 
-/** One line of the list: an office login or a field worker. */
+/** One line of the list: an office login or a field reporter. */
 type Row =
   | { kind: 'office'; key: string; active: boolean; user: IAppUser }
-  | { kind: 'field'; key: string; active: boolean; worker: FieldWorker };
+  | { kind: 'field'; key: string; active: boolean; worker: ReporterView };
 
 type Filter = 'ALL' | 'office' | 'field' | 'inactive';
 
@@ -67,7 +71,7 @@ const searchText = (r: Row) =>
     .join(' ')
     .toLowerCase();
 
-const isLocked = (w: FieldWorker) =>
+const isLocked = (w: ReporterView) =>
   Boolean(w.lockedUntil && new Date(w.lockedUntil) > new Date());
 
 /**
@@ -80,20 +84,20 @@ const isLocked = (w: FieldWorker) =>
 const UsersPage = () => {
   const me = useAuthStore((s) => s.user);
   const users = useUsers();
-  const workers = useFieldWorkers();
+  const workers = useReporters();
   const updateUser = useUpdateUser();
-  const updateWorker = useUpdateFieldWorker();
+  const updateWorker = useUpdateReporter();
 
   const [filter, setFilter] = useState<Filter>('ALL');
   const [search, setSearch] = useState('');
   // Dialogs: an office login (undefined user = new), a field worker (null
   // worker = new), a password, a PIN, a deactivation to confirm.
   const [office, setOffice] = useState<{ user?: IAppUser } | null>(null);
-  const [field, setField] = useState<{ worker: FieldWorker | null } | null>(
+  const [field, setField] = useState<{ worker: ReporterView | null } | null>(
     null,
   );
   const [passwordFor, setPasswordFor] = useState<IAppUser | null>(null);
-  const [pinFor, setPinFor] = useState<FieldWorker | null>(null);
+  const [pinFor, setPinFor] = useState<ReporterView | null>(null);
   const [deactivating, setDeactivating] = useState<Row | null>(null);
 
   const rows: Row[] = [
@@ -170,13 +174,13 @@ const UsersPage = () => {
         ) : (
           <Text className='flex items-center gap-1.5 text-sm text-default'>
             <IconHelmet size={16} aria-hidden className='text-secondary' />
-            Punëtor terreni
+            Raportues terreni
           </Text>
         ),
     },
     {
       key: 'who',
-      label: 'Personi / projektet',
+      label: 'Personi / projekti',
       render: (r) =>
         r.kind === 'office' ? (
           <Text className='text-sm text-default'>
@@ -199,9 +203,7 @@ const UsersPage = () => {
                 {r.worker.contractor.name} ·{' '}
               </span>
             )}
-            {r.worker.projects.length > 0
-              ? r.worker.projects.map((p) => p.title).join(', ')
-              : 'Pa projekt'}
+            {r.worker.project ? r.worker.project.title : 'Pa projekt'}
           </Text>
         ),
     },
@@ -304,7 +306,7 @@ const UsersPage = () => {
                 leftSection={<IconHelmet size={18} />}
                 onClick={() => setField({ worker: null })}
               >
-                <Text className='text-sm font-medium'>Punëtor terreni</Text>
+                <Text className='text-sm font-medium'>Raportues terreni</Text>
                 <Text className='text-xs text-secondary'>
                   Hyn me telefon dhe PIN; sheh vetëm projektet e tij.
                 </Text>
@@ -377,7 +379,7 @@ const UsersPage = () => {
         title={`Çaktivizo ${deactivating ? nameOf(deactivating) : ''}`}
         message={
           deactivating?.kind === 'field'
-            ? `${nameOf(deactivating)} nuk do të mund të hyjë më te /terren dhe nuk dërgon raporte. Raportet e tij mbeten. Mund ta aktivizoni përsëri kur të doni.`
+            ? `${nameOf(deactivating)} nuk do të mund të hyjë më te /raportuesi dhe nuk dërgon raporte. Raportet e tij mbeten. Mund ta aktivizoni përsëri kur të doni.`
             : `${deactivating ? nameOf(deactivating) : ''} nuk do të mund të hyjë më në aplikacion. Gjithçka që ka bërë mbetet me emrin e tij. Mund ta aktivizoni përsëri kur të doni.`
         }
         submitLabel='Po, çaktivizoje'

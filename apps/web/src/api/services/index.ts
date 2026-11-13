@@ -13,7 +13,7 @@ export * from './financeService';
 export * from './stockService';
 export * from './notificationsService';
 export * from './engineerService';
-export * from './fieldService';
+export * from './reportersService';
 export * from './calendarService';
 export * from './undoService';
 export * from './trashService';

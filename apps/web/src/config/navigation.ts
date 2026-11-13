@@ -67,7 +67,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Puna',
     items: [
       { label: 'Projektet', path: ROUTE_PATHS.PROJECTS, icon: IconBriefcase },
-      { label: 'Terreni', path: ROUTE_PATHS.ENGINEER_FIELD, icon: IconHelmet },
+      { label: 'Terreni', path: ROUTE_PATHS.TERRENI, icon: IconHelmet },
       {
         label: 'Kalkulo',
         path: ROUTE_PATHS.ENGINEER_CALC,
@@ -136,6 +136,8 @@ export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.TODAY,
   ROUTE_PATHS.REPORT,
   ROUTE_PATHS.STOCK,
+  // Read-only in Terreni (the "logjistika" level of the access matrix).
+  ROUTE_PATHS.TERRENI,
   ROUTE_PATHS.PROFILE,
 ]);
 

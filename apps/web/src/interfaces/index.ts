@@ -13,7 +13,6 @@ export * from './stock';
 export * from './notifications';
 export * from './projects';
 export * from './engineer';
-export * from './field';
 export * from './calendar';
 export * from './undo';
 export * from './trash';
