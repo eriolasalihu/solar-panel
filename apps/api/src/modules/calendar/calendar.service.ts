@@ -6,16 +6,15 @@ import {
 import {
   CalendarCategory,
   DealOutcome,
-  FieldPhaseStatus,
   Prisma,
   ProjectEventKind,
   ProjectEventStatus,
   ShipmentStatus,
+  TerreniPhaseStatus,
 } from '@prisma/client';
 import { addDays, differenceInCalendarDays, format } from 'date-fns';
 import { STAGE_BY_KEY } from '../../common/phases';
 import { trimToNull } from '../../common/normalize';
-import { phaseLabel } from '../field/field-process';
 import { PrismaService } from '../../database/prisma.service';
 import { DAY, day, today, toDay } from '../stock/stock.utils';
 import { CalendarItem } from './calendar.types';
@@ -26,8 +25,8 @@ import {
 
 // The company calendar ("Takimet"): one list of dated things from across the
 // app. Only CalendarEntry rows are stored here; meetings, project events,
-// tasks, stage deadlines, invoices, shipments and field phases are read live
-// from their own tables, so a change there shows here at once.
+// tasks, stage deadlines, invoices, shipments and Terreni phases are read
+// live from their own tables, so a change there shows here at once.
 
 /** The longest range one GET may ask for (a month view with its edges). */
 export const MAX_RANGE_DAYS = 62;
@@ -68,7 +67,8 @@ const shipmentInclude = {
 } satisfies Prisma.ShipmentInclude;
 const fieldInclude = {
   project: projectRef,
-} satisfies Prisma.FieldPhaseInclude;
+  templatePhase: { select: { nr: true, shortTitle: true } },
+} satisfies Prisma.TerreniPhaseInclude;
 
 export type EntryRow = Prisma.CalendarEntryGetPayload<{
   include: typeof entryInclude;
@@ -87,7 +87,7 @@ export type InvoiceRow = Prisma.InvoiceGetPayload<{
 export type ShipmentRow = Prisma.ShipmentGetPayload<{
   include: typeof shipmentInclude;
 }>;
-export type FieldRow = Prisma.FieldPhaseGetPayload<{
+export type FieldRow = Prisma.TerreniPhaseGetPayload<{
   include: typeof fieldInclude;
 }>;
 
@@ -288,23 +288,24 @@ export const fromShipment = (s: ShipmentRow, clock: Clock) => {
   });
 };
 
+/** A Terreni phase with plan dates (the Plani tab's Gantt), on its days. */
 export const fromFieldPhase = (
-  f: FieldRow & { plannedStart: Date },
+  f: FieldRow & { planStart: Date },
   clock: Clock,
 ) => {
-  const date = day(f.plannedStart);
-  const end = f.plannedEnd ? day(f.plannedEnd) : null;
-  const done = f.status === FieldPhaseStatus.DONE;
+  const date = day(f.planStart);
+  const end = f.planEnd ? day(f.planEnd) : null;
+  const done = f.status === TerreniPhaseStatus.KRYER;
   const endDate = end && end > date ? end : null;
   return item({
-    key: `field-${f.id}`,
+    key: `terreni-${f.id}`,
     source: 'FIELD',
     category: CalendarCategory.SITE,
-    title: `${f.project.title}: ${phaseLabel(f.phase)}`,
+    title: `${f.project.title}: ${f.templatePhase.nr} ${f.templatePhase.shortTitle}`,
     date,
     endDate,
     project: f.project,
-    link: `/engineer/field/${f.projectId}`,
+    link: `/terreni/${f.projectId}/faza/${f.code}`,
     done,
     // Not finished by its planned last day.
     late: !done && (endDate ?? date) < clock.today,
@@ -426,13 +427,11 @@ export class CalendarService {
         include: shipmentInclude,
       }),
       // Starts by the last day and is still running on the first.
-      this.prisma.fieldPhase.findMany({
+      this.prisma.terreniPhase.findMany({
         where: {
-          plannedStart: { lte: last },
-          OR: [
-            { plannedStart: { gte: first } },
-            { plannedEnd: { gte: first } },
-          ],
+          planStart: { lte: last },
+          status: { not: TerreniPhaseStatus.NUK_APLIKOHET },
+          OR: [{ planStart: { gte: first } }, { planEnd: { gte: first } }],
         },
         include: fieldInclude,
       }),
@@ -452,7 +451,7 @@ export class CalendarService {
       ...invoices.map((i) => fromInvoice(i, clock)),
       ...shipments.map((s) => fromShipment(s, clock)),
       ...phases.map((f) =>
-        fromFieldPhase({ ...f, plannedStart: f.plannedStart! }, clock),
+        fromFieldPhase({ ...f, planStart: f.planStart! }, clock),
       ),
     ]
       .filter(inRange)

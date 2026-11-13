@@ -40,11 +40,19 @@ const TABLES: Record<string, [string, string]> = {
   EngineerNotePhoto: ['foton e shënimit', 'Fotoja e shënimit'],
   SolarCalculation: ['kalkulimin', 'Kalkulimi'],
   EngineerSettings: ['cilësimet e kalkulimit', 'Cilësimet e kalkulimit'],
-  FieldReport: ['raportin nga terreni', 'Raporti nga terreni'],
-  FieldPlan: ['planin e terrenit', 'Plani i terrenit'],
-  FieldPhase: ['fazën e terrenit', 'Faza e terrenit'],
-  FieldReportFile: ['skedarin e raportit', 'Skedari i raportit'],
-  FieldAssignment: ['caktimin në projekt', 'Caktimi në projekt'],
+  // Terreni (ground parks)
+  TerreniReport: ['raportin nga terreni', 'Raporti nga terreni'],
+  TerreniReportLine: ['rreshtin e raportit', 'Rreshti i raportit'],
+  TerreniReportPhoto: ['foton e raportit', 'Fotoja e raportit'],
+  TerreniBlueprint: ['planin e terrenit', 'Plani i terrenit'],
+  TerreniPhase: ['fazën e terrenit', 'Faza e terrenit'],
+  TerreniStep: ['nënfazën', 'Nënfaza'],
+  TerreniPhaseCheck: ['kontrollin e inxhinierit', 'Kontrolli i inxhinierit'],
+  TerreniTemplateCheck: ['propozimin e kontrollit', 'Propozimi i kontrollit'],
+  TerreniProblem: ['problemin nga terreni', 'Problemi nga terreni'],
+  TerreniMember: ['anëtarin e ekipit', 'Anëtari i ekipit'],
+  TerreniTable: ['tabelën e hartës', 'Tabela e hartës'],
+  TerreniTrenchSegment: ['segmentin e kanalit', 'Segmenti i kanalit'],
   User: ['përdoruesin', 'Përdoruesi'],
 };
 
@@ -53,6 +61,8 @@ export const NOISE = new Set([
   'Notification',
   'ProjectActivity',
   'PhaseChange',
+  // Terreni's own append-only log of the action.
+  'TerreniAudit',
 ]);
 const NAME_FIELDS = [
   'title',

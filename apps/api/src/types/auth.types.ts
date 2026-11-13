@@ -14,7 +14,7 @@ export interface PublicUser {
   fullName: string;
   email: string;
   createdAt: Date;
-  /** STAFF (email + password) or FIELD_WORKER (phone + PIN, /field/my only). */
+  /** STAFF (email + password) or FIELD_WORKER (phone + PIN, /terreni/my only). */
   kind: UserKind;
   phone: string | null;
   /** The subcontractor a field worker works for. */

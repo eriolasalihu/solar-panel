@@ -15,7 +15,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { isOwner } from '../../common/company-roles';
 import { AuthResponse, JwtPayload, PublicUser } from '../../types/auth.types';
 import { ChangePasswordDto } from './dto/change-password.dto';
-import { normalizePhone } from '../field/field-progress';
+import { normalizePhone } from '../../common/normalize';
 import { ACCOUNT_INACTIVE } from '../../middlewares/auth/auth.guard';
 import { LoginDto } from './dto/login.dto';
 import { PinLoginDto } from './dto/pin-login.dto';

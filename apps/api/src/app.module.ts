@@ -22,11 +22,11 @@ import { FinanceModule } from './modules/finance/finance.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { StockModule } from './modules/stock/stock.module';
 import { EngineerModule } from './modules/engineer/engineer.module';
-import { FieldModule } from './modules/field/field.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { TrashModule } from './modules/trash/trash.module';
 import { UndoModule } from './modules/undo/undo.module';
 import { SearchModule } from './modules/search/search.module';
+import { TerreniModule } from './modules/terreni/terreni.module';
 
 @Module({
   imports: [
@@ -55,7 +55,9 @@ import { SearchModule } from './modules/search/search.module';
     NotificationsModule,
     StockModule,
     EngineerModule,
-    FieldModule,
+    // Terreni (ground parks): the engineer's blueprint, the field reports
+    // from the phone and the review. It replaced the old FieldModule.
+    TerreniModule,
     CalendarModule,
     UndoModule,
     TrashModule,

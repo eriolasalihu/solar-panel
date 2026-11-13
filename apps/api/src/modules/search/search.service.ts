@@ -22,7 +22,8 @@ const LOGISTICS_MODULES: readonly SearchModule[] = ['PRODUCT'];
  * app names them, as on every other screen.
  */
 export type SearchResult = {
-  id: number;
+  /** A number, except Terreni reports (their id is the phone's UUID). */
+  id: number | string;
   module: SearchModule;
   title: string;
   /** The second line: the client, the place, the project, the SKU… */
@@ -135,44 +136,61 @@ export class SearchService {
       };
     })(),
 
+    // Terreni: the field reports (note, problem, reporter, project, phase).
     REPORT: (() => {
-      const where = (tokens: string[]): Prisma.FieldReportWhereInput =>
-        everyWord<Prisma.FieldReportWhereInput>(tokens, (t) => [
-          { workDone: like(t) },
-          { problems: like(t) },
-          { needs: like(t) },
-          { planTomorrow: like(t) },
-          { submittedBy: { fullName: like(t) } },
+      const where = (tokens: string[]): Prisma.TerreniReportWhereInput => ({
+        deletedAt: null,
+        ...everyWord<Prisma.TerreniReportWhereInput>(tokens, (t) => [
+          { note: like(t) },
+          { problemText: like(t) },
+          { reporter: { fullName: like(t) } },
           { project: { title: like(t) } },
-        ]);
+          { projectPhase: { templatePhase: { shortTitle: like(t) } } },
+        ]),
+      });
       return {
         count: (tokens) =>
-          this.prisma.fieldReport.count({ where: where(tokens) }),
+          this.prisma.terreniReport.count({ where: where(tokens) }),
         find: async (tokens, _userId, skip, take) => {
-          const rows = await this.prisma.fieldReport.findMany({
+          const rows = await this.prisma.terreniReport.findMany({
             where: where(tokens),
-            orderBy: [{ date: 'desc' }, { id: 'desc' }],
+            orderBy: [{ reportDate: 'desc' }, { submittedAt: 'desc' }],
             skip,
             take,
             select: {
               id: true,
-              workDone: true,
-              phase: true,
-              date: true,
+              note: true,
+              status: true,
+              reportDate: true,
               projectId: true,
               project: { select: { title: true } },
-              submittedBy: { select: { fullName: true } },
+              reporter: { select: { fullName: true } },
+              projectPhase: {
+                select: {
+                  code: true,
+                  templatePhase: { select: { nr: true, shortTitle: true } },
+                },
+              },
             },
           });
-          return rows.map((r) => ({
-            id: r.id,
-            module: 'REPORT' as const,
-            title: r.workDone,
-            subtitle: [r.project.title, r.submittedBy.fullName].join(' · '),
-            tag: r.phase,
-            projectId: r.projectId,
-            timestamp: r.date.toISOString(),
-          }));
+          return rows.map((r) => {
+            const phase = r.projectPhase.templatePhase;
+            return {
+              id: r.id,
+              module: 'REPORT' as const,
+              title:
+                r.note?.trim() ||
+                `Raport nga terreni · ${phase.nr} ${phase.shortTitle}`,
+              subtitle: [
+                r.project.title,
+                r.reporter.fullName,
+                `Faza ${phase.nr} ${phase.shortTitle}`,
+              ].join(' · '),
+              tag: r.status,
+              projectId: r.projectId,
+              timestamp: r.reportDate.toISOString(),
+            };
+          });
         },
       };
     })(),

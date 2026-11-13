@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import {
   ChecklistState,
-  FieldReportStatus,
   IssueStatus,
   Prisma,
   ProjectEventStatus,
@@ -14,6 +13,7 @@ import {
   ProjectStage,
   StockRequestStatus,
   StockRole,
+  TerreniReportStatus,
 } from '@prisma/client';
 import { format } from 'date-fns';
 import { trimToNull } from '../../common/normalize';
@@ -24,7 +24,6 @@ import {
   HANDOVER_STEP,
   STAGE_MOVE_PREFIX,
 } from '../../common/phases';
-import { phaseLabel } from '../field/field-process';
 import { PrismaService } from '../../database/prisma.service';
 import { day, qty, toDay } from '../stock/stock.utils';
 import {
@@ -107,12 +106,12 @@ const REQUEST_STATUS: Record<
 };
 
 const FIELD_STATUS: Record<
-  FieldReportStatus,
+  TerreniReportStatus,
   { label: string; tone: StageLine['tone'] }
 > = {
-  SUBMITTED: { label: 'Në shqyrtim', tone: 'warning' },
-  APPROVED: { label: 'I miratuar', tone: 'success' },
-  RETURNED: { label: 'U kthye për ndreqje', tone: 'danger' },
+  SENT: { label: 'Në shqyrtim', tone: 'warning' },
+  APPROVED: { label: 'Miratuar', tone: 'success' },
+  REJECTED: { label: 'Refuzuar', tone: 'danger' },
 };
 
 const EVENT_STATUS: Record<ProjectEventStatus, StageLine['tone']> = {
@@ -817,9 +816,16 @@ export class ProjectWorkService {
         where: { projectId },
         include: { author: person, _count: { select: { files: true } } },
       }),
-      this.prisma.fieldReport.findMany({
-        where: { projectId },
-        include: { submittedBy: person },
+      this.prisma.terreniReport.findMany({
+        where: { projectId, deletedAt: null },
+        include: {
+          reporter: person,
+          projectPhase: {
+            select: {
+              templatePhase: { select: { nr: true, shortTitle: true } },
+            },
+          },
+        },
       }),
       this.prisma.stockRequest.findMany({
         where: { projectId },
@@ -868,14 +874,16 @@ export class ProjectWorkService {
         source: 'REPORT',
       });
     }
-    for (const r of fieldReports.filter((r) => inDays(r.date))) {
+    for (const r of fieldReports.filter((r) => inDays(r.reportDate))) {
       const status = FIELD_STATUS[r.status];
+      const phase = r.projectPhase.templatePhase;
+      const problem = r.hasProblem ? r.problemText?.trim() || 'po' : null;
       s.field.push({
-        date: day(r.date),
-        text: r.workDone,
-        detail: `${phaseLabel(r.phase)} · ${status.label}${r.problems ? ` · Problem: ${r.problems}` : ''}`,
-        person: r.submittedBy,
-        tone: r.problems ? 'danger' : status.tone,
+        date: day(r.reportDate),
+        text: r.note?.trim() || `Raport nga terreni · faza ${phase.nr}`,
+        detail: `Faza ${phase.nr} ${phase.shortTitle} · ${status.label}${problem ? ` · Problem: ${problem}` : ''}`,
+        person: r.reporter,
+        tone: problem ? 'danger' : status.tone,
         source: 'FIELD_REPORT',
       });
     }

@@ -4,7 +4,6 @@ import {
   ChecklistState,
   DamageStatus,
   DealOutcome,
-  FieldReportStatus,
   IssueStatus,
   LeadSource,
   LeadStatus,
@@ -14,6 +13,7 @@ import {
   ProjectStage,
   ShipmentStatus,
   StockRequestStatus,
+  TerreniReportStatus,
 } from '@prisma/client';
 import {
   addDays,
@@ -436,14 +436,24 @@ export class CompanyReportService {
           select: { id: true, title: true, outcome: true },
         }),
         Promise.all([
-          // Sent this week (whatever happened to them since)…
-          this.prisma.fieldReport.count({ where: { createdAt: inWeek } }),
-          // …and reviewed this week.
-          this.prisma.fieldReport.count({
-            where: { reviewedAt: inWeek, status: FieldReportStatus.APPROVED },
+          // Terreni reports sent this week (whatever happened to them since)…
+          this.prisma.terreniReport.count({
+            where: { submittedAt: inWeek, deletedAt: null },
           }),
-          this.prisma.fieldReport.count({
-            where: { reviewedAt: inWeek, status: FieldReportStatus.RETURNED },
+          // …and reviewed this week.
+          this.prisma.terreniReport.count({
+            where: {
+              reviewedAt: inWeek,
+              status: TerreniReportStatus.APPROVED,
+              deletedAt: null,
+            },
+          }),
+          this.prisma.terreniReport.count({
+            where: {
+              reviewedAt: inWeek,
+              status: TerreniReportStatus.REJECTED,
+              deletedAt: null,
+            },
           }),
         ]),
         this.prisma.projectIssue.findMany({

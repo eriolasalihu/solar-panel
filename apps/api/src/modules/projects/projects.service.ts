@@ -30,8 +30,7 @@ import {
   STAGES,
   STEP_BY_CODE,
 } from '../../common/phases';
-import { fieldSourceLabel } from '../../common/field-links';
-import { catchUpFieldPhases } from '../field/field-catch-up';
+import { terreniSourceLabel } from '../terreni/terreni-stage-links';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../../database/prisma.service';
 import { heldQuantities } from '../stock/stock-quantities';
@@ -109,8 +108,9 @@ export const toChecklistItem = (i: ChecklistRow) => {
     label: i.label,
     description: step?.description ?? null,
     owner: step?.owner ?? null,
-    // "Terreni faza 6 · Montimi i paneleve" when field work ticks this step.
-    fieldSource: fieldSourceLabel(i.code),
+    // "Terreni faza 8.3 · Montimi i konstruksionit" when a Terreni phase
+    // ticks this step (terreni-stage-links.ts).
+    fieldSource: terreniSourceLabel(i.code),
     position: i.position,
     state: i.state,
     note: i.note,
@@ -165,8 +165,6 @@ export const toIssue = (
   resolvedBy: i.resolvedBy,
   resolvedAt: i.resolvedAt,
   createdAt: i.createdAt,
-  // Set when it came from a daily field report's problems.
-  fieldReportId: i.fieldReportId,
 });
 
 /** One line in the project's history. */
@@ -762,7 +760,6 @@ export class ProjectsService {
           userId,
           `Faza u ndryshua: ${STAGE_BY_KEY[existing.stage].label} → ${STAGE_BY_KEY[newStage].label}`,
         );
-        await catchUpFieldPhases(tx, id, newStage, userId);
       }
       if (outcomeChanged) {
         await logActivity(tx, id, userId, OUTCOME_TEXT[dto.outcome!]);
@@ -778,15 +775,20 @@ export class ProjectsService {
    * Moves the project to another stage. Forward needs the current stage's
    * checklist done (or force + reason); backward is always allowed.
    */
-  async changeStage(
-    id: number,
-    dto: ChangeStageDto,
-    userId: number,
-    /** Moved by the field work itself: leave the field phases as they are. */
-    { fromField = false }: { fromField?: boolean } = {},
-  ) {
+  async changeStage(id: number, dto: ChangeStageDto, userId: number) {
+    await this.prisma.$transaction((tx) =>
+      this.changeStageIn(tx, id, dto, userId),
+    );
+    return this.findOne(id);
+  }
+
+  /**
+   * The stage move inside a running transaction (Terreni moves the project
+   * forward in the same transaction that closes the phase).
+   */
+  async changeStageIn(tx: Tx, id: number, dto: ChangeStageDto, userId: number) {
     const reason = dto.reason?.trim() ?? '';
-    await this.prisma.$transaction(async (tx) => {
+    {
       // Lock the row: two people moving the same project at once queue up.
       await tx.$queryRaw`SELECT id FROM "Project" WHERE id = ${id} FOR UPDATE`;
       const project = await tx.project.findUnique({ where: { id } });
@@ -893,8 +895,6 @@ export class ProjectsService {
           `Kaloi te ${to.label} pa plotësuar listën: ${reason}`,
         );
       }
-      // Moved by hand past the installation: the field work behind it is done.
-      if (!fromField) await catchUpFieldPhases(tx, id, to.key, userId);
       if (outcome) {
         await logActivity(tx, id, userId, OUTCOME_TEXT[outcome]);
       }
@@ -903,8 +903,7 @@ export class ProjectsService {
       if (to.key === ProjectStage.HANDOVER) {
         await syncOutcomeFromHandover(tx, id, userId);
       }
-    });
-    return this.findOne(id);
+    }
   }
 
   // ---------- Delete ----------
@@ -926,18 +925,13 @@ export class ProjectsService {
       );
     }
     const [item] = await this.toListItems([row]);
-    // Field reports go with the project; their files live in field/{reportId}/.
-    const fieldReports = await this.prisma.fieldReport.findMany({
-      where: { projectId: id },
-      select: { id: true },
-    });
-    // Items, checklists, plan, reports, files and history go with it;
-    // tasks/meetings/dependencies/stock requests stay, just unlinked.
+    // Items, checklists, plan, reports, files, the Terreni blueprint and
+    // history go with it; tasks/meetings/dependencies/stock requests stay,
+    // just unlinked.
     await this.prisma.project.delete({ where: { id } });
     await this.storage.removeProjectDir(id);
-    for (const r of fieldReports) {
-      await this.storage.removeDir(`field/${r.id}`).catch(() => undefined);
-    }
+    // The Terreni report photos live in terreni/{projectId}/.
+    await this.storage.removeDir(`terreni/${id}`).catch(() => undefined);
     return item;
   }
 

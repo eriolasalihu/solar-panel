@@ -1,4 +1,4 @@
-import { StockRole } from '@prisma/client';
+import { StockRole, TerreniRole } from '@prisma/client';
 import {
   IsBoolean,
   IsEmail,
@@ -13,7 +13,7 @@ import {
 import { IsOptionalNotNull } from '../../../common/validators';
 
 // POST /users: an office login (email + password). Field workers (phone +
-// PIN) are made through /field/workers.
+// PIN, the Terreni reporters) are made through /terreni/reporters.
 export class CreateUserDto {
   @IsString()
   @MinLength(2)
@@ -43,6 +43,15 @@ export class CreateUserDto {
   @IsOptional()
   @IsInt()
   employeeId?: number | null;
+
+  // The place in Terreni: INXHINIER (Rroni), INXHINIER_ASISTENT (Agoni),
+  // LEXUES (read-only) or NONE. Admins need none.
+  @IsOptional()
+  @IsEnum(TerreniRole, {
+    message:
+      'Roli në Terreni duhet të jetë NONE, LEXUES, INXHINIER_ASISTENT ose INXHINIER',
+  })
+  terreniRole?: TerreniRole;
 }
 
 // PATCH /users/:id: every field optional. employeeId null unlinks.
@@ -64,6 +73,13 @@ export class UpdateUserDto {
   @IsOptional()
   @IsInt()
   employeeId?: number | null;
+
+  @IsOptionalNotNull()
+  @IsEnum(TerreniRole, {
+    message:
+      'Roli në Terreni duhet të jetë NONE, LEXUES, INXHINIER_ASISTENT ose INXHINIER',
+  })
+  terreniRole?: TerreniRole;
 
   // false: can't log in any more (history keeps the name). Needs confirm.
   @IsOptionalNotNull()

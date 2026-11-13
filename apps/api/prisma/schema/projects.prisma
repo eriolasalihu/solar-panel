@@ -13,6 +13,10 @@ model Project {
   stageChangedAt        DateTime               @default(now())
   nextStep              String? // typed by hand; else the first open checklist item
   siteType              SiteType               @default(HOME)
+  // Ground park, roof, factory or house: only TOKE gets the Terreni
+  // blueprint (terreni.prisma). Backfilled once from siteType / the old
+  // field plan by the terreni_schema migration; changed from Terreni.
+  mountType             MountType              @default(KULM)
   siteDescription       String? // e.g. "hala tregtare"
   contactName           String? // the person on site
   contactPhone          String?
@@ -58,14 +62,14 @@ model Project {
   solarCalculations     SolarCalculation[]
   engineerNotes         EngineerNote[]
   calendarEntries       CalendarEntry[]
-  // Field execution ("Puna në terren")
-  fieldPlan             FieldPlan?
-  fieldAssignments      FieldAssignment[]
-  fieldPhases           FieldPhase[]
-  fieldSubphases        FieldSubphase[]
-  fieldChecks           FieldCheck[]
-  fieldReports          FieldReport[]
-  fieldReminders        FieldReminder[]
+  // Terreni (ground parks): the project's blueprint and field data.
+  terreniBlueprint      TerreniBlueprint?
+  terreniPhases         TerreniPhase[]
+  terreniTables         TerreniTable[]
+  terreniTrenchSegments TerreniTrenchSegment[]
+  terreniReports        TerreniReport[]
+  terreniProblems       TerreniProblem[]
+  terreniMembers        TerreniMember[]
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
 
@@ -74,6 +78,7 @@ model Project {
   @@index([managerId])
   @@index([outcome, phase])
   @@index([stage])
+  @@index([mountType])
 }
 
 /// A line in a project: which product, how many, at what price.
@@ -262,23 +267,20 @@ model ProjectFile {
 
 /// A problem on a project (e.g. a broken panel) until it is resolved.
 model ProjectIssue {
-  id            Int          @id @default(autoincrement())
-  projectId     Int
-  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  title         String
-  detail        String?
-  status        IssueStatus  @default(OPEN)
-  resolution    String?
-  createdById   Int?
-  createdBy     User?        @relation("ProjectIssueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  resolvedById  Int?
-  resolvedBy    User?        @relation("ProjectIssueResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
-  resolvedAt    DateTime?
-  // Written from a daily field report's "Problemet" (one issue per report).
-  fieldReportId Int?         @unique
-  fieldReport   FieldReport? @relation(fields: [fieldReportId], references: [id], onDelete: SetNull)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id           Int         @id @default(autoincrement())
+  projectId    Int
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title        String
+  detail       String?
+  status       IssueStatus @default(OPEN)
+  resolution   String?
+  createdById  Int?
+  createdBy    User?       @relation("ProjectIssueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  resolvedById Int?
+  resolvedBy   User?       @relation("ProjectIssueResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   @@index([projectId, status])
   @@index([status])

@@ -1,0 +1,458 @@
+import { MountType } from '@prisma/client';
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+import type {
+  CheckInput,
+  DecideCheckInput,
+  InstantiateInput,
+  MembersInput,
+  MountTypeInput,
+  OpenProblemInput,
+  PhasePatchInput,
+  PhaseStatusInput,
+  PhaseStatusTarget,
+  PlanInput,
+  ResolveProblemInput,
+  ReviewDecision,
+  ReviewInput,
+  SetBlocksInput,
+  SetOptionInput,
+  SetQuantitiesInput,
+  StepDoneInput,
+  StepTitleInput,
+  SubmitReportInput,
+  MemberRoleCode,
+} from '../shared/terreni-types';
+
+// The request bodies of /terreni (docs/terreni-toke/api.md). Each class
+// implements the shared input type, so the web's payloads and these
+// validators cannot drift apart. Messages are what the user reads.
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MESSAGE = 'Data duhet të jetë në formatin yyyy-MM-dd';
+/** "P1" … "F12" */
+const PHASE_CODE = /^[PF]\d{1,2}$/;
+/** "F3.1" */
+const STEP_CODE = /^[PF]\d{1,2}\.\d{1,2}$/;
+/** "A", "B" … "AB" (block ids), "A7" (table labels) */
+const BLOCK_ID = /^[A-Z]{1,3}$/;
+const TABLE_LABEL = /^[A-Z]{1,3}\d{1,3}$/;
+
+const trim = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  );
+
+// ---------- Blueprint ----------
+
+export class BlockDto {
+  @Matches(BLOCK_ID, { message: 'Blloku duhet të jetë një shkronjë, p.sh. A' })
+  id: string;
+
+  @IsInt({ message: 'Numri i tabelave duhet të jetë numër i plotë' })
+  @Min(0)
+  @Max(1000)
+  tables: number;
+}
+
+export class InstantiateBlueprintDto implements InstantiateInput {
+  @IsOptional()
+  @IsObject({ message: 'Sasitë duhet të jenë objekt {çelës: numër}' })
+  quantities?: Record<string, number>;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(500)
+  quantitiesNote?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => BlockDto)
+  blocks?: BlockDto[];
+
+  @IsOptional()
+  @IsObject()
+  options?: Record<string, boolean>;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(7)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(7, { each: true })
+  workdays?: number[];
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  fieldStart?: string | null;
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  plannedEnd?: string | null;
+}
+
+export class SetOptionDto implements SetOptionInput {
+  @IsBoolean({ message: 'Vlera duhet të jetë true ose false' })
+  value: boolean;
+}
+
+export class SetQuantitiesDto implements SetQuantitiesInput {
+  @IsObject({ message: 'Sasitë duhet të jenë objekt {çelës: numër}' })
+  quantities: Record<string, number>;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(500)
+  note?: string | null;
+}
+
+export class SetBlocksDto implements SetBlocksInput {
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => BlockDto)
+  blocks: BlockDto[];
+}
+
+export class PhasePlanDto {
+  @Matches(PHASE_CODE, { message: 'Kodi i fazës nuk është i vlefshëm' })
+  code: string;
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  planStart: string | null;
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  planEnd: string | null;
+}
+
+export class PlanDto implements PlanInput {
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(7)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(7, { each: true })
+  workdays?: number[];
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  fieldStart?: string | null;
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  plannedEnd?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(19)
+  @ValidateNested({ each: true })
+  @Type(() => PhasePlanDto)
+  phases?: PhasePlanDto[];
+}
+
+export class MountTypeDto implements MountTypeInput {
+  @IsEnum(MountType, {
+    message: 'Lloji i montimit duhet të jetë TOKE, KULM, FABRIKE ose SHTEPI',
+  })
+  mountType: MountType;
+}
+
+// ---------- Phases, steps, checks ----------
+
+export class PhaseStatusDto implements PhaseStatusInput {
+  @IsIn(['KRYER', 'PLANIFIKUAR', 'NE_PUNE'], {
+    message: 'Statusi duhet të jetë KRYER, PLANIFIKUAR ose NE_PUNE',
+  })
+  status: PhaseStatusTarget;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(1000, { message: 'Arsyeja mund të ketë deri në 1000 shkronja.' })
+  reason?: string | null;
+}
+
+export class PhasePatchDto implements PhasePatchInput {
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(200)
+  responsibleText?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  responsibleUserId?: number | null;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string | null;
+}
+
+export class StepDoneDto implements StepDoneInput {
+  @IsBoolean()
+  isDone: boolean;
+}
+
+export class StepTitleDto implements StepTitleInput {
+  @trim()
+  @IsString({ message: 'Shkruani emrin e nënfazës.' })
+  @IsNotEmpty({ message: 'Shkruani emrin e nënfazës.' })
+  @MaxLength(200)
+  title: string;
+}
+
+export class CheckDto implements CheckInput {
+  @IsBoolean()
+  isDone: boolean;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(1000)
+  note?: string | null;
+}
+
+export class DecideCheckDto implements DecideCheckInput {
+  @IsIn(['MIRATUAR', 'FSHIRE'], {
+    message: 'Vendimi duhet të jetë MIRATUAR ose FSHIRE',
+  })
+  status: 'MIRATUAR' | 'FSHIRE';
+}
+
+// ---------- Problems, members ----------
+
+export class OpenProblemDto implements OpenProblemInput {
+  @IsOptional()
+  @Matches(PHASE_CODE, { message: 'Kodi i fazës nuk është i vlefshëm' })
+  phaseCode?: string | null;
+
+  @trim()
+  @IsString({ message: 'Shkruani problemin.' })
+  @IsNotEmpty({ message: 'Shkruani problemin.' })
+  @MaxLength(2000)
+  text: string;
+}
+
+export class ResolveProblemDto implements ResolveProblemInput {
+  @trim()
+  @IsString({ message: 'Shkruani si u zgjidh problemi.' })
+  @IsNotEmpty({ message: 'Shkruani si u zgjidh problemi.' })
+  @MaxLength(2000)
+  resolution: string;
+}
+
+export class MemberDto {
+  @IsInt()
+  userId: number;
+
+  @IsIn(['RAPORTUES', 'MBIKEQYRES', 'INXHINIER'], {
+    message: 'Roli duhet të jetë RAPORTUES, MBIKEQYRES ose INXHINIER',
+  })
+  role: MemberRoleCode;
+}
+
+export class MembersDto implements MembersInput {
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => MemberDto)
+  members: MemberDto[];
+}
+
+// ---------- Reports ----------
+
+export class ReportLineDto {
+  // null = a quantity on the phase itself (non-sequential unit phases).
+  @ValidateIf((o: ReportLineDto) => o.stepCode !== null)
+  @Matches(STEP_CODE, { message: 'Kodi i nënfazës nuk është i vlefshëm' })
+  stepCode: string | null;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Sasia duhet të jetë numër' })
+  @Min(0, { message: 'Sasia nuk mund të jetë negative' })
+  @Max(1_000_000)
+  qtyDelta: number = 0;
+
+  @IsOptional()
+  @IsBoolean()
+  checkDone: boolean = false;
+
+  @IsOptional()
+  @Matches(TABLE_LABEL, { message: 'Tabela shënohet si A7' })
+  tableLabel?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  segmentIndex?: number | null;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(1000)
+  overrideReason?: string | null;
+}
+
+export class ReportPhotoDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  clientPhotoId: string;
+
+  @IsOptional()
+  @IsISO8601()
+  takenAt?: string | null;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(300)
+  caption?: string | null;
+}
+
+export class ReportDeviceDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  deviceId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  app?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  platform?: string;
+}
+
+export class SubmitReportDto implements SubmitReportInput {
+  @IsUUID(undefined, {
+    message: 'Raporti duhet të ketë një id UUID nga pajisja',
+  })
+  id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  clientId: string;
+
+  @Matches(PHASE_CODE, { message: 'Kodi i fazës nuk është i vlefshëm' })
+  phaseCode: string;
+
+  @Matches(DAY, { message: DAY_MESSAGE })
+  reportDate: string;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(2000)
+  note?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  hasProblem?: boolean;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(2000)
+  problemText?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  supersedesReportId?: string | null;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ReportDeviceDto)
+  device?: ReportDeviceDto | null;
+
+  @IsArray({ message: 'Raporti duhet të ketë rreshtat e sasive' })
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => ReportLineDto)
+  lines: ReportLineDto[];
+
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => ReportPhotoDto)
+  photos: ReportPhotoDto[];
+}
+
+/** Multipart text fields next to the "photo" file. */
+export class PhotoMetaDto {
+  @IsOptional()
+  @IsISO8601()
+  takenAt?: string;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(300)
+  caption?: string;
+}
+
+export class OverrideDto {
+  @IsInt()
+  lineId: number;
+
+  @trim()
+  @IsString({ message: 'Shkruani arsyen e kapërcimit.' })
+  @IsNotEmpty({ message: 'Shkruani arsyen e kapërcimit.' })
+  @MaxLength(1000)
+  reason: string;
+}
+
+export class ReviewDto implements ReviewInput {
+  @IsIn(['APPROVED', 'REJECTED'], {
+    message: 'Vendimi duhet të jetë APPROVED ose REJECTED',
+  })
+  decision: ReviewDecision;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(1000)
+  note?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => OverrideDto)
+  overrides?: OverrideDto[];
+}

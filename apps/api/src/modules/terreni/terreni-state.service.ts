@@ -1,0 +1,614 @@
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  Prisma,
+  TerreniMemberRole,
+  TerreniProblemStatus,
+  TerreniReportStatus,
+  UserKind,
+} from '@prisma/client';
+import { PrismaService } from '../../database/prisma.service';
+import { UrlSigner } from '../../integrations/storage/url-signer';
+import {
+  fmtQty,
+  minPhotosFor,
+  panelsPerTable,
+  pilesPerTable,
+  progressStep,
+  projectProgress,
+  tablesFromBlocks,
+  warnings as softViolations,
+  applyLines,
+  type ApprovedDelta,
+  type EngineTemplate,
+  type LineInput,
+  type ProjectProgress,
+  type ProjectState,
+  type Violation,
+} from './shared/terreni-progress';
+import { PROJECT_TIMEZONE } from './shared/terreni-blueprint';
+import type {
+  HartaView,
+  PhotoView,
+  ProjectDetail,
+  ReportLineView,
+  ReportView,
+} from './shared/terreni-types';
+import { TERRENI_NOT_MEMBER, TERRENI_OTHER_PROJECT } from './terreni-access';
+import {
+  blocksOf,
+  blueprintSelect,
+  blueprintView,
+  BlueprintRow,
+  iso,
+  isoDay,
+  memberInclude,
+  memberView,
+  num,
+  person,
+  phaseInclude,
+  PhaseRow,
+  phaseRef,
+  phaseView,
+  problemInclude,
+  problemView,
+  projectHeader,
+  ProjectRow,
+  projectSelect,
+  projectStateOf,
+  quantitiesOf,
+  sortedPhases,
+  toDbDay,
+} from './terreni-state';
+import { TerreniTemplateService } from './terreni-template.service';
+import type { TerreniContext } from './terreni.guard';
+
+export type Db = Prisma.TransactionClient | PrismaService;
+
+export const PROJECT_NOT_FOUND = 'Projekti nuk u gjet';
+export const BLUEPRINT_NOT_STARTED =
+  'Projekti nuk i ka ende fazat e punës në tokë. Filloni fazat e punës më parë.';
+export const PHASE_NOT_FOUND = 'Faza nuk u gjet';
+
+/** Signed photo links are valid one hour (SPEC C-5). */
+const PHOTO_URL_TTL_SECONDS = 60 * 60;
+export const PHOTO_URL_PURPOSE = 'terreni-photo';
+
+/** Today as an ISO day in the project timezone (Europe/Belgrade). */
+export const todayIso = (at = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: PROJECT_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(at);
+
+/** "2026-11-09" minus 6 days, for the 7-day rate window. */
+const daysBefore = (isoDate: string, n: number) => {
+  const d = toDbDay(isoDate);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d;
+};
+
+/** A project with its blueprint, phases and the engine's view of them. */
+export interface Loaded {
+  project: ProjectRow;
+  blueprint: BlueprintRow | null;
+  /** Sorted by the template's order; empty without a blueprint. */
+  phases: PhaseRow[];
+  template: EngineTemplate;
+  /** null without a blueprint. */
+  state: ProjectState | null;
+  today: string;
+}
+
+export const reportInclude = {
+  project: { select: { title: true } },
+  projectPhase: {
+    select: {
+      id: true,
+      code: true,
+      templatePhase: {
+        select: { code: true, nr: true, shortTitle: true, section: true },
+      },
+    },
+  },
+  reporter: {
+    select: {
+      id: true,
+      fullName: true,
+      kind: true,
+      contractor: { select: { name: true } },
+    },
+  },
+  reviewedBy: person,
+  lines: {
+    orderBy: { id: 'asc' },
+    include: {
+      projectStep: {
+        select: {
+          code: true,
+          titleOverride: true,
+          templateStep: {
+            select: { nr: true, title: true, unitCode: true, kind: true },
+          },
+        },
+      },
+    },
+  },
+  photos: { orderBy: { id: 'asc' } },
+} satisfies Prisma.TerreniReportInclude;
+
+export type ReportRow = Prisma.TerreniReportGetPayload<{
+  include: typeof reportInclude;
+}>;
+
+// Reads the Terreni tables into the engine's state and the contract's
+// views. Shared by the projects and the reports services (each write
+// re-reads through here inside its own transaction).
+@Injectable()
+export class TerreniStateService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly template: TerreniTemplateService,
+    private readonly signer: UrlSigner,
+  ) {}
+
+  // ---------- Loading ----------
+
+  async project(db: Db, projectId: number): Promise<ProjectRow> {
+    const project = await db.project.findUnique({
+      where: { id: projectId },
+      select: projectSelect,
+    });
+    if (!project) throw new NotFoundException(PROJECT_NOT_FOUND);
+    return project;
+  }
+
+  async load(db: Db, projectId: number): Promise<Loaded> {
+    const [project, template, blueprint, phases] = await Promise.all([
+      this.project(db, projectId),
+      this.template.engineTemplate(),
+      db.terreniBlueprint.findUnique({
+        where: { projectId },
+        select: blueprintSelect,
+      }),
+      db.terreniPhase.findMany({
+        where: { projectId },
+        include: phaseInclude,
+      }),
+    ]);
+    const sorted = blueprint ? sortedPhases(phases) : [];
+    return {
+      project,
+      blueprint,
+      phases: sorted,
+      template,
+      state: blueprint ? projectStateOf(blueprint, sorted) : null,
+      today: todayIso(),
+    };
+  }
+
+  /** Like load(), but a project without a blueprint is refused (404). */
+  async loadWithBlueprint(db: Db, projectId: number) {
+    const loaded = await this.load(db, projectId);
+    if (!loaded.blueprint || !loaded.state) {
+      throw new NotFoundException(BLUEPRINT_NOT_STARTED);
+    }
+    return loaded as Loaded & {
+      blueprint: BlueprintRow;
+      state: ProjectState;
+    };
+  }
+
+  phaseOf(loaded: Loaded, code: string): PhaseRow {
+    const phase = loaded.phases.find((p) => p.code === code);
+    if (!phase) throw new NotFoundException(PHASE_NOT_FOUND);
+    return phase;
+  }
+
+  /**
+   * The reporter's one project (RAPORTUES), or the project a staff member
+   * belongs to; 403 TERRENI_NOT_MEMBER without a membership.
+   */
+  async memberProjectId(actor: TerreniContext): Promise<number> {
+    const membership = await this.prisma.terreniMember.findFirst({
+      where: {
+        userId: actor.user.id,
+        ...(actor.access === 'RAPORTUES' && {
+          role: TerreniMemberRole.RAPORTUES,
+        }),
+      },
+      orderBy: { createdAt: 'asc' },
+      select: { projectId: true },
+    });
+    if (!membership) throw new ForbiddenException(TERRENI_NOT_MEMBER);
+    return membership.projectId;
+  }
+
+  /** A reporter reads and writes only the project he is a member of. */
+  async assertOwnProject(projectId: number, actor: TerreniContext) {
+    if (actor.access !== 'RAPORTUES') return;
+    const member = await this.prisma.terreniMember.findFirst({
+      where: {
+        userId: actor.user.id,
+        projectId,
+        role: TerreniMemberRole.RAPORTUES,
+      },
+      select: { id: true },
+    });
+    if (!member) throw new ForbiddenException(TERRENI_OTHER_PROJECT);
+  }
+
+  // ---------- Progress ----------
+
+  /**
+   * Approved quantities on each phase's progress unit in the rate window
+   * (sequential phases: the last unit step; others: the phase-level lines).
+   */
+  async deltas(
+    db: Db,
+    loaded: Loaded,
+  ): Promise<Record<string, ApprovedDelta[]>> {
+    if (!loaded.blueprint) return {};
+    const lines = await db.terreniReportLine.findMany({
+      where: {
+        report: {
+          projectId: loaded.project.id,
+          status: TerreniReportStatus.APPROVED,
+          deletedAt: null,
+          reportDate: { gte: daysBefore(loaded.today, 6) },
+        },
+        qtyDelta: { gt: 0 },
+      },
+      select: {
+        qtyDelta: true,
+        projectStep: { select: { code: true } },
+        report: { select: { reportDate: true, projectPhaseId: true } },
+      },
+    });
+    const phaseById = new Map(loaded.phases.map((p) => [p.id, p]));
+    const result: Record<string, ApprovedDelta[]> = {};
+    for (const line of lines) {
+      const phase = phaseById.get(line.report.projectPhaseId);
+      if (!phase) continue;
+      const enginePhase = loaded.template.phases.find(
+        (p) => p.code === phase.code,
+      );
+      if (!enginePhase?.unitQuantityKey) continue;
+      const unitStep = progressStep(enginePhase);
+      const counts = unitStep
+        ? line.projectStep?.code === unitStep.code
+        : line.projectStep === null;
+      if (!counts) continue;
+      (result[phase.code] ??= []).push({
+        date: isoDay(line.report.reportDate)!,
+        qty: num(line.qtyDelta),
+      });
+    }
+    return result;
+  }
+
+  async progress(
+    db: Db,
+    loaded: Loaded,
+    withRate = true,
+  ): Promise<ProjectProgress | null> {
+    if (!loaded.state) return null;
+    const deltasByPhase = withRate ? await this.deltas(db, loaded) : {};
+    return projectProgress(loaded.template, loaded.state, {
+      today: loaded.today,
+      deltasByPhase,
+    });
+  }
+
+  /** The engine on a state already in hand (no rate: lists, reminders). */
+  progressFromState(
+    template: EngineTemplate,
+    state: ProjectState,
+    today: string,
+  ): ProjectProgress {
+    return projectProgress(template, state, { today });
+  }
+
+  // ---------- Views ----------
+
+  async detail(db: Db, projectId: number): Promise<ProjectDetail> {
+    const loaded = await this.load(db, projectId);
+    const { project, blueprint, phases, today } = loaded;
+    const [progress, problems, members, reportsCount, todayCount] =
+      await Promise.all([
+        this.progress(db, loaded),
+        db.terreniProblem.findMany({
+          where: { projectId, deletedAt: null },
+          orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+          take: 100,
+          include: problemInclude,
+        }),
+        db.terreniMember.findMany({
+          where: { projectId },
+          orderBy: [{ role: 'asc' }, { createdAt: 'asc' }],
+          include: memberInclude,
+        }),
+        db.terreniReport.count({ where: { projectId, deletedAt: null } }),
+        db.terreniReport.count({
+          where: { projectId, deletedAt: null, reportDate: toDbDay(today) },
+        }),
+      ]);
+    const header = projectHeader(project);
+    if (!blueprint || !progress || !loaded.state) {
+      return {
+        today,
+        project: header,
+        blueprint: null,
+        progress: null,
+        phases: [],
+        problems: problems.map(problemView),
+        members: members.map(memberView),
+        reportsCount,
+        hasReportToday: null,
+      };
+    }
+
+    const [openByPhase, reportsByPhase] = await Promise.all([
+      db.terreniProblem.groupBy({
+        by: ['projectPhaseId'],
+        where: {
+          projectId,
+          deletedAt: null,
+          status: TerreniProblemStatus.HAPUR,
+        },
+        _count: { _all: true },
+      }),
+      db.terreniReport.groupBy({
+        by: ['projectPhaseId'],
+        where: { projectId, deletedAt: null },
+        _count: { _all: true },
+        _max: { submittedAt: true },
+      }),
+    ]);
+    const openCount = new Map(
+      openByPhase.map((g) => [g.projectPhaseId, g._count._all]),
+    );
+    const reportStats = new Map(
+      reportsByPhase.map((g) => [
+        g.projectPhaseId,
+        { count: g._count._all, last: g._max.submittedAt },
+      ]),
+    );
+    const progressByCode = new Map(progress.phases.map((p) => [p.code, p]));
+    const quantities = quantitiesOf(blueprint);
+    const tablesWanted = tablesFromBlocks(blocksOf(blueprint)).length;
+    const tablesTarget = Math.floor(quantities.tabela ?? 0);
+    const bpWarnings: string[] = [];
+    if (tablesWanted !== tablesTarget) {
+      bpWarnings.push(
+        `Blloqet kanë ${fmtQty(tablesWanted)} tabela, sasia e projektit thotë ${fmtQty(tablesTarget)}.`,
+      );
+    }
+    return {
+      today,
+      project: header,
+      blueprint: blueprintView(
+        blueprint,
+        {
+          pilesPerTable: pilesPerTable(quantities),
+          panelsPerTable: panelsPerTable(quantities),
+        },
+        bpWarnings,
+      ),
+      progress,
+      phases: phases.map((phase) =>
+        phaseView(phase, progressByCode.get(phase.code)!, {
+          openProblems: openCount.get(phase.id) ?? 0,
+          reportsCount: reportStats.get(phase.id)?.count ?? 0,
+          lastReportAt: reportStats.get(phase.id)?.last ?? null,
+        }),
+      ),
+      problems: problems.map(problemView),
+      members: members.map(memberView),
+      reportsCount,
+      hasReportToday: progress.gateOpen ? todayCount > 0 : null,
+    };
+  }
+
+  async harta(db: Db, loaded: Loaded): Promise<HartaView> {
+    const { project, blueprint, state } = loaded;
+    const [tables, segments] = await Promise.all([
+      db.terreniTable.findMany({
+        where: { projectId: project.id },
+        orderBy: [{ block: 'asc' }, { nr: 'asc' }],
+      }),
+      db.terreniTrenchSegment.findMany({
+        where: { projectId: project.id },
+        orderBy: { segIndex: 'asc' },
+      }),
+    ]);
+    const quantities = blueprint ? quantitiesOf(blueprint) : {};
+    const f7 = state?.phases.find((p) => p.code === 'F7');
+    const f7Steps =
+      loaded.template.phases
+        .find((p) => p.code === 'F7')
+        ?.steps.filter((s) => s.kind === 'unit') ?? [];
+    return {
+      blocks: blueprint ? blocksOf(blueprint) : [],
+      panelsPerTable: panelsPerTable(quantities),
+      pilesPerTable: pilesPerTable(quantities),
+      tables: tables.map((t) => ({
+        id: t.id,
+        block: t.block,
+        nr: t.nr,
+        label: t.label,
+        structureStep: t.structureStep,
+        panelsMounted: t.panelsMounted,
+        clampsChecked: t.clampsChecked,
+      })),
+      trench: {
+        totalM: quantities.kanale ?? 0,
+        segmentLength: 50,
+        openM: state?.phases.find((p) => p.code === 'F6')?.doneQty ?? 0,
+        layersM: f7Steps.map(
+          (s) => f7?.steps.find((x) => x.code === s.code)?.doneQty ?? 0,
+        ),
+        segments: segments.map((s) => ({
+          id: s.id,
+          segIndex: s.segIndex,
+          fromM: num(s.fromM),
+          toM: num(s.toM),
+          isOpen: s.isOpen,
+          layersDone: s.layersDone,
+        })),
+      },
+    };
+  }
+
+  // ---------- Reports ----------
+
+  /** "/terreni/photos/12/content?exp=…&sig=…", valid one hour. */
+  photoUrl(photoId: number) {
+    const exp = this.signer.expiry(PHOTO_URL_TTL_SECONDS);
+    return `/terreni/photos/${photoId}/content?${this.signer.query(PHOTO_URL_PURPOSE, photoId, exp)}`;
+  }
+
+  photoView(p: ReportRow['photos'][number]): PhotoView {
+    return {
+      id: p.id,
+      clientPhotoId: p.clientPhotoId,
+      uploaded: p.storagePath !== null,
+      url: p.storagePath ? this.photoUrl(p.id) : null,
+      takenAt: iso(p.takenAt),
+      caption: p.caption,
+      width: p.width,
+      height: p.height,
+    };
+  }
+
+  /** "+14 pila · 8.3.1 (B7)", "+52 panele (A7)", "✓ 8.6.1". */
+  lineLabel(line: ReportRow['lines'][number], phaseUnit: string | null) {
+    const step = line.projectStep;
+    const where = line.tableLabel
+      ? ` (${line.tableLabel})`
+      : line.segmentIndex !== null
+        ? ` (seg. ${line.segmentIndex + 1})`
+        : '';
+    if (step && step.templateStep.kind === 'CHECK') {
+      return `✓ ${step.templateStep.nr}${where}`;
+    }
+    const qty = num(line.qtyDelta);
+    const unit = step ? step.templateStep.unitCode : phaseUnit;
+    const base = `+${fmtQty(qty)}${unit ? ` ${unit}` : ''}`;
+    return step
+      ? `${base} · ${step.templateStep.nr}${where}`
+      : `${base}${where}`;
+  }
+
+  reporterLabel(r: ReportRow['reporter']) {
+    const who =
+      r.kind === UserKind.FIELD_WORKER
+        ? (r.contractor?.name ?? 'raportues i terrenit')
+        : 'zyra';
+    return `${r.fullName} · ${who}`;
+  }
+
+  /** The lines as the engine takes them (stored override reasons kept). */
+  lineInputs(row: ReportRow): LineInput[] {
+    return row.lines.map((l) => ({
+      stepCode: l.projectStep?.code ?? null,
+      qtyDelta: num(l.qtyDelta),
+      checkDone: l.checkDone,
+      tableLabel: l.tableLabel,
+      segmentIndex: l.segmentIndex,
+      overrideReason: l.overrideReason,
+    }));
+  }
+
+  /** The cap/order warnings of a SENT report against the state as it is now. */
+  warningsOf(row: ReportRow, loaded: Loaded | null): Violation[] {
+    if (row.status !== TerreniReportStatus.SENT || !loaded?.state) return [];
+    const result = applyLines(
+      loaded.template,
+      loaded.state,
+      row.projectPhase.code,
+      this.lineInputs(row),
+      isoDay(row.reportDate)!,
+    );
+    return softViolations(result);
+  }
+
+  reportView(row: ReportRow, loaded: Loaded | null): ReportView {
+    const phase = row.projectPhase.templatePhase;
+    const phaseUnit =
+      loaded?.template.phases.find((p) => p.code === phase.code)?.unitCode ??
+      null;
+    const lines: ReportLineView[] = row.lines.map((l) => ({
+      id: l.id,
+      stepCode: l.projectStep?.code ?? null,
+      stepTitle: l.projectStep
+        ? (l.projectStep.titleOverride ?? l.projectStep.templateStep.title)
+        : null,
+      unitCode: l.projectStep ? l.projectStep.templateStep.unitCode : phaseUnit,
+      qtyDelta: num(l.qtyDelta),
+      checkDone: l.checkDone,
+      tableLabel: l.tableLabel,
+      segmentIndex: l.segmentIndex,
+      overrideReason: l.overrideReason,
+      label: this.lineLabel(l, phaseUnit),
+    }));
+    const photos = row.photos.map((p) => this.photoView(p));
+    return {
+      id: row.id,
+      clientId: row.clientId,
+      projectId: row.projectId,
+      projectTitle: row.project.title,
+      phase: phaseRef(phase),
+      reporter: {
+        id: row.reporter.id,
+        fullName: row.reporter.fullName,
+        roleLabel: this.reporterLabel(row.reporter).split(' · ')[1] ?? '',
+      },
+      reportDate: isoDay(row.reportDate)!,
+      submittedAt: row.submittedAt.toISOString(),
+      status: row.status,
+      note: row.note,
+      hasProblem: row.hasProblem,
+      problemText: row.problemText,
+      supersedesReportId: row.supersedesReportId,
+      reviewedBy: row.reviewedBy,
+      reviewedAt: iso(row.reviewedAt),
+      reviewNote: row.reviewNote,
+      lines,
+      photos,
+      photosExpected: photos.length,
+      photosUploaded: photos.filter((p) => p.uploaded).length,
+      photosRequired: minPhotosFor(phase.code),
+      warnings: this.warningsOf(row, loaded),
+    };
+  }
+
+  /** Views of several reports; the project state is loaded once per project. */
+  async reportViews(db: Db, rows: ReportRow[]): Promise<ReportView[]> {
+    const cache = new Map<number, Promise<Loaded | null>>();
+    const loadedFor = (projectId: number) => {
+      if (!cache.has(projectId)) {
+        cache.set(
+          projectId,
+          this.load(db, projectId).catch(() => null),
+        );
+      }
+      return cache.get(projectId)!;
+    };
+    return Promise.all(
+      rows.map(async (row) =>
+        this.reportView(
+          row,
+          row.status === TerreniReportStatus.SENT
+            ? await loadedFor(row.projectId)
+            : null,
+        ),
+      ),
+    );
+  }
+}

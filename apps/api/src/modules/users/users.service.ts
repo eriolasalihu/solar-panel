@@ -18,6 +18,7 @@ const select = {
   fullName: true,
   email: true,
   stockRole: true,
+  terreniRole: true,
   active: true,
   createdAt: true,
   employee: { select: { id: true, fullName: true, role: true } },
@@ -37,8 +38,9 @@ const LAST_ADMIN =
  * "Përdoruesit": the office logins, in one place. An admin creates them
  * with their role and person in Company structure, changes either, and
  * deactivates whoever leaves (their history keeps the name). There is
- * always at least one active admin. Field workers (phone + PIN) are made
- * and changed through /field/workers.
+ * always at least one active admin. The Terreni role (Rroni = INXHINIER,
+ * Agoni = INXHINIER_ASISTENT) is set here too. Field workers (phone + PIN,
+ * the Terreni reporters) are made and changed through /terreni/reporters.
  */
 @Injectable()
 export class UsersService {
@@ -64,6 +66,7 @@ export class UsersService {
         email,
         passwordHash: await bcrypt.hash(dto.password, SALT_ROUNDS),
         stockRole: dto.role,
+        terreniRole: dto.terreniRole,
         employeeId: dto.employeeId ?? null,
       },
       select,
@@ -94,7 +97,7 @@ export class UsersService {
       if (!current) throw new NotFoundException('Përdoruesi nuk u gjet');
       if (current.kind !== UserKind.STAFF) {
         throw new BadRequestException(
-          'Punëtorët e terrenit ndryshohen te «Punëtor terreni».',
+          'Raportuesit e terrenit ndryshohen te Terreni → «Raportuesit».',
         );
       }
       const losesAdmin =
@@ -110,6 +113,7 @@ export class UsersService {
           ...(dto.fullName != null && { fullName: dto.fullName.trim() }),
           email,
           stockRole: dto.role,
+          terreniRole: dto.terreniRole,
           employeeId: dto.employeeId,
           active: dto.active,
         },

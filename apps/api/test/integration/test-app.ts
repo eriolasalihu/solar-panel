@@ -50,6 +50,17 @@ export async function startTestApp() {
         for (const [k, v] of Object.entries(fields)) void req.field(k, v);
         return req.attach(field, file.buffer, file.name);
       },
+      /** multipart/form-data with PUT (a Terreni report photo). */
+      putUpload: (
+        url: string,
+        field: string,
+        file: { buffer: Buffer; name: string },
+        fields: Record<string, string> = {},
+      ) => {
+        const req = http.put(url).set('Authorization', auth);
+        for (const [k, v] of Object.entries(fields)) void req.field(k, v);
+        return req.attach(field, file.buffer, file.name);
+      },
       /** No login: a public (signed) link. */
       public: (url: string) => request(app.getHttpServer()).get(url),
     };

@@ -1,0 +1,481 @@
+// ---------- Terreni: ground-mounted solar parks ("Projekte në tokë") ----------
+// The engineer's blueprint (docs/terreni-toke/blueprint-toke.json: 19 phases,
+// 51 sub-steps, 51 check proposals) is seeded once as a template
+// (TerreniTemplate*). A project with mountType TOKE gets its own copy
+// (TerreniBlueprint, TerreniPhase, TerreniStep, TerreniPhaseCheck) plus the
+// Harta models (tables, trench segments). Field reporters send reports with
+// quantity deltas; an engineer approves them and the server recomputes the
+// phase (src/modules/terreni/shared/terreni-progress.ts). Contract:
+// docs/terreni-toke/api.md and access-matrix.md.
+//
+// Rules the database keeps itself (migration 20261112090000_terreni_schema):
+// non-negative quantities, table/segment ranges, a reporter in one project,
+// an audit row that is never edited.
+
+/// How the panels are mounted. Only TOKE projects get the Terreni blueprint;
+/// the others show "Fazat për kulme: në përgatitje".
+enum MountType {
+  TOKE // ground-mounted park
+  KULM // roof: business, warehouse, public building
+  FABRIKE // factory roof
+  SHTEPI // house roof
+}
+
+/// A login's place in Terreni. Admins (stockRole ADMIN) and owners (job
+/// title "Pronar") are derived, not stored; the stock manager (MANAGER) is
+/// read-only; field workers (User.kind FIELD_WORKER) are the reporters.
+/// See src/modules/terreni/terreni-access.ts.
+enum TerreniRole {
+  NONE
+  LEXUES // read-only
+  INXHINIER_ASISTENT // Agoni: reviews reports, ticks checks
+  INXHINIER // Rroni: plans, decides proposals, closes phases
+}
+
+/// Office phases (1–7) and field phases (8.1–8.12).
+enum TerreniSection {
+  PARA
+  TERREN
+}
+
+/// A sub-step reported in quantities, or ticked as done.
+enum TerreniStepKind {
+  UNIT
+  CHECK
+}
+
+/// An engineer check from the pack is a "Propozim" until Rroni decides.
+enum TerreniProposalStatus {
+  PROPOZIM
+  MIRATUAR
+  FSHIRE
+}
+
+enum TerreniPhaseStatus {
+  PLANIFIKUAR
+  NE_PUNE
+  KRYER
+  NUK_APLIKOHET
+}
+
+/// SENT (dërguar) -> APPROVED (miratuar) | REJECTED (refuzuar).
+enum TerreniReportStatus {
+  SENT
+  APPROVED
+  REJECTED
+}
+
+enum TerreniProblemStatus {
+  HAPUR
+  ZGJIDHUR
+}
+
+/// RAPORTUES reports from the site (one live project), MBIKEQYRES
+/// supervises it, INXHINIER is the engineer in charge.
+enum TerreniMemberRole {
+  RAPORTUES
+  MBIKEQYRES
+  INXHINIER
+}
+
+// ---------- Template (seeded from the blueprint JSON) ----------
+
+/// One blueprint, e.g. "toke-v1". Upserted by code (prisma/seeds/seed-terreni-blueprint.ts).
+model TerreniTemplate {
+  id           Int                    @id @default(autoincrement())
+  code         String                 @unique // "toke-v1"
+  projectType  MountType // TOKE
+  name         String
+  source       String?
+  createdFrom  String?
+  version      Int                    @default(1)
+  isActive     Boolean                @default(true)
+  /// The keys a project's quantities may use: panele, tabela, pila…
+  quantityKeys String[]               @default([])
+  /// [{ key, label, documentNote }]: kontejneri, rrethoja, trafostacioni.
+  options      Json                   @default("[]")
+  /// [{ key, label, subtitle, description }]: para, terren.
+  sections     Json                   @default("[]")
+  phases       TerreniTemplatePhase[]
+  blueprints   TerreniBlueprint[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+}
+
+/// One phase of the template: P1…P7, F1…F12. Titles are the engineer's.
+model TerreniTemplatePhase {
+  id                    Int                    @id @default(autoincrement())
+  templateId            Int
+  template              TerreniTemplate        @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  code                  String // "F3"
+  section               TerreniSection
+  nr                    String // "8.3"
+  ref                   String // "8c"
+  sort                  Int
+  title                 String
+  shortTitle            String
+  subtitle              String?
+  documentNote          String? // "në rast nevoje"
+  optionKey             String? // phase is off when the project's option is off
+  responsibleDefault    String?
+  responsibleIsProposal Boolean                @default(true)
+  unitCode              String? // "tabela", "m"… (null: checklist phase)
+  unitLabel             String? // "tabela të përfunduara"
+  unitQuantityKey       String? // the key in TerreniBlueprint.quantities
+  isSequential          Boolean                @default(false)
+  isGate                Boolean                @default(false)
+  risks                 Json                   @default("[]") // string[]
+  results               Json                   @default("[]") // [{ name, isProposal }]
+  dependsOn             String[]               @default([])
+  enables               String[]               @default([])
+  documentRemark        String?
+  steps                 TerreniTemplateStep[]
+  checks                TerreniTemplateCheck[]
+  projectPhases         TerreniPhase[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  @@unique([templateId, code])
+  @@index([templateId, sort])
+}
+
+/// One sub-step ("nënfaza") of a template phase.
+model TerreniTemplateStep {
+  id                    Int                  @id @default(autoincrement())
+  templatePhaseId       Int
+  templatePhase         TerreniTemplatePhase @relation(fields: [templatePhaseId], references: [id], onDelete: Cascade)
+  code                  String // "F3.1"
+  nr                    String // "8.3.1"
+  ref                   String // "8c.i"
+  sort                  Int
+  title                 String
+  shortTitle            String?
+  description           String?
+  descriptionIsProposal Boolean              @default(true)
+  kind                  TerreniStepKind
+  unitCode              String? // "pila", "tabela", "m", "inverterë"
+  unitQuantityKey       String?
+  isEngineerCheck       Boolean              @default(false) // 8.3.6, 8.4.1: a quality gate too
+  isEditableSlot        Boolean              @default(false) // "Etj.": renamed per project
+  documentNote          String?
+  optionKey             String?
+  projectSteps          TerreniStep[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  @@unique([templatePhaseId, code])
+}
+
+/// "Kontrolli i inxhinierit": a proposal until Rroni approves or deletes it.
+/// Approving it makes it a real gate for every project on the template.
+model TerreniTemplateCheck {
+  id              Int                   @id @default(autoincrement())
+  templatePhaseId Int
+  templatePhase   TerreniTemplatePhase  @relation(fields: [templatePhaseId], references: [id], onDelete: Cascade)
+  sort            Int
+  text            String
+  isProposal      Boolean               @default(true)
+  status          TerreniProposalStatus @default(PROPOZIM)
+  decidedById     Int?
+  decidedBy       User?                 @relation("TerreniCheckDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt       DateTime?
+  projectChecks   TerreniPhaseCheck[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@unique([templatePhaseId, sort])
+  @@index([decidedById])
+}
+
+// ---------- One project's blueprint ----------
+
+/// The project's copy of the template: its options, quantities (the
+/// targets of the field phases), blocks (the Harta), workdays and dates.
+model TerreniBlueprint {
+  projectId      Int             @id
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  templateId     Int
+  template       TerreniTemplate @relation(fields: [templateId], references: [id])
+  /// { kontejneri: true, rrethoja: true, trafostacioni: true }
+  options        Json            @default("{}")
+  /// { panele: 2080, tabela: 40, pila: 280, invertere: 10, kanale: 850, rrethoja: 620, senzore: 3, stringje: 80 }
+  quantities     Json            @default("{}")
+  quantitiesNote String?
+  /// [{ id: "A", tables: 14 }, …]: generates TerreniTable rows.
+  blocks         Json            @default("[]")
+  timezone       String          @default("Europe/Belgrade")
+  /// ISO weekdays the forecast counts (Mon–Sat by default).
+  workdays       Int[]           @default([1, 2, 3, 4, 5, 6])
+  fieldStart     DateTime?       @db.Date
+  plannedEnd     DateTime?       @db.Date
+  createdById    Int?
+  createdBy      User?           @relation("TerreniBlueprintCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([templateId])
+  @@index([createdById])
+}
+
+/// One phase of one project. doneQty is server-maintained from approved
+/// reports (never written by a client).
+model TerreniPhase {
+  id                Int                  @id @default(autoincrement())
+  projectId         Int
+  project           Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  templatePhaseId   Int
+  templatePhase     TerreniTemplatePhase @relation(fields: [templatePhaseId], references: [id])
+  code              String // copy of templatePhase.code, for lookups by "F3"
+  status            TerreniPhaseStatus   @default(PLANIFIKUAR)
+  planStart         DateTime?            @db.Date
+  planEnd           DateTime?            @db.Date
+  actualStart       DateTime?            @db.Date
+  actualEnd         DateTime?            @db.Date
+  doneQty           Decimal              @default(0) @db.Decimal(12, 2)
+  responsibleUserId Int?
+  responsibleUser   User?                @relation("TerreniPhaseResponsible", fields: [responsibleUserId], references: [id], onDelete: SetNull)
+  responsibleText   String?
+  notes             String?
+  doneById          Int?
+  doneBy            User?                @relation("TerreniPhaseDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  /// Closed by an engineer although pct < 1 or checks were open: why.
+  doneReason        String?
+  steps             TerreniStep[]
+  checks            TerreniPhaseCheck[]
+  reports           TerreniReport[]
+  problems          TerreniProblem[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@unique([projectId, templatePhaseId])
+  @@unique([projectId, code])
+  @@index([templatePhaseId])
+  @@index([status])
+  @@index([responsibleUserId])
+  @@index([doneById])
+}
+
+/// One sub-step of one project phase.
+model TerreniStep {
+  id             Int                 @id @default(autoincrement())
+  projectPhaseId Int
+  projectPhase   TerreniPhase        @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  templateStepId Int
+  templateStep   TerreniTemplateStep @relation(fields: [templateStepId], references: [id])
+  code           String // copy of templateStep.code
+  titleOverride  String? // only for editable slots ("Etj.")
+  doneQty        Decimal             @default(0) @db.Decimal(12, 2)
+  isDone         Boolean             @default(false)
+  doneAt         DateTime?
+  doneById       Int?
+  doneBy         User?               @relation("TerreniStepDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  lines          TerreniReportLine[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([projectPhaseId, templateStepId])
+  @@unique([projectPhaseId, code])
+  @@index([templateStepId])
+  @@index([doneById])
+}
+
+/// One engineer check of one project phase.
+model TerreniPhaseCheck {
+  id              Int                  @id @default(autoincrement())
+  projectPhaseId  Int
+  projectPhase    TerreniPhase         @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  templateCheckId Int
+  templateCheck   TerreniTemplateCheck @relation(fields: [templateCheckId], references: [id])
+  isDone          Boolean              @default(false)
+  doneById        Int?
+  doneBy          User?                @relation("TerreniCheckDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  doneAt          DateTime?
+  note            String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@unique([projectPhaseId, templateCheckId])
+  @@index([templateCheckId])
+  @@index([doneById])
+}
+
+/// One PV table ("tabela") of the Harta: A1…C12. structureStep = the last
+/// F3 step done on it (0–6: pila, beams, purlina, X shkurtër, X gjatë,
+/// bulonat); panelsMounted (F4); clampsChecked (F4.1).
+model TerreniTable {
+  id            Int     @id @default(autoincrement())
+  projectId     Int
+  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  block         String // "A"
+  nr            Int // 7
+  label         String // "A7"
+  structureStep Int     @default(0)
+  panelsMounted Int     @default(0)
+  clampsChecked Boolean @default(false)
+
+  @@unique([projectId, label])
+  @@unique([projectId, block, nr])
+}
+
+/// One 50 m segment of the cable trench: isOpen (F6), layersDone (F7: 0–7
+/// layers fully laid on it).
+model TerreniTrenchSegment {
+  id         Int     @id @default(autoincrement())
+  projectId  Int
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  segIndex   Int // 0-based
+  fromM      Decimal @db.Decimal(10, 2)
+  toM        Decimal @db.Decimal(10, 2)
+  isOpen     Boolean @default(false)
+  layersDone Int     @default(0)
+
+  @@unique([projectId, segIndex])
+}
+
+// ---------- Field reports ----------
+
+/// A report from the site. The id is made by the client (UUID), so the
+/// offline queue can resend it: (reporterId, clientId) is unique and a
+/// second submit is a no-op. SENT -> APPROVED (lines applied, immutable)
+/// or REJECTED (kept; a corrected report supersedes it).
+model TerreniReport {
+  id                 String               @id @db.Uuid
+  clientId           String // "{deviceId}:{sequence}"
+  projectId          Int
+  project            Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectPhaseId     Int
+  projectPhase       TerreniPhase         @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  reporterId         Int
+  reporter           User                 @relation("TerreniReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  reportDate         DateTime             @db.Date // the day of work, project timezone
+  submittedAt        DateTime             @default(now())
+  status             TerreniReportStatus  @default(SENT)
+  note               String?
+  hasProblem         Boolean              @default(false)
+  problemText        String?
+  supersedesReportId String?              @db.Uuid
+  supersedes         TerreniReport?       @relation("TerreniReportSupersedes", fields: [supersedesReportId], references: [id], onDelete: SetNull)
+  supersededBy       TerreniReport[]      @relation("TerreniReportSupersedes")
+  reviewedById       Int?
+  reviewedBy         User?                @relation("TerreniReportReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?
+  reviewNote         String?
+  device             Json? // { deviceId, app, platform }
+  deletedAt          DateTime?
+  lines              TerreniReportLine[]
+  photos             TerreniReportPhoto[]
+  problems           TerreniProblem[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@unique([reporterId, clientId])
+  @@index([projectId, status, reportDate(sort: Desc)])
+  @@index([projectPhaseId])
+  @@index([status])
+  @@index([reviewedById])
+  @@index([supersedesReportId])
+}
+
+/// One line of a report: a quantity delta on a step (or on the phase when
+/// projectStepId is null), or a check ticked. tableLabel / segmentIndex
+/// point the Harta at the exact table or segment.
+model TerreniReportLine {
+  id             Int           @id @default(autoincrement())
+  reportId       String        @db.Uuid
+  report         TerreniReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  projectStepId  Int?
+  projectStep    TerreniStep?  @relation(fields: [projectStepId], references: [id], onDelete: Restrict)
+  qtyDelta       Decimal       @default(0) @db.Decimal(12, 2)
+  checkDone      Boolean       @default(false)
+  tableLabel     String?
+  segmentIndex   Int?
+  /// An engineer let this line pass a cap or the order once: why (audited).
+  overrideReason String?
+
+  @@index([reportId])
+  @@index([projectStepId])
+}
+
+/// A photo of a report. Declared with the report (clientPhotoId), its bytes
+/// uploaded afterwards (storagePath null until then) so the offline queue
+/// can retry each photo on its own. Served through signed links.
+model TerreniReportPhoto {
+  id            Int           @id @default(autoincrement())
+  reportId      String        @db.Uuid
+  report        TerreniReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  clientPhotoId String
+  storagePath   String?       @unique // terreni/{projectId}/{reportId}/{uuid}.jpg
+  mimeType      String?
+  size          Int?
+  width         Int?
+  height        Int?
+  takenAt       DateTime? // from EXIF, read on the phone before compression
+  caption       String?
+  uploadedAt    DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@unique([reportId, clientPhotoId])
+}
+
+/// A problem on a phase, opened by a report ("Ka problem") or by hand.
+model TerreniProblem {
+  id             Int                  @id @default(autoincrement())
+  projectId      Int
+  project        Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectPhaseId Int?
+  projectPhase   TerreniPhase?        @relation(fields: [projectPhaseId], references: [id], onDelete: SetNull)
+  reportId       String?              @db.Uuid
+  report         TerreniReport?       @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  text           String
+  status         TerreniProblemStatus @default(HAPUR)
+  openedById     Int?
+  openedBy       User?                @relation("TerreniProblemOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
+  resolvedById   Int?
+  resolvedBy     User?                @relation("TerreniProblemResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt     DateTime?
+  resolution     String?
+  deletedAt      DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([projectId, status])
+  @@index([projectPhaseId])
+  @@index([reportId])
+  @@index([openedById])
+  @@index([resolvedById])
+}
+
+/// Append-only: review decisions, option toggles, quantity edits, proposal
+/// decisions, phase status changes, overrides. Never updated (a trigger
+/// refuses); kept beyond the 31 days of the undo history. No foreign keys,
+/// so it outlives the rows it describes.
+model TerreniAudit {
+  id        Int      @id @default(autoincrement())
+  projectId Int?
+  tableName String // "TerreniReport"
+  rowId     String // the row's id as text (uuid or number)
+  action    String // "report.approved", "option.set", "phase.status", …
+  actorId   Int?
+  before    Json?
+  after     Json?
+  at        DateTime @default(now())
+
+  @@index([projectId, at])
+  @@index([tableName, rowId])
+  @@index([actorId])
+}
+
+/// Who belongs to a project's field team. A RAPORTUES belongs to exactly
+/// one project (trigger terreni_member_one_project); staff may be in many.
+model TerreniMember {
+  id        Int               @id @default(autoincrement())
+  projectId Int
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      TerreniMemberRole
+  createdAt DateTime          @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}

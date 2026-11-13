@@ -14,7 +14,8 @@ import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
 import { UsersService } from './users.service';
 
 // "Përdoruesit": office logins, admins only. Passwords are reset with
-// PATCH /auth/users/:id/password; field workers live under /field/workers.
+// PATCH /auth/users/:id/password; the Terreni reporters (phone + PIN) live
+// under /terreni/reporters.
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {

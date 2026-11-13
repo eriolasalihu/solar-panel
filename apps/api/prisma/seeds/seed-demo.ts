@@ -35,15 +35,13 @@
 // Existing data (Eriola's user, Edon, Blerta, their roles, the
 // existing partner, supplier, products and requests) is never changed.
 //
-// Field execution ("Puna në terren"): the ground-mounted "Parku solar,
-// Gjakovë" with its field plan (blocks A + B, 576 posts), the contractor
-// "NdërTech Sh.p.k.", the field worker Bekim Krasniqi (phone + PIN, printed
-// at the end) and ~8 working days of daily reports through the same
-// services as the app (submit as the worker, approve/return as Rroni).
+// The ground-mounted "Parku solar, Gjakovë" is a TOKE project without the
+// Terreni blueprint; the Terreni demo (npm run seed:terreni:demo) has its
+// own parks with phases, reports and reporters.
 
 process.env.TZ = 'Europe/Belgrade';
-// The 17:00 report reminder must not run inside the script.
-process.env.FIELD_REMINDERS = 'off';
+// The 17:05 "Ende pa raport sot" reminder must not run inside the script.
+process.env.TERRENI_REMINDERS = 'off';
 
 import 'reflect-metadata';
 import { INestApplicationContext } from '@nestjs/common';
@@ -52,7 +50,6 @@ import {
   CalendarCategory,
   ChecklistState,
   DamageLocation,
-  FieldPhaseKey,
   DamageStatus,
   DependencyType,
   Department,
@@ -60,6 +57,7 @@ import {
   IssueStatus,
   LeadSource,
   LeadStatus,
+  MountType,
   PartnerType,
   PaymentMethod,
   Prisma,
@@ -88,13 +86,7 @@ import { CompanyService } from '../../src/modules/company/company.service';
 import { CalculationsService } from '../../src/modules/engineer/calculations.service';
 import { EngineerStockService } from '../../src/modules/engineer/engineer-stock.service';
 import { EngineerService } from '../../src/modules/engineer/engineer.service';
-import { FieldReportsService } from '../../src/modules/field/field-reports.service';
-import { FieldWorkersService } from '../../src/modules/field/field-workers.service';
-import { FieldService } from '../../src/modules/field/field.service';
-import {
-  addWorkingDays,
-  isWorkingDay,
-} from '../../src/modules/field/field-progress';
+import { addWorkingDays, isWorkingDay } from '../../src/common/kosovo-time';
 import { FinanceService } from '../../src/modules/finance/finance.service';
 import { LeadsService } from '../../src/modules/leads/leads.service';
 import { PartnersService } from '../../src/modules/partners/partners.service';
@@ -523,20 +515,11 @@ const PEOPLE = {
 };
 type PersonKey = keyof typeof PEOPLE;
 
-/** The field worker of the subcontractor (logs in with phone + PIN; demo only). */
-const FIELD_WORKER = {
-  fullName: 'Bekim Krasniqi',
-  email: `bekim.krasniqi${DEMO_DOMAIN}`,
-  phone: '+38344111222',
-  pin: '2580',
-};
-const CONTRACTOR_NAME = 'NdërTech Sh.p.k.';
-
 /** Demo logins (nobody logs in as them: the password hash is of random bytes). */
 const LOGINS: { person: PersonKey; stockRole: StockRole }[] = [
   { person: 'rroni', stockRole: StockRole.REQUESTER },
   { person: 'besi', stockRole: StockRole.MANAGER },
-  // Agoni writes field reports; a report needs an author login.
+  // Agoni writes site reports; a report needs an author login.
   { person: 'agoni', stockRole: StockRole.REQUESTER },
   // Finance follows stock and projects without changing them.
   { person: 'arta', stockRole: StockRole.VIEWER },
@@ -767,9 +750,6 @@ class Ctx {
   readonly storage: ProjectFilesStorage;
   readonly productImages: ProductImagesService;
   readonly damage: DamageService;
-  readonly field: FieldService;
-  readonly fieldReports: FieldReportsService;
-  readonly fieldWorkers: FieldWorkersService;
   readonly leads: LeadsService;
   readonly calendar: CalendarService;
   readonly manifestPath: string;
@@ -793,9 +773,6 @@ class Ctx {
     this.storage = app.get(ProjectFilesStorage);
     this.productImages = app.get(ProductImagesService);
     this.damage = app.get(DamageService);
-    this.field = app.get(FieldService);
-    this.fieldReports = app.get(FieldReportsService);
-    this.fieldWorkers = app.get(FieldWorkersService);
     this.leads = app.get(LeadsService);
     this.calendar = app.get(CalendarService);
     this.manifestPath = join(this.storage.root, MANIFEST_NAME);
@@ -1074,55 +1051,6 @@ async function backdate(c: Ctx, start: Date, when: Date) {
     );
     await shift(p.followUp, { dependency: inProject }, ['sentAt'], start, when);
     await shift(p.task, inProject, ['createdAt', 'updatedAt'], start, when);
-    // Field execution. A report's day follows the moment it was sent, and
-    // so do the entries of its history written in this step.
-    await shift(
-      p.fieldPlan,
-      inProject,
-      ['createdAt', 'updatedAt'],
-      start,
-      when,
-    );
-    await shift(
-      p.fieldPhase,
-      inProject,
-      ['startedAt', 'doneAt', 'createdAt', 'updatedAt'],
-      start,
-      when,
-    );
-    await shift(p.fieldSubphase, inProject, ['doneAt'], start, when);
-    await shift(p.fieldCheck, inProject, ['doneAt'], start, when);
-    await shift(p.fieldAssignment, inProject, ['createdAt'], start, when);
-    const reports = await p.fieldReport.findMany({
-      where: { ...inProject, updatedAt: { gte: start } },
-      select: { id: true, createdAt: true, history: true },
-    });
-    for (const r of reports) {
-      const history = (r.history as { at: string }[]).map((e) =>
-        new Date(e.at) >= start ? { ...e, at: when.toISOString() } : e,
-      );
-      await p.fieldReport.update({
-        where: { id: r.id },
-        data: {
-          history,
-          ...(r.createdAt >= start && { date: toDbDay(kosovoDay(when)) }),
-        },
-      });
-    }
-    await shift(
-      p.fieldReport,
-      inProject,
-      ['reviewedAt', 'createdAt', 'updatedAt'],
-      start,
-      when,
-    );
-    await shift(
-      p.fieldReportFile,
-      { report: inProject },
-      ['createdAt'],
-      start,
-      when,
-    );
   }
   if (m.contractors?.length) {
     await shift(
@@ -1262,7 +1190,7 @@ async function backdate(c: Ctx, start: Date, when: Date) {
 // ---------------------------------------------------------------------------
 
 interface Ids {
-  users: Record<PersonKey | 'eriola' | 'bekim', number>;
+  users: Record<PersonKey | 'eriola', number>;
   employees: Record<PersonKey | 'edon', number | null>;
   products: Record<string, number>;
   warehouses: Record<string, number>;
@@ -2816,12 +2744,10 @@ async function createDemo(c: Ctx) {
     'Konsumi, çatia dhe data e vizitës',
   );
 
-  // ======================= Parku solar, Gjakovë (puna në terren) ============
-  // ~1 MWp on the ground: blocks A and B, 12 rows each, 8 tables/row, 3
-  // posts/table (576 posts), 56 panels/row. Today is day 9 of the PDF's
-  // 15-day plan: office, survey and site done; piles 310/576, structure
-  // 7/24 rows, trenches started; one report waits for Rroni today and one
-  // was returned yesterday ("Mungon foto e kanalit para mbulimit").
+  // ======================= Parku solar, Gjakovë (në tokë) ====================
+  // ~1 MWp on the ground, in "Materiali" today (day 9 of a 15-day field
+  // plan). A TOKE project: the Terreni blueprint is started from the app
+  // ("Fillo fazat e punës"); the Terreni demo seed has the worked parks.
 
   /** Day offset of plan day n (J1…J15), today being J9 (Mon–Sat). */
   const J_TODAY = 9;
@@ -2840,16 +2766,6 @@ async function createDemo(c: Ctx) {
     }
     return offset;
   };
-  const jAt = (n: number, hm: string) => at(jOffset(n), hm);
-  const jDay = (n: number) => dayStr(jOffset(n));
-  const W = () => ids.users.bekim;
-  const fieldIds = { contractor: 0 };
-  const SITE = { lat: 42.3803, lng: 20.4308 }; // Gjakovë
-  const near = (i: number) => ({
-    lat: Math.round((SITE.lat + i * 0.00021) * 1e6) / 1e6,
-    lng: Math.round((SITE.lng + i * 0.00034) * 1e6) / 1e6,
-  });
-
   createProject('gjakove', at(jOffset(1) - 46, '10:00'), {
     siteType: SiteType.AGRICULTURE,
     siteDescription: 'park solar në tokë, rreth 1 MWp',
@@ -2867,409 +2783,12 @@ async function createDemo(c: Ctx) {
   pass('gjakove', S.OFFER, S.CONTRACT, jOffset(1) - 31, R, jOffset(1) - 25);
   pass('gjakove', S.CONTRACT, S.MATERIAL, jOffset(1) - 24, R, jOffset(1));
 
-  // The subcontractor, its site foreman (phone + PIN) and the field plan.
-  t.add(at(jOffset(1) - 20, '09:00'), 'Gjakovë: kontraktori', async () => {
-    const contractor = await c.fieldWorkers.createContractor({
-      name: CONTRACTOR_NAME,
-      contactName: 'Bekim Krasniqi (shefi i kantierit)',
-      phone: '+383 44 500 610',
-      city: 'Gjakovë',
-      notes: 'Ngulja e shtyllave, konstruksioni, kanalet dhe montimi.',
+  // A ground park: the mount type the Terreni module reads.
+  t.add(at(jOffset(1) - 45, '10:30'), 'Gjakovë: montim në tokë', async () => {
+    await p.project.update({
+      where: { id: proj('gjakove') },
+      data: { mountType: MountType.TOKE },
     });
-    fieldIds.contractor = contractor.id;
-    c.manifest.contractors!.push(contractor.id);
-    const worker = await c.fieldWorkers.create({
-      fullName: FIELD_WORKER.fullName,
-      phone: FIELD_WORKER.phone,
-      pin: FIELD_WORKER.pin,
-      contractorId: contractor.id,
-    });
-    // Recognisable as demo even without the manifest.
-    await p.user.update({
-      where: { id: worker.id },
-      data: { email: FIELD_WORKER.email },
-    });
-    ids.users.bekim = worker.id;
-    c.manifest.users.push(worker.id);
-    await c.saveManifest();
-  });
-  t.add(at(jOffset(1) - 20, '10:00'), 'Gjakovë: plani i terrenit', async () => {
-    await c.field.savePlan(
-      proj('gjakove'),
-      {
-        contractorId: fieldIds.contractor,
-        layout: {
-          blocks: ['A', 'B'].map((name) => ({
-            name,
-            rows: 12,
-            tablesPerRow: 8,
-            postsPerTable: 3,
-            panelsPerRow: 56,
-          })),
-        },
-        siteLat: SITE.lat,
-        siteLng: SITE.lng,
-        panelLengthM: 4.6,
-        tiltDeg: 25,
-        workerIds: [W()],
-      },
-      R(),
-    );
-    // The PDF's Gantt (J1–J15) and the targets the layout doesn't give.
-    const plan: [FieldPhaseKey, number, number, number | null][] = [
-      [FieldPhaseKey.SURVEY, 1, 3, 200],
-      [FieldPhaseKey.SITE, 2, 5, 500],
-      [FieldPhaseKey.PILES, 4, 8, null],
-      [FieldPhaseKey.STRUCTURE, 5, 10, null],
-      [FieldPhaseKey.TRENCHES, 6, 11, 1200],
-      [FieldPhaseKey.PANELS, 8, 13, null],
-      [FieldPhaseKey.INVERTERS, 10, 14, 8],
-      [FieldPhaseKey.TESTING, 12, 14, 96],
-      [FieldPhaseKey.HANDOVER, 14, 15, null],
-    ];
-    for (const [phase, from, to, total] of plan) {
-      await c.field.updatePhase(
-        proj('gjakove'),
-        phase,
-        {
-          plannedStart: jDay(from),
-          plannedEnd: jDay(to),
-          ...(total !== null && { total }),
-        },
-        R(),
-      );
-    }
-  });
-
-  /** Ticks sub-phases (codes) and checks (indexes) of a phase as Rroni. */
-  const fieldTick = (
-    when: Date,
-    phase: FieldPhaseKey,
-    codes: string[],
-    checks: number[],
-  ) =>
-    t.add(when, `Gjakovë: kontrollet ${phase}`, async () => {
-      for (const code of codes) {
-        await c.field.tickSubphase(proj('gjakove'), code, { done: true }, R());
-      }
-      for (const index of checks) {
-        await c.field.tickCheck(
-          proj('gjakove'),
-          phase,
-          index,
-          { done: true },
-          R(),
-        );
-      }
-    });
-  const phaseDone = (when: Date, phase: FieldPhaseKey) =>
-    t.add(when, `Gjakovë: ${phase} e kryer`, async () => {
-      await c.field.updatePhase(
-        proj('gjakove'),
-        phase,
-        { done: true, confirm: true },
-        R(),
-      );
-    });
-
-  interface DemoReport {
-    day: number;
-    phase: FieldPhaseKey;
-    values: Record<string, unknown>;
-    workDone: string;
-    zone?: { block: string; rowsFrom: number; rowsTo: number };
-    problems?: string;
-    needs?: string;
-    needLines?: { sku: string; quantity: number }[];
-    planTomorrow?: string;
-    photos?: number;
-    review: 'APPROVE' | 'RETURN' | 'NONE';
-    note?: string;
-    stockRequests?: boolean;
-    sent?: string;
-    licensedPhotos?: string[];
-  }
-
-  /** The worker sends it from the site; Rroni reviews it the same evening. */
-  const report = (r: DemoReport) => {
-    let reportId = 0;
-    const sent = r.sent ?? '16:10';
-    t.add(
-      jAt(r.day, sent),
-      `Gjakovë: raporti J${r.day} ${r.phase}`,
-      async () => {
-        const files: Express.Multer.File[] = [];
-        for (const sku of r.licensedPhotos ?? []) {
-          const credit = readPhotoCredits()[sku];
-          if (!credit) continue;
-          const ext = credit.file.split('.').pop()!.toLowerCase();
-          files.push(
-            await upload(
-              c,
-              readFileSync(join(PHOTO_DIR, credit.file)),
-              credit.file,
-              PHOTO_MIME[ext] ?? 'application/octet-stream',
-            ),
-          );
-        }
-        files.push(...(await photos(r.photos ?? 0, r.day % 5, 1)));
-        const [h, m] = sent.split(':').map(Number);
-        const taken = files.map((_, i) => {
-          const when = jAt(r.day, sent);
-          when.setHours(h, m - 30 + i * 7);
-          // Never after the moment the script runs.
-          const takenAt = new Date(
-            Math.min(when.getTime(), Date.now() - 600_000),
-          );
-          return {
-            takenAt: takenAt.toISOString(),
-            ...near(r.day * 3 + i),
-            fieldKey: null as string | null,
-          };
-        });
-        const created = await c.fieldReports
-          .submit(
-            { id: W(), kind: 'FIELD_WORKER' },
-            {
-              projectId: proj('gjakove'),
-              phase: r.phase,
-              workDone: r.workDone,
-              values: JSON.stringify(r.values),
-              zone: r.zone ? JSON.stringify(r.zone) : undefined,
-              problems: r.problems,
-              needs: r.needs,
-              needLines: r.needLines
-                ? JSON.stringify(
-                    r.needLines.map((l) => ({
-                      productId: prod(l.sku),
-                      quantity: l.quantity,
-                    })),
-                  )
-                : undefined,
-              planTomorrow: r.planTomorrow,
-              photoMeta: JSON.stringify(taken),
-            },
-            { photos: files, problemPhotos: [], files: [], voice: null },
-          )
-          .finally(() => c.storage.discardUploads(files)); // like the app's cleanup
-        reportId = created.id;
-      },
-    );
-    if (r.review === 'APPROVE') {
-      t.add(
-        jAt(r.day, '17:35'),
-        `Gjakovë: pranim J${r.day} ${r.phase}`,
-        async () => {
-          await c.fieldReports.approve(
-            reportId,
-            { createStockRequests: r.stockRequests ?? false },
-            R(),
-          );
-        },
-      );
-    } else if (r.review === 'RETURN') {
-      t.add(
-        jAt(r.day, '17:40'),
-        `Gjakovë: kthim J${r.day} ${r.phase}`,
-        async () => {
-          await c.fieldReports.returnReport(reportId, { note: r.note! }, R());
-        },
-      );
-    }
-  };
-
-  // Faza 1 · Matja (J1–J3)
-  report({
-    day: 1,
-    phase: FieldPhaseKey.SURVEY,
-    values: { pointsToday: 60, boundaryMismatch: { value: false, note: null } },
-    workDone: 'Kufijtë dhe pikat kufitare të shenjuara; 2 repere të vendosura.',
-    planTomorrow: 'Incizimi topografik i bllokut B',
-    photos: 1,
-    review: 'APPROVE',
-  });
-  report({
-    day: 2,
-    phase: FieldPhaseKey.SURVEY,
-    values: { pointsToday: 80, pullOutTest: 12.5 },
-    workDone: 'Incizimi topografik dhe 4 shtylla provë me testin e tërheqjes.',
-    planTomorrow: 'Piketimi i rreshtave të bllokut A dhe B',
-    photos: 1,
-    review: 'APPROVE',
-  });
-  report({
-    day: 3,
-    phase: FieldPhaseKey.SURVEY,
-    values: { pointsToday: 60 },
-    workDone: 'Piketimi i rreshtave, kanaleve dhe stacionit të inverterëve.',
-    photos: 1,
-    review: 'APPROVE',
-  });
-  fieldTick(
-    jAt(3, '17:50'),
-    FieldPhaseKey.SURVEY,
-    ['1.1', '1.2', '1.3', '1.4', '1.5'],
-    [0, 1, 2, 3],
-  );
-  phaseDone(jAt(3, '18:00'), FieldPhaseKey.SURVEY);
-
-  // Faza 2 · Terreni (J2–J5)
-  report({
-    day: 2,
-    phase: FieldPhaseKey.SITE,
-    values: { roadMeters: 120, trucks: 9 },
-    workDone: 'Kontejneri, gardhi i përkohshëm dhe 120 m rrugë me zhavorr.',
-    photos: 1,
-    review: 'APPROVE',
-    sent: '16:30',
-  });
-  report({
-    day: 3,
-    phase: FieldPhaseKey.SITE,
-    values: {
-      roadMeters: 150,
-      trucks: 11,
-      deliveriesDamaged: { value: false, note: null },
-    },
-    workDone: '150 m rrugë; u pranua dërgesa e konstruksionit pa dëmtime.',
-    photos: 1,
-    review: 'APPROVE',
-    sent: '16:30',
-  });
-  report({
-    day: 4,
-    phase: FieldPhaseKey.SITE,
-    values: { roadMeters: 140, trucks: 10 },
-    workDone: '140 m rrugë dhe kanali anësor i drenazhimit.',
-    photos: 1,
-    review: 'APPROVE',
-    sent: '16:30',
-  });
-  report({
-    day: 5,
-    phase: FieldPhaseKey.SITE,
-    values: { roadMeters: 90, trucks: 6 },
-    workDone: 'Rruga kryesore u përfundua (500 m) dhe u ngjesh.',
-    photos: 1,
-    review: 'APPROVE',
-    sent: '16:30',
-  });
-  fieldTick(
-    jAt(5, '17:50'),
-    FieldPhaseKey.SITE,
-    ['2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7'],
-    [0, 1, 2, 3],
-  );
-  phaseDone(jAt(5, '18:00'), FieldPhaseKey.SITE);
-
-  // Faza 3 · Shtyllat (J4–J8, 310 of 576 approved; today 86 waiting)
-  const piles: [number, number, string, number, number][] = [
-    [4, 40, 'A', 1, 2],
-    [5, 55, 'A', 3, 4],
-    [6, 65, 'A', 5, 7],
-    [7, 70, 'A', 8, 10],
-    [8, 80, 'A', 11, 12],
-  ];
-  for (const [day, n, block, from, to] of piles) {
-    report({
-      day,
-      phase: FieldPhaseKey.PILES,
-      values: {
-        pilesToday: n,
-        rowZone: { block, rowsFrom: from, rowsTo: to },
-        ...(day === 6 && { refusals: 2 }),
-      },
-      zone: { block, rowsFrom: from, rowsTo: to },
-      workDone: `${n} shtylla të ngulura, blloku ${block} rreshtat ${from}–${to}.`,
-      ...(day === 6 && {
-        problems: '2 shtylla me gur në rreshtin 6; u bë shpim paraprak.',
-        needs: '2 konstruksione rezervë nga magazina.',
-        needLines: [{ sku: 'KON-PJ4', quantity: 2 }],
-        stockRequests: true,
-      }),
-      planTomorrow: `Rreshtat ${to + 1}–${to + 3}`,
-      photos: 1,
-      review: 'APPROVE',
-      sent: '16:00',
-    });
-  }
-  fieldTick(jAt(5, '18:10'), FieldPhaseKey.PILES, ['3.1', '3.2'], []);
-  fieldTick(jAt(7, '18:10'), FieldPhaseKey.PILES, ['3.3'], [1]);
-
-  // Faza 4 · Konstruksioni (J5–J10, 7 of 24 rows)
-  for (const [day, n] of [
-    [6, 2],
-    [7, 2],
-    [8, 3],
-  ]) {
-    report({
-      day,
-      phase: FieldPhaseKey.STRUCTURE,
-      values: {
-        rowsToday: n,
-        measuredAngle: 25,
-        boltsChecked: { value: true, note: null },
-      },
-      workDone: `${n} rreshta të montuar (mbajtëset dhe profilet), këndi 25°.`,
-      photos: 1,
-      review: 'APPROVE',
-      sent: '16:20',
-    });
-  }
-  fieldTick(jAt(7, '18:15'), FieldPhaseKey.STRUCTURE, ['4.1'], []);
-
-  // Faza 5 · Kanalet (J6–J11): one approved, yesterday's returned.
-  report({
-    day: 7,
-    phase: FieldPhaseKey.TRENCHES,
-    values: {
-      trenchMeters: 120,
-      cableMeters: { DC: 240, tokëzim: 120 },
-      measuredDepth: 0.8,
-    },
-    workDone: '120 m kanal i hapur nga blloku A te stacioni, me shtrat rëre.',
-    photos: 1,
-    review: 'APPROVE',
-    sent: '16:40',
-  });
-  report({
-    day: 8,
-    phase: FieldPhaseKey.TRENCHES,
-    values: {
-      trenchMeters: 150,
-      cableMeters: { DC: 300, AC: 150 },
-      coveredSegments: 2,
-      measuredDepth: 0.85,
-    },
-    workDone: '150 m kanal; 2 segmente të mbuluara pas shtrimit të kabllove.',
-    planTomorrow: 'Kanali i bllokut B',
-    photos: 0,
-    review: 'RETURN',
-    note: 'Mungon foto e kanalit para mbulimit',
-    sent: '16:40',
-  });
-
-  // Today (J9): 86 piles, waiting for Rroni, with photos from the site.
-  report({
-    day: 9,
-    phase: FieldPhaseKey.PILES,
-    values: {
-      pilesToday: 86,
-      rowZone: { block: 'B', rowsFrom: 1, rowsTo: 4 },
-      refusals: 2,
-      outOfTolerance: {
-        value: 1,
-        note: 'Shtylla B4-7: 3 cm jashtë lartësisë',
-      },
-    },
-    zone: { block: 'B', rowsFrom: 1, rowsTo: 4 },
-    workDone: '86 shtylla të ngulura, blloku B rreshtat 1–4.',
-    problems: '2 shtylla me gur në rreshtin 4',
-    needs: 'Makinë shpimi nesër; 2 shtylla rezervë nga magazina',
-    planTomorrow: 'Rreshtat 5–8 të bllokut B',
-    licensedPhotos: ['KON-PJ4', 'PNL-580B', 'KAB-6'],
-    review: 'NONE',
-    sent: '15:40',
   });
 
   // ---------- Damaged goods ("Malli i dëmtuar") ----------
@@ -3950,14 +3469,6 @@ async function createDemo(c: Ctx) {
     },
     {
       userId: ADMIN_USER_ID,
-      type: 'FIELD_REPORT_SUBMITTED',
-      title: `${FIELD_WORKER.fullName} dërgoi raportin: ${TITLES.gjakove}`,
-      body: 'Faza 3 · Shtyllat · 86 shtylla të ngulura, blloku B rreshtat 1–4.',
-      link: `/engineer/field/${proj('gjakove')}`,
-      createdAt: recent(at(0, '15:40')),
-    },
-    {
-      userId: ADMIN_USER_ID,
       type: 'STOCK_REQUEST_APPROVED',
       title: 'Kërkesa u miratua: 120 m Kabllo solare DC 6 mm²',
       body: `${TITLES.prishtine} · konfirmo shkarkimin nga depoja`,
@@ -4039,10 +3550,7 @@ async function findDemo(c: Ctx): Promise<DemoSet> {
       suppliers: uniq(m.suppliers),
       shipments: uniq(m.shipments),
       calculations: uniq(m.calculations),
-      contractors: uniq([
-        ...(m.contractors ?? []),
-        ...(await demoContractors(c)),
-      ]),
+      contractors: uniq(m.contractors ?? []),
       notifications: uniq(m.notifications),
       manifest: m,
     };
@@ -4109,26 +3617,10 @@ async function findDemo(c: Ctx): Promise<DemoSet> {
     suppliers: [],
     shipments,
     calculations: [],
-    contractors: await demoContractors(c),
+    contractors: [],
     notifications: [],
     manifest: null,
   };
-}
-
-/** The demo contractor, when nothing outside the demo uses it. */
-async function demoContractors(c: Ctx) {
-  const rows = await c.prisma.contractor.findMany({
-    where: {
-      name: CONTRACTOR_NAME,
-      workers: { every: { email: { endsWith: DEMO_DOMAIN } } },
-      fieldPlans: {
-        every: { project: { title: { in: Object.values(TITLES) } } },
-      },
-      projects: { none: {} },
-    },
-    select: { id: true },
-  });
-  return rows.map((r) => r.id);
 }
 
 const isEmpty = (d: DemoSet) =>
@@ -4164,28 +3656,11 @@ async function removeDemo(c: Ctx, { dryRun }: { dryRun: boolean }) {
   const foreignDamage = await p.damageReport.count({
     where: { reportedById: inU, productId: { notIn: d.products } },
   });
-  const foreignField = await p.fieldReport.count({
-    where: { submittedById: inU, projectId: { notIn: d.projects } },
-  });
-  if (
-    foreignRequests ||
-    foreignItems ||
-    foreignLines ||
-    foreignDamage ||
-    foreignField
-  ) {
+  if (foreignRequests || foreignItems || foreignLines || foreignDamage) {
     throw new Error(
-      `Ndalur: të dhëna jo-demo varen nga demo (kërkesa: ${foreignRequests}, rreshta projekti: ${foreignItems}, rreshta dërgese: ${foreignLines}, raporte dëmtimi: ${foreignDamage}, raporte terreni: ${foreignField}). Asgjë nuk u fshi.`,
+      `Ndalur: të dhëna jo-demo varen nga demo (kërkesa: ${foreignRequests}, rreshta projekti: ${foreignItems}, rreshta dërgese: ${foreignLines}, raporte dëmtimi: ${foreignDamage}). Asgjë nuk u fshi.`,
     );
   }
-
-  // Field reports of the demo projects: their files are in field/{id}/.
-  const fieldReports = (
-    await p.fieldReport.findMany({
-      where: { projectId: inP },
-      select: { id: true },
-    })
-  ).map((r) => r.id);
 
   // Damage reports on demo products (with their photos and folders).
   const damageReports = (
@@ -4266,14 +3741,6 @@ async function removeDemo(c: Ctx, { dryRun }: { dryRun: boolean }) {
       await p.projectEvent.count({ where: { projectId: inP } }),
     ],
     ['Raporte', await p.projectReport.count({ where: { projectId: inP } })],
-    ['Plane terreni', await p.fieldPlan.count({ where: { projectId: inP } })],
-    ['Raporte terreni', fieldReports.length],
-    [
-      'Skedarë terreni',
-      await p.fieldReportFile.count({
-        where: { reportId: { in: fieldReports } },
-      }),
-    ],
     [
       'Punëtorë terreni',
       await p.user.count({ where: { id: inU, kind: 'FIELD_WORKER' } }),
@@ -4423,7 +3890,6 @@ async function removeDemo(c: Ctx, { dryRun }: { dryRun: boolean }) {
         where: {
           id: { in: d.contractors },
           workers: { none: {} },
-          fieldPlans: { none: {} },
           projects: { none: {} },
         },
       });
@@ -4435,7 +3901,6 @@ async function removeDemo(c: Ctx, { dryRun }: { dryRun: boolean }) {
   for (const id of d.projects) await c.storage.removeProjectDir(id);
   for (const id of d.products) await c.storage.removeDir(productPhotoDir(id));
   await c.damage.removeFolders(damageReports);
-  await c.fieldReports.removeFolders(fieldReports);
   if (existsSync(c.manifestPath)) await unlink(c.manifestPath);
   console.log('Të dhënat demo u fshinë.');
 }
@@ -4556,69 +4021,31 @@ async function summary(c: Ctx) {
   console.log(
     `  Stoku: ${products.map((x) => `${x.sku} ${x.stockQuantity}`).join(' · ')}`,
   );
-
-  // Field execution: the Gjakovë park as the app computes it.
-  const park = await p.project.findFirst({
-    where: { id: { in: m.projects }, title: TITLES.gjakove },
-    select: { id: true, stage: true },
-  });
-  if (park) {
-    const detail = await c.field.detail(park.id);
-    const reports = await p.fieldReport.groupBy({
-      by: ['status'],
-      where: { projectId: park.id },
-      _count: { _all: true },
-    });
-    const phase = (key: FieldPhaseKey) =>
-      detail.phases.find((x) => x.phase === key)!;
-    const piles = phase(FieldPhaseKey.PILES);
-    console.log('\nPuna në terren (Parku solar, Gjakovë):');
-    console.log(
-      `  Etapa tregtare: ${park.stage} · progresi në terren ${detail.fieldPct}% · faza aktuale ${detail.currentPhase}`,
-    );
-    console.log(
-      `  Fazat: ${detail.phases.map((x) => `${x.number} ${x.status} ${x.pct}%`).join(' · ')}`,
-    );
-    console.log(
-      `  Shtyllat: ${piles.done}/${piles.total} · ritmi ${piles.dailyRate}/ditë · ${piles.daysLeft} ditë të mbetura · parashikimi ${piles.forecastEnd} (plani ${piles.plannedEnd})${piles.warning ? ` · ${piles.warning}` : ''}`,
-    );
-    console.log(
-      `  Konstruksioni: ${phase(FieldPhaseKey.STRUCTURE).done}/${phase(FieldPhaseKey.STRUCTURE).total} rreshta · Kanalet: ${phase(FieldPhaseKey.TRENCHES).done}/${phase(FieldPhaseKey.TRENCHES).total} m`,
-    );
-    console.log(
-      `  Raportet: ${reports.map((r) => `${r.status} ${r._count._all}`).join(' · ')}`,
-    );
-    const ok =
-      piles.done === 310 &&
-      piles.total === 576 &&
-      phase(FieldPhaseKey.STRUCTURE).done === 7 &&
-      park.stage === ProjectStage.INSTALLATION;
-    console.log(`  Kontrolli i numrave:        ${ok ? 'OK' : 'GABIM'}`);
-    console.log(
-      `\n  Hyrja e punëtorit në terren (vetëm demo): /terren/hyr · telefoni ${FIELD_WORKER.phone} (044 111 222) · PIN ${FIELD_WORKER.pin}`,
-    );
-  }
 }
 
 /**
- * What the demo must never touch: field data outside it. Compared before
- * and after a run (excluding the demo's own ids each time).
+ * What the demo must never touch:}
+
+/**
+ * What the demo must never touch: Terreni data, logins and contractors
+ * outside it. Compared before and after a run (excluding the demo's own
+ * ids each time).
  */
 async function nonDemoFieldSnapshot(c: Ctx, d: DemoSet) {
   const p = c.prisma;
   const notP = { notIn: d.projects };
   const rows = await Promise.all([
-    p.fieldPlan.findMany({
+    p.terreniBlueprint.findMany({
       where: { projectId: notP },
-      select: { id: true, updatedAt: true },
-      orderBy: { id: 'asc' },
+      select: { projectId: true, updatedAt: true },
+      orderBy: { projectId: 'asc' },
     }),
-    p.fieldReport.findMany({
+    p.terreniReport.findMany({
       where: { projectId: notP },
       select: { id: true, status: true, updatedAt: true },
       orderBy: { id: 'asc' },
     }),
-    p.fieldPhase.findMany({
+    p.terreniPhase.findMany({
       where: { projectId: notP },
       select: { id: true, status: true, updatedAt: true },
       orderBy: { id: 'asc' },
