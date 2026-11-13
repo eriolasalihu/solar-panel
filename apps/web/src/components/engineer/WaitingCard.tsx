@@ -1,7 +1,6 @@
 import { Box, Button, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
-import { Card } from '@/components/common';
-import { ENGINEER_BUTTON, WAITING_ACTION_LABELS } from '@/config';
+import { WAITING_ACTION_LABELS } from '@/config';
 import { WaitingAction, type IWaitingItem } from '@/interfaces';
 import { engineerCalcPath, projectPath } from '@/routes/paths';
 
@@ -28,9 +27,9 @@ const linkOf = ({ action, projectId }: IWaitingItem) =>
       : null;
 
 /**
- * "Pret nga ty": someone waits on the engineer. Who waits, what and for
- * which project, then the one button that does it. The warning edge is
- * the same colour as the "presin ty" count at the top.
+ * "Pret nga ti": someone waits on the person signed in. Who waits, what
+ * and for which project, then the one button that does it, on a banner in
+ * the main colour's soft tint.
  */
 const WaitingCard = ({ item, onConfirm }: WaitingCardProps) => {
   const label = WAITING_ACTION_LABELS[item.action];
@@ -38,41 +37,24 @@ const WaitingCard = ({ item, onConfirm }: WaitingCardProps) => {
   // Several cards' buttons say the same word; the name says which task.
   const name = `${label}: ${item.title}`;
   return (
-    <Card
-      tone='warning'
-      padding='none'
-      className='flex flex-col gap-3 p-3 pl-4 sm:flex-row sm:items-center'
-    >
+    <Box className='flex h-full flex-col gap-4 rounded-tile bg-primary-soft p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-[18px]'>
       <Box className='min-w-0 flex-1'>
-        <Text className='text-sm font-medium text-secondary'>
-          {item.from} pret
-        </Text>
-        <Text className='text-base font-semibold text-default first-letter:uppercase'>
+        <Text className='text-sub text-secondary'>{item.from} pret</Text>
+        <Text className='mt-0.5 text-title text-default first-letter:uppercase'>
           {item.title}
         </Text>
-        <Text className='text-sm text-secondary'>{item.detail}</Text>
+        <Text className='mt-0.5 text-sub text-secondary'>{item.detail}</Text>
       </Box>
       {to ? (
-        <Button
-          component={Link}
-          to={to}
-          aria-label={name}
-          {...BUTTON}
-          {...ENGINEER_BUTTON.ink}
-        >
+        <Button component={Link} to={to} aria-label={name} {...BUTTON}>
           {label}
         </Button>
       ) : (
-        <Button
-          onClick={() => onConfirm(item)}
-          aria-label={name}
-          {...BUTTON}
-          {...ENGINEER_BUTTON.ink}
-        >
+        <Button onClick={() => onConfirm(item)} aria-label={name} {...BUTTON}>
           {label}
         </Button>
       )}
-    </Card>
+    </Box>
   );
 };
 

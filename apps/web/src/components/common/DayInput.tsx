@@ -1,3 +1,4 @@
+import { IconCalendar } from '@tabler/icons-react';
 import { DatePickerInput, type DatePickerInputProps } from '@mantine/dates';
 import { useIsMobile } from '@/hooks';
 
@@ -22,6 +23,7 @@ const DayInput = ({ value, onChange, ...props }: DayInputProps) => {
       size='md'
       valueFormat='D MMMM YYYY'
       dropdownType={isMobile ? 'modal' : 'popover'}
+      leftSection={<IconCalendar size={18} aria-hidden />}
       value={value}
       onChange={onChange}
       {...props}

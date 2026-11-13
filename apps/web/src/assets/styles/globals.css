@@ -1,4 +1,4 @@
-@import '@fontsource-variable/inter';
+@import './fonts.css';
 @import '@mantine/core/styles.css';
 @import '@mantine/notifications/styles.css';
 @import '@mantine/dates/styles.css';
@@ -19,28 +19,17 @@
   body {
     @apply bg-canvas text-default;
     font-family:
-      'Inter Variable',
+      'Plus Jakarta Sans Variable',
       system-ui,
       -apple-system,
       sans-serif;
   }
 }
 
-/* The page ground: warm paper with a soft glow at the top, so white
-   cards float on it (light only; dark stays flat). */
+/* The page ground: one flat, cool tint in both schemes, so the white
+   cards and the navy sidebar float on it. */
 .app-canvas {
   background-color: rgb(var(--c-canvas));
-  background-image:
-    radial-gradient(
-      120% 60% at 15% -10%,
-      rgb(255 236 204 / 0.55),
-      transparent 60%
-    ),
-    radial-gradient(90% 50% at 100% 0%, rgb(222 232 255 / 0.5), transparent 55%);
-  background-attachment: fixed;
-}
-[data-mantine-color-scheme='dark'] .app-canvas {
-  background-image: none;
 }
 
 /* iPhone Safari zooms into any field under 16px when it gets focus;

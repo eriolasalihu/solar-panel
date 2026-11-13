@@ -109,7 +109,7 @@ const ConfirmModal = ({
           >
             <TopIcon size={32} aria-hidden />
           </span>
-          <Text className='text-lg font-medium text-default'>{title}</Text>
+          <Text className='text-xl font-extrabold text-default'>{title}</Text>
           <Text component='div' className='text-sm text-secondary'>
             {message}
           </Text>
@@ -117,7 +117,7 @@ const ConfirmModal = ({
         <Box className='mt-auto'>
           <Divider className='my-4 md:my-6' />
           <Box className='flex justify-end gap-2 pb-[env(safe-area-inset-bottom)]'>
-            <Button variant='subtle' color='neutral' onClick={onClose}>
+            <Button variant='default' onClick={onClose}>
               {cancelLabel}
             </Button>
             <Button

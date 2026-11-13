@@ -1,7 +1,8 @@
 import { Chip, Group, Select, Text, Textarea, TextInput } from '@mantine/core';
+import { IconBriefcase } from '@tabler/icons-react';
 import { useEffect, useId, useState } from 'react';
 import { useCreateTask, useProjects, useTaskAssignees } from '@/api/queries';
-import { DayInput, FormModal } from '@/components/common';
+import { DayInput, FormModal, PersonAvatar } from '@/components/common';
 import { DealOutcome } from '@/interfaces';
 import { formatDayLabel, toApiDate } from '@/utils';
 
@@ -10,6 +11,18 @@ type AssignTaskModalProps = {
   onClose: () => void;
   /** Picked already, e.g. from a person's group. */
   assigneeId?: number | null;
+};
+
+// "(nuk është i detyrueshëm)" after a label, quieter than the label.
+const OPTIONAL = (
+  <span className='font-normal text-secondary'>(nuk është i detyrueshëm)</span>
+);
+
+// A person to pick: a pill with their initials, filled when chosen.
+const CHIP_CLASSES = {
+  label:
+    '!inline-flex !h-[38px] items-center !rounded-full [&>span:last-child]:inline-flex [&>span:last-child]:items-center [&>span:last-child]:gap-2 !border !border-solid !border-control-line !bg-control !pl-1.5 !pr-3.5 text-[14.5px] font-semibold !leading-none text-default transition-colors hover:!bg-surface-muted data-[checked]:!border-primary data-[checked]:!bg-primary data-[checked]:!text-on-primary',
+  iconWrapper: '!hidden',
 };
 
 /**
@@ -86,7 +99,7 @@ const AssignTaskModal = ({
       {/* The chips are one choice: a radio group named by "Kujt?", its
           error read out with it. */}
       <div>
-        <Text id={labelId} className='mb-1.5 text-sm font-medium text-default'>
+        <Text id={labelId} className='mb-1.5 text-sm font-bold text-default'>
           Kujt?{' '}
           <span aria-hidden className='text-danger-fg'>
             *
@@ -110,15 +123,17 @@ const AssignTaskModal = ({
                 key={p.id}
                 value={String(p.id)}
                 size='md'
+                classNames={CHIP_CLASSES}
                 title={
                   p.hasLogin
                     ? p.role
                     : `${p.role} · pa llogari: nuk njoftohet ende`
                 }
               >
+                <PersonAvatar person={p} size={26} round withTooltip={false} />
                 {p.fullName}
                 {!p.hasLogin && (
-                  <span className='ml-1 text-xs text-secondary'>
+                  <span className='text-xs font-medium opacity-70'>
                     · pa llogari
                   </span>
                 )}
@@ -144,27 +159,35 @@ const AssignTaskModal = ({
       />
       <Textarea
         size='md'
-        label='Shënim (nuk është i detyrueshëm)'
+        label={<>Shënim {OPTIONAL}</>}
         autosize
         minRows={2}
         maxRows={6}
         value={notes}
         onChange={(e) => setNotes(e.currentTarget.value)}
       />
-      <DayInput label='Afati' clearable value={dueDate} onChange={setDueDate} />
-      <Select
-        size='md'
-        label='Projekti (nuk është i detyrueshëm)'
-        searchable
-        clearable
-        placeholder='Pa projekt'
-        nothingFoundMessage='Nuk u gjet asnjë projekt'
-        data={projects
-          .filter((p) => p.outcome === DealOutcome.OPEN)
-          .map((p) => ({ value: String(p.id), label: p.title }))}
-        value={projectId}
-        onChange={setProjectId}
-      />
+      <div className='grid gap-5 sm:grid-cols-2'>
+        <DayInput
+          label='Afati'
+          clearable
+          value={dueDate}
+          onChange={setDueDate}
+        />
+        <Select
+          size='md'
+          label={<>Projekti {OPTIONAL}</>}
+          leftSection={<IconBriefcase size={18} aria-hidden />}
+          searchable
+          clearable
+          placeholder='Pa projekt'
+          nothingFoundMessage='Nuk u gjet asnjë projekt'
+          data={projects
+            .filter((p) => p.outcome === DealOutcome.OPEN)
+            .map((p) => ({ value: String(p.id), label: p.title }))}
+          value={projectId}
+          onChange={setProjectId}
+        />
+      </div>
     </FormModal>
   );
 };

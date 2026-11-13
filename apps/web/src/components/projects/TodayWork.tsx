@@ -55,7 +55,7 @@ const extraAlerts = (alerts: IProjectAlert[], items: ITodayItem[]): Line[] => {
 };
 
 const ROW_CLASS =
-  'flex min-h-[52px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left';
+  'flex min-h-[60px] w-full items-center gap-3.5 rounded-[14px] px-3.5 py-2 text-left';
 
 /** The block left of a line: the hour, a flag, or the days late. */
 const Lead = ({ item }: { item: Line }) => {
@@ -63,19 +63,19 @@ const Lead = ({ item }: { item: Line }) => {
     const { tone, icon: AlertIcon } = ALERT_LEVEL_LOOKS[item.level];
     return (
       <Box
-        className={`flex h-10 w-14 shrink-0 items-center justify-center rounded-lg ${TONE_CLASSES[tone]}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${TONE_CLASSES[tone]}`}
       >
-        <AlertIcon size={18} aria-hidden />
+        <AlertIcon size={20} aria-hidden />
       </Box>
     );
   }
   if (item.source === 'LATE') {
     return (
-      <Box className='flex w-14 shrink-0 flex-col items-center rounded-lg bg-danger-soft py-1 text-danger-fg'>
-        <Text className='text-base font-bold leading-none tabular-nums'>
+      <Box className='flex h-[52px] w-16 shrink-0 flex-col items-center justify-center rounded-[14px] bg-danger-soft text-danger-fg'>
+        <Text className='text-xl font-extrabold leading-none tabular-nums'>
           {item.daysLate ?? '–'}
         </Text>
-        <Text className='mt-0.5 text-[11px] font-medium leading-none'>
+        <Text className='mt-0.5 text-[11px] font-semibold leading-none'>
           ditë
         </Text>
       </Box>
@@ -83,14 +83,14 @@ const Lead = ({ item }: { item: Line }) => {
   }
   if (item.source === 'DEADLINE') {
     return (
-      <Box className='flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning-fg'>
-        <IconFlag size={18} aria-hidden />
+      <Box className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning-fg'>
+        <IconFlag size={20} aria-hidden />
       </Box>
     );
   }
   return (
-    <Box className='flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-info-soft text-info-fg'>
-      <Text className='text-sm font-semibold tabular-nums'>
+    <Box className='flex h-[52px] w-16 shrink-0 items-center justify-center rounded-[14px] bg-info-soft text-info-fg'>
+      <Text className='text-sm font-bold tabular-nums'>
         {item.time ?? 'Ditën'}
       </Text>
     </Box>
@@ -105,11 +105,11 @@ const Row = ({ item, children }: { item: Line; children: ReactNode }) =>
     <UnstyledButton
       component={Link}
       to={projectPath(item.projectId)}
-      className={`${ROW_CLASS} transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary`}
+      className={`${ROW_CLASS} transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary`}
     >
       {children}
       <IconChevronRight
-        size={16}
+        size={18}
         aria-hidden
         className='shrink-0 text-tertiary'
       />
@@ -151,19 +151,19 @@ const TodayWork = ({
   for (const line of lines) counts[line.source] += 1;
 
   return (
-    <Panel title='Punët e sotme' description={summary(counts)} compact>
+    <Panel title='Punët e sotme' description={summary(counts)}>
       {lines.length === 0 ? (
         <EmptyState icon={IconMoodCheck} compact>
           Asgjë për sot: nuk ka plan, afate, vonesa apo paralajmërime.
         </EmptyState>
       ) : (
-        <Box className='flex flex-col gap-4'>
+        <Box className='flex flex-col gap-5'>
           {GROUPS.filter((g) => counts[g.source] > 0).map((group) => (
             <Box key={group.source}>
-              <SectionLabel className='mb-1'>
+              <SectionLabel className='mb-1.5'>
                 {group.label} ({counts[group.source]})
               </SectionLabel>
-              <Box component='ul' className='-mx-2 flex flex-col'>
+              <Box component='ul' className='-mx-1.5 flex flex-col sm:mx-0'>
                 {lines
                   .filter((item) => item.source === group.source)
                   .map((item) => (
@@ -171,13 +171,13 @@ const TodayWork = ({
                       <Row item={item}>
                         <Lead item={item} />
                         <Box className='min-w-0 flex-1'>
-                          <Text className='truncate text-sm font-medium text-default'>
+                          <Text className='truncate text-lead font-bold text-default'>
                             {item.title}
                           </Text>
                           <Text
-                            className={`truncate text-xs ${
+                            className={`truncate text-caption ${
                               item.level
-                                ? `font-medium ${TONE_TEXT_CLASSES[ALERT_LEVEL_LOOKS[item.level].tone]}`
+                                ? `font-semibold ${TONE_TEXT_CLASSES[ALERT_LEVEL_LOOKS[item.level].tone]}`
                                 : 'text-secondary'
                             }`}
                           >

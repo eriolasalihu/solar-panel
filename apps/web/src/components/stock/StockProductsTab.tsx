@@ -50,7 +50,7 @@ const StockProductsTab = () => {
       empty={products.length === 0 ? <ProductsEmptyState /> : null}
     >
       <Box className='flex flex-col gap-4'>
-        <Box className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+        <Box className='flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between'>
           <Box className='min-w-0'>
             <FilterPills
               value={filters.filter}
@@ -61,18 +61,18 @@ const StockProductsTab = () => {
               }))}
             />
           </Box>
-          <Box className='flex items-center gap-2'>
+          <Box className='flex flex-wrap items-center gap-2'>
             <SearchInput
               value={filters.search}
               onChange={filters.setSearch}
               placeholder='Emri, kodi, furnitori ose depoja'
               label='Kërko produktin'
-              className='flex-1 sm:w-72 sm:flex-none'
+              className='w-full sm:w-72'
             />
             <Select
               size='sm'
-              radius='xl'
-              className='w-44 shrink-0'
+              radius={13}
+              className='min-w-0 flex-1 sm:w-44 sm:flex-none'
               classNames={{ input: PAGE_INPUT }}
               aria-label='Furnitori'
               placeholder='Çdo furnitor'
@@ -90,8 +90,8 @@ const StockProductsTab = () => {
             />
             <Select
               size='sm'
-              radius='xl'
-              className='w-40 shrink-0'
+              radius={13}
+              className='min-w-0 flex-1 sm:w-40 sm:flex-none'
               classNames={{ input: PAGE_INPUT }}
               aria-label='Gjendja'
               allowDeselect={false}

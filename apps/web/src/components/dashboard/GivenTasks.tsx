@@ -55,11 +55,9 @@ const GivenTasks = () => {
             ? 'Jepni një detyrë dikujt nga ekipi; secili i sheh te «Sot».'
             : `${pluralize(openCount, 'e hapur', 'të hapura')}${lateCount ? ` · ${lateCount} me vonesë` : ''}`
         }
-        compact
         action={
           <Button
-            size='sm'
-            leftSection={<IconPlus size={16} aria-hidden />}
+            leftSection={<IconPlus size={18} aria-hidden />}
             onClick={() => setGiving({ assigneeId: null })}
           >
             Jep detyrë
@@ -67,7 +65,7 @@ const GivenTasks = () => {
         }
       >
         {sorted.length > 0 && (
-          <Box className='grid gap-4 lg:grid-cols-2 xl:grid-cols-3'>
+          <Box className='grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:gap-5'>
             {sorted.map(({ person, tasks: list }) => {
               const open = openOf(list).length;
               const late = list.filter((t) => isOverdue(t)).length;
@@ -76,20 +74,20 @@ const GivenTasks = () => {
                   component='section'
                   key={person.id}
                   aria-label={person.fullName}
-                  className='rounded-xl bg-surface-muted p-3'
+                  className='rounded-tile bg-surface-muted px-4 pb-1 pt-4 sm:px-[18px] sm:pt-[18px]'
                 >
-                  <Box className='flex items-center gap-2'>
-                    <PersonAvatar person={person} size={28} />
+                  <Box className='flex items-center gap-3'>
+                    <PersonAvatar person={person} size={34} />
                     <Box className='min-w-0 flex-1'>
-                      <Text className='text-sm font-semibold text-default'>
+                      <Text className='truncate text-lead font-bold text-default'>
                         {person.fullName}
                       </Text>
-                      <Text className='text-xs text-secondary'>
+                      <Text className='text-sub text-secondary'>
                         {open === 0
                           ? 'Të gjitha të kryera'
                           : pluralize(open, 'e hapur', 'të hapura')}
                         {late > 0 && (
-                          <span className='font-semibold text-danger-fg'>
+                          <span className='font-bold text-danger-fg'>
                             {` · ${late} me vonesë`}
                           </span>
                         )}
@@ -98,13 +96,18 @@ const GivenTasks = () => {
                     <ActionIcon
                       variant='subtle'
                       color='neutral'
+                      size={32}
+                      className='-mr-1.5 text-tertiary'
                       aria-label={`Jep detyrë për ${person.fullName}`}
                       onClick={() => setGiving({ assigneeId: person.id })}
                     >
-                      <IconPlus size={16} />
+                      <IconPlus size={18} />
                     </ActionIcon>
                   </Box>
-                  <Box component='ul' className='mt-1 divide-y divide-line'>
+                  <Box
+                    component='ul'
+                    className='mt-3.5 divide-y divide-line border-t border-line'
+                  >
                     {list.map((task) => (
                       <TaskRow
                         key={task.id}
@@ -117,11 +120,12 @@ const GivenTasks = () => {
                           <ActionIcon
                             variant='subtle'
                             color='neutral'
-                            size={28}
+                            size={32}
+                            className='-mr-1.5 -mt-1 text-tertiary'
                             aria-label={`Fshi «${task.title}»`}
                             onClick={() => setDeleting(task)}
                           >
-                            <IconTrash size={14} />
+                            <IconTrash size={16} />
                           </ActionIcon>
                         }
                       />

@@ -28,6 +28,12 @@ const BOX: Record<IconTileSize, string> = {
   xl: 'h-16 w-16',
 };
 const ICON: Record<IconTileSize, number> = { sm: 18, md: 22, lg: 26, xl: 34 };
+const RADIUS: Record<IconTileSize, string> = {
+  sm: 'rounded-[10px]',
+  md: 'rounded-[13px]',
+  lg: 'rounded-[14px]',
+  xl: 'rounded-[18px]',
+};
 
 /**
  * An icon on a tinted square (or circle) of its tone. Use it for category
@@ -49,7 +55,7 @@ const IconTile = ({
     className={cx(
       'flex shrink-0 items-center justify-center',
       BOX[size],
-      round ? 'rounded-full' : 'rounded-xl',
+      round ? 'rounded-full' : RADIUS[size],
       ringed && 'ring-1',
       TONE_CLASSES[tone],
       className,

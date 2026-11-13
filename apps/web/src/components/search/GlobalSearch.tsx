@@ -40,6 +40,7 @@ import {
   type SearchModule,
   type SearchResult,
 } from '@/interfaces';
+import { TOP_BAR_CONTROL } from '@/components/common/topBar';
 import { useIsLogistics } from '@/hooks';
 import { searchPath } from '@/routes/paths';
 import SearchResultRow from './SearchResultRow';
@@ -392,15 +393,15 @@ const GlobalSearch = () => {
       <>
         <ActionIcon
           variant='default'
-          size='lg'
-          radius='md'
+          size={46}
+          className={`${TOP_BAR_CONTROL} text-primary-fg`}
           aria-label='Kërko'
           onClick={() => {
             setInstant(false);
             open();
           }}
         >
-          <IconSearch size={18} />
+          <IconSearch size={20} stroke={1.8} />
         </ActionIcon>
         <Modal
           opened={opened}
@@ -441,7 +442,7 @@ const GlobalSearch = () => {
         onClose={() => trigger.current?.focus()}
         width={640}
         position='bottom-start'
-        offset={-44}
+        offset={-50}
         shadow='xl'
         radius='lg'
         zIndex={300}
@@ -455,10 +456,10 @@ const GlobalSearch = () => {
             onClick={open}
             aria-haspopup='dialog'
             aria-label='Kërko në aplikacion'
-            className='flex h-10 w-[clamp(240px,32vw,420px)] items-center gap-2 rounded-xl bg-surface px-3 text-tertiary ring-1 ring-line transition hover:ring-line-strong'
+            className={`${TOP_BAR_CONTROL} flex h-[46px] w-full max-w-[420px] items-center gap-2.5 pl-4 pr-2.5 text-tertiary`}
           >
-            <IconSearch size={16} aria-hidden />
-            <Text className='flex-1 truncate text-sm text-tertiary'>
+            <IconSearch size={18} stroke={1.8} aria-hidden />
+            <Text className='flex-1 truncate text-[14.5px] text-tertiary'>
               Kërko…
             </Text>
             <Kbd size='xs'>{mac ? '⌘' : 'Ctrl'} K</Kbd>

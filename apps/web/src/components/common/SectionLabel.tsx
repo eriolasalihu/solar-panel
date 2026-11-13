@@ -16,7 +16,7 @@ const SectionLabel = ({
 }) => (
   <Text
     className={cx(
-      'text-xs font-semibold uppercase tracking-wider text-secondary',
+      'text-label uppercase tracking-label text-secondary',
       className,
     )}
   >

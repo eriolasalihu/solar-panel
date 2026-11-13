@@ -6,8 +6,8 @@ import { cx } from './cx';
 type PillSize = 'sm' | 'md';
 
 const SIZE: Record<PillSize, { box: string; icon: number }> = {
-  sm: { box: 'gap-1 px-2 py-0.5 text-xs', icon: 14 },
-  md: { box: 'gap-1.5 px-3 py-1 text-sm', icon: 18 },
+  sm: { box: 'gap-1 px-[9px] py-1 text-caption', icon: 14 },
+  md: { box: 'gap-1.5 px-3 py-[5px] text-sub', icon: 17 },
 };
 
 type PillProps = {
@@ -24,7 +24,7 @@ const Pill = ({ label, tone, icon: PillIcon, size }: PillProps) => (
   <Box
     component='span'
     className={cx(
-      'inline-flex max-w-full items-center rounded-2xl text-left font-semibold leading-tight ring-1',
+      'inline-flex max-w-full items-center rounded-2xl text-left font-bold leading-tight ring-1',
       SIZE[size].box,
       TONE_CLASSES[tone],
     )}

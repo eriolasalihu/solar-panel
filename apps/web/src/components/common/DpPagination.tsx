@@ -43,13 +43,13 @@ const DpPagination = ({
   const pages = (
     <Pagination
       size='sm'
-      radius='sm'
+      radius={10}
       total={p.pages}
       value={p.page}
       onChange={p.setPage}
       siblings={compact || phone ? 0 : 1}
       boundaries={1}
-      classNames={{ control: 'h-7 min-w-7 text-xs' }}
+      classNames={{ control: 'h-8 min-w-8 text-xs font-semibold' }}
     />
   );
 
@@ -70,7 +70,7 @@ const DpPagination = ({
   return (
     <Box
       className={cx(
-        'flex items-center justify-between gap-2 rounded-2xl bg-surface px-3 py-1.5 shadow-card ring-1 ring-line/60 sm:flex-wrap',
+        'flex items-center justify-between gap-2 rounded-card-sm bg-surface px-[18px] py-2.5 shadow-card sm:flex-wrap dark:ring-1 dark:ring-line',
         className,
       )}
     >

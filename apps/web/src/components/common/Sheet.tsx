@@ -12,7 +12,7 @@ type SheetProps = {
 };
 
 /**
- * A modal in DP-Admin's style (12px corners, a quiet title, the fields,
+ * A modal in the app's style (22px corners, a strong title, the fields,
  * the buttons on the right under a line), full screen on phones with room
  * under the notch. Forms use it through FormModal; sheets that only show
  * something put their button in a SheetFooter.
@@ -32,6 +32,8 @@ export const Sheet = ({
       title={title}
       size={size}
       fullScreen={isMobile}
+      // 28px around the content; a phone's full screen keeps 16px.
+      padding={isMobile ? 16 : 28}
       // Corners, centring, the fade-up and the title's look come from the
       // theme's Modal defaults; a phone gets the full screen sliding up.
       transitionProps={
@@ -49,7 +51,7 @@ export const Sheet = ({
 };
 
 /**
- * The buttons at the bottom of a sheet, 40px high: "Anulo" on the left,
+ * The buttons at the bottom of a sheet, 44px high: "Anulo" on the left,
  * the action on the right. On phones they stick to the bottom, just above the app's
  * own bottom buttons, so they stay reachable while typing or scrolling. With `summary` the sentence sits above the buttons
  * and the whole footer sticks on every screen, so the user always sees
@@ -64,9 +66,9 @@ export const SheetFooter = ({
 }) => (
   <>
     {/* The gap above; on phones the footer then drops to the bottom. */}
-    <span aria-hidden className='block h-5 shrink-0' />
+    <span aria-hidden className='block h-6 shrink-0' />
     {summary ? (
-      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))]'>
+      <Box className='sticky bottom-0 z-10 -mx-[var(--mb-padding)] mt-auto border-t border-line bg-surface px-[var(--mb-padding)] pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))]'>
         <Box
           aria-live='polite'
           className='mb-3 flex items-start gap-2 text-base font-medium text-default'
@@ -80,12 +82,12 @@ export const SheetFooter = ({
             {summary}
           </Text>
         </Box>
-        <Box className='flex items-center justify-between gap-3 sm:justify-end [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
+        <Box className='flex items-center justify-between gap-3 sm:justify-end [&_.mantine-Button-root]:px-5'>
           {children}
         </Box>
       </Box>
     ) : (
-      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))] sm:static sm:mx-0 sm:justify-end sm:px-0 sm:pt-4 sm:pb-4 [&_.mantine-Button-root]:h-10 [&_.mantine-Button-root]:px-5 [&_.mantine-Button-root]:text-sm'>
+      <Box className='sticky bottom-0 z-10 -mx-4 mt-auto flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--app-bar-bottom,0px)))] sm:static sm:mx-0 sm:justify-end sm:px-0 sm:pt-5 sm:pb-7 [&_.mantine-Button-root]:px-5'>
         {children}
       </Box>
     )}

@@ -67,7 +67,7 @@ const StockDamagedTab = () => {
       />
       <Select
         size='sm'
-        radius='xl'
+        radius={13}
         classNames={{ input: PAGE_INPUT }}
         className='sm:w-48'
         aria-label={DAMAGE_TEXT.locationLabel}

@@ -30,7 +30,7 @@ const ageLabel = (days: number) =>
 const AgePill = ({ days }: { days: number }) => (
   <Box
     component='span'
-    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ${TONE_CLASSES[ageTone(days)]}`}
+    className={`shrink-0 rounded-full px-[9px] py-1 text-xs font-bold leading-tight tabular-nums ring-1 ${TONE_CLASSES[ageTone(days)]}`}
   >
     {ageLabel(days)}
   </Box>
@@ -40,15 +40,20 @@ const AgePill = ({ days }: { days: number }) => (
 const WaitRow = ({ wait }: { wait: IWaitItem }) => {
   const resolve = useUpdateDependency();
   return (
-    <Box component='li' className='flex items-center gap-1'>
+    <Box
+      component='li'
+      className='flex items-center gap-1 rounded-xl bg-surface'
+    >
       <UnstyledButton
         component={Link}
         to={projectPath(wait.project.id)}
-        className='flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+        className='flex min-h-[56px] min-w-0 flex-1 items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
       >
         <Box className='min-w-0 flex-1'>
-          <Text className='truncate text-sm text-default'>{wait.what}</Text>
-          <Text className='truncate text-xs text-secondary'>
+          <Text className='break-words text-sm font-bold text-default'>
+            {wait.what}
+          </Text>
+          <Text className='truncate text-caption text-secondary'>
             {wait.project.title}
           </Text>
         </Box>
@@ -60,7 +65,7 @@ const WaitRow = ({ wait }: { wait: IWaitItem }) => {
             size={36}
             radius='xl'
             variant='subtle'
-            className='shrink-0 text-secondary hover:text-success-fg'
+            className='mr-1.5 shrink-0 text-secondary hover:text-success-fg'
             loading={resolve.isPending}
             onClick={() =>
               resolve.mutate({ id: wait.id, payload: { resolved: true } })
@@ -98,17 +103,23 @@ const WaitGroup = ({ group }: { group: Group }) => {
   const rest = group.waits.slice(FOLD_AFTER);
 
   return (
-    <Box className='rounded-xl bg-surface-muted p-2'>
-      <Box className='flex items-center gap-2.5 px-2 pb-1 pt-0.5'>
-        <Avatar name={group.who} color='initials' radius='xl' size={28} />
-        <Text className='min-w-0 flex-1 truncate text-sm font-semibold text-default'>
+    <Box className='rounded-tile bg-surface-muted p-3 sm:p-4'>
+      <Box className='flex items-center gap-3 px-1 pb-3'>
+        <Avatar
+          name={group.who}
+          color='initials'
+          radius={10}
+          size={32}
+          classNames={{ placeholder: 'font-bold' }}
+        />
+        <Text className='min-w-0 flex-1 truncate text-lead font-bold text-default'>
           {group.who}
         </Text>
-        <Text className='shrink-0 text-xs text-secondary'>
+        <Text className='shrink-0 text-sub text-secondary'>
           {pluralize(group.waits.length, 'gjë', 'gjëra')}
         </Text>
       </Box>
-      <Box component='ul' className='flex flex-col rounded-lg bg-surface'>
+      <Box component='ul' className='flex flex-col gap-2'>
         {shown.map((wait) => (
           <WaitRow key={wait.key} wait={wait} />
         ))}
@@ -116,7 +127,7 @@ const WaitGroup = ({ group }: { group: Group }) => {
       {rest.length > 0 && (
         <>
           <Collapse in={open}>
-            <Box component='ul' className='flex flex-col rounded-lg bg-surface'>
+            <Box component='ul' className='mt-2 flex flex-col gap-2'>
               {rest.map((wait) => (
                 <WaitRow key={wait.key} wait={wait} />
               ))}
@@ -125,10 +136,10 @@ const WaitGroup = ({ group }: { group: Group }) => {
           <UnstyledButton
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className='mt-1 flex min-h-[36px] w-full items-center gap-1 rounded-lg px-2 text-xs font-semibold text-primary-fg hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+            className='mt-2 flex min-h-[40px] w-full items-center gap-1.5 rounded-xl px-2 text-sub font-semibold text-primary-fg hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
           >
             <IconChevronDown
-              size={14}
+              size={16}
               aria-hidden
               className={`transition-transform ${open ? 'rotate-180' : ''}`}
             />
@@ -156,14 +167,13 @@ const WaitingOn = ({ waits }: { waits: IWaitItem[] }) => {
           ? `${pluralize(waits.length, 'përgjigje', 'përgjigje')} nga ${pluralize(groups.length, 'palë', 'palë')}`
           : undefined
       }
-      compact
     >
       {groups.length === 0 ? (
         <EmptyState icon={IconMoodCheck} compact>
           Askush nuk po pritet tani.
         </EmptyState>
       ) : (
-        <Box className='flex flex-col gap-2'>
+        <Box className='flex flex-col gap-3'>
           {groups.map((group) => (
             <WaitGroup key={group.who} group={group} />
           ))}

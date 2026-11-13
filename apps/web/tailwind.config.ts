@@ -66,6 +66,15 @@ export default {
           hover: v('navy-hover'),
         },
         'on-navy': v('on-navy'),
+        // The sidebar and the phone's bottom bar.
+        sidebar: {
+          DEFAULT: v('sidebar'),
+          active: v('sidebar-active'),
+          hover: v('sidebar-hover'),
+          tile: v('sidebar-tile'),
+          muted: v('sidebar-muted'),
+        },
+        'on-sidebar': v('on-sidebar'),
         accent: {
           DEFAULT: v('accent'),
           soft: v('accent-soft'),
@@ -77,6 +86,11 @@ export default {
           DEFAULT: v('surface'),
           muted: v('surface-muted'),
           hover: v('surface-hover'),
+        },
+        // Fields and the white (second) button.
+        control: {
+          DEFAULT: v('control'),
+          line: v('control-line'),
         },
         line: {
           DEFAULT: v('line'),
@@ -92,14 +106,51 @@ export default {
         info: status('info'),
         neutral: status('neutral'),
       },
+      fontFamily: {
+        sans: ["'Plus Jakarta Sans Variable'", 'system-ui', 'sans-serif'],
+      },
+      // The type scale of the design reference (size, line height, weight).
+      fontSize: {
+        // Page title (h1): 32px, 26px on phones (see DpPageHeader).
+        display: ['32px', { lineHeight: '1.15', fontWeight: '800' }],
+        'display-sm': ['26px', { lineHeight: '1.15', fontWeight: '800' }],
+        // Big number of a stat tile.
+        kpi: ['38px', { lineHeight: '1.1', fontWeight: '800' }],
+        // Card and section titles.
+        title: ['17px', { lineHeight: '1.3', fontWeight: '700' }],
+        // Row names, strong labels.
+        lead: ['15px', { lineHeight: '1.35', fontWeight: '600' }],
+        // Running text, buttons, nav.
+        body: ['14.5px', { lineHeight: '1.45' }],
+        // Descriptions under a title.
+        sub: ['13.5px', { lineHeight: '1.45' }],
+        // Notes under a row, pills.
+        caption: ['12.5px', { lineHeight: '1.4' }],
+        // Uppercase group labels.
+        label: ['11px', { lineHeight: '1.3', fontWeight: '700' }],
+      },
       letterSpacing: {
         tightest: '-0.02em', // -2%
+        label: '0.09em',
+      },
+      borderRadius: {
+        // Cards and dialogs; 18px on phones (`rounded-card-sm`).
+        card: '22px',
+        'card-sm': '18px',
+        // Tiles inside a card (a person's column, a banner, a group).
+        tile: '16px',
+        // Buttons, nav items, icon buttons.
+        control: '13px',
+        // Text fields, the top bar's search and chips.
+        field: '14px',
       },
       boxShadow: {
         // Hover lift of an interactive Card.
-        raised: '0 12px 36px rgb(16 21 69 / 0.09)',
-        // The resting card: barely there, so white floats on the paper.
-        card: '0 1px 2px rgb(16 21 69 / 0.04), 0 6px 20px rgb(16 21 69 / 0.04)',
+        raised: '0 14px 38px rgb(0 29 57 / 0.1)',
+        // The resting card: barely there, so white floats on the page.
+        card: '0 1px 2px rgb(0 29 57 / 0.04), 0 10px 30px rgb(0 29 57 / 0.05)',
+        // The floating assistant button.
+        fab: '0 10px 26px rgb(var(--c-primary) / 0.35)',
       },
     },
   },

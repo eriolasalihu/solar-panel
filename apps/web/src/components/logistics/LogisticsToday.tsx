@@ -78,9 +78,9 @@ const LogisticsToday = () => {
 
   return (
     <StockActionsProvider>
-      <Box className='flex flex-col gap-4'>
+      <Box className='flex flex-col gap-5'>
         <DpPageHeader title='Sot' />
-        <Box className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+        <Box className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
           <StatCard
             layout='tile'
             icon={IconHandFinger}
@@ -135,11 +135,11 @@ const LogisticsToday = () => {
             onClick={() => scrollToId('sot-malli')}
           />
         </Box>
-        <Box className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]'>
+        <Box className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]'>
           <Box id='sot-kerkesat' className='scroll-mt-20'>
             <RequestQueue queue={queue} onQueueChange={setQueue} />
           </Box>
-          <Box className='flex min-w-0 flex-col gap-4'>
+          <Box className='flex min-w-0 flex-col gap-5'>
             <MyTasks />
             <Box id='sot-malli' className='scroll-mt-20'>
               <StockArrivals />

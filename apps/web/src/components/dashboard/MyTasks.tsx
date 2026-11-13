@@ -47,7 +47,6 @@ const MyTasks = () => {
             ? 'Asnjë detyrë e hapur.'
             : `${pluralize(open.length, 'detyrë e hapur', 'detyra të hapura')}${late ? ` · ${late} me vonesë` : ''}`
         }
-        compact
       >
         {tasks.length === 0 ? (
           <Text className='text-sm text-secondary'>
@@ -56,20 +55,20 @@ const MyTasks = () => {
         ) : (
           <>
             {open.length > 0 && (
-              <Box component='ul' className='-my-2 divide-y divide-line'>
+              <Box component='ul' className='-my-4 divide-y divide-line'>
                 {open.map(row)}
               </Box>
             )}
             {done.length > 0 && (
               <Box
                 className={
-                  open.length > 0 ? 'mt-3 border-t border-line pt-2' : ''
+                  open.length > 0 ? 'mt-4 border-t border-line pt-3' : ''
                 }
               >
                 <UnstyledButton
                   onClick={() => setShowDone((v) => !v)}
                   aria-expanded={showDone}
-                  className='flex items-center gap-1 text-xs font-medium text-secondary hover:text-default'
+                  className='flex min-h-[32px] items-center gap-1 text-caption font-semibold text-secondary hover:text-default'
                 >
                   <IconChevronRight
                     size={14}

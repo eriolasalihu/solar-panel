@@ -55,7 +55,7 @@ function RowActions<T>({
         <ActionIcon
           aria-label='Fshi'
           variant='transparent'
-          className='rounded-md border border-danger-line p-1'
+          className='rounded-[10px] border border-danger-line p-1'
           onClick={() => onDelete(row)}
         >
           <IconX size={16} className='text-danger-fg' />
@@ -65,7 +65,7 @@ function RowActions<T>({
         <ActionIcon
           aria-label='Ndrysho'
           variant='transparent'
-          className='rounded-md border border-primary/30 p-1'
+          className='rounded-[10px] border border-primary/30 p-1'
           onClick={() => onEdit(row)}
         >
           <IconPencil size={16} className='text-primary-fg' />
@@ -94,11 +94,11 @@ const TableFrame = ({
   // A white card with soft corners and shadow around the table. Sticky
   // headers need visible overflow, so that frame only rounds.
   sticky ? (
-    <Box className='mt-4 hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60 md:block'>
+    <Box className='mt-4 hidden rounded-card bg-surface shadow-card md:block dark:ring-1 dark:ring-line'>
       {children}
     </Box>
   ) : (
-    <Box className='mt-4 hidden overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60 md:block'>
+    <Box className='mt-4 hidden overflow-hidden rounded-card bg-surface shadow-card md:block dark:ring-1 dark:ring-line'>
       <Table.ScrollContainer minWidth={minWidth}>
         {children}
       </Table.ScrollContainer>
@@ -176,13 +176,13 @@ function DpTable<T>({
       {/* Phones: cards */}
       <Box className='mt-4 flex flex-col gap-3 md:hidden'>
         {message ? (
-          <Text className='rounded-3xl bg-surface py-6 text-center text-sm text-secondary shadow-card ring-1 ring-line/60'>
+          <Text className='rounded-card bg-surface py-6 text-center text-sm text-secondary shadow-card dark:ring-1 dark:ring-line'>
             {message}
           </Text>
         ) : mobileRow ? (
           <Box
             component='ul'
-            className='divide-y divide-line overflow-hidden rounded-3xl bg-surface shadow-card ring-1 ring-line/60'
+            className='divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line'
           >
             {data.map((row) => (
               <Box
@@ -190,7 +190,7 @@ function DpTable<T>({
                 key={getRowKey(row)}
                 {...clickProps(row)}
                 className={cx(
-                  'flex min-h-[64px] items-center gap-3 px-3 py-2.5 text-sm active:bg-surface-hover',
+                  'flex min-h-[68px] items-center gap-3 px-4 py-3 text-sm active:bg-surface-hover',
                   clickableClass,
                 )}
               >
@@ -211,7 +211,7 @@ function DpTable<T>({
               key={getRowKey(row)}
               {...clickProps(row)}
               className={cx(
-                'rounded-3xl bg-surface p-4 text-sm shadow-card ring-1 ring-line/60',
+                'rounded-card bg-surface p-[18px] text-sm shadow-card dark:ring-1 dark:ring-line',
                 clickableClass,
               )}
             >
@@ -260,18 +260,23 @@ function DpTable<T>({
           stickyHeaderOffset={STICKY_OFFSET}
           className='w-full bg-surface'
         >
-          <Table.Thead className='!bg-surface text-xs font-medium text-secondary'>
+          <Table.Thead className='!bg-surface text-caption text-secondary'>
             <Table.Tr>
               {headers.map((header) => (
                 <Table.Th
                   key={String(header.key)}
-                  className={cx('px-4 py-2 tracking-wide', header.className)}
+                  className={cx(
+                    'px-[18px] py-3.5 font-semibold',
+                    header.className,
+                  )}
                 >
                   {header.label}
                 </Table.Th>
               ))}
               {hasActions && (
-                <Table.Th className='px-4 py-2 text-right'>Veprimet</Table.Th>
+                <Table.Th className='px-[18px] py-3.5 text-right font-semibold'>
+                  Veprimet
+                </Table.Th>
               )}
             </Table.Tr>
           </Table.Thead>
@@ -296,13 +301,13 @@ function DpTable<T>({
                   {headers.map((header) => (
                     <Table.Td
                       key={String(header.key)}
-                      className={cx('px-4 py-2', header.className)}
+                      className={cx('px-[18px] py-4', header.className)}
                     >
                       {renderCell(row, header)}
                     </Table.Td>
                   ))}
                   {hasActions && (
-                    <Table.Td className='whitespace-nowrap px-4 py-2'>
+                    <Table.Td className='whitespace-nowrap px-[18px] py-4'>
                       <RowActions
                         row={row}
                         onEdit={onEdit}

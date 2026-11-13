@@ -1,7 +1,9 @@
 # Common components and design tokens
 
-One palette (the ACE logo: blue `#2667FF`, navy `#101545`, sun yellow
-`#FFC93C`), one set of components. Colours live in
+One palette (deep blue `#11396A`, navy `#0B2241`, a cool grey page
+`#EDF2F6`, amber `#F0A33A` for the one thing to look at), one font (Plus
+Jakarta Sans, self-hosted in `src/assets/fonts`), one set of components.
+Colours live in
 `src/assets/styles/theme.css` → `tailwind.config.ts` → `src/config/MantineTheme.ts`.
 UI code never uses raw palette classes (`bg-slate-100`, `text-blue-700`) or hex;
 `npm run lint:colors` checks it (raw palette classes, hex/rgb literals, raw
@@ -10,48 +12,62 @@ as tones; `--verbose` lists every hit, a path argument limits it to a folder).
 
 ## Tokens (Tailwind classes)
 
-| Token                               | Class examples                                                  | Light                       | Dark                        | Use for                                         |
-| ----------------------------------- | --------------------------------------------------------------- | --------------------------- | --------------------------- | ----------------------------------------------- |
-| primary                             | `bg-primary` `text-primary` `ring-primary/30` `outline-primary` | #2667FF                     | #2667FF                     | primary fills, focus rings, selected state      |
-| primary-hover                       | `hover:bg-primary-hover`                                        | #1F55D6                     | #1F55D6                     | hover of a primary fill                         |
-| primary-soft                        | `bg-primary-soft`                                               | #EAF1FF                     | #13224A                     | tinted "ours/selected" backgrounds              |
-| primary-fg                          | `text-primary-fg`                                               | #1A47B8                     | #A9C3FF                     | links, primary text/icons on soft or surface    |
-| on-primary                          | `text-on-primary`                                               | #FFFFFF                     | #FFFFFF                     | text on a primary fill                          |
-| navy                                | `bg-navy`                                                       | #101545                     | #2A3590                     | sidebar, dark brand fills (engineer buttons)    |
-| navy-fg                             | `text-navy-fg`                                                  | #101545                     | #ECF0F5                     | brand headings (page titles)                    |
-| on-navy / navy-muted / navy-hover   | `text-on-navy` `text-navy-muted` `hover:bg-navy-hover`          | #E6E9F5 / #9AA3C7 / #1C2366 | #E6E9F5 / #B4BCDC / #333FA0 | text and hover on navy                          |
-| accent                              | `bg-accent`                                                     | #FFC93C                     | #FFC93C                     | the one thing to look at now (current step)     |
-| accent-soft / accent-fg / on-accent | `bg-accent-soft` `text-accent-fg` `text-on-accent`              | #FFF6DA / #7A5300 / #101545 | #3A2E0A / #FFD970 / #101545 | accent tint, accent text, text on accent        |
-| canvas                              | `bg-canvas`                                                     | #F6F8FC                     | #090E1A                     | page background                                 |
-| surface                             | `bg-surface`                                                    | #FFFFFF                     | #111A2C                     | cards, panels, sheets                           |
-| surface-muted                       | `bg-surface-muted`                                              | #F3F6FA                     | #162033                     | inset boxes, table heads, empty states          |
-| surface-hover                       | `hover:bg-surface-hover`                                        | #EEF2F8                     | #1C2840                     | hover of rows on a surface                      |
-| line                                | `ring-line` `border-line` `divide-line`                         | #E3E8EF                     | #2A3650                     | hairlines, card rings, dividers                 |
-| line-strong                         | `border-line-strong`                                            | #C5CEDB                     | #3D4C6A                     | inputs, emphasised borders                      |
-| default                             | `text-default`                                                  | #14182F                     | #ECF0F5                     | body text, titles                               |
-| secondary                           | `text-secondary`                                                | #5B6478                     | #A0ACBD                     | descriptions, labels, meta                      |
-| tertiary                            | `text-tertiary`                                                 | #80899C                     | #76839A                     | non-essential hints only (3:1)                  |
-| {status}-soft                       | `bg-success-soft` …                                             | see below                   |                             | tinted background                               |
-| {status}-fg                         | `text-danger-fg` …                                              |                             |                             | text/icon on soft AND coloured text on surfaces |
-| {status}-line                       | `ring-warning-line` …                                           |                             |                             | ring / border of a tinted box                   |
-| {status}-solid                      | `bg-info-solid` `border-l-…-solid` …                            |                             |                             | dots, bars, left edges, solid badges            |
+| Token                                                   | Class examples                                                  | Light                                 | Dark                                  | Use for                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------- | ------------------------------------- | ----------------------------------------------------------------- |
+| primary                                                 | `bg-primary` `text-primary` `ring-primary/30` `outline-primary` | #11396A                               | #2E6AC2                               | main buttons, the open tab, the picked filter pill, focus rings   |
+| primary-hover                                           | `hover:bg-primary-hover`                                        | #0C2C54                               | #265CAC                               | hover of a primary fill                                           |
+| primary-soft                                            | `bg-primary-soft`                                               | #DCEAF7                               | #1C2D4B                               | the second (soft blue) button, tinted "ours/selected" backgrounds |
+| primary-fg                                              | `text-primary-fg`                                               | #154688                               | #9AC4F4                               | links, primary text/icons on soft or surface                      |
+| on-primary                                              | `text-on-primary`                                               | #FFFFFF                               | #FFFFFF                               | text on a primary fill (also plain white text on dark fills)      |
+| navy                                                    | `bg-navy`                                                       | #0B2241                               | #24457A                               | dark brand fills                                                  |
+| navy-fg                                                 | `text-navy-fg`                                                  | #041936                               | #E6EDF7                               | brand headings                                                    |
+| on-navy / navy-muted / navy-hover                       | `text-on-navy` `text-navy-muted` `hover:bg-navy-hover`          | #DBEBFA / #9AAEC9 / #163868           | #DBEBFA / #AEC0D8 / #2E5490           | text and hover on navy                                            |
+| sidebar / sidebar-active / sidebar-hover / sidebar-tile | `bg-sidebar` `bg-sidebar-active` …                              | #0B2241 / #163868 / #122D52 / #1C385D | #0F1B31 / #24457A / #182846 / #39557C | the menu panel, its open item, hover, the logo tile               |
+| on-sidebar / sidebar-muted                              | `text-on-sidebar` `text-sidebar-muted`                          | #DBEBFA / #9AAEC9                     | #C3CFE5 / #859AB7                     | menu text, menu group titles                                      |
+| accent                                                  | `bg-accent`                                                     | #F0A33A                               | #F0A33A                               | the one thing to look at now (current step)                       |
+| accent-soft / accent-fg / on-accent                     | `bg-accent-soft` `text-accent-fg` `text-on-accent`              | #FAEED8 / #884E04 / #0B2241           | #372B13 / #F0C277 / #0C1220           | accent tint, accent text, text on accent                          |
+| canvas                                                  | `bg-canvas`                                                     | #EDF2F6                               | #0C1220                               | page background                                                   |
+| surface                                                 | `bg-surface`                                                    | #FFFFFF                               | #151D2A                               | cards, panels, sheets                                             |
+| surface-muted                                           | `bg-surface-muted`                                              | #F4F7FC                               | #1B2435                               | inset boxes, empty states                                         |
+| surface-hover                                           | `hover:bg-surface-hover`                                        | #E9EFF6                               | #222C3F                               | hover of rows on a surface                                        |
+| control / control-line                                  | `bg-control` `ring-control-line`                                | #FFFFFF / #D8E0E8                     | #1E2736 / #31394C                     | fields, the white button, filter pills                            |
+| line                                                    | `ring-line` `border-line` `divide-line`                         | #E3E9F0                               | #262D3D                               | hairlines, dividers, card rings in the dark scheme                |
+| line-strong                                             | `border-line-strong`                                            | #CFD9E3                               | #31394C                               | emphasised borders                                                |
+| default                                                 | `text-default`                                                  | #0B2239                               | #E6EDF7                               | body text, titles                                                 |
+| secondary                                               | `text-secondary`                                                | #4A6178                               | #B5C1D1                               | descriptions, labels, meta                                        |
+| tertiary                                                | `text-tertiary`                                                 | #5B7189                               | #8593A6                               | non-essential hints only                                          |
+| {status}-soft                                           | `bg-success-soft` …                                             | see below                             |                                       | tinted background                                                 |
+| {status}-fg                                             | `text-danger-fg` …                                              |                                       |                                       | text/icon on soft AND coloured text on surfaces                   |
+| {status}-line                                           | `ring-warning-line` …                                           |                                       |                                       | ring / border of a tinted box                                     |
+| {status}-solid                                          | `bg-info-solid` `border-l-…-solid` …                            |                                       |                                       | dots, bars, left edges, solid badges                              |
 
 Status values (soft / fg / line / solid):
 
 | Status  | Light                                 | Dark                                  |
 | ------- | ------------------------------------- | ------------------------------------- |
-| success | #E8F7EF / #0B6B43 / #9AD9B9 / #0D8550 | #0C2A1E / #6EE0A6 / #23704C / #2FBF7A |
-| warning | #FFF4E0 / #8A4B00 / #F2C27E / #D97706 | #33220A / #FFC266 / #7A5016 / #F2A33A |
-| danger  | #FDECEC / #B4232A / #F2AAAD / #D42A33 | #3A1216 / #FF9C9C / #80313A / #F05A60 |
-| info    | #E6F3FD / #075C94 / #9CCDF0 / #0B7BC4 | #0B2740 / #8CCBFF / #215C88 / #3BA5F0 |
-| neutral | #EEF1F5 / #46505F / #CBD3DE / #64748B | #1C2638 / #C3CCD9 / #3D4A63 / #8190A8 |
+| success | #DCEFE1 / #1A6F48 / #B5DFC8 / #2E9E6A | #123224 / #69DCA1 / #236446 / #2FBF7A |
+| warning | #FAEED8 / #884E04 / #F0D9A8 / #F0A33A | #372B13 / #F0C277 / #6E5424 / #F0A33A |
+| danger  | #FBE9E7 / #B42318 / #EECBC9 / #D03B41 | #391F22 / #FF969C / #6A2F33 / #E5484D |
+| info    | #DCEAF7 / #154688 / #BDD8E9 / #2F7FC1 | #1C2D4B / #9AC4F4 / #2C4874 / #4A90E2 |
+| neutral | #E8EEF4 / #4A6178 / #D5E0EA / #8AA4BC | #1E2736 / #BAC6D4 / #31394C / #8593A6 |
 
-Contrast (checked): every text token ≥ 4.5:1 on canvas and surface, every
-`{status}-fg` ≥ 4.5:1 on its soft and on surface, `tertiary` ≥ 3:1, solids ≥ 3:1
-on surface, white on `primary` 4.7:1.
+Sizes and shapes (also Tailwind classes): type `text-display` 32/800 (page
+title), `text-display-sm` 26/800, `text-kpi` 38/800, `text-title` 17/700,
+`text-lead` 15/600, `text-body` 14.5, `text-sub` 13.5, `text-caption` 12.5,
+`text-label` 11/700 (uppercase overlines, with `tracking-label`); corners
+`rounded-card` 22, `rounded-card-sm` 18, `rounded-tile` 16,
+`rounded-field` 14, `rounded-control` 13; shadows `shadow-card`,
+`shadow-raised`, `shadow-fab`. In the light scheme a card floats on its
+shadow; in the dark scheme it gets a hairline (`dark:ring-1 dark:ring-line`).
 
-`.keep-colors` pins an area to the light values in both schemes (sidebar,
-login panel, photo viewer, 3D sky). For Mantine props that take a CSS value
+Contrast (checked): `default` and `secondary` ≥ 4.5:1 on canvas and surface,
+every `{status}-fg` ≥ 4.5:1 on its soft and on surface, `tertiary` ≥ 4.4:1,
+white on `primary` 11.6:1 (5.3:1 in the dark scheme). The amber and neutral
+solids are below 3:1 on white (2.1 and 2.6), so a dot or bar in those tones
+always sits next to its text label.
+
+`.keep-colors` pins an area to the light values in both schemes (login
+panel, photo viewer, 3D sky); the sidebar has its own `sidebar` tokens. For Mantine props that take a CSS value
 use `var(--ds-primary)`, `var(--ds-navy)`, `var(--ds-navy-fg)`, `var(--ds-accent)`,
 `var(--ds-on-accent)`, `var(--ds-warning-fg)`.
 
@@ -65,10 +81,13 @@ the 3D scene and illustrations only.
 plus `dark` (Mantine's dark-scheme surfaces) — also in `submitColor`,
 `submitColor` and any other `*Color` prop. Never `red`/`green`/`gray`/
 `yellow`/`orange`/`blue`. From a Tone: `toneToMantine(tone)`. `autoContrast`
-is on, so filled `accent`/`warning` get dark text. Defaults: Button radius md
-fw 600; ActionIcon/Menu radius md; Badge radius sm, normal case; Modal/Drawer
-radius lg; Tooltip withArrow; text inputs size `md` (pass `size='sm'` in dense
-tables/filters).
+is on, so filled `accent`/`warning` get dark text. Defaults: Button navy,
+44px high, radius 13, fw 600 (`variant='default'` is the white second
+button, `variant='light'` the soft blue one); ActionIcon radius 10; Badge
+round, normal case; Modal/Drawer radius 22 (Modal padding 28); Popover/Menu
+radius 16; Tabs as pills in a white track, the open one filled;
+SegmentedControl a tinted track with a white tile; Tooltip withArrow; text
+inputs size `md` (46px, radius 14; pass `size='sm'` in dense tables/filters).
 
 ## Tones (`src/config/tones.ts`)
 

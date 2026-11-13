@@ -17,9 +17,9 @@ type SearchInputProps = {
 };
 
 /**
- * THE search field, the same on every page: a rounded pill with a thin
- * outline that sits on the grey page or inside a card, white only while
- * typing, with an ✕ to clear once something is typed.
+ * THE search field, the same on every page: a white rounded field with a
+ * thin outline that sits on the grey page or inside a card, with an ✕ to
+ * clear once something is typed.
  */
 const SearchInput = ({
   value,
@@ -32,7 +32,7 @@ const SearchInput = ({
   <TextInput
     type='search'
     size={size === 'lg' ? 'md' : 'sm'}
-    radius='xl'
+    radius={13}
     className={cx('min-w-0', className)}
     classNames={{
       input: cx(

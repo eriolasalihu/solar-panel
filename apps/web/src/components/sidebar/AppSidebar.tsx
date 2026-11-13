@@ -1,11 +1,13 @@
 import { Box, NavLink, Text } from '@mantine/core';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
-import { BrandLogo } from '@/components/common';
 import { useNavSections, useRoles } from '@/hooks';
+import BrandMark from './BrandMark';
+import { isActivePath } from './mobileTabs';
 
 /**
- * The admin navigation: navy from the tokens (`keep-colors` pins it to the
- * light values, so it stays the logo navy in dark mode too).
+ * The admin navigation: a navy panel that floats on the page with round
+ * corners. Its colours are the `sidebar` tokens, which have their own
+ * values in the dark scheme.
  */
 const AppSidebar = () => {
   const { pathname } = useLocation();
@@ -13,44 +15,38 @@ const AppSidebar = () => {
   const sections = useNavSections();
   const { isAdmin } = useRoles();
 
-  const isActive = (path: string) =>
-    path === '/'
-      ? pathname === '/'
-      : pathname === path || pathname.startsWith(`${path}/`);
-
   return (
-    <Box className='keep-colors flex h-full flex-col bg-navy text-on-navy'>
-      <Box className='flex h-[66px] items-center gap-2.5 px-5'>
-        <BrandLogo on='dark' height={30} />
-        {/* Only admins carry the tag; everyone else just sees the logo. */}
-        {isAdmin && (
-          <span className='rounded-md bg-on-navy/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-navy-muted'>
-            Admin
-          </span>
-        )}
-      </Box>
+    <Box className='flex h-full flex-col rounded-[24px] bg-sidebar px-3.5 py-[22px] text-on-sidebar'>
+      {/* Only admins carry the tag; everyone else just sees the logo. */}
+      <BrandMark
+        on='sidebar'
+        admin={isAdmin}
+        className='px-2.5 pb-3.5 pt-0.5'
+      />
 
       <Box
         component='nav'
-        className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-4'
+        className='-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
       >
         {sections.map((section) => (
           <Box key={section.title}>
-            <Text className='px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-navy-muted'>
+            <Text className='px-3.5 pb-1.5 pt-[18px] text-label uppercase tracking-label text-sidebar-muted'>
               {section.title}
             </Text>
-            <Box className='flex flex-col gap-1'>
+            <Box className='flex flex-col gap-0.5'>
               {section.items.map(({ label, path, icon: Icon }) => (
                 <NavLink
                   key={path}
                   component={RouterNavLink}
                   to={path}
                   label={label}
-                  active={isActive(path)}
-                  leftSection={<Icon size={19} stroke={1.6} />}
+                  active={isActivePath(pathname, path)}
+                  leftSection={<Icon size={20} stroke={1.8} />}
                   classNames={{
-                    root: 'rounded-xl px-3 py-2.5 text-on-navy/85 transition-colors hover:bg-navy-hover hover:text-on-navy data-[active]:!bg-primary data-[active]:!text-on-primary',
-                    label: 'text-sm font-medium',
+                    root: 'h-11 rounded-xl px-3.5 text-on-sidebar transition-colors hover:bg-sidebar-hover hover:text-on-primary data-[active]:!bg-sidebar-active data-[active]:!text-on-primary',
+                    section: 'me-3',
+                    label:
+                      'text-[14.5px] font-medium [[data-active]_&]:font-semibold',
                   }}
                 />
               ))}

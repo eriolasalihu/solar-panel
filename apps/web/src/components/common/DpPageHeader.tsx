@@ -50,7 +50,7 @@ const DpPageHeader = ({
       <Box className='flex flex-wrap items-center gap-x-3 gap-y-1'>
         <Title
           order={1}
-          className='min-w-0 text-[28px] font-semibold leading-tight tracking-tightest text-navy-fg sm:text-[32px]'
+          className='min-w-0 text-display-sm tracking-tightest text-navy-fg sm:text-display'
         >
           {title}
         </Title>

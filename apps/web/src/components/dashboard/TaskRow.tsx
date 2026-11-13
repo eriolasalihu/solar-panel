@@ -50,10 +50,9 @@ const TaskRow = ({
   const done = task.doneAt !== null;
   const due = dueText(task);
   return (
-    <Box component='li' className='flex items-start gap-3 py-2.5'>
+    <Box component='li' className='flex items-start gap-3 py-4'>
       <Checkbox
-        mt={2}
-        size='md'
+        size='22px'
         checked={done}
         disabled={pending}
         onChange={() => onToggle(task)}
@@ -61,41 +60,49 @@ const TaskRow = ({
       />
       <Box className='min-w-0 flex-1'>
         <Text
-          className={`break-words text-sm ${done ? 'text-secondary line-through' : 'font-medium text-default'}`}
+          className={`break-words text-body ${done ? 'text-secondary line-through' : 'font-semibold text-default'}`}
         >
           {task.title}
         </Text>
         {task.notes && !done && (
-          <Text className='whitespace-pre-wrap break-words text-sm text-secondary'>
+          <Text className='mt-0.5 whitespace-pre-wrap break-words text-caption text-secondary'>
             {task.notes}
           </Text>
         )}
         {/* When it's due as a coloured pill, then who gave it and the
-            project on one small line. */}
-        <Box className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-          {!done && due && <TagPill label={due.text} tone={due.tone} />}
-          <Text className='text-xs text-secondary'>
-            {[
-              from,
-              done
-                ? `U krye ${formatDayLabel(task.doneAt!, { time: true })}`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            {task.project && (
-              <>
-                {from || done ? ' · ' : ''}
-                <Anchor
-                  component={Link}
-                  to={projectPath(task.project.id)}
-                  className='text-xs'
-                >
-                  {task.project.title}
-                </Anchor>
-              </>
-            )}
-          </Text>
+            project on one small line under it. */}
+        <Box className='flex flex-col items-start'>
+          {!done && due && (
+            <Box className='mt-2'>
+              <TagPill label={due.text} tone={due.tone} />
+            </Box>
+          )}
+          {(from || done || task.project) && (
+            <Text
+              className={`text-caption text-secondary ${done ? 'mt-1' : 'mt-2'}`}
+            >
+              {[
+                from,
+                done
+                  ? `U krye ${formatDayLabel(task.doneAt!, { time: true })}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              {task.project && (
+                <>
+                  {from || done ? ' · ' : ''}
+                  <Anchor
+                    component={Link}
+                    to={projectPath(task.project.id)}
+                    className='text-caption font-semibold text-primary-fg'
+                  >
+                    {task.project.title}
+                  </Anchor>
+                </>
+              )}
+            </Text>
+          )}
         </Box>
       </Box>
       {action}

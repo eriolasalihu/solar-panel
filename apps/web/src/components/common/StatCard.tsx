@@ -5,7 +5,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactElement, ReactNode } from 'react';
-import { TONE_SURFACE_CLASSES, TONE_TEXT_CLASSES, type Tone } from '@/config';
+import { TONE_TEXT_CLASSES, type Tone } from '@/config';
 import ActionCard from './ActionCard';
 import { cx } from './cx';
 import IconTile from './IconTile';
@@ -30,8 +30,7 @@ type StatCardProps = {
    * 'stack' (default): label row, big number, note. 'inline': icon left,
    * small label over the number. 'compact': the number over a short label,
    * for narrow rows of three tiles on a phone. 'tile': the admin KPI card —
-   * label top-left, icon square top-right, the number under them, a note
-   * and a soft circle of the tone in the corner.
+   * the icon square, the label, the big number and a note, top to bottom.
    */
   layout?: StatCardLayout;
   /** A route, or '#id' to jump to a block on the same screen. */
@@ -80,32 +79,20 @@ const StatCard = ({
   let content: ReactNode;
   if (isTile) {
     content = (
-      <Box className='relative flex min-h-[80px] flex-col'>
-        <Box
-          aria-hidden
-          className={cx(
-            'pointer-events-none absolute -bottom-10 -right-9 aspect-square h-24 rounded-full opacity-70',
-            TONE_SURFACE_CLASSES[tone],
-          )}
-        />
-        <Box className='relative z-[1] flex items-start justify-between gap-3'>
-          <Text className='min-w-0 text-sm font-semibold text-secondary'>
-            {label}
-          </Text>
-          {icon && <IconTile icon={icon} tone={tone} size='sm' />}
-        </Box>
-        <Text
-          className={cx(
-            'relative z-[1] mt-2 text-2xl font-bold leading-tight tabular-nums',
-            valueClass,
-          )}
-        >
+      <Box className='flex min-w-0 flex-col'>
+        {icon && (
+          <IconTile
+            icon={icon}
+            tone={tone}
+            className='mb-3.5 h-11 w-11 !rounded-[14px]'
+          />
+        )}
+        <Text className='min-w-0 text-lead text-secondary'>{label}</Text>
+        <Text className={cx('mt-1.5 text-kpi tabular-nums', valueClass)}>
           {value}
         </Text>
         {note && (
-          <Text className='relative z-[1] mt-1 truncate text-xs text-tertiary'>
-            {note}
-          </Text>
+          <Text className='mt-2 truncate text-sub text-secondary'>{note}</Text>
         )}
       </Box>
     );
@@ -183,13 +170,12 @@ const StatCard = ({
     <ActionCard
       to={to}
       onClick={onClick}
-      padding='sm'
+      padding={isTile ? 'md' : 'sm'}
       tone={highlight && !isTile ? tone : undefined}
       tinted={highlight && !isTile}
       className={cx(
         'h-full',
-        isTile &&
-          'relative overflow-hidden transition-transform duration-150 hover:-translate-y-0.5',
+        isTile && 'transition-transform duration-150 hover:-translate-y-0.5',
         className,
       )}
     >

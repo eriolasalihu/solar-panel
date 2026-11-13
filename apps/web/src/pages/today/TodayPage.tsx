@@ -26,7 +26,7 @@ const TodayPage = () => {
   const [planning, setPlanning] = useState(false);
 
   return (
-    <Box className='flex flex-col gap-4'>
+    <Box className='flex flex-col gap-5'>
       <DpPageHeader title='Sot' />
       {/* The team's tasks from Edon/Vigan first, on their own Sot. They load
           beside the overview, not after it. */}
@@ -41,7 +41,7 @@ const TodayPage = () => {
       >
         {overview && (
           <>
-            <Box className='grid gap-4 xl:grid-cols-2'>
+            <Box className='grid gap-5 xl:grid-cols-2'>
               <TodayWork items={overview.today} alerts={overview.alerts} />
               <WaitingOn waits={overview.waits} />
             </Box>

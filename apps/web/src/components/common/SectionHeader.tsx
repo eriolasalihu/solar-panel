@@ -20,9 +20,9 @@ type SectionHeaderProps = {
 };
 
 const TITLE: Record<SectionHeaderSize, string> = {
-  sm: 'text-base font-semibold',
-  md: 'text-lg font-semibold',
-  lg: 'text-xl font-bold',
+  sm: 'text-title',
+  md: 'text-xl font-extrabold',
+  lg: 'text-xl font-extrabold',
 };
 
 /**
@@ -54,14 +54,7 @@ const SectionHeader = ({
         {title}
       </Text>
       {description && (
-        <Text
-          className={cx(
-            'mt-1 text-secondary',
-            size === 'sm' ? 'text-sm' : 'text-base',
-          )}
-        >
-          {description}
-        </Text>
+        <Text className='mt-[3px] text-sm text-secondary'>{description}</Text>
       )}
     </Box>
     {action && <Box className='shrink-0'>{action}</Box>}

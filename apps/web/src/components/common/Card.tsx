@@ -6,7 +6,7 @@ import { cx } from './cx';
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 
 type CardProps = BoxProps & {
-  /** Inner spacing; 'md' (p-4, sm:p-6) by default. */
+  /** Inner spacing; 'md' (18px on phones, 24px from there) by default. */
   padding?: CardPadding;
   /** A coloured left edge saying what the card is about (late, done…). */
   tone?: Tone;
@@ -22,13 +22,14 @@ type CardProps = BoxProps & {
 const PADDING: Record<CardPadding, string> = {
   none: '',
   sm: 'p-3 sm:p-4',
-  md: 'p-4 sm:p-6',
+  md: 'p-[18px] sm:p-7',
   lg: 'p-6 sm:p-8',
 };
 
 /**
- * THE surface: every white rounded box (24px corners, a soft shadow and
- * a faint ring, floating on the warm page) is a Card.
+ * THE surface: every white rounded box (22px corners and a soft shadow,
+ * floating on the page; a hairline instead of the shadow's lift in the
+ * dark scheme) is a Card.
  * Use it instead of hand-written `rounded-2xl bg-white ring-1 ring-slate-200`.
  * Polymorphic: `<Card component={Link} to='/x' interactive>`.
  */
@@ -49,13 +50,13 @@ const CardBase = forwardRef<HTMLDivElement, CardProps>(
       tone && tinted
         ? TONE_SURFACE_CLASSES[tone]
         : muted
-          ? 'bg-surface-muted/80 ring-line/70'
-          : 'bg-surface shadow-card ring-line/60';
+          ? 'bg-surface-muted ring-transparent'
+          : 'bg-surface shadow-card ring-transparent dark:ring-line';
     return (
       <Box
         ref={ref}
         className={cx(
-          'block min-w-0 rounded-3xl text-left ring-1',
+          'block min-w-0 rounded-card text-left ring-1',
           surface,
           PADDING[padding],
           tone && `border-l-4 ${TONE_EDGE_CLASSES[tone]}`,

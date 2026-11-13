@@ -16,6 +16,7 @@ import {
   useNotifications,
 } from '@/api/queries';
 import { Callout } from '@/components/common';
+import { TOP_BAR_CONTROL } from '@/components/common/topBar';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import type { INotification } from '@/interfaces';
 import NotificationItem from './NotificationItem';
@@ -44,30 +45,31 @@ const NotificationsBell = () => {
       position='bottom-end'
       width={420}
       shadow='md'
-      radius='md'
       withinPortal
     >
       <Popover.Target>
         <Indicator
           label={unread > 99 ? '99+' : unread}
-          size={22}
+          size={20}
           color='danger'
-          offset={6}
+          offset={5}
           disabled={unread === 0}
-          className='text-sm font-bold'
+          classNames={{
+            indicator:
+              'box-content border-2 border-solid border-canvas px-[3px] text-[11px] font-bold',
+          }}
         >
           <ActionIcon
-            variant='subtle'
-            color='dark'
-            size={48}
-            radius='xl'
+            variant='default'
+            size={46}
+            className={`${TOP_BAR_CONTROL} text-primary-fg`}
             onClick={toggle}
             aria-label={
               unread > 0 ? `Njoftimet, ${unread} të palexuara` : 'Njoftimet'
             }
             aria-expanded={opened}
           >
-            <IconBell size={28} />
+            <IconBell size={20} stroke={1.8} />
           </ActionIcon>
         </Indicator>
       </Popover.Target>

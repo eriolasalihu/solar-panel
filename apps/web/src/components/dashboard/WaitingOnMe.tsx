@@ -30,9 +30,12 @@ const WaitingOnMe = () => {
       <Panel
         title='Pret nga ti'
         description={`${pluralize(waiting.length, 'gjë', 'gjëra')} që të tjerët presin nga ti`}
-        compact
       >
-        <Box component='ul' className='grid gap-3 xl:grid-cols-2'>
+        {/* One thing waiting takes the whole width; more sit two abreast. */}
+        <Box
+          component='ul'
+          className={`grid gap-3${waiting.length > 1 ? ' xl:grid-cols-2' : ''}`}
+        >
           {waiting.map((item) => (
             <li key={item.id}>
               <WaitingCard

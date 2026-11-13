@@ -1,5 +1,6 @@
 /*
- * Design tokens (ACE logo palette). Single source of colour:
+ * Design tokens (from the design reference "ACE Solar — Sot", with its
+ * dark and phone versions). Single source of colour:
  *   theme.css (CSS variables) -> tailwind.config.ts (classes) -> MantineTheme.ts.
  * Values are space-separated RGB so Tailwind's opacity modifiers work
  * (bg-primary/10). Light values in `:root`, dark ones under
@@ -15,8 +16,8 @@
 
 /*
  * `.keep-colors` pins an area to the light values in both schemes: surfaces
- * that are always dark (sidebar, login panel) or always light (the 3D sky)
- * and style their text for that one background.
+ * that are always dark (login panel) or always light (the 3D sky) and style
+ * their text for that one background. The sidebar has its own tokens.
  */
 :root,
 .keep-colors {
@@ -25,19 +26,27 @@
   --c-black: 0 0 0;
 
   /* ---- Design tokens ---- */
-  /* Brand: logo blue */
-  --c-primary: 38 103 255; /* #2667FF */
-  --c-primary-hover: 31 85 214; /* #1F55D6 */
-  --c-primary-soft: 234 241 255; /* #EAF1FF */
-  --c-primary-fg: 26 71 184; /* #1A47B8 */
+  /* Brand: deep blue (main buttons, links, focus, the open tab) */
+  --c-primary: 17 57 106; /* #11396A */
+  --c-primary-hover: 12 44 84; /* #0C2C54 */
+  --c-primary-soft: 220 234 247; /* #DCEAF7 */
+  --c-primary-fg: 21 70 136; /* #154688 */
   --c-on-primary: 255 255 255; /* #FFFFFF */
 
-  /* Brand: logo navy (sidebar, brand headings, dark fills) */
-  --c-navy: 16 21 69; /* #101545 */
-  --c-navy-fg: 16 21 69; /* #101545 */
-  --c-on-navy: 230 233 245; /* #E6E9F5 */
-  --c-navy-muted: 154 163 199; /* #9AA3C7 */
-  --c-navy-hover: 28 35 102; /* #1C2366 */
+  /* Brand: navy (dark fills, brand headings) */
+  --c-navy: 11 34 65; /* #0B2241 */
+  --c-navy-fg: 4 25 54; /* #041936 */
+  --c-on-navy: 219 235 250; /* #DBEBFA */
+  --c-navy-muted: 154 174 201; /* #9AAEC9 */
+  --c-navy-hover: 22 56 104; /* #163868 */
+
+  /* The sidebar and the phone's bottom bar (their own values per scheme) */
+  --c-sidebar: 11 34 65; /* #0B2241 */
+  --c-sidebar-active: 22 56 104; /* #163868 */
+  --c-sidebar-hover: 18 45 82; /* #122D52 */
+  --c-sidebar-tile: 28 56 93; /* #1C385D */
+  --c-on-sidebar: 219 235 250; /* #DBEBFA */
+  --c-sidebar-muted: 154 174 201; /* #9AAEC9 */
 
   /* Ordinal ramp for the board's five columns (early = light), checked
      with the dataviz validator (--ordinal) on this surface. */
@@ -47,56 +56,59 @@
   --c-stage-4: 28 92 171; /* #1C5CAB */
   --c-stage-5: 13 54 107; /* #0D366B */
 
-  /* Accent: sun yellow */
-  --c-accent: 255 201 60; /* #FFC93C */
-  --c-accent-soft: 255 246 218; /* #FFF6DA */
-  --c-accent-fg: 122 83 0; /* #7A5300 */
-  --c-on-accent: 16 21 69; /* #101545 */
+  /* Accent: amber (highlights) */
+  --c-accent: 240 163 58; /* #F0A33A */
+  --c-accent-soft: 250 238 216; /* #FAEED8 */
+  --c-accent-fg: 136 78 4; /* #884E04 */
+  --c-on-accent: 11 34 65; /* #0B2241 */
 
   /* Surfaces */
-  --c-canvas: 243 242 238; /* #F3F2EE warm paper */
-  --c-surface: 255 255 255; /* #FFFFFF */
-  --c-surface-muted: 240 239 234; /* #F0EFEA */
-  --c-surface-hover: 235 234 228; /* #EBEAE4 */
+  --c-canvas: 237 242 246; /* #EDF2F6 the page */
+  --c-surface: 255 255 255; /* #FFFFFF cards */
+  --c-surface-muted: 244 247 252; /* #F4F7FC tiles inside a card */
+  --c-surface-hover: 233 239 246; /* #E9EFF6 */
+  /* Fields and the white (second) button */
+  --c-control: 255 255 255; /* #FFFFFF */
+  --c-control-line: 216 224 232; /* #D8E0E8 */
 
   /* Lines */
-  --c-line: 230 228 221; /* #E6E4DD */
-  --c-line-strong: 207 204 194; /* #CFCCC2 */
+  --c-line: 227 233 240; /* #E3E9F0 */
+  --c-line-strong: 207 217 227; /* #CFD9E3 */
 
   /* Text */
-  --c-text-default: 20 24 47; /* #14182F */
-  --c-text-secondary: 98 100 112; /* #626470 */
-  --c-text-tertiary: 128 130 142; /* #80828E */
+  --c-text-default: 11 34 57; /* #0B2239 */
+  --c-text-secondary: 74 97 120; /* #4A6178 */
+  --c-text-tertiary: 91 113 137; /* #5B7189 */
 
-  /* Status: success */
-  --c-success-soft: 232 247 239; /* #E8F7EF */
-  --c-success-fg: 11 107 67; /* #0B6B43 */
-  --c-success-line: 154 217 185; /* #9AD9B9 */
-  --c-success-solid: 13 133 80; /* #0D8550 */
+  /* Status: success (on time, finished) */
+  --c-success-soft: 220 239 225; /* #DCEFE1 */
+  --c-success-fg: 26 111 72; /* #1A6F48 */
+  --c-success-line: 181 223 200; /* #B5DFC8 */
+  --c-success-solid: 46 158 106; /* #2E9E6A */
 
-  /* Status: warning */
-  --c-warning-soft: 255 244 224; /* #FFF4E0 */
-  --c-warning-fg: 138 75 0; /* #8A4B00 */
-  --c-warning-line: 242 194 126; /* #F2C27E */
-  --c-warning-solid: 217 119 6; /* #D97706 */
+  /* Status: warning (waiting) */
+  --c-warning-soft: 250 238 216; /* #FAEED8 */
+  --c-warning-fg: 136 78 4; /* #884E04 */
+  --c-warning-line: 240 217 168; /* #F0D9A8 */
+  --c-warning-solid: 240 163 58; /* #F0A33A */
 
-  /* Status: danger */
-  --c-danger-soft: 253 236 236; /* #FDECEC */
-  --c-danger-fg: 180 35 42; /* #B4232A */
-  --c-danger-line: 242 170 173; /* #F2AAAD */
-  --c-danger-solid: 212 42 51; /* #D42A33 */
+  /* Status: danger (overdue) */
+  --c-danger-soft: 251 233 231; /* #FBE9E7 */
+  --c-danger-fg: 180 35 24; /* #B42318 */
+  --c-danger-line: 238 203 201; /* #EECBC9 */
+  --c-danger-solid: 208 59 65; /* #D03B41 */
 
   /* Status: info */
-  --c-info-soft: 230 243 253; /* #E6F3FD */
-  --c-info-fg: 7 92 148; /* #075C94 */
-  --c-info-line: 156 205 240; /* #9CCDF0 */
-  --c-info-solid: 11 123 196; /* #0B7BC4 */
+  --c-info-soft: 220 234 247; /* #DCEAF7 */
+  --c-info-fg: 21 70 136; /* #154688 */
+  --c-info-line: 189 216 233; /* #BDD8E9 */
+  --c-info-solid: 47 127 193; /* #2F7FC1 */
 
-  /* Status: neutral */
-  --c-neutral-soft: 238 241 245; /* #EEF1F5 */
-  --c-neutral-fg: 70 80 95; /* #46505F */
-  --c-neutral-line: 203 211 222; /* #CBD3DE */
-  --c-neutral-solid: 100 116 139; /* #64748B */
+  /* Status: neutral (new, not started) */
+  --c-neutral-soft: 232 238 244; /* #E8EEF4 */
+  --c-neutral-fg: 74 97 120; /* #4A6178 */
+  --c-neutral-line: 213 224 234; /* #D5E0EA */
+  --c-neutral-solid: 138 164 188; /* #8AA4BC */
 
   /* Phase sketches (src/components/field/sketches): flat illustration colours */
   --c-sk-sky: 232 243 250; /* #E8F3FA */
@@ -109,7 +121,7 @@
   --c-sk-panel: 30 58 112; /* #1E3A70 */
   --c-sk-cell: 120 162 222; /* #78A2DE */
   --c-sk-teal: 18 140 140; /* #128C8C */
-  --c-sk-ink: 16 21 69; /* #101545 */
+  --c-sk-ink: 11 34 65; /* #0B2241 */
   --c-sk-paper: 255 255 255; /* #FFFFFF */
   --c-sk-skin: 236 190 152; /* #ECBE98 */
 
@@ -327,23 +339,31 @@
 [data-mantine-color-scheme='dark'] {
   color-scheme: dark;
   /* `white`/`black` swap too (charts and illustrations draw with them). */
-  --c-white: 17 26 44;
+  --c-white: 21 29 42;
   --c-black: 255 255 255;
 
   /* ---- Design tokens ---- */
-  /* Brand: logo blue */
-  --c-primary: 38 103 255; /* #2667FF */
-  --c-primary-hover: 31 85 214; /* #1F55D6 */
-  --c-primary-soft: 19 34 74; /* #13224A */
-  --c-primary-fg: 169 195 255; /* #A9C3FF */
+  /* Brand: blue (main buttons, links, focus, the open tab) */
+  --c-primary: 46 106 194; /* #2E6AC2 */
+  --c-primary-hover: 38 92 172; /* #265CAC */
+  --c-primary-soft: 28 45 75; /* #1C2D4B */
+  --c-primary-fg: 154 196 244; /* #9AC4F4 */
   --c-on-primary: 255 255 255; /* #FFFFFF */
 
-  /* Brand: logo navy (sidebar, brand headings) */
-  --c-navy: 42 53 144; /* #2A3590 */
-  --c-navy-fg: 236 240 245; /* #ECF0F5 */
-  --c-on-navy: 230 233 245; /* #E6E9F5 */
-  --c-navy-muted: 180 188 220; /* #B4BCDC */
-  --c-navy-hover: 51 63 160; /* #333FA0 */
+  /* Brand: navy (dark fills stay visible on the dark page) */
+  --c-navy: 36 69 122; /* #24457A */
+  --c-navy-fg: 230 237 247; /* #E6EDF7 */
+  --c-on-navy: 219 235 250; /* #DBEBFA */
+  --c-navy-muted: 174 192 216; /* #AEC0D8 */
+  --c-navy-hover: 46 84 144; /* #2E5490 */
+
+  /* The sidebar and the phone's bottom bar */
+  --c-sidebar: 15 27 49; /* #0F1B31 */
+  --c-sidebar-active: 36 69 122; /* #24457A */
+  --c-sidebar-hover: 24 40 70; /* #182846 */
+  --c-sidebar-tile: 57 85 124; /* #39557C */
+  --c-on-sidebar: 195 207 229; /* #C3CFE5 */
+  --c-sidebar-muted: 133 154 183; /* #859AB7 */
 
   /* The board's five columns on the dark surface (--ordinal, validated). */
   --c-stage-1: 205 226 251; /* #CDE2FB */
@@ -352,56 +372,59 @@
   --c-stage-4: 57 135 229; /* #3987E5 */
   --c-stage-5: 37 106 191; /* #256ABF */
 
-  /* Accent: sun yellow */
-  --c-accent: 255 201 60; /* #FFC93C */
-  --c-accent-soft: 58 46 10; /* #3A2E0A */
-  --c-accent-fg: 255 217 112; /* #FFD970 */
-  --c-on-accent: 16 21 69; /* #101545 */
+  /* Accent: amber */
+  --c-accent: 240 163 58; /* #F0A33A */
+  --c-accent-soft: 55 43 19; /* #372B13 */
+  --c-accent-fg: 240 194 119; /* #F0C277 */
+  --c-on-accent: 12 18 32; /* #0C1220 */
 
   /* Surfaces */
-  --c-canvas: 9 14 26; /* #090E1A */
-  --c-surface: 17 26 44; /* #111A2C */
-  --c-surface-muted: 22 32 51; /* #162033 */
-  --c-surface-hover: 28 40 64; /* #1C2840 */
+  --c-canvas: 12 18 32; /* #0C1220 */
+  --c-surface: 21 29 42; /* #151D2A */
+  --c-surface-muted: 27 36 53; /* #1B2435 */
+  --c-surface-hover: 34 44 63; /* #222C3F */
+  /* Fields and the second button */
+  --c-control: 30 39 54; /* #1E2736 */
+  --c-control-line: 49 57 76; /* #31394C */
 
   /* Lines */
-  --c-line: 42 54 80; /* #2A3650 */
-  --c-line-strong: 61 76 106; /* #3D4C6A */
+  --c-line: 38 45 61; /* #262D3D */
+  --c-line-strong: 49 57 76; /* #31394C */
 
   /* Text */
-  --c-text-default: 236 240 245; /* #ECF0F5 */
-  --c-text-secondary: 160 172 189; /* #A0ACBD */
-  --c-text-tertiary: 118 131 154; /* #76839A */
+  --c-text-default: 230 237 247; /* #E6EDF7 */
+  --c-text-secondary: 181 193 209; /* #B5C1D1 */
+  --c-text-tertiary: 133 147 166; /* #8593A6 */
 
   /* Status: success */
-  --c-success-soft: 12 42 30; /* #0C2A1E */
-  --c-success-fg: 110 224 166; /* #6EE0A6 */
-  --c-success-line: 35 112 76; /* #23704C */
+  --c-success-soft: 18 50 36; /* #123224 */
+  --c-success-fg: 105 220 161; /* #69DCA1 */
+  --c-success-line: 35 100 70; /* #236446 */
   --c-success-solid: 47 191 122; /* #2FBF7A */
 
   /* Status: warning */
-  --c-warning-soft: 51 34 10; /* #33220A */
-  --c-warning-fg: 255 194 102; /* #FFC266 */
-  --c-warning-line: 122 80 22; /* #7A5016 */
-  --c-warning-solid: 242 163 58; /* #F2A33A */
+  --c-warning-soft: 55 43 19; /* #372B13 */
+  --c-warning-fg: 240 194 119; /* #F0C277 */
+  --c-warning-line: 110 84 36; /* #6E5424 */
+  --c-warning-solid: 240 163 58; /* #F0A33A */
 
   /* Status: danger */
-  --c-danger-soft: 58 18 22; /* #3A1216 */
-  --c-danger-fg: 255 156 156; /* #FF9C9C */
-  --c-danger-line: 128 49 58; /* #80313A */
-  --c-danger-solid: 240 90 96; /* #F05A60 */
+  --c-danger-soft: 57 31 34; /* #391F22 */
+  --c-danger-fg: 255 150 156; /* #FF969C */
+  --c-danger-line: 106 47 51; /* #6A2F33 */
+  --c-danger-solid: 229 72 77; /* #E5484D */
 
   /* Status: info */
-  --c-info-soft: 11 39 64; /* #0B2740 */
-  --c-info-fg: 140 203 255; /* #8CCBFF */
-  --c-info-line: 33 92 136; /* #215C88 */
-  --c-info-solid: 59 165 240; /* #3BA5F0 */
+  --c-info-soft: 28 45 75; /* #1C2D4B */
+  --c-info-fg: 154 196 244; /* #9AC4F4 */
+  --c-info-line: 44 72 116; /* #2C4874 */
+  --c-info-solid: 74 144 226; /* #4A90E2 */
 
   /* Status: neutral */
-  --c-neutral-soft: 28 38 56; /* #1C2638 */
-  --c-neutral-fg: 195 204 217; /* #C3CCD9 */
-  --c-neutral-line: 61 74 99; /* #3D4A63 */
-  --c-neutral-solid: 129 144 168; /* #8190A8 */
+  --c-neutral-soft: 30 39 54; /* #1E2736 */
+  --c-neutral-fg: 186 198 212; /* #BAC6D4 */
+  --c-neutral-line: 49 57 76; /* #31394C */
+  --c-neutral-solid: 133 147 166; /* #8593A6 */
 
   /* Phase sketches */
   --c-sk-sky: 22 36 60; /* #16243C */

@@ -1,4 +1,4 @@
-import { IconInfoCircle } from '@tabler/icons-react';
+import { IconCheck, IconInfoCircle } from '@tabler/icons-react';
 import { Box, Button, Text, type MantineColor } from '@mantine/core';
 import type { FormEvent, ReactNode } from 'react';
 import { Sheet, SheetFooter } from './Sheet';
@@ -58,7 +58,7 @@ const FormModal = ({
 }: FormModalProps) => (
   <Sheet opened={opened} onClose={onClose} title={title} size={size}>
     <form onSubmit={onSubmit} noValidate>
-      <Box className='flex flex-col gap-4'>{children}</Box>
+      <Box className='flex flex-col gap-5'>{children}</Box>
       {/* What will happen, one quiet line above the buttons. */}
       {summary && !summaryInFooter && (
         <Box
@@ -79,6 +79,7 @@ const FormModal = ({
           type='submit'
           size='md'
           color={submitColor}
+          leftSection={<IconCheck size={18} aria-hidden />}
           loading={loading}
           disabled={disabled}
         >

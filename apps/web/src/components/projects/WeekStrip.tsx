@@ -10,25 +10,31 @@ import { projectPath } from '@/routes/paths';
 const DayCard = ({ day }: { day: IWeekDay }) => (
   <Box
     aria-current={day.isToday ? 'date' : undefined}
-    className={`flex w-[70%] shrink-0 snap-start flex-col gap-1.5 rounded-xl p-2.5 ring-1 sm:w-[40%] md:w-auto ${
-      day.isToday ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface ring-line'
+    className={`flex w-[70%] shrink-0 snap-start flex-col gap-2 rounded-card-sm p-4 sm:w-[40%] lg:w-auto lg:p-[18px] ${
+      day.isToday
+        ? 'bg-navy'
+        : 'bg-surface shadow-card dark:ring-1 dark:ring-line'
     }`}
   >
-    <Text className='text-sm font-semibold text-default'>
+    <Text
+      className={`text-body font-bold ${day.isToday ? 'text-on-primary' : 'text-default'}`}
+    >
       {day.label}
-      {day.isToday && (
-        <span className='text-xs font-medium text-accent-fg'> · sot</span>
-      )}
+      {day.isToday && <span className='text-on-navy'> · sot</span>}
     </Text>
     {day.items.length === 0 ? (
-      <Text className='text-xs text-secondary'>Asgjë e planifikuar.</Text>
+      <Text
+        className={`text-sub ${day.isToday ? 'text-on-navy' : 'text-secondary'}`}
+      >
+        Asgjë e planifikuar.
+      </Text>
     ) : (
       day.items.map((item) => (
         <UnstyledButton
           key={item.eventId}
           component={Link}
           to={projectPath(item.projectId)}
-          className={`flex min-h-[32px] items-center rounded-lg px-2 py-1 text-xs font-medium ring-1 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${TONE_CLASSES[eventTone(item)]}`}
+          className={`flex min-h-[36px] items-center rounded-[10px] px-2.5 py-1.5 text-[13px] font-medium leading-snug transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${TONE_CLASSES[eventTone(item)]}`}
         >
           {item.time && (
             <span className='mr-1 font-semibold tabular-nums'>{item.time}</span>
@@ -42,8 +48,8 @@ const DayCard = ({ day }: { day: IWeekDay }) => (
 
 /**
  * "Kjo javë": Monday to Friday side by side on a wide screen; on a phone
- * a strip of compact day cards to swipe through. No card around it: the
- * day cards are the surfaces.
+ * a strip of day cards to swipe through. No card around it: the day
+ * cards are the surfaces, and today's is filled navy.
  */
 const WeekStrip = ({
   week,
@@ -58,19 +64,17 @@ const WeekStrip = ({
       title='Kjo javë'
       action={
         <Button
-          size='sm'
-          variant='light'
-          leftSection={<IconCalendarPlus size={16} aria-hidden />}
+          variant='default'
+          leftSection={<IconCalendarPlus size={18} aria-hidden />}
           onClick={onAddToPlan}
         >
           {PROJECT_ACTIONS.addToPlan}
         </Button>
       }
       order={3}
-      size='sm'
-      className='mb-2'
+      className='mb-3'
     />
-    <Box className='flex snap-x snap-mandatory gap-2 overflow-x-auto p-0.5 pb-1 [scrollbar-width:none] md:grid md:grid-cols-5 md:overflow-visible [&::-webkit-scrollbar]:hidden'>
+    <Box className='-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-[18px] lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden'>
       {week.map((day) => (
         <DayCard key={day.date} day={day} />
       ))}
