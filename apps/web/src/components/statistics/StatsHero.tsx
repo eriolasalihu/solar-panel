@@ -38,7 +38,7 @@ const StatsHero = ({
         <Text className='text-lead font-medium text-default'>
           Vlera e projekteve aktive
         </Text>
-        <Text className='mt-1 text-[40px] font-extrabold leading-tight tabular-nums tracking-tightest text-navy-fg sm:text-[60px]'>
+        <Text className='mt-1 text-[34px] font-extrabold leading-tight tabular-nums tracking-tightest text-navy-fg sm:text-[44px]'>
           <CountUp value={valueEur} format={formatEuro} />
         </Text>
         <Box className='mt-2 flex flex-wrap items-center gap-2.5 text-body text-secondary'>

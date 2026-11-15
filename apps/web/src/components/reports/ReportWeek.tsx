@@ -134,7 +134,7 @@ const StageBars = ({ stage }: { stage: number }) => (
 // ---------- The six numbers ----------
 
 const TILE_TINT = {
-  plain: 'bg-surface shadow-card dark:ring-1 dark:ring-line',
+  plain: '',
   warning: 'bg-warning-soft',
   danger: 'bg-danger-soft',
 } as const;
@@ -159,23 +159,28 @@ const Tile = ({
   const tinted = tint !== 'plain';
   const fg = tint === 'danger' ? 'text-danger-fg' : 'text-warning-fg';
   return (
-    <Box className={cx('min-w-0 rounded-card-sm p-4', TILE_TINT[tint])}>
-      <IconTile
-        icon={icon}
-        tone={tone}
-        className={cx('!h-9 !w-9 !rounded-[11px]', tinted && '!bg-surface')}
-      />
+    <Box className={cx('min-w-0 px-4 py-3.5', TILE_TINT[tint])}>
+      <Box className='flex items-center gap-2.5'>
+        <IconTile
+          icon={icon}
+          tone={tone}
+          className={cx(
+            '!h-7 !w-7 shrink-0 !rounded-[9px]',
+            tinted && '!bg-surface',
+          )}
+        />
+        <Text
+          className={cx(
+            'min-w-0 truncate text-sub font-medium',
+            tinted ? fg : 'text-default',
+          )}
+        >
+          {label}
+        </Text>
+      </Box>
       <Text
         className={cx(
-          'mt-3 text-sub font-medium',
-          tinted ? fg : 'text-default',
-        )}
-      >
-        {label}
-      </Text>
-      <Text
-        className={cx(
-          'mt-0.5 text-[30px] font-extrabold leading-tight tabular-nums',
+          'mt-2 text-[24px] font-extrabold leading-none tabular-nums',
           tinted ? fg : 'text-default',
         )}
       >
@@ -183,8 +188,9 @@ const Tile = ({
         {unit && <span className='ml-1.5 text-sub font-bold'>{unit}</span>}
       </Text>
       <Text
+        title={note}
         className={cx(
-          'mt-1 line-clamp-2 text-caption',
+          'mt-1.5 truncate text-caption',
           tinted ? fg : 'text-secondary',
         )}
       >
@@ -677,7 +683,7 @@ const ReportWeek = ({ report }: { report: ICompanyReport }) => {
       </Box>
 
       {/* Six numbers of the week. */}
-      <Box className='grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6'>
+      <Box className='grid grid-cols-2 divide-line overflow-hidden rounded-card-sm bg-surface shadow-card max-md:[&>*:nth-child(odd)]:border-r max-md:[&>*:nth-child(n+3)]:border-t md:grid-cols-3 md:max-xl:[&>*:nth-child(n+4)]:border-t md:max-xl:[&>*:not(:nth-child(3n))]:border-r xl:grid-cols-6 xl:divide-x dark:ring-1 dark:ring-line [&>*]:border-line'>
         <Tile
           icon={IconBriefcase}
           tone='primary'

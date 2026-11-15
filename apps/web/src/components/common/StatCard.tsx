@@ -93,31 +93,38 @@ const StatCard = ({
   if (isTile) {
     content = (
       <Box className='flex min-w-0 flex-col'>
-        {icon && (
-          <IconTile
-            icon={icon}
-            tone={tone}
+        <Box className='flex items-center gap-2.5'>
+          {icon && (
+            <IconTile
+              icon={icon}
+              tone={tone}
+              className={cx(
+                '!h-8 !w-8 shrink-0 !rounded-[10px]',
+                tinted && '!bg-surface',
+              )}
+            />
+          )}
+          <Text
             className={cx(
-              'mb-3.5 h-11 w-11 !rounded-[14px]',
-              tinted && '!bg-surface',
+              'min-w-0 truncate text-sub font-medium',
+              tinted ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
             )}
-          />
-        )}
+          >
+            {label}
+          </Text>
+        </Box>
         <Text
           className={cx(
-            'min-w-0 text-lead',
-            tinted ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
+            'mt-2 text-[28px] font-extrabold leading-none tabular-nums',
+            valueClass,
           )}
         >
-          {label}
-        </Text>
-        <Text className={cx('mt-1.5 text-kpi tabular-nums', valueClass)}>
           {value}
         </Text>
         {note && (
           <Text
             className={cx(
-              'mt-2 line-clamp-2 text-sub',
+              'mt-1.5 line-clamp-1 text-caption',
               tinted ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
             )}
           >
@@ -200,12 +207,13 @@ const StatCard = ({
     <ActionCard
       to={to}
       onClick={onClick}
-      padding={isTile ? 'md' : 'sm'}
+      padding={isTile ? 'none' : 'sm'}
       tone={highlight && !isTile ? tone : undefined}
       tinted={highlight && !isTile}
       className={cx(
         'h-full',
-        isTile && 'transition-transform duration-150 hover:-translate-y-0.5',
+        isTile &&
+          'p-4 transition-transform duration-150 hover:-translate-y-0.5',
         tinted && cx('!shadow-none dark:!ring-transparent', TILE_TINT[tone]),
         className,
       )}

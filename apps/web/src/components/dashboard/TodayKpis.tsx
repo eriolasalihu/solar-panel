@@ -114,7 +114,7 @@ const TodayKpis = ({ counts }: { counts: TodayCounts }) => (
   <Box
     component='ul'
     aria-label='Përmbledhja e ditës'
-    className='grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5'
+    className='grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4'
   >
     {kpisOf(counts).map(
       ({ key, label, value, note, icon: KpiIcon, look, chip, alarm }) => {
@@ -124,30 +124,32 @@ const TodayKpis = ({ counts }: { counts: TodayCounts }) => (
             component='li'
             key={key}
             className={cx(
-              'flex min-w-0 flex-col rounded-card-sm p-4 sm:rounded-card sm:p-6',
+              'flex min-w-0 flex-col rounded-card-sm p-4',
               TILE[look],
             )}
           >
-            <span
-              aria-hidden
-              className={cx(
-                'mb-3.5 hidden h-11 w-11 items-center justify-center rounded-[14px] sm:flex',
-                CHIP[chip],
-              )}
-            >
-              <KpiIcon size={22} stroke={1.8} />
-            </span>
+            <Box className='flex items-center gap-2.5'>
+              <span
+                aria-hidden
+                className={cx(
+                  'hidden h-8 w-8 shrink-0 items-center justify-center rounded-[10px] sm:flex',
+                  CHIP[chip],
+                )}
+              >
+                <KpiIcon size={17} stroke={1.8} />
+              </span>
+              <Text
+                className={cx(
+                  'min-w-0 truncate text-sub font-medium',
+                  red ? 'text-danger-fg' : 'text-default',
+                )}
+              >
+                {label}
+              </Text>
+            </Box>
             <Text
               className={cx(
-                'text-sub font-semibold sm:text-lead sm:font-medium',
-                red ? 'text-danger-fg' : 'text-default',
-              )}
-            >
-              {label}
-            </Text>
-            <Text
-              className={cx(
-                'mt-1 text-[30px] font-extrabold leading-tight tabular-nums sm:mt-1.5 sm:text-kpi',
+                'mt-2 text-[26px] font-extrabold leading-none tabular-nums sm:text-[28px]',
                 red || alarm ? 'text-danger-fg' : 'text-default',
               )}
             >
@@ -155,7 +157,7 @@ const TodayKpis = ({ counts }: { counts: TodayCounts }) => (
             </Text>
             <Text
               className={cx(
-                'mt-1 line-clamp-2 text-caption sm:mt-2 sm:text-sub',
+                'mt-1.5 line-clamp-1 text-caption',
                 red ? 'text-danger-fg' : 'text-secondary',
               )}
             >

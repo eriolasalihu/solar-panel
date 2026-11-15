@@ -39,26 +39,33 @@ const TrendTile = ({
   const ink = alert ? TONE_TEXT_CLASSES[tone] : 'text-default';
   const body = (
     <>
-      <Box className='flex items-start justify-between gap-2'>
+      <Box className='flex items-center gap-2.5'>
         <IconTile
           icon={icon}
           tone={tone}
-          className={cx('!h-12 !w-12 !rounded-[14px]', alert && '!bg-surface')}
+          className={cx(
+            '!h-8 !w-8 shrink-0 !rounded-[10px]',
+            alert && '!bg-surface',
+          )}
         />
+        <Text
+          className={cx('min-w-0 flex-1 truncate text-sub font-medium', ink)}
+        >
+          {label}
+        </Text>
         {to && (
           <span
             aria-hidden
-            className='flex h-11 w-11 items-center justify-center rounded-control bg-surface text-default ring-1 ring-control-line transition-colors group-hover:ring-primary'
+            className='flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-surface text-default ring-1 ring-control-line transition-colors group-hover:ring-primary'
           >
-            <IconArrowUpRight size={18} />
+            <IconArrowUpRight size={16} />
           </span>
         )}
       </Box>
-      <Text className={cx('mt-5 text-lead font-medium', ink)}>{label}</Text>
-      <Box className='mt-1 flex flex-wrap items-center gap-2.5'>
+      <Box className='mt-2 flex flex-wrap items-center gap-2.5'>
         <Text
           className={cx(
-            'text-[44px] font-extrabold leading-tight tracking-tightest tabular-nums',
+            'text-[28px] font-extrabold leading-none tracking-tightest tabular-nums',
             ink,
           )}
         >
@@ -69,7 +76,7 @@ const TrendTile = ({
       {note && (
         <Text
           className={cx(
-            'mt-1 text-sub',
+            'mt-1.5 line-clamp-1 text-caption',
             alert ? TONE_TEXT_CLASSES[tone] : 'text-secondary',
           )}
         >
@@ -79,7 +86,7 @@ const TrendTile = ({
     </>
   );
   const className = cx(
-    'group flex h-full flex-col rounded-card p-6',
+    'group flex h-full flex-col rounded-card-sm p-4',
     alert
       ? 'bg-danger-soft ring-1 ring-danger-line'
       : 'bg-surface shadow-card dark:ring-1 dark:ring-line',
