@@ -15,6 +15,8 @@ export const ROUTE_PATHS = {
   SUPPLIERS: '/suppliers',
   STOCK: '/stock',
   STOCK_PRODUCT: '/stock/products/:id',
+  STOCK_CUSTOMS_REQUEST: '/stock/doganor/zhdogano',
+  STOCK_CUSTOMS_RELEASE: '/stock/doganor/dergesa/:number',
   PROFILE: '/profile',
   TRASH: '/trash',
   SEARCH: '/kerko',
@@ -59,3 +61,36 @@ export const searchPath = (q: string, module?: string | null) => {
   if (module) params.set('modul', module);
   return `/kerko?${params.toString()}`;
 };
+
+/** "Stoku doganor" on one of its tabs: produktet, dergesat or levizje. */
+export type CustomsTab = 'produktet' | 'dergesat' | 'levizje';
+export const customsStockPath = (tab?: CustomsTab) =>
+  `/stock?stoku=doganor${tab && tab !== 'produktet' ? `&skeda=${tab}` : ''}`;
+
+/** What the form "Zhdogano dhe dërgo" opens with. */
+export interface CustomsRequestPrefill {
+  productId?: number;
+  quantity?: number;
+  destination?: 'site' | 'main_depot' | 'second_depot';
+  projectId?: number;
+  reservationId?: number;
+}
+export const customsRequestPath = (prefill: CustomsRequestPrefill = {}) => {
+  const params = new URLSearchParams();
+  const set = (key: string, value: string | number | undefined) => {
+    if (value !== undefined) {
+      params.set(key, String(value));
+    }
+  };
+  set('produkti', prefill.productId);
+  set('sasia', prefill.quantity);
+  set('ku', prefill.destination);
+  set('projekti', prefill.projectId);
+  set('rezervimi', prefill.reservationId);
+  const query = params.toString();
+  return `/stock/doganor/zhdogano${query ? `?${query}` : ''}`;
+};
+
+/** The page that follows one release ("Ndjekja e dërgesës"). */
+export const customsReleasePath = (number: string) =>
+  `/stock/doganor/dergesa/${number}`;

@@ -7,13 +7,14 @@ import {
   IconPackageImport,
   IconPlus,
   IconTruckDelivery,
+  IconTruckLoading,
   IconUsers,
 } from '@tabler/icons-react';
 import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from 'react-router-dom';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
-import { ROUTE_PATHS } from '@/routes/paths';
+import { customsRequestPath, ROUTE_PATHS } from '@/routes/paths';
 import MoreActionsMenu from './MoreActionsMenu';
 
 /**
@@ -26,7 +27,11 @@ import MoreActionsMenu from './MoreActionsMenu';
 const StockHeaderActions = ({
   customs = false,
 }: {
-  /** On "Stoku doganor": adding stock starts on Doganor. */
+  /**
+   * On "Stoku doganor": the main button releases goods from customs
+   * ("Zhdogano dhe dërgo"), adding stock registers a customs arrival, and
+   * asking for depot material moves into the menu.
+   */
   customs?: boolean;
 }) => {
   const navigate = useNavigate();
@@ -40,20 +45,32 @@ const StockHeaderActions = ({
   });
   if (!canRequest) return null;
   // The manager's second button ("Kërko material") goes in the menu there.
-  const requestInMenu = phone && canManage && asks;
+  const requestInMenu = asks && (customs || (phone && canManage));
+  // On a phone the customs page keeps one button; adding stock is in "…".
+  const stockInInMenu = customs && phone && canManage;
 
   return (
     <Box className='flex gap-2 max-sm:flex-1 max-sm:[&>button:first-child]:flex-1 sm:flex-wrap sm:items-center'>
       {/* The manager's everyday action is adding stock; asking for
           material is the requesters'. So each sees their own main button
           first and filled. */}
-      {canManage && (
+      {customs && (
         <Button
           size='sm'
+          leftSection={<IconTruckLoading size={16} aria-hidden />}
+          onClick={() => void navigate(customsRequestPath())}
+        >
+          Zhdogano dhe dërgo
+        </Button>
+      )}
+      {canManage && !stockInInMenu && (
+        <Button
+          size='sm'
+          variant={customs ? 'light' : 'filled'}
           leftSection={<IconPackageImport size={16} aria-hidden />}
           onClick={() => open({ kind: 'in', customs })}
         >
-          {STOCK_ACTIONS.stockIn}
+          {customs ? 'Shto dërgesë doganore' : STOCK_ACTIONS.stockIn}
         </Button>
       )}
       {asks && !requestInMenu && (
@@ -70,6 +87,18 @@ const StockHeaderActions = ({
         size='sm'
         iconOnly={phone}
         items={[
+          ...(stockInInMenu
+            ? [
+                {
+                  label: 'Shto dërgesë doganore',
+                  description: 'Mall i ri që mbërriti në doganë.',
+                  icon: IconPackageImport,
+                  tone: 'primary' as const,
+                  group: 'Depoja',
+                  onClick: () => open({ kind: 'in', customs }),
+                },
+              ]
+            : []),
           ...(requestInMenu
             ? [
                 {

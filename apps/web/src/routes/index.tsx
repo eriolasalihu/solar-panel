@@ -230,6 +230,14 @@ export const router = createBrowserRouter([
         path: ROUTE_PATHS.STOCK_PRODUCT,
         lazy: page(() => import('@/pages/stock/StockProductPage')),
       },
+      {
+        path: ROUTE_PATHS.STOCK_CUSTOMS_REQUEST,
+        lazy: page(() => import('@/pages/stock/CustomsRequestPage')),
+      },
+      {
+        path: ROUTE_PATHS.STOCK_CUSTOMS_RELEASE,
+        lazy: page(() => import('@/pages/stock/CustomsReleasePage')),
+      },
       released(
         ROUTE_PATHS.PARTNERS,
         () => import('@/pages/partners/PartnersPage'),

@@ -55,7 +55,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-const isData = (url) => DATA_PATHS.some((path) => url.pathname.startsWith(path));
+const isData = (url) =>
+  DATA_PATHS.some((path) => url.pathname.startsWith(path));
 
 const networkFirst = async (request, cacheName, fallbackUrl) => {
   const cache = await caches.open(cacheName);
@@ -129,7 +130,9 @@ self.addEventListener('sync', (event) => {
     self.clients
       .matchAll({ includeUncontrolled: true, type: 'window' })
       .then((clients) =>
-        clients.forEach((client) => client.postMessage({ type: 'terreni-sync' })),
+        clients.forEach((client) =>
+          client.postMessage({ type: 'terreni-sync' }),
+        ),
       ),
   );
 });

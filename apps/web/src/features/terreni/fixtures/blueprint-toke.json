@@ -1,1895 +1,1797 @@
 {
-  "schemaVersion": 1,
-  "template": {
-    "code": "toke-v1",
-    "projectType": "toke",
-    "name": "Projekte në tokë",
-    "source": "Dokumenti i inxhinierit · \"Fazat e punës – Projekte në tokë\"",
-    "createdFrom": "Dokumenti i inxhinierit (.odt) · 9 nëntor 2026"
-  },
-  "options": [
-    {
-      "key": "kontejneri",
-      "label": "Kontejneri në punishte",
-      "documentNote": "Dokumenti: 8a.i \"në rast nevoje\""
+    "schemaVersion": 1,
+    "template": {
+        "code": "toke-v1",
+        "projectType": "toke",
+        "name": "Projekte në tokë",
+        "source": "Dokumenti i inxhinierit · \"Fazat e punës – Projekte në tokë\"",
+        "createdFrom": "Dokumenti i inxhinierit (.odt) · 9 nëntor 2026"
     },
-    {
-      "key": "rrethoja",
-      "label": "Rrethimi i parcelës",
-      "documentNote": "Dokumenti: 7b dhe 8b \"në rast nevoje\""
-    },
-    {
-      "key": "trafostacioni",
-      "label": "Ndërtimi i objektit të trafostacionit",
-      "documentNote": "Dokumenti: 8i \"në rast nevoje\""
-    }
-  ],
-  "sections": [
-    {
-      "key": "para",
-      "label": "Para terrenit",
-      "subtitle": "Zyra · inxhinieria · porositë",
-      "description": "Fazat 1–7 të dokumentit. Kryhen në zyrë ose me palë të jashtme (gjeodeti, Isotec). Secila mbyllet si pikë kontrolli, me dokumentin që prodhon."
-    },
-    {
-      "key": "terren",
-      "label": "Në terren",
-      "subtitle": "Implementimi i projektit solar në tokë",
-      "description": "Faza 8 e dokumentit, e ndarë në 12 faza terreni (8a–8l). Raportohen çdo ditë nga punishtja me sasi dhe lista kontrolli."
-    }
-  ],
-  "quantityKeys": [
-    "panele",
-    "tabela",
-    "pila",
-    "invertere",
-    "kanale",
-    "rrethoja",
-    "senzore",
-    "stringje"
-  ],
-  "phases": [
-    {
-      "code": "P1",
-      "section": "para",
-      "nr": "1",
-      "ref": "1",
-      "sort": 1,
-      "title": "Projektimi",
-      "shortTitle": "Projektimi",
-      "subtitle": "Vlerësimi paraprak i parcelës dhe drafti i sistemit",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Rroni · Edon",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
+    "options": [
         {
-          "code": "P1.1",
-          "nr": "1.1",
-          "ref": "1a",
-          "sort": 1,
-          "title": "Definimi i kufijve të parcelës",
-          "shortTitle": null,
-          "description": "Përcaktohen kufijtë e saktë të parcelës ku do të ndërtohet parku: numri kadastral, sipërfaqja, qasja nga rruga.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
+            "key": "kontejneri",
+            "label": "Kontejneri në punishte",
+            "documentNote": "Dokumenti: 8a.i \"në rast nevoje\""
         },
         {
-          "code": "P1.2",
-          "nr": "1.2",
-          "ref": "1b",
-          "sort": 2,
-          "title": "Definimi i kapacitetit instalues",
-          "shortTitle": null,
-          "description": "Sa kWp mund të instalohen në këtë parcelë, duke marrë parasysh sipërfaqen, orientimin, pjerrësinë dhe hijet.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
+            "key": "rrethoja",
+            "label": "Rrethimi i parcelës",
+            "documentNote": "Dokumenti: 7b dhe 8b \"në rast nevoje\""
         },
         {
-          "code": "P1.3",
-          "nr": "1.3",
-          "ref": "1c",
-          "sort": 3,
-          "title": "Draft projekti i sistemit solar",
-          "shortTitle": null,
-          "description": "Skica e parë e parkut: rreshtat e tabelave, pozicioni i përafërt i inverterëve dhe i pikës së kyçjes.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
+            "key": "trafostacioni",
+            "label": "Ndërtimi i objektit të trafostacionit",
+            "documentNote": "Dokumenti: 8i \"në rast nevoje\""
         }
-      ],
-      "engineerChecks": [
+    ],
+    "sections": [
         {
-          "sort": 1,
-          "text": "Kufijtë e parcelës krahasohen me certifikatën e pronës / planin kadastral.",
-          "isProposal": true
+            "key": "para",
+            "label": "Para terrenit",
+            "subtitle": "Zyra · inxhinieria · porositë",
+            "description": "Fazat 1–7 të dokumentit. Kryhen në zyrë ose me palë të jashtme (gjeodeti, Isotec). Secila mbyllet si pikë kontrolli, me dokumentin që prodhon."
         },
         {
-          "sort": 2,
-          "text": "Kapaciteti llogaritet me të njëjtin model paneli që do të ofertohet.",
-          "isProposal": true
+            "key": "terren",
+            "label": "Në terren",
+            "subtitle": "Implementimi i projektit solar në tokë",
+            "description": "Faza 8 e dokumentit, e ndarë në 12 faza terreni (8a–8l). Raportohen çdo ditë nga punishtja me sasi dhe lista kontrolli."
         }
-      ],
-      "results": [
+    ],
+    "quantityKeys": [
+        "panele",
+        "tabela",
+        "pila",
+        "invertere",
+        "kanale",
+        "rrethoja",
+        "senzore",
+        "stringje"
+    ],
+    "phases": [
         {
-          "name": "Kufijtë e parcelës (hartë)",
-          "isProposal": true
+            "code": "P1",
+            "section": "para",
+            "nr": "1",
+            "ref": "1",
+            "sort": 1,
+            "title": "Projektimi",
+            "shortTitle": "Projektimi",
+            "subtitle": "Vlerësimi paraprak i parcelës dhe drafti i sistemit",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Rroni · Edon",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "P1.1",
+                    "nr": "1.1",
+                    "ref": "1a",
+                    "sort": 1,
+                    "title": "Definimi i kufijve të parcelës",
+                    "shortTitle": null,
+                    "description": "Përcaktohen kufijtë e saktë të parcelës ku do të ndërtohet parku: numri kadastral, sipërfaqja, qasja nga rruga.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P1.2",
+                    "nr": "1.2",
+                    "ref": "1b",
+                    "sort": 2,
+                    "title": "Definimi i kapacitetit instalues",
+                    "shortTitle": null,
+                    "description": "Sa kWp mund të instalohen në këtë parcelë, duke marrë parasysh sipërfaqen, orientimin, pjerrësinë dhe hijet.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P1.3",
+                    "nr": "1.3",
+                    "ref": "1c",
+                    "sort": 3,
+                    "title": "Draft projekti i sistemit solar",
+                    "shortTitle": null,
+                    "description": "Skica e parë e parkut: rreshtat e tabelave, pozicioni i përafërt i inverterëve dhe i pikës së kyçjes.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Kufijtë e parcelës krahasohen me certifikatën e pronës / planin kadastral.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Kapaciteti llogaritet me të njëjtin model paneli që do të ofertohet.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Kufijtë e parcelës (hartë)",
+                    "isProposal": true
+                },
+                {
+                    "name": "Kapaciteti instalues (kWp)",
+                    "isProposal": true
+                },
+                {
+                    "name": "Draft projekti (PDF / DWG)",
+                    "isProposal": true
+                }
+            ],
+            "risks": ["Parcelë me kufij të paqartë ose pronësi të ndarë."],
+            "dependsOn": [],
+            "enables": ["P2"],
+            "documentRemark": null
         },
         {
-          "name": "Kapaciteti instalues (kWp)",
-          "isProposal": true
+            "code": "P2",
+            "section": "para",
+            "nr": "2",
+            "ref": "2",
+            "sort": 2,
+            "title": "Ofertimi",
+            "shortTitle": "Ofertimi",
+            "subtitle": "Paramasa dhe oferta për klientin",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Rroni · miratimi: Edon / Vigan",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "P2.1",
+                    "nr": "2.1",
+                    "ref": "2a",
+                    "sort": 1,
+                    "title": "Përpilimi i paramasës",
+                    "shortTitle": null,
+                    "description": "Lista e sasive: panele, konstruksion, inverterë, kabllo, kanale, rrethojë. Është baza për çmimin dhe më vonë për listën e materialeve.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P2.2",
+                    "nr": "2.2",
+                    "ref": "2b",
+                    "sort": 2,
+                    "title": "Përpilimi i ofertës",
+                    "shortTitle": null,
+                    "description": "Oferta teknike dhe financiare për klientin, mbi bazën e paramasës.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Sasitë e paramasës përputhen me draft projektin (numri i tabelave, paneleve, inverterëve).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Oferta miratohet nga Edon ose Vigan para se t’i dërgohet klientit.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Paramasa (Excel)",
+                    "isProposal": true
+                },
+                {
+                    "name": "Oferta (PDF) · statusi: dërguar / pranuar",
+                    "isProposal": true
+                }
+            ],
+            "risks": [
+                "Çmime të ndryshuara të materialit mes ofertës dhe porosisë."
+            ],
+            "dependsOn": ["P1"],
+            "enables": ["P3"],
+            "documentRemark": null
         },
         {
-          "name": "Draft projekti (PDF / DWG)",
-          "isProposal": true
+            "code": "P3",
+            "section": "para",
+            "nr": "3",
+            "ref": "3",
+            "sort": 3,
+            "title": "Pull Out Testi",
+            "shortTitle": "Pull Out Testi",
+            "subtitle": "Testimi i tokës për pilat e konstruksionit",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Rroni · Agoni (terren) · Isotec (analiza)",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "P3.1",
+                    "nr": "3.1",
+                    "ref": "3a",
+                    "sort": 1,
+                    "title": "Testimi i tokës",
+                    "shortTitle": null,
+                    "description": "Pila provë ngulen në pika të ndryshme të parcelës dhe matet forca e tërheqjes (pull-out), për të parë sa mban toka.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P3.2",
+                    "nr": "3.2",
+                    "ref": "3b",
+                    "sort": 2,
+                    "title": "Përmbledhja e rezultateve",
+                    "shortTitle": null,
+                    "description": "Rezultatet e çdo pike (forca, thellësia, lloji i tokës) mblidhen në një raport të vetëm.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P3.3",
+                    "nr": "3.3",
+                    "ref": "3c",
+                    "sort": 3,
+                    "title": "Dërgimi i rezultateve tek Isotec-u për analizë",
+                    "shortTitle": null,
+                    "description": "Isotec analizon rezultatet dhe përcakton llojin dhe thellësinë e pilave për këtë tokë. Pa këtë përgjigje nuk porositet konstruksioni.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Pikat e testit shpërndahen në gjithë parcelën dhe mbulojnë çdo zonë me tokë të ndryshme.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Çdo pikë ka foto, koordinata GPS dhe vlerën e forcës (kN).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Përgjigja e Isotec-ut ruhet në projekt para se të porositet konstruksioni.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Raporti i pull-out testit",
+                    "isProposal": true
+                },
+                {
+                    "name": "Analiza e Isotec-ut: lloji dhe thellësia e pilave",
+                    "isProposal": true
+                }
+            ],
+            "risks": ["Tokë jo-uniforme: një zonë mban, tjetra jo."],
+            "dependsOn": ["P2"],
+            "enables": ["P5", "P6"],
+            "documentRemark": null
+        },
+        {
+            "code": "P4",
+            "section": "para",
+            "nr": "4",
+            "ref": "4",
+            "sort": 4,
+            "title": "Matjet gjeodezike të parcelës së parkut solar",
+            "shortTitle": "Matjet gjeodezike",
+            "subtitle": "Rilevimi gjeodezik i terrenit",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Gjeodeti (i jashtëm) · koordinon Rroni",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Matjet përfshijnë nivelet e terrenit, pengesat ekzistuese (shtylla, rrugë, ujë) dhe kufijtë.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Sistemi koordinativ është i njëjti që do të përdoret për piketim.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Rilevimi gjeodezik (DWG / DXF) me nivelet e terrenit",
+                    "isProposal": true
+                }
+            ],
+            "risks": [
+                "Terren me pjerrësi që ndryshon distancën mes rreshtave."
+            ],
+            "dependsOn": ["P2"],
+            "enables": ["P5"],
+            "documentRemark": null
+        },
+        {
+            "code": "P5",
+            "section": "para",
+            "nr": "5",
+            "ref": "5",
+            "sort": 5,
+            "title": "Projektimi i sistemit solar",
+            "shortTitle": "Projektimi i sistemit",
+            "subtitle": "Projekti përfundimtar për ekzekutim — këtu dalin sasitë e projektit",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Rroni · Agoni · Edon",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "P5.1",
+                    "nr": "5.1",
+                    "ref": "5a",
+                    "sort": 1,
+                    "title": "Definimi i saktë i kapacitetit të parkut solar",
+                    "shortTitle": null,
+                    "description": "Kapaciteti përfundimtar pas matjeve gjeodezike. Nëse ndryshon nga oferta, njoftohet klienti dhe përditësohet oferta.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": "nëse ndryshon nga oferta",
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P5.2",
+                    "nr": "5.2",
+                    "ref": "5b",
+                    "sort": 2,
+                    "title": "Projektimi i situacionit të parkut solar",
+                    "shortTitle": null,
+                    "description": "Vendosja e saktë e tabelave në parcelë sipas rilevimit: rreshtat, blloqet, distanca mes rreshtave.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P5.3",
+                    "nr": "5.3",
+                    "ref": "5c",
+                    "sort": 3,
+                    "title": "Pozicionimi i inverterëve, kanaleve të kabllove etj.",
+                    "shortTitle": null,
+                    "description": "Ku vendosen inverterët, nga kalojnë kanalet e kabllove, ku është trafostacioni dhe pika e kyçjes.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P5.4",
+                    "nr": "5.4",
+                    "ref": "5d",
+                    "sort": 4,
+                    "title": "Përpilimi i listës së materialeve të nevojshme për implementimin e projektit",
+                    "shortTitle": null,
+                    "description": "Lista e plotë e materialeve me sasi. Është baza për porosinë dhe për sasitë e fazave në terren (pila, tabela, panele, metra kanal).",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P5.5",
+                    "nr": "5.5",
+                    "ref": "5e",
+                    "sort": 5,
+                    "title": "Nxjerrja e pikave të konstruksionit të tabelave për gjeodetin",
+                    "shortTitle": null,
+                    "description": "Koordinatat e çdo pile / tabele që gjeodeti do t’i piketojë në terren.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Distanca mes rreshtave kontrollohet për hije në ditën më të shkurtër (21 dhjetor).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Sasitë e listës së materialeve përputhen me situacionin: nr. tabelash × pila, panele, inverterë, metra kanal, metra rrethojë.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Pikat e tabelave dorëzohen në formatin që kërkon gjeodeti (DXF / CSV).",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Situacioni i parkut (DWG)",
+                    "isProposal": true
+                },
+                {
+                    "name": "Lista e materialeve (BOM)",
+                    "isProposal": true
+                },
+                {
+                    "name": "Pikat e konstruksionit për gjeodetin (DXF / CSV)",
+                    "isProposal": true
+                }
+            ],
+            "risks": [
+                "Ndryshim i kapacitetit pas ofertës që kërkon rinegocim me klientin."
+            ],
+            "dependsOn": ["P3", "P4"],
+            "enables": ["P6", "P7", "F6"],
+            "documentRemark": null
+        },
+        {
+            "code": "P6",
+            "section": "para",
+            "nr": "6",
+            "ref": "6",
+            "sort": 6,
+            "title": "Porosia e materialeve",
+            "shortTitle": "Porosia e materialeve",
+            "subtitle": "Porositja dhe arritja e materialeve",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Edon · Vigan (porosia) · Besi (logjistika, stoku)",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "P6.1",
+                    "nr": "6.1",
+                    "ref": "6a",
+                    "sort": 1,
+                    "title": "Porosia e konstruksionit",
+                    "shortTitle": null,
+                    "description": "Konstruksioni porositet sipas analizës së Isotec-ut (lloji i pilave) dhe listës së materialeve.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P6.2",
+                    "nr": "6.2",
+                    "ref": "6b",
+                    "sort": 2,
+                    "title": "Porosia e inverterëve",
+                    "shortTitle": null,
+                    "description": "Inverterët sipas situacionit (numri, fuqia, pozicionet).",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P6.3",
+                    "nr": "6.3",
+                    "ref": "6c",
+                    "sort": 3,
+                    "title": "Porosia e rrethojës",
+                    "shortTitle": null,
+                    "description": "Rrethoja sipas perimetrit të parcelës. Vetëm kur projekti ka rrethim.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": "rrethoja",
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P6.4",
+                    "nr": "6.4",
+                    "ref": "6d",
+                    "sort": 4,
+                    "title": "Etj.",
+                    "shortTitle": null,
+                    "description": "Vend i lirë në dokumentin e inxhinierit për porosi të tjera. Plotësohet për çdo projekt.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": true,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Çdo porosi ka datën e pritur të arritjes, e krahasuar me fillimin e fazës që e përdor.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Materiali që arrin regjistrohet në Stok nga Besi para se të dërgohet në punishte.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Konfirmimet e porosive me datat e arritjes",
+                    "isProposal": true
+                },
+                {
+                    "name": "Statusi për çdo porosi: Porositur → Në transport → Në depo → Në punishte",
+                    "isProposal": true
+                }
+            ],
+            "risks": [
+                "Vonesë në transport që shtyn fillimin e konstruksionit."
+            ],
+            "dependsOn": ["P3", "P5"],
+            "enables": ["F1"],
+            "documentRemark": "Pika 6e e dokumentit është bosh — e lënë si vend i lirë."
+        },
+        {
+            "code": "P7",
+            "section": "para",
+            "nr": "7",
+            "ref": "7",
+            "sort": 7,
+            "title": "Piketimi nga gjeodeti",
+            "shortTitle": "Piketimi",
+            "subtitle": "Shënimi i pikave në terren — porta për fillimin e punës në terren",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Gjeodeti · Agoni (prezent në terren)",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": true,
+            "steps": [
+                {
+                    "code": "P7.1",
+                    "nr": "7.1",
+                    "ref": "7a",
+                    "sort": 1,
+                    "title": "Piketimi i kufijve të parcelës",
+                    "shortTitle": null,
+                    "description": "Qoshet e parcelës shënohen me piketa në terren.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P7.2",
+                    "nr": "7.2",
+                    "ref": "7b",
+                    "sort": 2,
+                    "title": "Piketimi i rrethojës",
+                    "shortTitle": null,
+                    "description": "Vija e rrethojës dhe pozicioni i portës shënohen me piketa.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": "në rast nevoje",
+                    "optionKey": "rrethoja",
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "P7.3",
+                    "nr": "7.3",
+                    "ref": "7c",
+                    "sort": 3,
+                    "title": "Piketimi i tabelave të paneleve solare",
+                    "shortTitle": null,
+                    "description": "Pikat e pilave / tabelave nga projekti (faza 5.5) shënohen në terren. Këtu ngulen pilat.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Pikat e piketuara kontrollohen kundrejt situacionit (mostër: 1 në 10 tabela).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Piketat shënohen qartë dhe mbrohen deri në fillimin e ngulitjes së pilave.",
+                    "isProposal": true
+                }
+            ],
+            "results": [
+                {
+                    "name": "Procesverbali i piketimit",
+                    "isProposal": true
+                }
+            ],
+            "risks": [
+                "Piketa të lëvizura nga makineritë ose bagëtia para fillimit."
+            ],
+            "dependsOn": ["P5"],
+            "enables": ["F2", "F3"],
+            "documentRemark": null
+        },
+        {
+            "code": "F1",
+            "section": "terren",
+            "nr": "8.1",
+            "ref": "8a",
+            "sort": 8,
+            "title": "Përgatitjet e punishtes për fillimin e punës",
+            "shortTitle": "Përgatitja e punishtes",
+            "subtitle": "Makineria dhe materiali arrijnë në punishte",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · Besi (logjistika)",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F1.1",
+                    "nr": "8.1.1",
+                    "ref": "8a.i",
+                    "sort": 1,
+                    "title": "Dërgimi i kontejnerit në punishte",
+                    "shortTitle": null,
+                    "description": "Kontejneri shërben si depo e mbyllur për veglat dhe materialin e vogël, dhe si zyrë në punishte.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": "në rast nevoje",
+                    "optionKey": "kontejneri",
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F1.2",
+                    "nr": "8.1.2",
+                    "ref": "8a.ii",
+                    "sort": 2,
+                    "title": "Dërgimi i teleskopit në punishte",
+                    "shortTitle": null,
+                    "description": "Teleskopi (ngarkuesi teleskopik) për shkarkimin e kamionëve dhe lëvizjen e materialit brenda punishtes.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F1.3",
+                    "nr": "8.1.3",
+                    "ref": "8a.iii",
+                    "sort": 3,
+                    "title": "Shkarkimi i konstruksionit në punishte",
+                    "shortTitle": null,
+                    "description": "Konstruksioni shkarkohet pranë blloqeve ku do të montohet, jo mbi rreshtat e piketuara.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F1.4",
+                    "nr": "8.1.4",
+                    "ref": "8a.iv",
+                    "sort": 4,
+                    "title": "Shkarkimi i rrethojës në punishte",
+                    "shortTitle": null,
+                    "description": "Shtyllat dhe rrjeta e rrethojës shkarkohen përgjatë perimetrit.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": "rrethoja",
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Materiali i shkarkuar përputhet me listën e porosisë: sasia, dëmtimet, numrat serikë. Besi e shënon në Stok, Rroni e konfirmon për projektin.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Rruga e qasjes mban kamionët; zona e shkarkimit nuk bllokon rreshtat e tabelave.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Material i dëmtuar në transport që zbulohet vonë.",
+                "Qasje e vështirë për kamionë pas shiut."
+            ],
+            "dependsOn": ["P6"],
+            "enables": ["F2", "F3"],
+            "documentRemark": null
+        },
+        {
+            "code": "F2",
+            "section": "terren",
+            "nr": "8.2",
+            "ref": "8b",
+            "sort": 9,
+            "title": "Rrethimi i parcelës",
+            "shortTitle": "Rrethimi i parcelës",
+            "subtitle": "Rrethoja dhe porta përgjatë vijës së piketuar",
+            "documentNote": "në rast nevoje",
+            "optionKey": "rrethoja",
+            "responsibleDefault": "Nënkontraktori",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "m",
+                "label": "metra rrethojë",
+                "quantityKey": "rrethoja"
+            },
+            "sequential": false,
+            "isGate": false,
+            "steps": [],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Rrethoja ndjek pikat e piketuara nga gjeodeti (faza 7.2).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Porta vendoset sipas situacionit dhe lejon hyrjen e kamionëve dhe të teleskopit.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": ["Kufi i kontestuar me parcelat fqinje."],
+            "dependsOn": ["P7", "F1"],
+            "enables": [],
+            "documentRemark": null
+        },
+        {
+            "code": "F3",
+            "section": "terren",
+            "nr": "8.3",
+            "ref": "8c",
+            "sort": 10,
+            "title": "Montimi i konstruksionit të paneleve solare",
+            "shortTitle": "Montimi i konstruksionit",
+            "subtitle": "Pilat → beams → purlinat → X-at → testimi i bulonave, tabelë pas tabele",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "tabela",
+                "label": "tabela të përfunduara",
+                "quantityKey": "tabela"
+            },
+            "sequential": true,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F3.1",
+                    "nr": "8.3.1",
+                    "ref": "8c.i",
+                    "sort": 1,
+                    "title": "Ngulitja e pilave",
+                    "shortTitle": null,
+                    "description": "Pilat (shtyllat e çelikut) ngulen në tokë në pikat e piketuara, me makinën e ngulitjes, në thellësinë e përcaktuar nga analiza e Isotec-ut.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "pila",
+                        "quantityKey": "pila"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F3.2",
+                    "nr": "8.3.2",
+                    "ref": "8c.ii",
+                    "sort": 2,
+                    "title": "Montimi i Beams",
+                    "shortTitle": null,
+                    "description": "Beams (traversat kryesore) montohen mbi pila dhe japin pjerrësinë e tabelës.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F3.3",
+                    "nr": "8.3.3",
+                    "ref": "8c.iii",
+                    "sort": 3,
+                    "title": "Montimi i purlinave",
+                    "shortTitle": null,
+                    "description": "Purlinat (profilet gjatësore) montohen mbi beams. Mbi to vendosen panelet.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F3.4",
+                    "nr": "8.3.4",
+                    "ref": "8c.iv",
+                    "sort": 4,
+                    "title": "Montimi i X-ave të shkurtër",
+                    "shortTitle": null,
+                    "description": "Diagonalet e shkurtra (X) mes pilës së përparme dhe të pasme — shtangojnë tabelën në drejtimin veri–jug.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F3.5",
+                    "nr": "8.3.5",
+                    "ref": "8c.v",
+                    "sort": 5,
+                    "title": "Montimi i X-ave të gjatë",
+                    "shortTitle": null,
+                    "description": "Diagonalet e gjata (X) mes pilave fqinje përgjatë rreshtit — shtangojnë tabelën në drejtimin lindje–perëndim.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F3.6",
+                    "nr": "8.3.6",
+                    "ref": "8c.vi",
+                    "sort": 6,
+                    "title": "Testimi i të gjithë bulonave të konstruksionit dhe shënjëzimi i tyre",
+                    "shortTitle": null,
+                    "description": "Çdo bulon shtrëngohet me momentin e kërkuar dhe shënohet me marker. Bulon pa shenjë = bulon pa kontroll. Tabela quhet e përfunduar vetëm pas këtij hapi.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": true,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Thellësia e ngulitjes dhe vertikaliteti i pilave sipas analizës së Isotec-ut (mostër për çdo tabelë).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Pozicioni i pilave brenda tolerancës nga pikat e gjeodetit.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Pilat që hasin gurë ose devijojnë regjistrohen me foto dhe raportohen te Rroni para se të vazhdohet.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Toka më e fortë ose më e butë se te pull-out testi: pila nuk arrin thellësinë ose nuk mban.",
+                "Shiu e kthen terrenin në baltë dhe ndalon makinën e ngulitjes."
+            ],
+            "dependsOn": ["P7", "F1"],
+            "enables": ["F4", "F5", "F8"],
+            "documentRemark": null
+        },
+        {
+            "code": "F4",
+            "section": "terren",
+            "nr": "8.4",
+            "ref": "8d",
+            "sort": 11,
+            "title": "Montimi i paneleve solare",
+            "shortTitle": "Montimi i paneleve",
+            "subtitle": "Panelet vendosen mbi purlina, bllok pas blloku, pas konstruksionit",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "panele",
+                "label": "panele të montuara",
+                "quantityKey": "panele"
+            },
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F4.1",
+                    "nr": "8.4.1",
+                    "ref": "8d.i",
+                    "sort": 1,
+                    "title": "Testimi i bulonave të mesoreve dhe fundoreve",
+                    "shortTitle": null,
+                    "description": "Bulonat e mesoreve (mid-clamps) dhe të fundoreve (end-clamps) që mbajnë panelet shtrëngohen me momentin e kërkuar dhe testohen tabelë pas tabele.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "tabela",
+                        "quantityKey": "tabela"
+                    },
+                    "isEngineerCheck": true,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Panelet kontrollohen për dëmtime (xham, kornizë) para montimit; dëmtimet fotografohen dhe raportohen.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Konektorët lidhen deri në \"klik\" dhe kabllot e stringjeve fiksohen nën panel, pa prekur tokën.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Rreshtimi i paneleve në tabelë: hapësira uniforme, asnjë panel jashtë vijës.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Erë e fortë gjatë montimit.",
+                "Thyerje xhami nga trajtimi i gabuar."
+            ],
+            "dependsOn": ["F3"],
+            "enables": ["F10"],
+            "documentRemark": null
+        },
+        {
+            "code": "F5",
+            "section": "terren",
+            "nr": "8.5",
+            "ref": "8e",
+            "sort": 12,
+            "title": "Montimi i inverterëve",
+            "shortTitle": "Montimi i inverterëve",
+            "subtitle": "Profilet mbajtëse → inverterët → kanalet metalike",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · elektricisti · mbikëqyr Rroni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "inverterë",
+                "label": "inverterë të montuar",
+                "quantityKey": "invertere"
+            },
+            "sequential": true,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F5.1",
+                    "nr": "8.5.1",
+                    "ref": "8e.i",
+                    "sort": 1,
+                    "title": "Montimi i profileve mbajtëse të zinktuara të inverterëve",
+                    "shortTitle": null,
+                    "description": "Profilet e zinktuara montohen në konstruksion (ose në shtylla të veçanta) në pozicionin e inverterit sipas situacionit.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "inverterë",
+                        "quantityKey": "invertere"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F5.2",
+                    "nr": "8.5.2",
+                    "ref": "8e.ii",
+                    "sort": 2,
+                    "title": "Montimi i inverterëve",
+                    "shortTitle": null,
+                    "description": "Inverteri fiksohet në profilet mbajtëse. Numri serik regjistrohet me pozicionin e tij.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "inverterë",
+                        "quantityKey": "invertere"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F5.3",
+                    "nr": "8.5.3",
+                    "ref": "8e.iii",
+                    "sort": 3,
+                    "title": "Montimi i kanaleve metalike të kabllove",
+                    "shortTitle": null,
+                    "description": "Kanalet metalike që çojnë kabllot DC dhe AC deri te inverteri montohen dhe tokëzohen.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "inverterë",
+                        "quantityKey": "invertere"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Pozicioni i inverterëve sipas situacionit: distancat e ventilimit sipas prodhuesit, pa diell direkt në mesditë ku është e mundur.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Numri serik i çdo inverteri regjistrohet me pozicionin e tij (duhet për emërtimet në fund).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Kanalet metalike tokëzohen dhe kanë vazhdimësi elektrike.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": ["Dëmtim i inverterit gjatë transportit ose montimit."],
+            "dependsOn": ["F3"],
+            "enables": ["F10"],
+            "documentRemark": null
+        },
+        {
+            "code": "F6",
+            "section": "terren",
+            "nr": "8.6",
+            "ref": "8f",
+            "sort": 13,
+            "title": "Hapja e kanaleve nëpër shtrirjen e kabllove",
+            "shortTitle": "Hapja e kanaleve",
+            "subtitle": "Traseja miratohet, pastaj hapet kanali",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · Rroni (traseja)",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "m",
+                "label": "metra kanal të hapur",
+                "quantityKey": "kanale"
+            },
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F6.1",
+                    "nr": "8.6.1",
+                    "ref": "8f.i",
+                    "sort": 1,
+                    "title": "Definimi i trasesë së kanalit",
+                    "shortTitle": null,
+                    "description": "Traseja shënohet në terren sipas situacionit (faza 5.3), duke shmangur rreshtat e pilave dhe rrugët e brendshme.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F6.2",
+                    "nr": "8.6.2",
+                    "ref": "8f.ii",
+                    "sort": 2,
+                    "title": "Definimi i pozicionit të trafostacionit",
+                    "shortTitle": null,
+                    "description": "Pozicioni i trafostacionit konfirmohet në terren para hapjes së kanalit kryesor AC.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Thellësia dhe gjerësia e kanalit sipas projektit, e matur çdo 50 m.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Kanali nuk hapet para se traseja të miratohet nga Rroni.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Kanali i hapur sinjalizohet dhe nuk lihet pa mbrojtje gjatë natës.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Shi që mbush kanalin.",
+                "Kabllo ose instalime ekzistuese nëntokësore."
+            ],
+            "dependsOn": ["P5"],
+            "enables": ["F7", "F9"],
+            "documentRemark": null
+        },
+        {
+            "code": "F7",
+            "section": "terren",
+            "nr": "8.7",
+            "ref": "8g",
+            "sort": 14,
+            "title": "Punimet në kanalin e kabllove",
+            "shortTitle": "Punimet në kanal",
+            "subtitle": "Shtatë shtresa, në këtë radhë të saktë — nga fundi lart",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · elektricisti · mbikëqyr Rroni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "m",
+                "label": "metra kanal të mbuluar",
+                "quantityKey": "kanale"
+            },
+            "sequential": true,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F7.1",
+                    "nr": "8.7.1",
+                    "ref": "8g.i",
+                    "sort": 1,
+                    "title": "Shtrirja e shiritit të tokëzimit",
+                    "shortTitle": "Shiriti i tokëzimit",
+                    "description": "Shiriti i tokëzimit (çelik i zinktuar) vendoset në fund të kanalit, në kontakt me tokën.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.2",
+                    "nr": "8.7.2",
+                    "ref": "8g.ii",
+                    "sort": 2,
+                    "title": "Mbulimi i pjesës së parë me rërë",
+                    "shortTitle": "Rëra · shtresa 1",
+                    "description": "Shtresa e parë e rërës: shtrati mbi të cilin shtrihen kabllot, që gurët të mos i dëmtojnë.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.3",
+                    "nr": "8.7.3",
+                    "ref": "8g.iii",
+                    "sort": 3,
+                    "title": "Shtrirja e kabllove AC",
+                    "shortTitle": "Kabllot AC",
+                    "description": "Kabllot AC (nga inverterët drejt trafostacionit) shtrihen mbi rërë.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.4",
+                    "nr": "8.7.4",
+                    "ref": "8g.iv",
+                    "sort": 4,
+                    "title": "Shtrirja e kabllove DC me gypa mbrojtës",
+                    "shortTitle": "Kabllot DC në gypa",
+                    "description": "Kabllot DC futen në gypa mbrojtës dhe shtrihen pranë kabllove AC.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.5",
+                    "nr": "8.7.5",
+                    "ref": "8g.v",
+                    "sort": 5,
+                    "title": "Mbulimi i pjesës së dytë me rërë",
+                    "shortTitle": "Rëra · shtresa 2",
+                    "description": "Shtresa e dytë e rërës mbulon kabllot nga lart.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.6",
+                    "nr": "8.7.6",
+                    "ref": "8g.vi",
+                    "sort": 6,
+                    "title": "Shtrirja e shiritit sinjalizues",
+                    "shortTitle": "Shiriti sinjalizues",
+                    "description": "Shiriti paralajmërues vendoset mbi rërë: kushdo që gërmon më vonë e sheh para se të arrijë te kabllot.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F7.7",
+                    "nr": "8.7.7",
+                    "ref": "8g.vii",
+                    "sort": 7,
+                    "title": "Mbulimi i kanalit",
+                    "shortTitle": "Mbulimi i kanalit",
+                    "description": "Kanali mbushet me dhe dhe ngjeshet. Pas këtij hapi kanali nuk hapet më.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "m",
+                        "quantityKey": "kanale"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Lidhjet e shiritit të tokëzimit shtrëngohen / saldohen dhe matet vazhdimësia para mbulimit.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Trashësia e shtresave të rërës sipas projektit.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Kanali fotografohet me kabllot e shtrira PARA mbulimit. Pa foto nuk mbulohet.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 4,
+                    "text": "Skajet e kabllove mbyllen dhe etiketohen.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Mbulimi i kanalit para kontrollit.",
+                "Dëmtim i gypave DC nga gurët ose nga makineria."
+            ],
+            "dependsOn": ["F6"],
+            "enables": ["F10"],
+            "documentRemark": null
+        },
+        {
+            "code": "F8",
+            "section": "terren",
+            "nr": "8.8",
+            "ref": "8h",
+            "sort": 15,
+            "title": "Montimi i senzorëve",
+            "shortTitle": "Montimi i senzorëve",
+            "subtitle": "Senzorët e rrezatimit dhe të temperaturës për monitorim",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Elektricisti · Rroni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "copë",
+                "label": "senzorë të montuar",
+                "quantityKey": "senzore"
+            },
+            "sequential": false,
+            "isGate": false,
+            "steps": [],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Senzori i rrezatimit vendoset me të njëjtin kënd dhe orientim si panelet, pa hije.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Senzori i temperaturës së panelit ngjitet në anën e pasme të një paneli përfaqësues.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Senzor i montuar në hije: të dhëna monitorimi të gabuara."
+            ],
+            "dependsOn": ["F3"],
+            "enables": ["F12"],
+            "documentRemark": null
+        },
+        {
+            "code": "F9",
+            "section": "terren",
+            "nr": "8.9",
+            "ref": "8i",
+            "sort": 16,
+            "title": "Ndërtimi i objektit të trafostacionit",
+            "shortTitle": "Objekti i trafostacionit",
+            "subtitle": "Themeli dhe objekti ku vendoset trafostacioni",
+            "documentNote": "në rast nevoje",
+            "optionKey": "trafostacioni",
+            "responsibleDefault": "Nënkontraktori · Rroni",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Themeli sipas vizatimit të furnizuesit të trafostacionit.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Hyrjet e kabllove drejtohen nga kanali kryesor AC.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Koordinimi me operatorin e rrjetit për kyçjen bëhet para përfundimit të objektit.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": ["Vonesë e operatorit të rrjetit për kyçjen."],
+            "dependsOn": ["F6"],
+            "enables": ["F10"],
+            "documentRemark": null
+        },
+        {
+            "code": "F10",
+            "section": "terren",
+            "nr": "8.10",
+            "ref": "8j",
+            "sort": 17,
+            "title": "Lidhjet e kabllove",
+            "shortTitle": "Lidhjet e kabllove",
+            "subtitle": "AC dhe DC në inverterë, AC në trafostacion",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Elektricisti · Rroni",
+            "responsibleIsProposal": true,
+            "unit": {
+                "code": "inverterë",
+                "label": "inverterë të lidhur",
+                "quantityKey": "invertere"
+            },
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F10.1",
+                    "nr": "8.10.1",
+                    "ref": "8j.i",
+                    "sort": 1,
+                    "title": "Lidhjet e kabllove AC në inverterë",
+                    "shortTitle": null,
+                    "description": "Kablloja AC e çdo inverteri lidhet në terminalet AC, me momentin e shtrëngimit sipas prodhuesit.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "inverterë",
+                        "quantityKey": "invertere"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F10.2",
+                    "nr": "8.10.2",
+                    "ref": "8j.ii",
+                    "sort": 2,
+                    "title": "Lidhjet e kabllove DC në inverterë",
+                    "shortTitle": null,
+                    "description": "Stringjet lidhen në hyrjet DC të inverterit. Çdo string matet para lidhjes.",
+                    "kind": "unit",
+                    "unit": {
+                        "code": "inverterë",
+                        "quantityKey": "invertere"
+                    },
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F10.3",
+                    "nr": "8.10.3",
+                    "ref": "8j.iii",
+                    "sort": 3,
+                    "title": "Lidhjet e kabllove AC në trafostacion",
+                    "shortTitle": null,
+                    "description": "Kabllot AC nga inverterët lidhen në trafostacion / pikën e kyçjes.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Çdo string matet (Voc dhe polariteti) dhe regjistrohet para lidhjes në inverter.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Rezistenca e izolimit të kabllove AC matet para lidhjes.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Momenti i shtrëngimit në terminale sipas prodhuesit; renditja e fazave kontrollohet në trafostacion.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Polaritet i ndërruar në string.",
+                "Lidhje e lirë që nxehet."
+            ],
+            "dependsOn": ["F4", "F5", "F7", "F9"],
+            "enables": ["F11"],
+            "documentRemark": null
+        },
+        {
+            "code": "F11",
+            "section": "terren",
+            "nr": "8.11",
+            "ref": "8k",
+            "sort": 18,
+            "title": "Punët përfundimtare",
+            "shortTitle": "Punët përfundimtare",
+            "subtitle": "Emërtimet, izolimet, fashetimi — sistemi bëhet i lexueshëm",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Nënkontraktori · Agoni",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [
+                {
+                    "code": "F11.1",
+                    "nr": "8.11.1",
+                    "ref": "8k.i",
+                    "sort": 1,
+                    "title": "Emërtimet e inverterëve",
+                    "shortTitle": null,
+                    "description": "Çdo inverter etiketohet me numrin e tij sipas skemës.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F11.2",
+                    "nr": "8.11.2",
+                    "ref": "8k.ii",
+                    "sort": 2,
+                    "title": "Emërtimet e stringjeve",
+                    "shortTitle": null,
+                    "description": "Çdo string etiketohet në të dy skajet (te paneli dhe te inverteri).",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F11.3",
+                    "nr": "8.11.3",
+                    "ref": "8k.iii",
+                    "sort": 3,
+                    "title": "Izolimet e gypave të kabllove DC",
+                    "shortTitle": null,
+                    "description": "Skajet e gypave mbyllen që të mos hyjnë uji dhe brejtësit.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F11.4",
+                    "nr": "8.11.4",
+                    "ref": "8k.iv",
+                    "sort": 4,
+                    "title": "Fashetimi i kabllove",
+                    "shortTitle": null,
+                    "description": "Kabllot lidhen me fasheta rezistente ndaj UV nën panele dhe përgjatë konstruksionit.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": false,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                },
+                {
+                    "code": "F11.5",
+                    "nr": "8.11.5",
+                    "ref": "8k.v",
+                    "sort": 5,
+                    "title": "Etj.",
+                    "shortTitle": null,
+                    "description": "Vend i lirë në dokumentin e inxhinierit për punë të tjera përfundimtare.",
+                    "kind": "check",
+                    "unit": null,
+                    "isEngineerCheck": false,
+                    "isEditableSlot": true,
+                    "documentNote": null,
+                    "optionKey": null,
+                    "descriptionIsProposal": true
+                }
+            ],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Emërtimet përputhen me skemën njëvijore dhe planin e stringjeve.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Punishtja pastrohet; materiali i mbetur kthehet në depo dhe regjistrohet në Stok.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": [
+                "Etiketa që nuk përputhen me skemën: humbje kohe në çdo defekt të ardhshëm."
+            ],
+            "dependsOn": ["F10"],
+            "enables": ["F12"],
+            "documentRemark": null
+        },
+        {
+            "code": "F12",
+            "section": "terren",
+            "nr": "8.12",
+            "ref": "8l",
+            "sort": 19,
+            "title": "Komisionimi i sistemit solar",
+            "shortTitle": "Komisionimi",
+            "subtitle": "Testet, ndezja dhe dorëzimi te klienti",
+            "documentNote": null,
+            "optionKey": null,
+            "responsibleDefault": "Rroni · Edon · klienti",
+            "responsibleIsProposal": true,
+            "unit": null,
+            "sequential": false,
+            "isGate": false,
+            "steps": [],
+            "engineerChecks": [
+                {
+                    "sort": 1,
+                    "text": "Inspektimi vizual i gjithë sistemit.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 2,
+                    "text": "Vazhdimësia e tokëzimit dhe rezistenca e izolimit (me protokoll).",
+                    "isProposal": true
+                },
+                {
+                    "sort": 3,
+                    "text": "Voc / Isc për çdo string krahasohen me vlerat e pritura.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 4,
+                    "text": "Inverterët ndizen, parametrat e rrjetit vendosen, monitorimi online.",
+                    "isProposal": true
+                },
+                {
+                    "sort": 5,
+                    "text": "Dokumentacioni i dorëzimit: as-built, protokollet e testeve, garancitë.",
+                    "isProposal": true
+                }
+            ],
+            "results": [],
+            "risks": ["Kyçje e vonuar nga operatori i rrjetit."],
+            "dependsOn": ["F8", "F11"],
+            "enables": [],
+            "documentRemark": null
         }
-      ],
-      "risks": [
-        "Parcelë me kufij të paqartë ose pronësi të ndarë."
-      ],
-      "dependsOn": [],
-      "enables": [
-        "P2"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "P2",
-      "section": "para",
-      "nr": "2",
-      "ref": "2",
-      "sort": 2,
-      "title": "Ofertimi",
-      "shortTitle": "Ofertimi",
-      "subtitle": "Paramasa dhe oferta për klientin",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Rroni · miratimi: Edon / Vigan",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "P2.1",
-          "nr": "2.1",
-          "ref": "2a",
-          "sort": 1,
-          "title": "Përpilimi i paramasës",
-          "shortTitle": null,
-          "description": "Lista e sasive: panele, konstruksion, inverterë, kabllo, kanale, rrethojë. Është baza për çmimin dhe më vonë për listën e materialeve.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P2.2",
-          "nr": "2.2",
-          "ref": "2b",
-          "sort": 2,
-          "title": "Përpilimi i ofertës",
-          "shortTitle": null,
-          "description": "Oferta teknike dhe financiare për klientin, mbi bazën e paramasës.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Sasitë e paramasës përputhen me draft projektin (numri i tabelave, paneleve, inverterëve).",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Oferta miratohet nga Edon ose Vigan para se t’i dërgohet klientit.",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Paramasa (Excel)",
-          "isProposal": true
-        },
-        {
-          "name": "Oferta (PDF) · statusi: dërguar / pranuar",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Çmime të ndryshuara të materialit mes ofertës dhe porosisë."
-      ],
-      "dependsOn": [
-        "P1"
-      ],
-      "enables": [
-        "P3"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "P3",
-      "section": "para",
-      "nr": "3",
-      "ref": "3",
-      "sort": 3,
-      "title": "Pull Out Testi",
-      "shortTitle": "Pull Out Testi",
-      "subtitle": "Testimi i tokës për pilat e konstruksionit",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Rroni · Agoni (terren) · Isotec (analiza)",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "P3.1",
-          "nr": "3.1",
-          "ref": "3a",
-          "sort": 1,
-          "title": "Testimi i tokës",
-          "shortTitle": null,
-          "description": "Pila provë ngulen në pika të ndryshme të parcelës dhe matet forca e tërheqjes (pull-out), për të parë sa mban toka.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P3.2",
-          "nr": "3.2",
-          "ref": "3b",
-          "sort": 2,
-          "title": "Përmbledhja e rezultateve",
-          "shortTitle": null,
-          "description": "Rezultatet e çdo pike (forca, thellësia, lloji i tokës) mblidhen në një raport të vetëm.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P3.3",
-          "nr": "3.3",
-          "ref": "3c",
-          "sort": 3,
-          "title": "Dërgimi i rezultateve tek Isotec-u për analizë",
-          "shortTitle": null,
-          "description": "Isotec analizon rezultatet dhe përcakton llojin dhe thellësinë e pilave për këtë tokë. Pa këtë përgjigje nuk porositet konstruksioni.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Pikat e testit shpërndahen në gjithë parcelën dhe mbulojnë çdo zonë me tokë të ndryshme.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Çdo pikë ka foto, koordinata GPS dhe vlerën e forcës (kN).",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Përgjigja e Isotec-ut ruhet në projekt para se të porositet konstruksioni.",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Raporti i pull-out testit",
-          "isProposal": true
-        },
-        {
-          "name": "Analiza e Isotec-ut: lloji dhe thellësia e pilave",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Tokë jo-uniforme: një zonë mban, tjetra jo."
-      ],
-      "dependsOn": [
-        "P2"
-      ],
-      "enables": [
-        "P5",
-        "P6"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "P4",
-      "section": "para",
-      "nr": "4",
-      "ref": "4",
-      "sort": 4,
-      "title": "Matjet gjeodezike të parcelës së parkut solar",
-      "shortTitle": "Matjet gjeodezike",
-      "subtitle": "Rilevimi gjeodezik i terrenit",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Gjeodeti (i jashtëm) · koordinon Rroni",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Matjet përfshijnë nivelet e terrenit, pengesat ekzistuese (shtylla, rrugë, ujë) dhe kufijtë.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Sistemi koordinativ është i njëjti që do të përdoret për piketim.",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Rilevimi gjeodezik (DWG / DXF) me nivelet e terrenit",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Terren me pjerrësi që ndryshon distancën mes rreshtave."
-      ],
-      "dependsOn": [
-        "P2"
-      ],
-      "enables": [
-        "P5"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "P5",
-      "section": "para",
-      "nr": "5",
-      "ref": "5",
-      "sort": 5,
-      "title": "Projektimi i sistemit solar",
-      "shortTitle": "Projektimi i sistemit",
-      "subtitle": "Projekti përfundimtar për ekzekutim — këtu dalin sasitë e projektit",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Rroni · Agoni · Edon",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "P5.1",
-          "nr": "5.1",
-          "ref": "5a",
-          "sort": 1,
-          "title": "Definimi i saktë i kapacitetit të parkut solar",
-          "shortTitle": null,
-          "description": "Kapaciteti përfundimtar pas matjeve gjeodezike. Nëse ndryshon nga oferta, njoftohet klienti dhe përditësohet oferta.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": "nëse ndryshon nga oferta",
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P5.2",
-          "nr": "5.2",
-          "ref": "5b",
-          "sort": 2,
-          "title": "Projektimi i situacionit të parkut solar",
-          "shortTitle": null,
-          "description": "Vendosja e saktë e tabelave në parcelë sipas rilevimit: rreshtat, blloqet, distanca mes rreshtave.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P5.3",
-          "nr": "5.3",
-          "ref": "5c",
-          "sort": 3,
-          "title": "Pozicionimi i inverterëve, kanaleve të kabllove etj.",
-          "shortTitle": null,
-          "description": "Ku vendosen inverterët, nga kalojnë kanalet e kabllove, ku është trafostacioni dhe pika e kyçjes.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P5.4",
-          "nr": "5.4",
-          "ref": "5d",
-          "sort": 4,
-          "title": "Përpilimi i listës së materialeve të nevojshme për implementimin e projektit",
-          "shortTitle": null,
-          "description": "Lista e plotë e materialeve me sasi. Është baza për porosinë dhe për sasitë e fazave në terren (pila, tabela, panele, metra kanal).",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P5.5",
-          "nr": "5.5",
-          "ref": "5e",
-          "sort": 5,
-          "title": "Nxjerrja e pikave të konstruksionit të tabelave për gjeodetin",
-          "shortTitle": null,
-          "description": "Koordinatat e çdo pile / tabele që gjeodeti do t’i piketojë në terren.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Distanca mes rreshtave kontrollohet për hije në ditën më të shkurtër (21 dhjetor).",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Sasitë e listës së materialeve përputhen me situacionin: nr. tabelash × pila, panele, inverterë, metra kanal, metra rrethojë.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Pikat e tabelave dorëzohen në formatin që kërkon gjeodeti (DXF / CSV).",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Situacioni i parkut (DWG)",
-          "isProposal": true
-        },
-        {
-          "name": "Lista e materialeve (BOM)",
-          "isProposal": true
-        },
-        {
-          "name": "Pikat e konstruksionit për gjeodetin (DXF / CSV)",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Ndryshim i kapacitetit pas ofertës që kërkon rinegocim me klientin."
-      ],
-      "dependsOn": [
-        "P3",
-        "P4"
-      ],
-      "enables": [
-        "P6",
-        "P7",
-        "F6"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "P6",
-      "section": "para",
-      "nr": "6",
-      "ref": "6",
-      "sort": 6,
-      "title": "Porosia e materialeve",
-      "shortTitle": "Porosia e materialeve",
-      "subtitle": "Porositja dhe arritja e materialeve",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Edon · Vigan (porosia) · Besi (logjistika, stoku)",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "P6.1",
-          "nr": "6.1",
-          "ref": "6a",
-          "sort": 1,
-          "title": "Porosia e konstruksionit",
-          "shortTitle": null,
-          "description": "Konstruksioni porositet sipas analizës së Isotec-ut (lloji i pilave) dhe listës së materialeve.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P6.2",
-          "nr": "6.2",
-          "ref": "6b",
-          "sort": 2,
-          "title": "Porosia e inverterëve",
-          "shortTitle": null,
-          "description": "Inverterët sipas situacionit (numri, fuqia, pozicionet).",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P6.3",
-          "nr": "6.3",
-          "ref": "6c",
-          "sort": 3,
-          "title": "Porosia e rrethojës",
-          "shortTitle": null,
-          "description": "Rrethoja sipas perimetrit të parcelës. Vetëm kur projekti ka rrethim.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": "rrethoja",
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P6.4",
-          "nr": "6.4",
-          "ref": "6d",
-          "sort": 4,
-          "title": "Etj.",
-          "shortTitle": null,
-          "description": "Vend i lirë në dokumentin e inxhinierit për porosi të tjera. Plotësohet për çdo projekt.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": true,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Çdo porosi ka datën e pritur të arritjes, e krahasuar me fillimin e fazës që e përdor.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Materiali që arrin regjistrohet në Stok nga Besi para se të dërgohet në punishte.",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Konfirmimet e porosive me datat e arritjes",
-          "isProposal": true
-        },
-        {
-          "name": "Statusi për çdo porosi: Porositur → Në transport → Në depo → Në punishte",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Vonesë në transport që shtyn fillimin e konstruksionit."
-      ],
-      "dependsOn": [
-        "P3",
-        "P5"
-      ],
-      "enables": [
-        "F1"
-      ],
-      "documentRemark": "Pika 6e e dokumentit është bosh — e lënë si vend i lirë."
-    },
-    {
-      "code": "P7",
-      "section": "para",
-      "nr": "7",
-      "ref": "7",
-      "sort": 7,
-      "title": "Piketimi nga gjeodeti",
-      "shortTitle": "Piketimi",
-      "subtitle": "Shënimi i pikave në terren — porta për fillimin e punës në terren",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Gjeodeti · Agoni (prezent në terren)",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": true,
-      "steps": [
-        {
-          "code": "P7.1",
-          "nr": "7.1",
-          "ref": "7a",
-          "sort": 1,
-          "title": "Piketimi i kufijve të parcelës",
-          "shortTitle": null,
-          "description": "Qoshet e parcelës shënohen me piketa në terren.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P7.2",
-          "nr": "7.2",
-          "ref": "7b",
-          "sort": 2,
-          "title": "Piketimi i rrethojës",
-          "shortTitle": null,
-          "description": "Vija e rrethojës dhe pozicioni i portës shënohen me piketa.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": "në rast nevoje",
-          "optionKey": "rrethoja",
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "P7.3",
-          "nr": "7.3",
-          "ref": "7c",
-          "sort": 3,
-          "title": "Piketimi i tabelave të paneleve solare",
-          "shortTitle": null,
-          "description": "Pikat e pilave / tabelave nga projekti (faza 5.5) shënohen në terren. Këtu ngulen pilat.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Pikat e piketuara kontrollohen kundrejt situacionit (mostër: 1 në 10 tabela).",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Piketat shënohen qartë dhe mbrohen deri në fillimin e ngulitjes së pilave.",
-          "isProposal": true
-        }
-      ],
-      "results": [
-        {
-          "name": "Procesverbali i piketimit",
-          "isProposal": true
-        }
-      ],
-      "risks": [
-        "Piketa të lëvizura nga makineritë ose bagëtia para fillimit."
-      ],
-      "dependsOn": [
-        "P5"
-      ],
-      "enables": [
-        "F2",
-        "F3"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F1",
-      "section": "terren",
-      "nr": "8.1",
-      "ref": "8a",
-      "sort": 8,
-      "title": "Përgatitjet e punishtes për fillimin e punës",
-      "shortTitle": "Përgatitja e punishtes",
-      "subtitle": "Makineria dhe materiali arrijnë në punishte",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · Besi (logjistika)",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F1.1",
-          "nr": "8.1.1",
-          "ref": "8a.i",
-          "sort": 1,
-          "title": "Dërgimi i kontejnerit në punishte",
-          "shortTitle": null,
-          "description": "Kontejneri shërben si depo e mbyllur për veglat dhe materialin e vogël, dhe si zyrë në punishte.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": "në rast nevoje",
-          "optionKey": "kontejneri",
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F1.2",
-          "nr": "8.1.2",
-          "ref": "8a.ii",
-          "sort": 2,
-          "title": "Dërgimi i teleskopit në punishte",
-          "shortTitle": null,
-          "description": "Teleskopi (ngarkuesi teleskopik) për shkarkimin e kamionëve dhe lëvizjen e materialit brenda punishtes.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F1.3",
-          "nr": "8.1.3",
-          "ref": "8a.iii",
-          "sort": 3,
-          "title": "Shkarkimi i konstruksionit në punishte",
-          "shortTitle": null,
-          "description": "Konstruksioni shkarkohet pranë blloqeve ku do të montohet, jo mbi rreshtat e piketuara.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F1.4",
-          "nr": "8.1.4",
-          "ref": "8a.iv",
-          "sort": 4,
-          "title": "Shkarkimi i rrethojës në punishte",
-          "shortTitle": null,
-          "description": "Shtyllat dhe rrjeta e rrethojës shkarkohen përgjatë perimetrit.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": "rrethoja",
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Materiali i shkarkuar përputhet me listën e porosisë: sasia, dëmtimet, numrat serikë. Besi e shënon në Stok, Rroni e konfirmon për projektin.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Rruga e qasjes mban kamionët; zona e shkarkimit nuk bllokon rreshtat e tabelave.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Material i dëmtuar në transport që zbulohet vonë.",
-        "Qasje e vështirë për kamionë pas shiut."
-      ],
-      "dependsOn": [
-        "P6"
-      ],
-      "enables": [
-        "F2",
-        "F3"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F2",
-      "section": "terren",
-      "nr": "8.2",
-      "ref": "8b",
-      "sort": 9,
-      "title": "Rrethimi i parcelës",
-      "shortTitle": "Rrethimi i parcelës",
-      "subtitle": "Rrethoja dhe porta përgjatë vijës së piketuar",
-      "documentNote": "në rast nevoje",
-      "optionKey": "rrethoja",
-      "responsibleDefault": "Nënkontraktori",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "m",
-        "label": "metra rrethojë",
-        "quantityKey": "rrethoja"
-      },
-      "sequential": false,
-      "isGate": false,
-      "steps": [],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Rrethoja ndjek pikat e piketuara nga gjeodeti (faza 7.2).",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Porta vendoset sipas situacionit dhe lejon hyrjen e kamionëve dhe të teleskopit.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Kufi i kontestuar me parcelat fqinje."
-      ],
-      "dependsOn": [
-        "P7",
-        "F1"
-      ],
-      "enables": [],
-      "documentRemark": null
-    },
-    {
-      "code": "F3",
-      "section": "terren",
-      "nr": "8.3",
-      "ref": "8c",
-      "sort": 10,
-      "title": "Montimi i konstruksionit të paneleve solare",
-      "shortTitle": "Montimi i konstruksionit",
-      "subtitle": "Pilat → beams → purlinat → X-at → testimi i bulonave, tabelë pas tabele",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "tabela",
-        "label": "tabela të përfunduara",
-        "quantityKey": "tabela"
-      },
-      "sequential": true,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F3.1",
-          "nr": "8.3.1",
-          "ref": "8c.i",
-          "sort": 1,
-          "title": "Ngulitja e pilave",
-          "shortTitle": null,
-          "description": "Pilat (shtyllat e çelikut) ngulen në tokë në pikat e piketuara, me makinën e ngulitjes, në thellësinë e përcaktuar nga analiza e Isotec-ut.",
-          "kind": "unit",
-          "unit": {
-            "code": "pila",
-            "quantityKey": "pila"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F3.2",
-          "nr": "8.3.2",
-          "ref": "8c.ii",
-          "sort": 2,
-          "title": "Montimi i Beams",
-          "shortTitle": null,
-          "description": "Beams (traversat kryesore) montohen mbi pila dhe japin pjerrësinë e tabelës.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F3.3",
-          "nr": "8.3.3",
-          "ref": "8c.iii",
-          "sort": 3,
-          "title": "Montimi i purlinave",
-          "shortTitle": null,
-          "description": "Purlinat (profilet gjatësore) montohen mbi beams. Mbi to vendosen panelet.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F3.4",
-          "nr": "8.3.4",
-          "ref": "8c.iv",
-          "sort": 4,
-          "title": "Montimi i X-ave të shkurtër",
-          "shortTitle": null,
-          "description": "Diagonalet e shkurtra (X) mes pilës së përparme dhe të pasme — shtangojnë tabelën në drejtimin veri–jug.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F3.5",
-          "nr": "8.3.5",
-          "ref": "8c.v",
-          "sort": 5,
-          "title": "Montimi i X-ave të gjatë",
-          "shortTitle": null,
-          "description": "Diagonalet e gjata (X) mes pilave fqinje përgjatë rreshtit — shtangojnë tabelën në drejtimin lindje–perëndim.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F3.6",
-          "nr": "8.3.6",
-          "ref": "8c.vi",
-          "sort": 6,
-          "title": "Testimi i të gjithë bulonave të konstruksionit dhe shënjëzimi i tyre",
-          "shortTitle": null,
-          "description": "Çdo bulon shtrëngohet me momentin e kërkuar dhe shënohet me marker. Bulon pa shenjë = bulon pa kontroll. Tabela quhet e përfunduar vetëm pas këtij hapi.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": true,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Thellësia e ngulitjes dhe vertikaliteti i pilave sipas analizës së Isotec-ut (mostër për çdo tabelë).",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Pozicioni i pilave brenda tolerancës nga pikat e gjeodetit.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Pilat që hasin gurë ose devijojnë regjistrohen me foto dhe raportohen te Rroni para se të vazhdohet.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Toka më e fortë ose më e butë se te pull-out testi: pila nuk arrin thellësinë ose nuk mban.",
-        "Shiu e kthen terrenin në baltë dhe ndalon makinën e ngulitjes."
-      ],
-      "dependsOn": [
-        "P7",
-        "F1"
-      ],
-      "enables": [
-        "F4",
-        "F5",
-        "F8"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F4",
-      "section": "terren",
-      "nr": "8.4",
-      "ref": "8d",
-      "sort": 11,
-      "title": "Montimi i paneleve solare",
-      "shortTitle": "Montimi i paneleve",
-      "subtitle": "Panelet vendosen mbi purlina, bllok pas blloku, pas konstruksionit",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "panele",
-        "label": "panele të montuara",
-        "quantityKey": "panele"
-      },
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F4.1",
-          "nr": "8.4.1",
-          "ref": "8d.i",
-          "sort": 1,
-          "title": "Testimi i bulonave të mesoreve dhe fundoreve",
-          "shortTitle": null,
-          "description": "Bulonat e mesoreve (mid-clamps) dhe të fundoreve (end-clamps) që mbajnë panelet shtrëngohen me momentin e kërkuar dhe testohen tabelë pas tabele.",
-          "kind": "unit",
-          "unit": {
-            "code": "tabela",
-            "quantityKey": "tabela"
-          },
-          "isEngineerCheck": true,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Panelet kontrollohen për dëmtime (xham, kornizë) para montimit; dëmtimet fotografohen dhe raportohen.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Konektorët lidhen deri në \"klik\" dhe kabllot e stringjeve fiksohen nën panel, pa prekur tokën.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Rreshtimi i paneleve në tabelë: hapësira uniforme, asnjë panel jashtë vijës.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Erë e fortë gjatë montimit.",
-        "Thyerje xhami nga trajtimi i gabuar."
-      ],
-      "dependsOn": [
-        "F3"
-      ],
-      "enables": [
-        "F10"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F5",
-      "section": "terren",
-      "nr": "8.5",
-      "ref": "8e",
-      "sort": 12,
-      "title": "Montimi i inverterëve",
-      "shortTitle": "Montimi i inverterëve",
-      "subtitle": "Profilet mbajtëse → inverterët → kanalet metalike",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · elektricisti · mbikëqyr Rroni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "inverterë",
-        "label": "inverterë të montuar",
-        "quantityKey": "invertere"
-      },
-      "sequential": true,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F5.1",
-          "nr": "8.5.1",
-          "ref": "8e.i",
-          "sort": 1,
-          "title": "Montimi i profileve mbajtëse të zinktuara të inverterëve",
-          "shortTitle": null,
-          "description": "Profilet e zinktuara montohen në konstruksion (ose në shtylla të veçanta) në pozicionin e inverterit sipas situacionit.",
-          "kind": "unit",
-          "unit": {
-            "code": "inverterë",
-            "quantityKey": "invertere"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F5.2",
-          "nr": "8.5.2",
-          "ref": "8e.ii",
-          "sort": 2,
-          "title": "Montimi i inverterëve",
-          "shortTitle": null,
-          "description": "Inverteri fiksohet në profilet mbajtëse. Numri serik regjistrohet me pozicionin e tij.",
-          "kind": "unit",
-          "unit": {
-            "code": "inverterë",
-            "quantityKey": "invertere"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F5.3",
-          "nr": "8.5.3",
-          "ref": "8e.iii",
-          "sort": 3,
-          "title": "Montimi i kanaleve metalike të kabllove",
-          "shortTitle": null,
-          "description": "Kanalet metalike që çojnë kabllot DC dhe AC deri te inverteri montohen dhe tokëzohen.",
-          "kind": "unit",
-          "unit": {
-            "code": "inverterë",
-            "quantityKey": "invertere"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Pozicioni i inverterëve sipas situacionit: distancat e ventilimit sipas prodhuesit, pa diell direkt në mesditë ku është e mundur.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Numri serik i çdo inverteri regjistrohet me pozicionin e tij (duhet për emërtimet në fund).",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Kanalet metalike tokëzohen dhe kanë vazhdimësi elektrike.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Dëmtim i inverterit gjatë transportit ose montimit."
-      ],
-      "dependsOn": [
-        "F3"
-      ],
-      "enables": [
-        "F10"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F6",
-      "section": "terren",
-      "nr": "8.6",
-      "ref": "8f",
-      "sort": 13,
-      "title": "Hapja e kanaleve nëpër shtrirjen e kabllove",
-      "shortTitle": "Hapja e kanaleve",
-      "subtitle": "Traseja miratohet, pastaj hapet kanali",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · Rroni (traseja)",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "m",
-        "label": "metra kanal të hapur",
-        "quantityKey": "kanale"
-      },
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F6.1",
-          "nr": "8.6.1",
-          "ref": "8f.i",
-          "sort": 1,
-          "title": "Definimi i trasesë së kanalit",
-          "shortTitle": null,
-          "description": "Traseja shënohet në terren sipas situacionit (faza 5.3), duke shmangur rreshtat e pilave dhe rrugët e brendshme.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F6.2",
-          "nr": "8.6.2",
-          "ref": "8f.ii",
-          "sort": 2,
-          "title": "Definimi i pozicionit të trafostacionit",
-          "shortTitle": null,
-          "description": "Pozicioni i trafostacionit konfirmohet në terren para hapjes së kanalit kryesor AC.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Thellësia dhe gjerësia e kanalit sipas projektit, e matur çdo 50 m.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Kanali nuk hapet para se traseja të miratohet nga Rroni.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Kanali i hapur sinjalizohet dhe nuk lihet pa mbrojtje gjatë natës.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Shi që mbush kanalin.",
-        "Kabllo ose instalime ekzistuese nëntokësore."
-      ],
-      "dependsOn": [
-        "P5"
-      ],
-      "enables": [
-        "F7",
-        "F9"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F7",
-      "section": "terren",
-      "nr": "8.7",
-      "ref": "8g",
-      "sort": 14,
-      "title": "Punimet në kanalin e kabllove",
-      "shortTitle": "Punimet në kanal",
-      "subtitle": "Shtatë shtresa, në këtë radhë të saktë — nga fundi lart",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · elektricisti · mbikëqyr Rroni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "m",
-        "label": "metra kanal të mbuluar",
-        "quantityKey": "kanale"
-      },
-      "sequential": true,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F7.1",
-          "nr": "8.7.1",
-          "ref": "8g.i",
-          "sort": 1,
-          "title": "Shtrirja e shiritit të tokëzimit",
-          "shortTitle": "Shiriti i tokëzimit",
-          "description": "Shiriti i tokëzimit (çelik i zinktuar) vendoset në fund të kanalit, në kontakt me tokën.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.2",
-          "nr": "8.7.2",
-          "ref": "8g.ii",
-          "sort": 2,
-          "title": "Mbulimi i pjesës së parë me rërë",
-          "shortTitle": "Rëra · shtresa 1",
-          "description": "Shtresa e parë e rërës: shtrati mbi të cilin shtrihen kabllot, që gurët të mos i dëmtojnë.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.3",
-          "nr": "8.7.3",
-          "ref": "8g.iii",
-          "sort": 3,
-          "title": "Shtrirja e kabllove AC",
-          "shortTitle": "Kabllot AC",
-          "description": "Kabllot AC (nga inverterët drejt trafostacionit) shtrihen mbi rërë.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.4",
-          "nr": "8.7.4",
-          "ref": "8g.iv",
-          "sort": 4,
-          "title": "Shtrirja e kabllove DC me gypa mbrojtës",
-          "shortTitle": "Kabllot DC në gypa",
-          "description": "Kabllot DC futen në gypa mbrojtës dhe shtrihen pranë kabllove AC.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.5",
-          "nr": "8.7.5",
-          "ref": "8g.v",
-          "sort": 5,
-          "title": "Mbulimi i pjesës së dytë me rërë",
-          "shortTitle": "Rëra · shtresa 2",
-          "description": "Shtresa e dytë e rërës mbulon kabllot nga lart.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.6",
-          "nr": "8.7.6",
-          "ref": "8g.vi",
-          "sort": 6,
-          "title": "Shtrirja e shiritit sinjalizues",
-          "shortTitle": "Shiriti sinjalizues",
-          "description": "Shiriti paralajmërues vendoset mbi rërë: kushdo që gërmon më vonë e sheh para se të arrijë te kabllot.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F7.7",
-          "nr": "8.7.7",
-          "ref": "8g.vii",
-          "sort": 7,
-          "title": "Mbulimi i kanalit",
-          "shortTitle": "Mbulimi i kanalit",
-          "description": "Kanali mbushet me dhe dhe ngjeshet. Pas këtij hapi kanali nuk hapet më.",
-          "kind": "unit",
-          "unit": {
-            "code": "m",
-            "quantityKey": "kanale"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Lidhjet e shiritit të tokëzimit shtrëngohen / saldohen dhe matet vazhdimësia para mbulimit.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Trashësia e shtresave të rërës sipas projektit.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Kanali fotografohet me kabllot e shtrira PARA mbulimit. Pa foto nuk mbulohet.",
-          "isProposal": true
-        },
-        {
-          "sort": 4,
-          "text": "Skajet e kabllove mbyllen dhe etiketohen.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Mbulimi i kanalit para kontrollit.",
-        "Dëmtim i gypave DC nga gurët ose nga makineria."
-      ],
-      "dependsOn": [
-        "F6"
-      ],
-      "enables": [
-        "F10"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F8",
-      "section": "terren",
-      "nr": "8.8",
-      "ref": "8h",
-      "sort": 15,
-      "title": "Montimi i senzorëve",
-      "shortTitle": "Montimi i senzorëve",
-      "subtitle": "Senzorët e rrezatimit dhe të temperaturës për monitorim",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Elektricisti · Rroni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "copë",
-        "label": "senzorë të montuar",
-        "quantityKey": "senzore"
-      },
-      "sequential": false,
-      "isGate": false,
-      "steps": [],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Senzori i rrezatimit vendoset me të njëjtin kënd dhe orientim si panelet, pa hije.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Senzori i temperaturës së panelit ngjitet në anën e pasme të një paneli përfaqësues.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Senzor i montuar në hije: të dhëna monitorimi të gabuara."
-      ],
-      "dependsOn": [
-        "F3"
-      ],
-      "enables": [
-        "F12"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F9",
-      "section": "terren",
-      "nr": "8.9",
-      "ref": "8i",
-      "sort": 16,
-      "title": "Ndërtimi i objektit të trafostacionit",
-      "shortTitle": "Objekti i trafostacionit",
-      "subtitle": "Themeli dhe objekti ku vendoset trafostacioni",
-      "documentNote": "në rast nevoje",
-      "optionKey": "trafostacioni",
-      "responsibleDefault": "Nënkontraktori · Rroni",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Themeli sipas vizatimit të furnizuesit të trafostacionit.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Hyrjet e kabllove drejtohen nga kanali kryesor AC.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Koordinimi me operatorin e rrjetit për kyçjen bëhet para përfundimit të objektit.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Vonesë e operatorit të rrjetit për kyçjen."
-      ],
-      "dependsOn": [
-        "F6"
-      ],
-      "enables": [
-        "F10"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F10",
-      "section": "terren",
-      "nr": "8.10",
-      "ref": "8j",
-      "sort": 17,
-      "title": "Lidhjet e kabllove",
-      "shortTitle": "Lidhjet e kabllove",
-      "subtitle": "AC dhe DC në inverterë, AC në trafostacion",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Elektricisti · Rroni",
-      "responsibleIsProposal": true,
-      "unit": {
-        "code": "inverterë",
-        "label": "inverterë të lidhur",
-        "quantityKey": "invertere"
-      },
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F10.1",
-          "nr": "8.10.1",
-          "ref": "8j.i",
-          "sort": 1,
-          "title": "Lidhjet e kabllove AC në inverterë",
-          "shortTitle": null,
-          "description": "Kablloja AC e çdo inverteri lidhet në terminalet AC, me momentin e shtrëngimit sipas prodhuesit.",
-          "kind": "unit",
-          "unit": {
-            "code": "inverterë",
-            "quantityKey": "invertere"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F10.2",
-          "nr": "8.10.2",
-          "ref": "8j.ii",
-          "sort": 2,
-          "title": "Lidhjet e kabllove DC në inverterë",
-          "shortTitle": null,
-          "description": "Stringjet lidhen në hyrjet DC të inverterit. Çdo string matet para lidhjes.",
-          "kind": "unit",
-          "unit": {
-            "code": "inverterë",
-            "quantityKey": "invertere"
-          },
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F10.3",
-          "nr": "8.10.3",
-          "ref": "8j.iii",
-          "sort": 3,
-          "title": "Lidhjet e kabllove AC në trafostacion",
-          "shortTitle": null,
-          "description": "Kabllot AC nga inverterët lidhen në trafostacion / pikën e kyçjes.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Çdo string matet (Voc dhe polariteti) dhe regjistrohet para lidhjes në inverter.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Rezistenca e izolimit të kabllove AC matet para lidhjes.",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Momenti i shtrëngimit në terminale sipas prodhuesit; renditja e fazave kontrollohet në trafostacion.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Polaritet i ndërruar në string.",
-        "Lidhje e lirë që nxehet."
-      ],
-      "dependsOn": [
-        "F4",
-        "F5",
-        "F7",
-        "F9"
-      ],
-      "enables": [
-        "F11"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F11",
-      "section": "terren",
-      "nr": "8.11",
-      "ref": "8k",
-      "sort": 18,
-      "title": "Punët përfundimtare",
-      "shortTitle": "Punët përfundimtare",
-      "subtitle": "Emërtimet, izolimet, fashetimi — sistemi bëhet i lexueshëm",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Nënkontraktori · Agoni",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [
-        {
-          "code": "F11.1",
-          "nr": "8.11.1",
-          "ref": "8k.i",
-          "sort": 1,
-          "title": "Emërtimet e inverterëve",
-          "shortTitle": null,
-          "description": "Çdo inverter etiketohet me numrin e tij sipas skemës.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F11.2",
-          "nr": "8.11.2",
-          "ref": "8k.ii",
-          "sort": 2,
-          "title": "Emërtimet e stringjeve",
-          "shortTitle": null,
-          "description": "Çdo string etiketohet në të dy skajet (te paneli dhe te inverteri).",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F11.3",
-          "nr": "8.11.3",
-          "ref": "8k.iii",
-          "sort": 3,
-          "title": "Izolimet e gypave të kabllove DC",
-          "shortTitle": null,
-          "description": "Skajet e gypave mbyllen që të mos hyjnë uji dhe brejtësit.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F11.4",
-          "nr": "8.11.4",
-          "ref": "8k.iv",
-          "sort": 4,
-          "title": "Fashetimi i kabllove",
-          "shortTitle": null,
-          "description": "Kabllot lidhen me fasheta rezistente ndaj UV nën panele dhe përgjatë konstruksionit.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": false,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        },
-        {
-          "code": "F11.5",
-          "nr": "8.11.5",
-          "ref": "8k.v",
-          "sort": 5,
-          "title": "Etj.",
-          "shortTitle": null,
-          "description": "Vend i lirë në dokumentin e inxhinierit për punë të tjera përfundimtare.",
-          "kind": "check",
-          "unit": null,
-          "isEngineerCheck": false,
-          "isEditableSlot": true,
-          "documentNote": null,
-          "optionKey": null,
-          "descriptionIsProposal": true
-        }
-      ],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Emërtimet përputhen me skemën njëvijore dhe planin e stringjeve.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Punishtja pastrohet; materiali i mbetur kthehet në depo dhe regjistrohet në Stok.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Etiketa që nuk përputhen me skemën: humbje kohe në çdo defekt të ardhshëm."
-      ],
-      "dependsOn": [
-        "F10"
-      ],
-      "enables": [
-        "F12"
-      ],
-      "documentRemark": null
-    },
-    {
-      "code": "F12",
-      "section": "terren",
-      "nr": "8.12",
-      "ref": "8l",
-      "sort": 19,
-      "title": "Komisionimi i sistemit solar",
-      "shortTitle": "Komisionimi",
-      "subtitle": "Testet, ndezja dhe dorëzimi te klienti",
-      "documentNote": null,
-      "optionKey": null,
-      "responsibleDefault": "Rroni · Edon · klienti",
-      "responsibleIsProposal": true,
-      "unit": null,
-      "sequential": false,
-      "isGate": false,
-      "steps": [],
-      "engineerChecks": [
-        {
-          "sort": 1,
-          "text": "Inspektimi vizual i gjithë sistemit.",
-          "isProposal": true
-        },
-        {
-          "sort": 2,
-          "text": "Vazhdimësia e tokëzimit dhe rezistenca e izolimit (me protokoll).",
-          "isProposal": true
-        },
-        {
-          "sort": 3,
-          "text": "Voc / Isc për çdo string krahasohen me vlerat e pritura.",
-          "isProposal": true
-        },
-        {
-          "sort": 4,
-          "text": "Inverterët ndizen, parametrat e rrjetit vendosen, monitorimi online.",
-          "isProposal": true
-        },
-        {
-          "sort": 5,
-          "text": "Dokumentacioni i dorëzimit: as-built, protokollet e testeve, garancitë.",
-          "isProposal": true
-        }
-      ],
-      "results": [],
-      "risks": [
-        "Kyçje e vonuar nga operatori i rrjetit."
-      ],
-      "dependsOn": [
-        "F8",
-        "F11"
-      ],
-      "enables": [],
-      "documentRemark": null
-    }
-  ]
+    ]
 }
