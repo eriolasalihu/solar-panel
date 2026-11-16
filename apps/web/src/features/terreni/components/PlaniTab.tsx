@@ -8,22 +8,16 @@ import {
 import { useState } from 'react';
 import { DayInput } from '@/components/common';
 import { cx } from '@/components/common/cx';
-import {
-  avatarLetters,
-  formatDay,
-  formatDayYear,
-  formatMonthLong,
-} from '../format/format';
+import { avatarLetters, formatDay } from '../format/format';
 import { useSetOption, useSetPlan, useSetQuantities } from '../queries';
-import { addDays, daysBetween } from '../shared/terreni-progress';
 import type {
   MemberRoleCode,
   MemberView,
-  PhaseView,
   ProjectDetail,
   TemplateView,
   TerreniCapabilities,
 } from '../shared/terreni-types';
+import PhasePlanner from './planner/PhasePlanner';
 import { Eyebrow, Tag, TCard, TCardHeader } from './ui';
 
 const QUANTITY_FIELDS: { key: string; label: string }[] = [
@@ -175,162 +169,6 @@ const PlanEditModal = ({
   );
 };
 
-// ---------- Gantt ----------
-
-const Gantt = ({ phases, today }: { phases: PhaseView[]; today: string }) => {
-  const planned = phases.filter((p) => p.planStart && p.planEnd);
-  const starts = planned.map((p) => p.planStart as string).sort();
-  const ends = planned.map((p) => p.planEnd as string).sort();
-  if (starts.length === 0) {
-    return (
-      <div className='text-sm text-secondary'>
-        Afatet e fazave në terren nuk janë caktuar ende.
-      </div>
-    );
-  }
-  const t0 = addDays(starts[0] as string, -4);
-  const t1 = addDays(ends[ends.length - 1] as string, 6);
-  const span = Math.max(1, daysBetween(t0, t1));
-  const pos = (iso: string) =>
-    Math.min(100, Math.max(0, (daysBetween(t0, iso) / span) * 100));
-  const months: string[] = [];
-  const [y0, m0] = t0.split('-').map(Number) as [number, number];
-  let cursor = new Date(Date.UTC(y0, m0, 1));
-  while (cursor < new Date(t1)) {
-    months.push(cursor.toISOString().slice(0, 10));
-    cursor = new Date(
-      Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1),
-    );
-  }
-  const showToday = today >= t0 && today <= t1;
-
-  return (
-    <>
-      <Eyebrow className='mb-1.5 mt-[22px]'>
-        Në terren · {formatDayYear(t0)} → {formatDayYear(t1)}
-      </Eyebrow>
-      <div className='grid grid-cols-[120px_1fr] text-[12.5px] sm:grid-cols-[200px_1fr]'>
-        <div />
-        <div className='relative h-[26px]'>
-          {months.map((d) => (
-            <span key={d}>
-              <span
-                className='absolute top-1 -translate-x-1/2 whitespace-nowrap text-[10.5px] text-tertiary'
-                style={{ left: `${pos(d)}%` }}
-              >
-                {formatMonthLong(d)}
-              </span>
-              <i
-                className='absolute -bottom-1.5 top-5 w-px bg-line'
-                style={{ left: `${pos(d)}%` }}
-              />
-            </span>
-          ))}
-          {showToday && (
-            <span
-              className='absolute top-0.5 -translate-x-1/2 rounded-md bg-primary-soft px-1.5 py-px text-[10.5px] font-bold text-primary-fg'
-              style={{ left: `${pos(today)}%` }}
-            >
-              Sot
-            </span>
-          )}
-        </div>
-        {phases.map((phase) => {
-          const p = phase.progress;
-          const na = p.status === 'nuk_aplikohet';
-          const has = Boolean(phase.planStart && phase.planEnd);
-          const l = has ? pos(phase.planStart as string) : 0;
-          const w = has ? Math.max(1.2, pos(phase.planEnd as string) - l) : 0;
-          const actW =
-            p.status === 'kryer' ? w : p.pct > 0 ? Math.min(w, w * p.pct) : 0;
-          return (
-            <div key={phase.code} className='contents'>
-              <div
-                className={cx(
-                  'flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap border-b border-line py-2 pr-2 font-semibold',
-                  na ? 'font-medium text-tertiary' : 'text-default',
-                )}
-              >
-                <span className='w-[30px] shrink-0 text-[11.5px] font-semibold text-secondary'>
-                  {phase.nr}
-                </span>
-                <span className='truncate'>{phase.shortTitle}</span>
-              </div>
-              <div className='relative h-[34px] border-b border-line'>
-                {showToday && (
-                  <div
-                    className='absolute -bottom-0.5 -top-0.5 z-[1] w-0.5 bg-primary'
-                    style={{ left: `${pos(today)}%` }}
-                  />
-                )}
-                {has ? (
-                  <>
-                    <div
-                      title={`${formatDay(phase.planStart)} – ${formatDay(phase.planEnd)}`}
-                      className={cx(
-                        'absolute top-[9px] h-4 rounded-md border-[1.5px]',
-                        na
-                          ? 'border-dashed border-line-strong bg-transparent'
-                          : p.status === 'kryer'
-                            ? 'border-success-solid bg-success-soft'
-                            : p.isLate
-                              ? 'border-danger-solid bg-danger-soft'
-                              : 'border-primary/40 bg-primary-soft',
-                      )}
-                      style={{ left: `${l}%`, width: `${w}%` }}
-                    />
-                    {!na && actW > 0 && (
-                      <div
-                        className={cx(
-                          'absolute top-[9px] h-4 rounded-md opacity-90',
-                          p.status === 'kryer'
-                            ? 'bg-success-solid'
-                            : 'bg-primary',
-                        )}
-                        style={{ left: `${l}%`, width: `${actW}%` }}
-                      />
-                    )}
-                  </>
-                ) : null}
-                {(na || !has) && (
-                  <span
-                    className='absolute top-2 text-xs text-tertiary'
-                    style={{ left: has ? `calc(${l + w}% + 8px)` : 0 }}
-                  >
-                    {na ? 'nuk aplikohet' : 'pa afat'}
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div className='mt-3.5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-secondary'>
-        <span>
-          <i className='mr-1.5 inline-block h-3 w-3 rounded-[3px] border-[1.5px] border-primary/40 bg-primary-soft align-[-2px]' />
-          plani
-        </span>
-        <span>
-          <i className='mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-primary align-[-2px]' />
-          progresi real
-        </span>
-        <span>
-          <i className='mr-1.5 inline-block h-3 w-3 rounded-[3px] bg-success-solid align-[-2px]' />
-          e kryer
-        </span>
-        <span>
-          <i className='mr-1.5 inline-block h-3 w-3 rounded-[3px] border-[1.5px] border-danger-solid bg-danger-soft align-[-2px]' />
-          me vonesë
-        </span>
-        <span>
-          <i className='mr-1.5 inline-block h-3 w-3 rounded-[3px] border-[1.5px] border-dashed border-line-strong align-[-2px]' />
-          nuk aplikohet
-        </span>
-      </div>
-    </>
-  );
-};
-
 // ---------- Team ----------
 
 const Member = ({ member }: { member: MemberView }) => (
@@ -456,27 +294,43 @@ const PlaniTab = ({
         </div>
       </TCard>
 
-      <TCard as='section' aria-label='Afatet e fazave'>
-        <TCardHeader
-          title='Afatet e fazave'
-          sub='Fazat mbivendosen: konstruksioni prin, panelet ndjekin bllok pas blloku, kanalet ecin paralel.'
-          action={
-            capabilities.manage ? (
-              <Button
-                size='xs'
-                variant='default'
-                leftSection={<IconCalendar size={14} aria-hidden />}
-                onClick={() => setEditing(true)}
-              >
-                Ndrysho
-              </Button>
-            ) : undefined
-          }
-        />
-        <Eyebrow className='mb-2.5 mt-4'>
+      {/* "Afatet e fazave" (U25): the spec's own card, 24px radius, 28px
+          padding, its border and shadow; the rest of the page keeps the
+          dashboard cards. */}
+      <section
+        aria-label='Afatet e fazave'
+        className='rounded-[24px] border border-pl-hair tr-plan-card bg-surface p-5 sm:p-7'
+      >
+        <div className='flex flex-wrap items-start justify-between gap-3'>
+          <div className='min-w-0'>
+            <h3 className='text-[22px] font-bold leading-tight text-default'>
+              Afatet e fazave
+            </h3>
+            <p className='mt-1 text-[14px] text-pl-muted'>
+              Fazat mbivendosen:{' '}
+              <b className='font-bold text-pl-plan-ink'>konstruksioni</b> prin,{' '}
+              <b className='font-bold text-pl-plan-ink'>panelet</b> ndjekin
+              bllok pas blloku,{' '}
+              <b className='font-bold text-pl-plan-ink'>kanalet</b> ecin
+              paralel.
+            </p>
+          </div>
+          {capabilities.manage && (
+            <Button
+              size='xs'
+              variant='default'
+              leftSection={<IconCalendar size={14} aria-hidden />}
+              onClick={() => setEditing(true)}
+              className='shrink-0 !border-pl-btn-line !bg-surface !text-default'
+            >
+              Ndrysho
+            </Button>
+          )}
+        </div>
+        <Eyebrow className='mb-2.5 mt-6 !text-[12px] !tracking-[0.08em] !text-pl-done-ink'>
           Para terrenit · pika kontrolli
         </Eyebrow>
-        <div className='grid grid-cols-2 gap-1.5 md:grid-cols-4 xl:grid-cols-7'>
+        <div className='grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7'>
           {para.map((phase) => {
             const status = phase.progress.status;
             return (
@@ -485,22 +339,22 @@ const PlaniTab = ({
                 type='button'
                 onClick={() => onPick(phase.code)}
                 className={cx(
-                  'min-w-0 rounded-xl border px-2.5 pb-3 pt-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                  'min-w-0 rounded-tile border px-4 py-3.5 text-left xl:px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
                   status === 'kryer'
-                    ? 'border-success-soft bg-success-soft'
+                    ? 'border-pl-cp-line bg-pl-cp-bg'
                     : status === 'ne_pune'
                       ? 'border-primary/40 bg-primary-soft'
                       : 'border-line bg-surface-muted',
                 )}
               >
-                <b className='line-clamp-2 block text-xs font-bold leading-tight text-default'>
+                <b className='line-clamp-3 block text-xs font-bold leading-tight text-default xl:text-[11.5px]'>
                   {phase.nr}. {phase.shortTitle}
                 </b>
                 <span
                   className={cx(
                     'mt-1 flex items-center gap-1.5 text-[11.5px]',
                     status === 'kryer'
-                      ? 'text-success-fg'
+                      ? 'font-semibold text-pl-cp-ink'
                       : status === 'ne_pune'
                         ? 'text-primary-fg'
                         : 'text-secondary',
@@ -525,8 +379,13 @@ const PlaniTab = ({
             );
           })}
         </div>
-        <Gantt phases={terren} today={detail.today} />
-      </TCard>
+        <PhasePlanner
+          phases={terren}
+          today={detail.today}
+          fieldStart={blueprint.fieldStart}
+          fieldEnd={blueprint.plannedEnd}
+        />
+      </section>
 
       <TCard as='section' aria-label='Ekipi i projektit'>
         <TCardHeader

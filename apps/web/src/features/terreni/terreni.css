@@ -40,3 +40,27 @@
     transition: none;
   }
 }
+
+/* "Afatet e fazave": a phase that ran past its plan, drawn as diagonal
+   stripes after the planned bar (the build spec, "Colours"). */
+.tr-plan-ext {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(var(--c-pl-stripe)) 0 2px,
+    rgb(var(--c-pl-late-bg)) 2px 6px
+  );
+}
+/* The planner scrolls sideways on narrow screens. */
+.tr-plan-scroll {
+  scrollbar-width: thin;
+}
+/* A finished phase's green bar: a light top edge and a soft drop. */
+.tr-plan-done {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(19 32 61 / 0.18);
+}
+/* The "Afatet e fazave" card's own soft drop shadow (the spec's card). */
+.tr-plan-card {
+  box-shadow: 0 24px 48px -16px rgb(19 32 61 / 0.14);
+}

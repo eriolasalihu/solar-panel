@@ -55,6 +55,40 @@
   --c-stage-3: 42 120 214; /* #2A78D6 */
   --c-stage-4: 28 92 171; /* #1C5CAB */
   --c-stage-5: 13 54 107; /* #0D366B */
+  /* "Afatet e fazave" planner (Terreni, U25): one token per colour in the
+     build spec, so a phase's state reads the same everywhere. */
+  --c-pl-done: 30 127 104; /* #1E7F68 finished bar */
+  --c-pl-done-line: 23 105 85; /* #176955 */
+  --c-pl-done-ink: 23 105 90; /* #17695A */
+  --c-pl-late-bg: 251 237 232; /* #FBEDE8 late track */
+  --c-pl-late-line: 180 71 47; /* #B4472F */
+  --c-pl-fill: 122 31 43; /* #7A1F2B progress fill */
+  --c-pl-plan-bg: 230 236 245; /* #E6ECF5 planned track */
+  --c-pl-plan-line: 180 194 218; /* #B4C2DA */
+  --c-pl-plan-ink: 47 91 183; /* #2F5BB7 accent blue */
+  --c-pl-run-ink: 19 32 61; /* #13203D */
+  --c-pl-stripe: 217 130 111; /* #D9826F */
+  --c-pl-pill-ring: 241 213 204; /* #F1D5CC */
+  --c-pl-muted: 95 108 132; /* #5F6C84 */
+  --c-pl-hair: 230 234 242; /* #E6EAF2 */
+  --c-pl-week: 241 243 248; /* #F1F3F8 */
+  --c-pl-month: 221 227 238; /* #DDE3EE */
+  --c-pl-today: 201 151 58; /* #C9973A */
+  --c-pl-today-bg: 19 32 61; /* #13203D */
+  --c-pl-today-ink: 241 208 138; /* #F1D08A */
+  --c-pl-now-ink: 138 100 23; /* #8A6417 */
+  --c-pl-row: 19 32 61; /* rows tint: alpha .018 / .06 */
+  --c-pl-cp-bg: 242 248 245; /* #F2F8F5 */
+  --c-pl-cp-line: 213 232 222; /* #D5E8DE */
+  --c-pl-cp-ink: 44 106 87; /* #2C6A57 */
+  --c-pl-tip-bg: 15 26 51; /* #0F1A33 */
+  --c-pl-tip-line: 42 58 94; /* #2A3A5E */
+  --c-pl-tip-label: 185 196 219; /* #B9C4DB */
+  --c-pl-tip-date: 241 208 138; /* #F1D08A */
+  --c-pl-tip-ok: 127 214 181; /* #7FD6B5 */
+  --c-pl-tip-late: 242 181 167; /* #F2B5A7 */
+  --c-pl-btn-line: 213 219 231; /* #D5DBE7 */
+  --c-pl-tip-ink: 245 247 251; /* the hover box's title */
 
   /* Accent: amber (highlights) */
   --c-accent: 240 163 58; /* #F0A33A */
@@ -372,6 +406,39 @@
   --c-stage-3: 109 167 236; /* #6DA7EC */
   --c-stage-4: 57 135 229; /* #3987E5 */
   --c-stage-5: 37 106 191; /* #256ABF */
+  /* "Afatet e fazave" planner: the same meanings, readable on dark. */
+  --c-pl-done: 38 150 122;
+  --c-pl-done-line: 58 178 146;
+  --c-pl-done-ink: 110 210 175;
+  --c-pl-late-bg: 72 36 32;
+  --c-pl-late-line: 232 124 98;
+  --c-pl-fill: 236 132 146;
+  --c-pl-plan-bg: 34 50 80;
+  --c-pl-plan-line: 74 98 140;
+  --c-pl-plan-ink: 132 170 240;
+  --c-pl-run-ink: 230 237 247;
+  --c-pl-stripe: 168 84 66;
+  --c-pl-pill-ring: 96 52 44;
+  --c-pl-muted: 150 162 184;
+  --c-pl-hair: 38 45 61;
+  --c-pl-week: 30 38 52;
+  --c-pl-month: 49 57 76;
+  --c-pl-today: 214 168 82;
+  --c-pl-today-bg: 241 208 138;
+  --c-pl-today-ink: 19 32 61;
+  --c-pl-now-ink: 241 208 138;
+  --c-pl-row: 230 237 247;
+  --c-pl-cp-bg: 22 48 40;
+  --c-pl-cp-line: 34 80 64;
+  --c-pl-cp-ink: 120 210 175;
+  --c-pl-tip-bg: 9 16 32;
+  --c-pl-tip-line: 52 70 110;
+  --c-pl-tip-label: 185 196 219;
+  --c-pl-tip-date: 241 208 138;
+  --c-pl-tip-ok: 127 214 181;
+  --c-pl-tip-late: 242 181 167;
+  --c-pl-btn-line: 49 57 76;
+  --c-pl-tip-ink: 245 247 251;
 
   /* Accent: amber */
   --c-accent: 240 163 58; /* #F0A33A */
