@@ -1,4 +1,4 @@
-import { LOGISTICS_PATHS, VISIBLE_NAV_SECTIONS } from '@/config';
+import { FINANCE_PATHS, LOGISTICS_PATHS, VISIBLE_NAV_SECTIONS } from '@/config';
 import { useTerreniMe } from '@/features/terreni/queries';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
@@ -18,12 +18,13 @@ export const useIsLogistics = () => useRoles().isLogistics;
  * (finance, sales: level NONE of docs/terreni-toke/access-matrix.md).
  */
 export function useNavSections() {
-  const { isAdmin, isLogistics } = useRoles();
+  const { isAdmin, isLogistics, isFinanceOnly } = useRoles();
   const loggedIn = useAuthStore((s) => s.token !== null);
   const terreni = useTerreniMe(loggedIn);
   const keep = (item: { path: string; adminOnly?: true }) =>
     (!item.adminOnly || isAdmin) &&
     (!isLogistics || LOGISTICS_PATHS.has(item.path)) &&
+    (!isFinanceOnly || FINANCE_PATHS.has(item.path)) &&
     (item.path !== ROUTE_PATHS.TERRENI || !terreni.closed);
   return VISIBLE_NAV_SECTIONS.map((section) => ({
     ...section,

@@ -23,6 +23,8 @@ export interface PublicUser {
   employee: { id: number; fullName: string; role: string } | null;
   /** What this login may do in the Stock module. */
   stockRole: StockRole;
+  /** "Financa" in Stoku doganor (customs.permissions.ts). */
+  customsFinance: boolean;
 }
 
 export interface AuthResponse {

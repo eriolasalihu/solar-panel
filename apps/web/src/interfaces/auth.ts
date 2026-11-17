@@ -18,6 +18,8 @@ export interface IAuthUser {
    * saved before the stock module existed (see useStockPermissions).
    */
   stockRole?: StockRole;
+  /** "Financa" in Stoku doganor. Missing on older sessions: false. */
+  customsFinance?: boolean;
   /**
    * STAFF (email login) or FIELD_WORKER (the reporter's phone + PIN
    * login, /raportuesi). Missing on older sessions: treat as STAFF.

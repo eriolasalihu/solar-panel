@@ -17,6 +17,8 @@ export interface IAppUser {
   role: StockRole;
   /** What they may do in Terreni (TERRENI_ROLE_LABELS); NONE on older rows. */
   terreniRole?: TerreniRole;
+  /** "Financa" in Stoku doganor: pays customs and sees the amounts. */
+  customsFinance?: boolean;
   /** false: can't log in any more; their history keeps the name. */
   active: boolean;
   createdAt: string;
@@ -31,6 +33,7 @@ export interface CreateUserPayload {
   password: string;
   role: StockRole;
   terreniRole?: TerreniRole;
+  customsFinance?: boolean;
   employeeId: number | null;
 }
 
@@ -40,6 +43,7 @@ export interface UpdateUserPayload {
   email?: string;
   role?: StockRole;
   terreniRole?: TerreniRole;
+  customsFinance?: boolean;
   employeeId?: number | null;
   active?: boolean;
   confirm?: boolean;

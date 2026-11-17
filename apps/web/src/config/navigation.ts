@@ -153,3 +153,18 @@ export const isLogisticsPath = (pathname: string) =>
   [...LOGISTICS_PATHS, ROUTE_PATHS.SEARCH].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   ) || /^\/projects\/\d+\/?$/.test(pathname);
+
+/**
+ * The pages of a login that is Financa and nothing else ("Vetëm shikim" +
+ * Financa): Stoku, where the customs work is, and Profili.
+ */
+export const FINANCE_PATHS: ReadonlySet<string> = new Set([
+  ROUTE_PATHS.STOCK,
+  ROUTE_PATHS.PROFILE,
+]);
+
+/** Every address such a login may open: those pages and what sits under them. */
+export const isFinancePath = (pathname: string) =>
+  [...FINANCE_PATHS].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );

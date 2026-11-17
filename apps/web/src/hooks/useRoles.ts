@@ -17,6 +17,12 @@ export function useRoles() {
     isAdmin,
     isOwner,
     isLogistics: user?.stockRole === StockRole.MANAGER,
+    /**
+     * Financa with no other role ("Vetëm shikim" + Financa, e.g. Erza): a
+     * short menu, Stoku and Profili only (FINANCE_PATHS).
+     */
+    isFinanceOnly:
+      user?.customsFinance === true && user.stockRole === StockRole.VIEWER,
     /** Owners and admins give tasks on "Sot"; the API enforces the same. */
     canAssignTasks: isAdmin || isOwner,
     employeeId: user?.employee?.id ?? null,

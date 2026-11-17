@@ -22,6 +22,7 @@ const userFields = {
   email: z.string().trim().email('Shkruani një email të vlefshëm'),
   role: z.nativeEnum(StockRole),
   terreniRole: z.nativeEnum(TerreniRole),
+  customsFinance: z.boolean(),
   employeeId: z.string(),
 };
 

@@ -36,7 +36,9 @@ export function useCustomsAccess(): CustomsAccess {
     name: (user?.fullName ?? '').split(' ')[0] ?? '',
     isAdmin,
     managesStock: canManage,
-    isFinance: FINANCE_TITLE.test(user?.employee?.role ?? ''),
+    isFinance:
+      user?.customsFinance === true ||
+      FINANCE_TITLE.test(user?.employee?.role ?? ''),
   };
   return {
     me: {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { ENV_VARIABLES, isLogisticsPath } from '@/config';
+import { ENV_VARIABLES, isFinancePath, isLogisticsPath } from '@/config';
 import { useIsLogistics, useRoles } from '@/hooks';
 import { UserKind } from '@/interfaces';
 import { useAuthStore } from '@/stores';
@@ -89,9 +89,14 @@ export const FieldGuestOnly = ({ children }: { children: ReactNode }) => {
  */
 export const LogisticsGuard = ({ children }: { children: ReactNode }) => {
   const logistics = useIsLogistics();
+  const { isFinanceOnly } = useRoles();
   const { pathname } = useLocation();
   if (logistics && !isLogisticsPath(pathname)) {
     return <Navigate to={ROUTE_PATHS.TODAY} replace />;
+  }
+  // Financa with no other role: Stoku and Profili only, the same way.
+  if (isFinanceOnly && !isFinancePath(pathname)) {
+    return <Navigate to={ROUTE_PATHS.STOCK} replace />;
   }
   return children;
 };

@@ -5,6 +5,7 @@ import {
   PasswordInput,
   Radio,
   Select,
+  Switch,
   Text,
   TextInput,
 } from '@mantine/core';
@@ -49,6 +50,7 @@ const toFormValues = (user?: IAppUser): NewUserFormValues => ({
   email: user?.email ?? '',
   role: user?.role ?? StockRole.REQUESTER,
   terreniRole: user?.terreniRole ?? TerreniRole.NONE,
+  customsFinance: user?.customsFinance ?? false,
   employeeId: user?.employee ? String(user.employee.id) : '',
   password: '',
   confirmPassword: '',
@@ -104,6 +106,7 @@ const UserFormModal = ({
       email: v.email.trim(),
       role: v.role,
       terreniRole: v.terreniRole,
+      customsFinance: v.customsFinance,
       employeeId: v.employeeId ? Number(v.employeeId) : null,
     };
     if (isNew) {
@@ -234,6 +237,20 @@ const UserFormModal = ({
       <Text className='-mt-2 text-xs text-secondary'>
         {TERRENI_ROLE_DESCRIPTIONS[watch('terreniRole')]}
       </Text>
+
+      <Controller
+        control={control}
+        name='customsFinance'
+        render={({ field }) => (
+          <Switch
+            size='md'
+            label='Financa (Stoku doganor)'
+            description='Paguan doganën, shkruan DUD-in, vendos vlerën doganore dhe normat, dhe i sheh shumat. Me rolin «Vetëm shikim» hap vetëm Stokun dhe Profilin.'
+            checked={field.value}
+            onChange={(e) => field.onChange(e.currentTarget.checked)}
+          />
+        )}
+      />
 
       <Controller
         control={control}

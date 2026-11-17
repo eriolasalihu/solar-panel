@@ -52,6 +52,12 @@ export class CreateUserDto {
       'Roli në Terreni duhet të jetë NONE, LEXUES, INXHINIER_ASISTENT ose INXHINIER',
   })
   terreniRole?: TerreniRole;
+
+  // "Financa" in Stoku doganor: pays customs, enters the DUD, sets the
+  // rates and sees the amounts (customs.permissions.ts).
+  @IsOptional()
+  @IsBoolean()
+  customsFinance?: boolean;
 }
 
 // PATCH /users/:id: every field optional. employeeId null unlinks.
@@ -80,6 +86,10 @@ export class UpdateUserDto {
       'Roli në Terreni duhet të jetë NONE, LEXUES, INXHINIER_ASISTENT ose INXHINIER',
   })
   terreniRole?: TerreniRole;
+
+  @IsOptionalNotNull()
+  @IsBoolean()
+  customsFinance?: boolean;
 
   // false: can't log in any more (history keeps the name). Needs confirm.
   @IsOptionalNotNull()
