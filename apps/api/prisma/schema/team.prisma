@@ -16,6 +16,8 @@ model Employee {
   dependencies     Dependency[]
   meetings         Meeting[]       @relation("MeetingAttendees")
   user             User?
+  salary           EmployeeSalary?
+  salaryPayments   SalaryPayment[]
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 }

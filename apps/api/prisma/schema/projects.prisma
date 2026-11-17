@@ -55,6 +55,7 @@ model Project {
   meetings              Meeting[]
   dependencies          Dependency[]
   invoices              Invoice[]
+  financeCosts          FinanceCost[]
   stockRequests         StockRequest[]
   customsReservations   CustomsReservation[]
   customsReleases       CustomsRelease[]

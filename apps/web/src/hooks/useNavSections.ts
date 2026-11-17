@@ -18,11 +18,12 @@ export const useIsLogistics = () => useRoles().isLogistics;
  * (finance, sales: level NONE of docs/terreni-toke/access-matrix.md).
  */
 export function useNavSections() {
-  const { isAdmin, isLogistics, isFinanceOnly } = useRoles();
+  const { isAdmin, isLogistics, isFinanceOnly, hasFinanceAccess } = useRoles();
   const loggedIn = useAuthStore((s) => s.token !== null);
   const terreni = useTerreniMe(loggedIn);
-  const keep = (item: { path: string; adminOnly?: true }) =>
+  const keep = (item: { path: string; adminOnly?: true; financeOnly?: true }) =>
     (!item.adminOnly || isAdmin) &&
+    (!item.financeOnly || hasFinanceAccess) &&
     (!isLogistics || LOGISTICS_PATHS.has(item.path)) &&
     (!isFinanceOnly || FINANCE_PATHS.has(item.path)) &&
     (item.path !== ROUTE_PATHS.TERRENI || !terreni.closed);

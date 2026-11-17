@@ -26,6 +26,8 @@ interface NavItem {
   icon: Icon;
   /** Shown to admins only (the page itself is behind RequireAdmin too). */
   adminOnly?: true;
+  /** Shown to Financa and the admins only (the page is behind RequireFinance). */
+  financeOnly?: true;
 }
 
 /**
@@ -34,7 +36,6 @@ interface NavItem {
  * here to bring its page (and its menu item) back.
  */
 export const COMING_SOON_PATHS: ReadonlySet<string> = new Set([
-  ROUTE_PATHS.FINANCE,
   ROUTE_PATHS.LEADS,
   ROUTE_PATHS.PARTNERS,
   ROUTE_PATHS.SUPPLIERS,
@@ -74,7 +75,12 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
         icon: IconCalculator,
       },
       { label: 'Stoku', path: ROUTE_PATHS.STOCK, icon: IconPackages },
-      { label: 'Financa', path: ROUTE_PATHS.FINANCE, icon: IconReceipt2 },
+      {
+        label: 'Financa',
+        path: ROUTE_PATHS.FINANCE,
+        icon: IconReceipt2,
+        financeOnly: true,
+      },
       {
         label: 'Takimet',
         path: ROUTE_PATHS.MEETINGS,
@@ -152,19 +158,27 @@ export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
 export const isLogisticsPath = (pathname: string) =>
   [...LOGISTICS_PATHS, ROUTE_PATHS.SEARCH].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
-  ) || /^\/projects\/\d+\/?$/.test(pathname);
+  ) || ONE_PROJECT.test(pathname);
 
 /**
  * The pages of a login that is Financa and nothing else ("Vetëm shikim" +
- * Financa): Stoku, where the customs work is, and Profili.
+ * Financa): Financa (invoices, bills, expenses, salaries), Stoku, where
+ * the customs work is, and Profili.
  */
 export const FINANCE_PATHS: ReadonlySet<string> = new Set([
+  ROUTE_PATHS.FINANCE,
   ROUTE_PATHS.STOCK,
   ROUTE_PATHS.PROFILE,
 ]);
 
-/** Every address such a login may open: those pages and what sits under them. */
+/** One project's page: the stock links to it; the projects list stays closed. */
+const ONE_PROJECT = /^\/projects\/\d+\/?$/;
+
+/**
+ * Every address such a login may open: those pages with what sits under
+ * them, and one project's page (as for the stock manager).
+ */
 export const isFinancePath = (pathname: string) =>
   [...FINANCE_PATHS].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
+  ) || ONE_PROJECT.test(pathname);

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PaymentMethod } from '@/interfaces';
+import { FinanceCostCategory, PaymentMethod } from '@/interfaces';
 import { requiredDate } from './fields';
 
 const amount = z
@@ -34,3 +34,41 @@ export const paymentSchema = z.object({
 });
 
 export type PaymentFormValues = z.infer<typeof paymentSchema>;
+
+// ---------- Finance office ----------
+
+// A bill ACE received or an expense (same rules as the API's cost DTOs).
+export const costSchema = z.object({
+  date: requiredDate('Zgjidhni datën'),
+  amountEur: amount,
+  category: z.nativeEnum(FinanceCostCategory),
+  party: z.string().trim().max(120, 'Maksimumi 120 karaktere'),
+  documentNumber: z.string().trim().max(60, 'Maksimumi 60 karaktere'),
+  description: z.string().max(500, 'Maksimumi 500 karaktere'),
+  dueDate: z.date().nullable(),
+  paidAt: z.date().nullable(),
+  projectId: z.string(),
+});
+
+export type CostFormValues = z.infer<typeof costSchema>;
+
+/** A month's salary, paid. */
+export const salaryPaymentSchema = z.object({
+  amountEur: amount,
+  paidAt: requiredDate('Zgjidhni datën e pagesës'),
+  note: z.string().max(300, 'Maksimumi 300 karaktere'),
+});
+
+export type SalaryPaymentFormValues = z.infer<typeof salaryPaymentSchema>;
+
+/** A person's monthly salary; empty = none set. */
+export const salarySchema = z.object({
+  monthlyEur: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^\d+(\.\d{1,2})?$/.test(v), {
+      message: 'Një shumë si 900 ose 900.50',
+    }),
+});
+
+export type SalaryFormValues = z.infer<typeof salarySchema>;

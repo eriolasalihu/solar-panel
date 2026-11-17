@@ -1,210 +1,86 @@
-import { Box, Button, Text } from '@mantine/core';
+import { Box, Tabs } from '@mantine/core';
 import {
-  IconAlertTriangle,
-  IconCash,
   IconFileInvoice,
-  IconPlus,
   IconReceipt2,
+  IconUsers,
+  IconWallet,
+  type Icon,
 } from '@tabler/icons-react';
-import { useState } from 'react';
-import {
-  useDeleteInvoice,
-  useFinanceSummary,
-  useInvoices,
-} from '@/api/queries';
-import {
-  ConfirmModal,
-  DpPageHeader,
-  DpTable,
-  FilterPills,
-  SearchInput,
-  StatCard,
-} from '@/components/common';
-import {
-  FinanceChart,
-  InvoiceDrawer,
-  InvoiceFormModal,
-  PaymentFormModal,
-} from '@/components/finance';
-import { INVOICE_FILTERS } from '@/config';
-import { invoiceHeaders } from '@/config/tableHeaders';
-import { useListFilter } from '@/hooks';
-import type { IInvoice, InvoiceFormState } from '@/interfaces';
-import { formatEur, pluralize } from '@/utils';
+import type { ComponentType } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { DpPageHeader } from '@/components/common';
+import { ClientInvoicesTab, CostsTab, SalariesTab } from '@/components/finance';
+import { FINANCE_TABS, type FinanceTab } from '@/config';
+import { FinanceCostKind } from '@/interfaces';
 
-const listOptions = {
-  categoryOf: (inv: IInvoice) => inv.status,
-  fields: (inv: IInvoice) => [
-    inv.number,
-    inv.project.title,
-    inv.project.partner.name,
-  ],
+const TAB_ICONS: Record<FinanceTab, Icon> = {
+  klientet: IconFileInvoice,
+  faturat: IconReceipt2,
+  shpenzimet: IconWallet,
+  rrogat: IconUsers,
 };
 
+const TAB_CONTENT: Record<FinanceTab, ComponentType> = {
+  klientet: ClientInvoicesTab,
+  faturat: () => <CostsTab kind={FinanceCostKind.BILL} />,
+  shpenzimet: () => <CostsTab kind={FinanceCostKind.EXPENSE} />,
+  rrogat: SalariesTab,
+};
+
+const isTab = (value: string | null): value is FinanceTab =>
+  FINANCE_TABS.some((t) => t.value === value);
+
+/**
+ * "Financa": the company's money in one place, for Financa and the admins
+ * (RequireFinance). Four tabs: the invoices sent to clients, the bills
+ * received, the expenses and the salaries. The open tab is in the address
+ * (?tab=), so a link lands on it.
+ */
 const FinancePage = () => {
-  const { data: summary, isLoading: summaryLoading } = useFinanceSummary();
-  const { data: invoices = [], isLoading, isError } = useInvoices();
-  const deleteInvoice = useDeleteInvoice();
-  const { filter, setFilter, search, setSearch, results, countOf } =
-    useListFilter(invoices, listOptions);
-
-  const [form, setForm] = useState<InvoiceFormState>({ opened: false });
-  const [openId, setOpenId] = useState<number | null>(null);
-  const [paying, setPaying] = useState<IInvoice | null>(null);
-  const [deleting, setDeleting] = useState<IInvoice>();
-
-  // Looked up from the list so the drawer shows fresh data after a payment.
-  const openInvoice = invoices.find((i) => i.id === openId) ?? null;
-  const money = (v: number | undefined) =>
-    summaryLoading || v === undefined ? '–' : formatEur(v);
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('tab');
+  const tab: FinanceTab = isTab(asked) ? asked : 'klientet';
 
   return (
-    <>
-      <DpPageHeader
-        title='Financa'
-        action={
-          <Button
-            leftSection={<IconPlus size={18} />}
-            onClick={() => setForm({ opened: true })}
-          >
-            Faturë e re
-          </Button>
-        }
-      />
-
-      <Box className='mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4'>
-        <StatCard
-          layout='tile'
-          tone='primary'
-          icon={IconFileInvoice}
-          label='Faturuar'
-          value={money(summary?.invoicedEur)}
-          note='Pa faturat e anuluara'
-        />
-        <StatCard
-          layout='tile'
-          tone='success'
-          icon={IconCash}
-          label='Arkëtuar'
-          value={money(summary?.paidEur)}
-          note='Pagesat e regjistruara'
-        />
-        <StatCard
-          layout='tile'
-          tone='warning'
-          icon={IconReceipt2}
-          label='Për t’u arkëtuar'
-          value={money(summary?.outstandingEur)}
-          note={
-            summary
-              ? pluralize(
-                  summary.openInvoiceCount,
-                  'faturë e hapur',
-                  'fatura të hapura',
-                )
-              : '–'
-          }
-        />
-        <StatCard
-          layout='tile'
-          tone='danger'
-          icon={IconAlertTriangle}
-          label='Me vonesë'
-          value={money(summary?.overdueEur)}
-          note={
-            summary ? pluralize(summary.overdueCount, 'faturë', 'fatura') : '–'
-          }
-        />
+    <Tabs
+      value={tab}
+      onChange={(value) =>
+        value && setParams({ tab: value }, { replace: true })
+      }
+      // Only the open tab mounts, so only it fetches.
+      keepMounted={false}
+      classNames={{
+        list: 'max-sm:w-full',
+        tab: 'max-sm:flex-1 max-sm:px-2',
+        tabSection: 'max-sm:data-[position=left]:hidden',
+      }}
+    >
+      <DpPageHeader title='Financa' />
+      <Box className='mb-5 mt-4'>
+        <Tabs.List>
+          {FINANCE_TABS.map(({ value, label }) => {
+            const TabIcon = TAB_ICONS[value];
+            return (
+              <Tabs.Tab
+                key={value}
+                value={value}
+                leftSection={<TabIcon size={18} aria-hidden />}
+              >
+                {label}
+              </Tabs.Tab>
+            );
+          })}
+        </Tabs.List>
       </Box>
-
-      {summary && summary.uninvoicedWonEur > 0 && (
-        <Text className='mt-3 text-sm text-secondary'>
-          Projektet e fituara kanë ende{' '}
-          <span className='font-semibold text-default'>
-            {formatEur(summary.uninvoicedWonEur)}
-          </span>{' '}
-          pa faturuar.
-        </Text>
-      )}
-
-      {summary && (
-        <Box className='mt-5'>
-          <FinanceChart byMonth={summary.byMonth} />
-        </Box>
-      )}
-
-      <Box className='mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
-        <FilterPills
-          value={filter}
-          onChange={setFilter}
-          options={INVOICE_FILTERS.map((f) => ({
-            ...f,
-            count: countOf(f.value),
-          }))}
-        />
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder='Kërko numrin, projektin, klientin'
-          label='Kërko numrin, projektin, klientin'
-          className='w-full lg:max-w-[320px]'
-        />
-      </Box>
-
-      <DpTable
-        headers={invoiceHeaders}
-        data={results}
-        getRowKey={(inv) => inv.id}
-        loading={isLoading}
-        minWidth={820}
-        emptyText={
-          isError
-            ? 'Faturat nuk u ngarkuan. A po punon nestjs-api?'
-            : invoices.length === 0
-              ? 'Asnjë faturë ende. Krijo të parën për një projekt.'
-              : 'Asnjë faturë nuk përputhet me filtrin'
-        }
-        rowActions={(inv) => (
-          <Button
-            size='compact-xs'
-            variant='light'
-            onClick={() => setOpenId(inv.id)}
-          >
-            Hap
-          </Button>
-        )}
-      />
-
-      <InvoiceDrawer
-        invoice={openInvoice}
-        onClose={() => setOpenId(null)}
-        onEdit={(invoice) => setForm({ opened: true, invoice })}
-        onAddPayment={setPaying}
-        onDelete={setDeleting}
-      />
-      <InvoiceFormModal
-        opened={form.opened}
-        invoice={form.invoice}
-        projectId={form.projectId}
-        onClose={() => setForm({ opened: false })}
-      />
-      <PaymentFormModal invoice={paying} onClose={() => setPaying(null)} />
-      <ConfirmModal
-        opened={Boolean(deleting)}
-        title='Fshi faturën'
-        submitLabel='Fshi'
-        message={`Të fshihet fatura ${deleting?.number ?? ''}? Mund ta rikthesh nga Koshi brenda 30 ditëve.`}
-        loading={deleteInvoice.isPending}
-        onClose={() => setDeleting(undefined)}
-        onConfirm={() =>
-          deleting &&
-          deleteInvoice.mutate(deleting.id, {
-            onSuccess: () => setOpenId(null),
-            onSettled: () => setDeleting(undefined),
-          })
-        }
-      />
-    </>
+      {FINANCE_TABS.map(({ value }) => {
+        const Content = TAB_CONTENT[value];
+        return (
+          <Tabs.Panel key={value} value={value} className='tab-fade-in'>
+            <Content />
+          </Tabs.Panel>
+        );
+      })}
+    </Tabs>
   );
 };
 

@@ -108,3 +108,118 @@ export interface InvoiceFormState extends FormModalState {
   invoice?: IInvoice;
   projectId?: number;
 }
+
+// ---------- Finance office: bills received, expenses, salaries ----------
+// Financa and the admins only (the API answers 403 to everyone else).
+
+export enum FinanceCostKind {
+  /** Faturë e marrë: has a due date and waits to be paid. */
+  BILL = 'BILL',
+  /** Shpenzim: paid the day it is written. */
+  EXPENSE = 'EXPENSE',
+}
+
+export enum FinanceCostCategory {
+  MATERIAL = 'MATERIAL',
+  TRANSPORT = 'TRANSPORT',
+  CUSTOMS = 'CUSTOMS',
+  SUBCONTRACTOR = 'SUBCONTRACTOR',
+  RENT = 'RENT',
+  UTILITIES = 'UTILITIES',
+  FUEL = 'FUEL',
+  OFFICE = 'OFFICE',
+  SERVICES = 'SERVICES',
+  TAXES = 'TAXES',
+  OTHER = 'OTHER',
+}
+
+/** The paper kept on a cost (signed links, see apiFileUrl). */
+export interface IFinanceCostFile {
+  name: string;
+  mimeType: string | null;
+  size: number | null;
+  url: string;
+  downloadUrl: string;
+}
+
+export interface IFinanceCost {
+  id: number;
+  kind: FinanceCostKind;
+  /** yyyy-MM-dd: the bill's date, or the day of the expense. */
+  date: string;
+  amountEur: number;
+  category: FinanceCostCategory;
+  /** Who it is paid to. */
+  party: string | null;
+  documentNumber: string | null;
+  description: string | null;
+  dueDate: string | null;
+  /** Null: a bill not paid yet. */
+  paidAt: string | null;
+  project: { id: number; title: string } | null;
+  createdBy: { id: number; fullName: string } | null;
+  file: IFinanceCostFile | null;
+}
+
+export interface IFinanceCostList {
+  items: IFinanceCost[];
+  totals: {
+    count: number;
+    totalEur: number;
+    unpaidEur: number;
+    unpaidCount: number;
+  };
+}
+
+/** POST /finance/costs; PATCH takes any part of it (without `kind`). */
+export interface FinanceCostPayload {
+  kind: FinanceCostKind;
+  date: string;
+  amountEur: number;
+  category: FinanceCostCategory;
+  party: string | null;
+  documentNumber: string | null;
+  description: string | null;
+  dueDate: string | null;
+  paidAt: string | null;
+  projectId: number | null;
+}
+
+export interface ISalaryPayment {
+  id: number;
+  amountEur: number;
+  paidAt: string;
+  note: string | null;
+}
+
+export interface ISalaryRow {
+  employee: { id: number; fullName: string; role: string; department: string };
+  /** Null: no salary set yet. */
+  monthlyEur: number | null;
+  /** Null: this month is not paid yet. */
+  payment: ISalaryPayment | null;
+}
+
+/** GET /finance/salaries?month=yyyy-MM */
+export interface ISalaryMonth {
+  month: string;
+  rows: ISalaryRow[];
+  /** Paid this month to people no longer in Company structure. */
+  former: { name: string; payment: ISalaryPayment }[];
+  totals: {
+    dueEur: number;
+    paidEur: number;
+    unpaidEur: number;
+    unpaidCount: number;
+    withoutSalary: number;
+  };
+}
+
+export interface SalaryPaymentPayload {
+  employeeId: number;
+  /** yyyy-MM */
+  month: string;
+  amountEur: number;
+  paidAt: string;
+  note: string | null;
+}

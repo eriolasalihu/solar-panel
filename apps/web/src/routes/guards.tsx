@@ -37,6 +37,13 @@ export const RequireAdmin = ({ children }: { children: ReactNode }) => {
   return children;
 };
 
+/** "Financa" (invoices, bills, expenses, salaries): Financa and the admins. */
+export const RequireFinance = ({ children }: { children: ReactNode }) => {
+  const { hasFinanceAccess } = useRoles();
+  if (!hasFinanceAccess) return <Navigate to={ROUTE_PATHS.DASHBOARD} replace />;
+  return children;
+};
+
 /** Login: no point showing them to someone already logged in. */
 export const GuestOnly = ({ children }: { children: ReactNode }) => {
   const token = useAuthStore((s) => s.token);

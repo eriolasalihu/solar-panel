@@ -21,6 +21,8 @@ export function useRoles() {
      * Financa with no other role ("Vetëm shikim" + Financa, e.g. Erza): a
      * short menu, Stoku and Profili only (FINANCE_PATHS).
      */
+    /** Financa or an admin: may open "Financa" (the API checks the same). */
+    hasFinanceAccess: isAdmin || user?.customsFinance === true,
     isFinanceOnly:
       user?.customsFinance === true && user.stockRole === StockRole.VIEWER,
     /** Owners and admins give tasks on "Sot"; the API enforces the same. */

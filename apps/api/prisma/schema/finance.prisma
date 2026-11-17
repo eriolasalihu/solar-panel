@@ -47,3 +47,83 @@ model Payment {
   @@index([invoiceId])
   @@index([paidAt])
 }
+
+// ---------- Finance office: costs and salaries ("Financa", for Erza) ----------
+// Seen and changed only by Financa (User.customsFinance) and the admins.
+
+enum FinanceCostKind {
+  BILL // faturë e marrë (from a supplier, a service): has a due date, gets paid
+  EXPENSE // shpenzim (fuel, office, a meal): already paid when written
+}
+
+enum FinanceCostCategory {
+  MATERIAL
+  TRANSPORT
+  CUSTOMS
+  SUBCONTRACTOR
+  RENT
+  UTILITIES
+  FUEL
+  OFFICE
+  SERVICES
+  TAXES
+  OTHER
+}
+
+/// Money ACE pays out: a bill it received, or an expense. The paper itself
+/// (PDF or photo) can be kept on it: UPLOADS_DIR/finance/costs/{id}/….
+model FinanceCost {
+  id             Int                 @id @default(autoincrement())
+  kind           FinanceCostKind
+  date           DateTime            @db.Date // the bill's date, or the day of the expense
+  amountEur      Decimal             @db.Decimal(12, 2)
+  category       FinanceCostCategory @default(OTHER)
+  party          String? // who it is paid to (supplier, shop, service)
+  documentNumber String? // the bill's own number
+  description    String?
+  dueDate        DateTime?           @db.Date // bills
+  paidAt         DateTime?           @db.Date // null = not paid yet (bills)
+  projectId      Int? // when it belongs to one project
+  project        Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  // The paper (optional). "storagePath" is a file column for undo/Koshi.
+  fileName       String?
+  storagePath    String?
+  fileMime       String?
+  fileSize       Int?
+  createdById    Int?
+  createdBy      User?               @relation("FinanceCostCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([kind, date])
+  @@index([projectId])
+  @@index([createdById])
+}
+
+/// What a person in Company structure earns a month (one row per person).
+model EmployeeSalary {
+  employeeId Int      @id
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  monthlyEur Decimal  @db.Decimal(12, 2)
+  updatedAt  DateTime @updatedAt
+}
+
+/// A month's salary paid to a person: at most one per person and month.
+/// The name is kept, so the record survives the person leaving the company.
+model SalaryPayment {
+  id           Int       @id @default(autoincrement())
+  employeeId   Int?
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  employeeName String
+  month        DateTime  @db.Date // the first day of the month
+  amountEur    Decimal   @db.Decimal(12, 2)
+  paidAt       DateTime  @db.Date
+  note         String?
+  createdById  Int?
+  createdBy    User?     @relation("SalaryPaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  @@unique([employeeId, month])
+  @@index([month])
+  @@index([createdById])
+}

@@ -11,6 +11,7 @@ import {
   GuestOnly,
   LogisticsGuard,
   RequireAdmin,
+  RequireFinance,
   RequireAuth,
   RequireFieldWorker,
 } from './guards';
@@ -200,10 +201,21 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      released(
-        ROUTE_PATHS.FINANCE,
-        () => import('@/pages/finance/FinancePage'),
-      ),
+      {
+        // "Financa": Financa and the admins only (the API checks the same).
+        path: ROUTE_PATHS.FINANCE,
+        element: (
+          <RequireFinance>
+            <Outlet />
+          </RequireFinance>
+        ),
+        children: [
+          {
+            index: true,
+            lazy: page(() => import('@/pages/finance/FinancePage')),
+          },
+        ],
+      },
       {
         // "Fazat e Projektit" became "Terreni".
         path: ROUTE_PATHS.PROCESS,
