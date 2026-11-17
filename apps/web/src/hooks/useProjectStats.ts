@@ -1,11 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useProjects } from '@/api/queries';
-import {
-  BOARD_COLUMNS,
-  PROJECT_STAGES,
-  SITE_TYPE_LABELS,
-  STAGE_BY_KEY,
-} from '@/config';
+import { BOARD_COLUMNS, SITE_TYPE_LABELS, STAGE_BY_KEY } from '@/config';
 import {
   DealOutcome,
   ProjectStatus,
@@ -141,12 +136,6 @@ export function useProjectStats() {
         .length,
     }));
 
-    const byStage: StatRow[] = PROJECT_STAGES.map((s) => ({
-      key: s.stage,
-      label: `${s.number}. ${s.label}`,
-      value: active.filter((p) => p.stage === s.stage).length,
-    }));
-
     const byStatus = [
       ProjectStatus.LATE,
       ProjectStatus.WAITING,
@@ -190,7 +179,6 @@ export function useProjectStats() {
       newValueEur: trend(sum(inThis, eur), sum(inPrevious, eur)),
       monthly,
       byColumn,
-      byStage,
       byStatus,
       bySiteType: ranked(
         countBy(active, (p) => p.siteType),

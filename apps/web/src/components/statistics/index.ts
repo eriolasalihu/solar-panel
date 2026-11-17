@@ -1,4 +1,3 @@
-export { default as BarList, type BarListRow } from './BarList';
 export { default as OpenLink } from './OpenLink';
 export { default as RecentProjects } from './RecentProjects';
 export { default as StageBlocks, type ShareSegment } from './StageBlocks';

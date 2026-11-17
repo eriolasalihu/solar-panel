@@ -9,7 +9,6 @@ import {
 import { ColumnChart } from '@/components/charts';
 import { CountUp, DpPageHeader, LoadState, Panel } from '@/components/common';
 import {
-  BarList,
   OpenLink,
   RecentProjects,
   StageBlocks,
@@ -249,66 +248,47 @@ const StatisticsPage = () => {
           </Panel>
         </Box>
 
-        <Box className='grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
-          <Panel
-            title='Projekte të reja sipas muajit'
-            headline={{
-              value: (
-                <CountUp
-                  value={yearTotal}
-                  format={(v) =>
-                    measure.value(metric === 'count' ? Math.round(v) : v)
-                  }
-                />
-              ),
-              note: 'në 12 muajt e fundit',
-            }}
-            action={
-              <Group gap='xs' wrap='nowrap'>
-                <SegmentedControl
-                  size='xs'
-                  aria-label='Çka mat grafiku'
-                  data={(Object.keys(METRICS) as Metric[]).map((m) => ({
-                    value: m,
-                    label: METRICS[m].label,
-                  }))}
-                  value={metric}
-                  onChange={(v) => setMetric(v as Metric)}
-                />
-                <OpenLink to={BOARD} label='Hap projektet' />
-              </Group>
-            }
-          >
-            <ColumnChart
-              series={[{ name: measure.name, color: 'rgb(var(--c-primary))' }]}
-              formatValue={measure.value}
-              formatTick={measure.tick}
-              height={260}
-              data={stats.monthly.map((m) => ({
-                label: formatDate(m.date, 'LLL'),
-                tooltipTitle: formatDate(m.date, 'LLLL yyyy'),
-                values: [measure.of(m)],
-              }))}
-            />
-          </Panel>
-          <Panel
-            title='Sipas fazës'
-            action={
-              <OpenLink
-                to={`${BOARD}&view=list`}
-                label='Hap listën e projekteve'
+        <Panel
+          title='Projekte të reja sipas muajit'
+          headline={{
+            value: (
+              <CountUp
+                value={yearTotal}
+                format={(v) =>
+                  measure.value(metric === 'count' ? Math.round(v) : v)
+                }
               />
-            }
-          >
-            <BarList
-              stacked
-              rows={stats.byStage.map((row, i) => ({
-                ...row,
-                barClass: STAGE_FILLS[i],
-              }))}
-            />
-          </Panel>
-        </Box>
+            ),
+            note: 'në 12 muajt e fundit',
+          }}
+          action={
+            <Group gap='xs' wrap='nowrap'>
+              <SegmentedControl
+                size='xs'
+                aria-label='Çka mat grafiku'
+                data={(Object.keys(METRICS) as Metric[]).map((m) => ({
+                  value: m,
+                  label: METRICS[m].label,
+                }))}
+                value={metric}
+                onChange={(v) => setMetric(v as Metric)}
+              />
+              <OpenLink to={BOARD} label='Hap projektet' />
+            </Group>
+          }
+        >
+          <ColumnChart
+            series={[{ name: measure.name, color: 'rgb(var(--c-primary))' }]}
+            formatValue={measure.value}
+            formatTick={measure.tick}
+            height={260}
+            data={stats.monthly.map((m) => ({
+              label: formatDate(m.date, 'LLL'),
+              tooltipTitle: formatDate(m.date, 'LLLL yyyy'),
+              values: [measure.of(m)],
+            }))}
+          />
+        </Panel>
       </LoadState>
     </Box>
   );
