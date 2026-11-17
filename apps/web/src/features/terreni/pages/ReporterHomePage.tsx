@@ -9,21 +9,37 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
-import { Callout } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Callout, cx } from '@/components/common';
 import { useAuthStore } from '@/stores';
 import { firstName, formatLongDate, getApiErrorMessage } from '@/utils';
-import { formatDay, formatPct, formatQty } from '../format/format';
-import { QUEUE_TEXT, useOfflineQueue, type QueuedReport } from '../offline';
-import { useReporterContext } from '../queries';
+import {
+  formatDay,
+  formatDayOrToday,
+  formatPct,
+  formatQty,
+  formatTime,
+} from '@/features/terreni/format';
+import {
+  QUEUE_TEXT,
+  type QueuedReport,
+  useOfflineQueue,
+} from '@/features/terreni/offline';
+import { useReporterContext } from '@/features/terreni/queries';
 import { reporterReportPath } from '../routes';
 import {
   REPORT_DEADLINE,
   REPORT_STATUS_LABELS,
-} from '../shared/terreni-blueprint';
-import type { ReporterPhaseCard, ReportView } from '../shared/terreni-types';
-import { Bar, Chip, Eyebrow, SketchBox, TCard, TEmpty } from '../components/ui';
-import { formatDayOrToday, formatTime } from '../format/format';
+  type ReporterPhaseCard,
+  type ReportView,
+} from '@/features/terreni/shared';
+import {
+  Bar,
+  Chip,
+  Eyebrow,
+  SketchBox,
+  TCard,
+  TEmpty,
+} from '@/features/terreni/components';
 
 const QueuedRow = ({
   item,

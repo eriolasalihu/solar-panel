@@ -2,11 +2,11 @@ import { Box, Button, Text } from '@mantine/core';
 import { IconBriefcase, IconSun } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { Sparkline } from '@/components/charts';
-import CountUp from '@/components/common/CountUp';
+import { CountUp } from '@/components/common';
 import type { Trend } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { formatEuro, pluralize } from '@/utils';
-import TrendPill from './TrendPill';
+import { TrendPill } from '@/components/statistics';
 
 type StatsHeroProps = {
   valueEur: number;

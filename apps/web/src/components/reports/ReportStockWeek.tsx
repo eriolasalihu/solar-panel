@@ -29,7 +29,7 @@ import {
 } from '@/interfaces';
 import { stockTabPath } from '@/routes/paths';
 import { formatDayLabel, formatQuantity, pluralize } from '@/utils';
-import ReportStock from './ReportStock';
+import { ReportStock } from '@/components/reports';
 
 /** One product's movements in the week, added up. */
 type ProductTotal = {

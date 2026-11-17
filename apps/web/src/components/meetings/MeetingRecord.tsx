@@ -1,7 +1,7 @@
 import { ActionIcon, Box, Group, Text } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { PersonAvatar, SectionLabel, TagPill } from '@/components/common';
-import TaskList from '@/components/work/TaskList';
+import { TaskList } from '@/components/work';
 import { type IMeeting } from '@/interfaces';
 import { formatDate } from '@/utils';
 

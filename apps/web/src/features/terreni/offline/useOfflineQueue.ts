@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import useNotification from '@/hooks/useNotification';
 import { useAuthStore } from '@/stores';
-import { refreshTerreniQueries } from '../queries/useTerreniEvents';
-import type { SubmitReportInput } from '../shared/terreni-types';
+import { refreshTerreniQueries } from '@/features/terreni/queries';
+import type { SubmitReportInput } from '@/features/terreni/shared';
 import { dbPutPhoto } from './db';
 import type { PreparedPhoto } from './photos';
 import {

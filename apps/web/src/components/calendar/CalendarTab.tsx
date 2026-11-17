@@ -1,16 +1,18 @@
 import { Box, Text } from '@mantine/core';
-import { Callout } from '@/components/common';
+import { Callout, cx } from '@/components/common';
 import { CALENDAR_TEXT } from '@/config';
 import type { CalendarState } from '@/hooks';
 import type { ICalendarItem } from '@/interfaces';
-import { cx } from '@/components/common/cx';
-import AgendaList from './AgendaList';
-import { DeliveryCard, LateCard } from './CalendarSideCards';
-import CalendarToolbar from './CalendarToolbar';
-import CategoryFilter from './CategoryFilter';
-import DayPanel from './DayPanel';
-import MonthGrid from './MonthGrid';
-import WeekView from './WeekView';
+import {
+  AgendaList,
+  CalendarToolbar,
+  CategoryFilter,
+  DayPanel,
+  DeliveryCard,
+  LateCard,
+  MonthGrid,
+  WeekView,
+} from '@/components/calendar';
 
 type CalendarTabProps = {
   /** From useCalendarView; the page holds it so its "+" knows the day. */

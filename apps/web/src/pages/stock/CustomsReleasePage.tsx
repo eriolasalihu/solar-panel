@@ -11,17 +11,19 @@ import {
 import {
   useCancelRelease,
   useCustoms,
+  useCustomsAccess,
   useRejectRelease,
-} from '@/components/stock/customs/hooks/useCustoms';
-import { useCustomsAccess } from '@/components/stock/customs/hooks/useCustomsAccess';
-import { receiptDifference } from '@/components/stock/customs/model/customsMath';
+} from '@/components/stock/customs/hooks';
 import {
   destinationText,
   num,
+  receiptDifference,
   releaseChip,
-} from '@/components/stock/customs/model/customsText';
-import ReleaseSideCards from '@/components/stock/customs/track/ReleaseSideCards';
-import StepsTimeline from '@/components/stock/customs/track/StepsTimeline';
+} from '@/components/stock/customs/model';
+import {
+  ReleaseSideCards,
+  StepsTimeline,
+} from '@/components/stock/customs/track';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import { customsStockPath, ROUTE_PATHS } from '@/routes/paths';
 

@@ -1,10 +1,17 @@
 import { IconAlertTriangle, IconCamera } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { apiFileUrl } from '@/utils';
-import { formatDayOrToday, formatPhotos, formatTime } from '../format/format';
-import { REPORT_STATUS_LABELS } from '../shared/terreni-blueprint';
-import type { ReportStatusCode, ReportView } from '../shared/terreni-types';
-import { Chip, type ChipTone } from './ui';
+import {
+  formatDayOrToday,
+  formatPhotos,
+  formatTime,
+} from '@/features/terreni/format';
+import {
+  REPORT_STATUS_LABELS,
+  type ReportStatusCode,
+  type ReportView,
+} from '@/features/terreni/shared';
+import { Chip, type ChipTone } from '@/features/terreni/components';
 
 /** A photo link as the browser can open it (the mock hands out data: URLs). */
 export const photoSrc = (url: string) =>

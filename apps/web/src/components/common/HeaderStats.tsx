@@ -3,7 +3,7 @@ import type { Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { TONE_CLASSES, TONE_TEXT_CLASSES, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 export type HeaderStat = {
   icon: Icon;

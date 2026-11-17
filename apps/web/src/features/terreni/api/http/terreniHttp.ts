@@ -41,8 +41,8 @@ import type {
   TemplateCheckView,
   TemplateView,
   TerreniMe,
-} from '../../shared/terreni-types';
-import type { PhotoMeta, TerreniApi } from '../TerreniApi';
+} from '@/features/terreni/shared';
+import type { PhotoMeta, TerreniApi } from '@/features/terreni/api';
 
 // The NestJS API (/terreni, docs/terreni-toke/api.md) through the app's
 // axios client: the login token, the undo capture and the 401 handling

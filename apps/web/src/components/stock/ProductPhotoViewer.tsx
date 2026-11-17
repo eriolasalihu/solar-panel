@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Modal, Text } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
-import ProductPhotoCredit from './ProductPhotoCredit';
+import { ProductPhotoCredit } from '@/components/stock';
 
 type ProductPhotoViewerProps = {
   opened: boolean;

@@ -1,8 +1,7 @@
 import { isAxiosError } from 'axios';
 import { useAuthStore } from '@/stores';
 import { getApiErrorMessage } from '@/utils';
-import { createTerreniApi } from '../api';
-import type { TerreniApi } from '../api';
+import { createTerreniApi, type TerreniApi } from '@/features/terreni/api';
 import { dbGetPhoto } from './db';
 import { isComplete, nextToSend, QUEUE_TEXT, type QueuedReport } from './queue';
 import { dispatchQueue, getQueueState, hydrateQueue } from './store';

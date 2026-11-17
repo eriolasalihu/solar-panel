@@ -3,8 +3,7 @@ import { IconChevronDown, IconTruck } from '@tabler/icons-react';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, SectionLabel } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, SectionLabel } from '@/components/common';
 import type { ICalendarItem } from '@/interfaces';
 import { formatDate, pluralize } from '@/utils';
 

@@ -3,7 +3,7 @@ import { IconCalendarPlus } from '@tabler/icons-react';
 import { LoadState, Panel } from '@/components/common';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectActions, useStageFilter } from '@/hooks';
-import EventTile from './EventTile';
+import { EventTile } from '@/components/projects';
 
 /** "Plani": the project's planned days (visits, install days…). */
 const ProjectPlanSection = () => {

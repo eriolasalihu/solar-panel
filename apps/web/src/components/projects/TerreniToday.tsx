@@ -6,7 +6,7 @@ import { IconTile, Panel, TagPill } from '@/components/common';
 import { STAGE_BY_KEY } from '@/config';
 import { useTerreniMe, useTerreniProjects } from '@/features/terreni/queries';
 import { terreniProjectPath } from '@/features/terreni/routes';
-import type { ProjectRow } from '@/features/terreni/shared/terreni-types';
+import type { ProjectRow } from '@/features/terreni/shared';
 import {
   ProjectStage,
   ProjectStatus,
@@ -14,8 +14,7 @@ import {
 } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { formatKw, pluralize, timeAgo } from '@/utils';
-import ProjectStatusBadge from './ProjectStatusBadge';
-import { FoldButton } from './WaitingOn';
+import { FoldButton, ProjectStatusBadge } from '@/components/projects';
 
 /** Three lines show; the rest fold. */
 const FOLD_AFTER = 3;

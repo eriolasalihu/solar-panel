@@ -1,6 +1,6 @@
 // From the project's phases (the API's PhaseView) to the planner's rows.
 
-import type { PhaseView } from '../../../shared/terreni-types';
+import type { PhaseView } from '@/features/terreni/shared';
 import { phaseState, shortDay } from './plannerModel';
 import type { IsoDay, PhaseDates, PlannerRow, ScheduledRow } from './types';
 

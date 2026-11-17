@@ -4,8 +4,7 @@ import { differenceInCalendarDays, parseISO } from 'date-fns';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useStockProductById } from '@/api/queries';
-import { Card, IconTile, StatusPill, TagPill } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, IconTile, StatusPill, TagPill } from '@/components/common';
 import { isEnough, STOCK_REQUEST_STATUS_LOOKS } from '@/config';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
@@ -15,7 +14,7 @@ import {
   formatWeekdayDate,
   pluralize,
 } from '@/utils';
-import RequestActions from './RequestActions';
+import { RequestActions } from '@/components/stock';
 
 type StepState = 'done' | 'current' | 'todo' | 'refused';
 

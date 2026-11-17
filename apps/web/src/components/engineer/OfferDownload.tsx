@@ -1,6 +1,6 @@
 import { Anchor, Box, Text } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { ENGINEER_TEXT } from '@/config';
 
 type OfferDownloadProps = {

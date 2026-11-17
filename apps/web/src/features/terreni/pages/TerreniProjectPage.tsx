@@ -13,20 +13,23 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Callout, EmptyState, Sheet } from '@/components/common';
 import { useIsWide } from '@/hooks';
-import BlueprintTab from '../components/BlueprintTab';
-import HartaTab from '../components/HartaTab';
-import PhaseRail from '../components/PhaseRail';
-import PhaseTab from '../components/PhaseTab';
-import PlaniTab from '../components/PlaniTab';
-import ProjectHeaderCard from '../components/ProjectHeaderCard';
-import RaportetTab from '../components/RaportetTab';
-import ReportForm from '../components/ReportForm';
-import ReviewPanel from '../components/ReviewPanel';
-import StepDetailModal from '../components/StepDetailModal';
-import { reportablePhasesOf } from '../components/reportable';
-import { Banner, TCard } from '../components/ui';
-import { useProjectView } from '../components/useProjectView';
-import { createTerreniApi } from '../api';
+import {
+  Banner,
+  BlueprintTab,
+  HartaTab,
+  PhaseRail,
+  PhaseTab,
+  PlaniTab,
+  ProjectHeaderCard,
+  RaportetTab,
+  reportablePhasesOf,
+  ReportForm,
+  ReviewPanel,
+  StepDetailModal,
+  TCard,
+  useProjectView,
+} from '@/features/terreni/components';
+import { createTerreniApi } from '@/features/terreni/api';
 import {
   useHarta,
   useInstantiate,
@@ -35,10 +38,10 @@ import {
   useTerreniProject,
   useTerreniReport,
   useTerreniTemplate,
-} from '../queries';
+} from '@/features/terreni/queries';
 import { TERRENI_PATHS, type TerreniTab } from '../routes';
-import type { ReportView, StepView } from '../shared/terreni-types';
-import { Sketch } from '../sketches';
+import type { ReportView, StepView } from '@/features/terreni/shared';
+import { Sketch } from '@/features/terreni/sketches';
 import TerreniClosed from './TerreniClosed';
 import '../terreni.css';
 

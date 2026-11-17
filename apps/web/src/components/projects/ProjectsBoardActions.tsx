@@ -15,9 +15,11 @@ import {
 import { useState } from 'react';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectBoard } from '@/hooks';
-import ProjectFilters from './ProjectFilters';
-import ProjectFormModal from './ProjectFormModal';
-import StatusLegend from './StatusLegend';
+import {
+  ProjectFilters,
+  ProjectFormModal,
+  StatusLegend,
+} from '@/components/projects';
 
 /**
  * The board's buttons, up in the page header beside the title (as in

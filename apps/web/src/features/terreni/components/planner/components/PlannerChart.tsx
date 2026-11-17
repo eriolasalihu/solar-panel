@@ -1,13 +1,21 @@
 import { Box } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
-import { usePhaseHover } from '../hooks/usePhaseHover';
-import { useTimeline } from '../hooks/useTimeline';
-import type { ChartRange, IsoDay, PlannerRow } from '../model/types';
-import PhaseNameColumn from './PhaseNameColumn';
-import PhaseTimelineRow from './PhaseTimelineRow';
-import TimelineGrid from './TimelineGrid';
-import TimelineHeader from './TimelineHeader';
-import TodayLine from './TodayLine';
+import {
+  usePhaseHover,
+  useTimeline,
+} from '@/features/terreni/components/planner/hooks';
+import type {
+  ChartRange,
+  IsoDay,
+  PlannerRow,
+} from '@/features/terreni/components/planner/model';
+import {
+  PhaseNameColumn,
+  PhaseTimelineRow,
+  TimelineGrid,
+  TimelineHeader,
+  TodayLine,
+} from '@/features/terreni/components/planner/components';
 
 interface PlannerChartProps {
   rows: PlannerRow[];

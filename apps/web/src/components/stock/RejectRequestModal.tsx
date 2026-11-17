@@ -7,7 +7,7 @@ import { toneToMantine } from '@/config';
 import type { IStockRequest } from '@/interfaces';
 import { rejectRequestSchema, type RejectRequestFormValues } from '@/schema';
 import { FormModal } from '@/components/common';
-import RequestSummaryCard from './RequestSummaryCard';
+import { RequestSummaryCard } from '@/components/stock';
 
 type RejectRequestModalProps = {
   /** The request being rejected; null keeps the modal closed. */

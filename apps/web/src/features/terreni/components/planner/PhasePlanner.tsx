@@ -8,11 +8,16 @@
 //   components/  caption, chart (header, grid, rows, bars, hover box), legend
 
 import { Box, Text } from '@mantine/core';
-import PlannerCaption from './components/PlannerCaption';
-import PlannerChart from './components/PlannerChart';
-import PlannerLegend from './components/PlannerLegend';
-import { usePlannerRows, type PlannerInput } from './hooks/usePlannerRows';
-import { isNotApplicable } from './model/plannerRows';
+import {
+  PlannerCaption,
+  PlannerChart,
+  PlannerLegend,
+} from '@/features/terreni/components/planner/components';
+import {
+  type PlannerInput,
+  usePlannerRows,
+} from '@/features/terreni/components/planner/hooks';
+import { isNotApplicable } from '@/features/terreni/components/planner/model';
 
 export type PhasePlannerProps = PlannerInput;
 

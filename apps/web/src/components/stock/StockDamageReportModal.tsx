@@ -1,6 +1,6 @@
 import { useProjects, useShipments, useStockProducts } from '@/api/queries';
 import { DealOutcome, ShipmentStatus } from '@/interfaces';
-import DamageReportModal from './DamageReportModal';
+import { DamageReportModal } from '@/components/stock';
 
 type StockDamageReportModalProps = {
   opened: boolean;

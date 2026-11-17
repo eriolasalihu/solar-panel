@@ -16,7 +16,7 @@ import {
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import type { IStockProduct } from '@/interfaces';
-import MoreActionsMenu from './MoreActionsMenu';
+import { MoreActionsMenu } from '@/components/stock';
 
 /**
  * The buttons under a product, by role: the main one full width (the

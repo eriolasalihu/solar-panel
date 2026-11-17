@@ -1,8 +1,13 @@
 import { Box, Text } from '@mantine/core';
-import { cx } from '@/components/common/cx';
-import { isNotApplicable } from '../model/plannerRows';
-import type { PlannerRow } from '../model/types';
-import { NAME_INK, rowTint } from './plannerUi';
+import { cx } from '@/components/common';
+import {
+  isNotApplicable,
+  type PlannerRow,
+} from '@/features/terreni/components/planner/model';
+import {
+  NAME_INK,
+  rowTint,
+} from '@/features/terreni/components/planner/components';
 
 interface PhaseNameColumnProps {
   rows: PlannerRow[];

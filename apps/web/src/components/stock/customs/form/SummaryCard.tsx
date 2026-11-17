@@ -1,6 +1,6 @@
 import { Box, Button, Text, Title } from '@mantine/core';
-import type { ReleaseForm } from '../hooks/useReleaseForm';
-import { DESTINATIONS, eur, num } from '../model/customsText';
+import type { ReleaseForm } from '@/components/stock/customs/hooks';
+import { DESTINATIONS, eur, num } from '@/components/stock/customs/model';
 
 interface SummaryCardProps {
   form: ReleaseForm;

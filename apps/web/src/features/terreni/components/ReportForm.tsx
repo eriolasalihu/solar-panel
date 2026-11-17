@@ -10,29 +10,29 @@ import {
 import { IconCamera, IconCheck, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { ConfirmModal, DayInput } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { ConfirmModal, cx, DayInput } from '@/components/common';
 import useNotification from '@/hooks/useNotification';
-import { formatQty } from '../format/format';
+import { formatQty } from '@/features/terreni/format';
 import {
   DEVICE_INFO,
   enqueueReport,
   newReportId,
   nextClientId,
   PHOTO_MAX_BYTES,
+  type PreparedPhoto,
   preparePhoto,
   QUEUE_TEXT,
-  type PreparedPhoto,
   type QueueScope,
-} from '../offline';
-import { minPhotosFor, type LineInput } from '../shared/terreni-progress';
-import type {
-  CheckReportResult,
-  ReporterPhaseCard,
-  SubmitReportInput,
-  Violation,
-} from '../shared/terreni-types';
-import { Banner, Eyebrow } from './ui';
+} from '@/features/terreni/offline';
+import {
+  type CheckReportResult,
+  type LineInput,
+  minPhotosFor,
+  type ReporterPhaseCard,
+  type SubmitReportInput,
+  type Violation,
+} from '@/features/terreni/shared';
+import { Banner, Eyebrow } from '@/features/terreni/components';
 
 /** What the form needs of a phase (the reporter's cards carry exactly this). */
 export type ReportablePhase = ReporterPhaseCard;

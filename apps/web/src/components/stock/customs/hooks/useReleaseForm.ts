@@ -1,23 +1,21 @@
 import { useMemo, useState } from 'react';
 import type { CustomsRequestPrefill } from '@/routes/paths';
-import { siteReceivers } from '../api/customsApi';
+import { siteReceivers } from '@/components/stock/customs/api';
 import {
   allocate,
   clampQuantity,
+  type CustomsProduct,
+  type CustomsState,
   customsSum,
+  type CustomsSum,
+  type Destination,
   freeAfterRequest,
   fulfilledReservation,
+  type IsoDay,
   kwpOf,
+  type ReleaseRequest,
   requestLimit,
-} from '../model/customsMath';
-import type {
-  CustomsProduct,
-  CustomsState,
-  CustomsSum,
-  Destination,
-  IsoDay,
-  ReleaseRequest,
-} from '../model/types';
+} from '@/components/stock/customs/model';
 import type { ProjectChoice } from './useCustoms';
 
 /** The quantity buttons move in steps of 50. */

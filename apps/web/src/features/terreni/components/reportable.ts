@@ -1,9 +1,9 @@
-import { minPhotosFor } from '../shared/terreni-progress';
-import type {
-  HartaView,
-  ProjectDetail,
-  ReporterPhaseCard,
-} from '../shared/terreni-types';
+import {
+  type HartaView,
+  minPhotosFor,
+  type ProjectDetail,
+  type ReporterPhaseCard,
+} from '@/features/terreni/shared';
 
 /**
  * The field phases a report may go to (applicable, not done), in the

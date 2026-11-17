@@ -6,9 +6,11 @@ import { Card, ConfirmModal, SectionLabel } from '@/components/common';
 import { MEETING_NOTES_PLACEHOLDER } from '@/config';
 import { useMeetingNotes, useOpenParam } from '@/hooks';
 import type { IMeeting } from '@/interfaces';
-import MeetingDraftEditor from './MeetingDraftEditor';
-import MeetingList from './MeetingList';
-import MeetingRecord from './MeetingRecord';
+import {
+  MeetingDraftEditor,
+  MeetingList,
+  MeetingRecord,
+} from '@/components/meetings';
 
 /**
  * "Shënimet e takimeve": type the notes, turn them into minutes, review

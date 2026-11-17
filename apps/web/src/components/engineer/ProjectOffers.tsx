@@ -16,7 +16,7 @@ import {
 } from '@/config';
 import { useOfferPdf } from '@/hooks';
 import { formatDayLabel, offerLine, offerNumber } from '@/utils';
-import OfferDownload from './OfferDownload';
+import { OfferDownload } from '@/components/engineer';
 
 type ProjectOffersProps = {
   projectId: number;

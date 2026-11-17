@@ -15,11 +15,10 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '@/api/queries';
-import { Callout } from '@/components/common';
-import { TOP_BAR_CONTROL } from '@/components/common/topBar';
+import { Callout, TOP_BAR_CONTROL } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import type { INotification } from '@/interfaces';
-import NotificationItem from './NotificationItem';
+import { NotificationItem } from '@/components/notifications';
 
 /** The header bell: unread count, the latest 30, polled every 30 s. */
 const NotificationsBell = () => {

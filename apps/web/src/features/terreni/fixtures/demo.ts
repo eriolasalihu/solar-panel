@@ -1,12 +1,12 @@
-import type { BlueprintJson } from '../shared/terreni-blueprint';
-import type { PhaseStatus } from '../shared/terreni-progress';
 import type {
+  BlueprintJson,
   MemberRoleCode,
   MemberView,
   PersonRef,
+  PhaseStatus,
   ProjectHeader,
   ReportStatusCode,
-} from '../shared/terreni-types';
+} from '@/features/terreni/shared';
 import blueprintJson from './blueprint-toke.json';
 
 // The prototype's demo data (docs/terreni-toke/prototype.html, SPEC §5.8),

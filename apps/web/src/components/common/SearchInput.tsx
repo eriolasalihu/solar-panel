@@ -1,7 +1,6 @@
 import { CloseButton, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
-import { PAGE_INPUT } from './pageInput';
-import { cx } from './cx';
+import { cx, PAGE_INPUT } from '@/components/common';
 
 type SearchInputProps = {
   value: string;

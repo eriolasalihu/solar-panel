@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { cx } from '@/components/common/cx';
-import { smoothPath } from './geometry';
+import { cx } from '@/components/common';
+import { smoothPath } from '@/components/charts';
 
 type SparklineProps = {
   values: number[];

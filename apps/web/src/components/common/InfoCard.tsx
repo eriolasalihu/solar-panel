@@ -1,8 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import type { Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
-import Card from './Card';
-import IconTile from './IconTile';
+import { Card, IconTile } from '@/components/common';
 
 export type InfoRow = {
   label: string;

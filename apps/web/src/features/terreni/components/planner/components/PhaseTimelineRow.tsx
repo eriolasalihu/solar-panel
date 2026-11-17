@@ -1,16 +1,19 @@
 import { Box, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { cx } from '@/components/common/cx';
-import type { HoverTriggerProps } from '../hooks/usePhaseHover';
-import { barLayout } from '../model/plannerLayout';
-import type {
-  NotApplicableRow,
-  PlannerRow,
-  ScheduledRow,
-  Timeline,
-} from '../model/types';
-import PlannerBar from './PlannerBar';
-import { pct, rowTint } from './plannerUi';
+import { cx } from '@/components/common';
+import type { HoverTriggerProps } from '@/features/terreni/components/planner/hooks';
+import {
+  barLayout,
+  type NotApplicableRow,
+  type PlannerRow,
+  type ScheduledRow,
+  type Timeline,
+} from '@/features/terreni/components/planner/model';
+import {
+  pct,
+  PlannerBar,
+  rowTint,
+} from '@/features/terreni/components/planner/components';
 
 interface PhaseTimelineRowProps {
   row: PlannerRow;

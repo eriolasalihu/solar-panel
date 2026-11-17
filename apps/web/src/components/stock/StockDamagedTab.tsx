@@ -19,9 +19,11 @@ import {
 import { useDamagedTab, useOpenParam, usePagination } from '@/hooks';
 import { DamageLocation, DamageStatus, type ListFilter } from '@/interfaces';
 import { formatQuantity, pluralize, timeAgo } from '@/utils';
-import DamageReportPanel from './DamageReportPanel';
-import DamageReportsTable from './DamageReportsTable';
-import DamageThumb from './DamageThumb';
+import {
+  DamageReportPanel,
+  DamageReportsTable,
+  DamageThumb,
+} from '@/components/stock';
 
 const LOCATION_OPTIONS = Object.values(DamageLocation).map((value) => ({
   value,

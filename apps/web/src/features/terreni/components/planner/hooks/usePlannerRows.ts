@@ -1,8 +1,12 @@
 import { useMemo } from 'react';
-import type { PhaseView } from '../../../shared/terreni-types';
-import { plannerRange } from '../model/plannerLayout';
-import { toPlannerRow } from '../model/plannerRows';
-import type { ChartRange, IsoDay, PlannerRow } from '../model/types';
+import type { PhaseView } from '@/features/terreni/shared';
+import {
+  type ChartRange,
+  type IsoDay,
+  plannerRange,
+  type PlannerRow,
+  toPlannerRow,
+} from '@/features/terreni/components/planner/model';
 
 export interface PlannerInput {
   /** The field ("terren") phases, in order. */

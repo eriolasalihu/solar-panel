@@ -3,8 +3,7 @@ import { IconCalendarOff } from '@tabler/icons-react';
 import { EmptyState, LoadState } from '@/components/common';
 import { CALENDAR_TEXT } from '@/config';
 import type { ICalendarItem } from '@/interfaces';
-import DayHeading from './DayHeading';
-import DayItems from './DayItems';
+import { DayHeading, DayItems } from '@/components/calendar';
 
 type AgendaListProps = {
   days: string[];

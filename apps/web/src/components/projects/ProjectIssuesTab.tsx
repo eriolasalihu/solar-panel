@@ -19,6 +19,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAllProjectIssues, useProjects } from '@/api/queries';
 import {
   Card,
+  cx,
   DpTable,
   EmptyState,
   IconTile,
@@ -30,7 +31,6 @@ import {
   StatusPill,
   TagPill,
 } from '@/components/common';
-import { cx } from '@/components/common/cx';
 import {
   ISSUE_STATUS_LOOKS,
   ISSUE_STATUS_OPTIONS,
@@ -46,7 +46,7 @@ import {
 } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 import { formatDate, pluralize, timeAgo } from '@/utils';
-import ResolveIssueModal from './ResolveIssueModal';
+import { ResolveIssueModal } from '@/components/projects';
 
 /** Whole days a problem has been open (or was open until solved). */
 const daysOpen = (issue: IProjectIssueWithProject) =>

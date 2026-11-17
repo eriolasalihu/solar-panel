@@ -9,8 +9,7 @@ import { DealOutcome } from '@/interfaces';
 import { stockRequestSchema, type StockRequestFormValues } from '@/schema';
 import { emptyToNull, formatQuantity, parseCount } from '@/utils';
 import { Callout, FormModal } from '@/components/common';
-import ProductSelect from './ProductSelect';
-import UnitSuffix from './UnitSuffix';
+import { ProductSelect, UnitSuffix } from '@/components/stock';
 
 type StockRequestModalProps = {
   opened: boolean;

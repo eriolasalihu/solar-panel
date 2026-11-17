@@ -5,8 +5,7 @@ import { useDamageReportView } from '@/hooks';
 import type { IDamageReport } from '@/interfaces';
 import { stockProductPath } from '@/routes/paths';
 import { formatDayLabel, formatQuantity } from '@/utils';
-import DamageDetails from './DamageDetails';
-import DamageThumb from './DamageThumb';
+import { DamageDetails, DamageThumb } from '@/components/stock';
 
 type DamageReportPanelProps = {
   report: IDamageReport;

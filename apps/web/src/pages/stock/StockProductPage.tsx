@@ -5,10 +5,12 @@ import { useStockProduct } from '@/api/queries';
 import { Card, LoadState, StatusPill } from '@/components/common';
 import {
   ProductActions,
+  ProductDocumentsPanel,
   ProductFigures,
   ProductImage,
   ProductPhotoActions,
   ProductPhotoCredit,
+  ProductSuppliersPanel,
   ProductTabs,
   StockActionsProvider,
 } from '@/components/stock';
@@ -19,8 +21,6 @@ import {
   STOCK_STATUS_LOOKS,
 } from '@/config';
 import { ROUTE_PATHS } from '@/routes/paths';
-import ProductDocumentsPanel from '@/components/stock/ProductDocumentsPanel';
-import ProductSuppliersPanel from '@/components/stock/ProductSuppliersPanel';
 
 // One product's page: a sticky card on the left (photo, name, status, the
 // actions), the numbers and the product's tabs on the right.

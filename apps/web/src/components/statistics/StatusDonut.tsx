@@ -1,7 +1,6 @@
 import { Box, Text, UnstyledButton } from '@mantine/core';
 import { Link } from 'react-router-dom';
-import CountUp from '@/components/common/CountUp';
-import { cx } from '@/components/common/cx';
+import { CountUp, cx } from '@/components/common';
 import type { Tone } from '@/config';
 
 export type DonutRow = {

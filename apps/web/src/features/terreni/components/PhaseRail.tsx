@@ -4,11 +4,10 @@ import {
   IconChevronDown,
   IconLock,
 } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
-import { formatDay, formatPct } from '../format/format';
-import type { PhaseView, ProjectProgress } from '../shared/terreni-types';
-import { railLine } from './phaseText';
-import { Bar, SketchBox } from './ui';
+import { cx } from '@/components/common';
+import { formatDay, formatPct } from '@/features/terreni/format';
+import type { PhaseView, ProjectProgress } from '@/features/terreni/shared';
+import { Bar, railLine, SketchBox } from '@/features/terreni/components';
 
 type PhaseRailProps = {
   phases: PhaseView[];

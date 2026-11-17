@@ -1,4 +1,4 @@
-import type { SubmitReportInput } from '../shared/terreni-types';
+import type { SubmitReportInput } from '@/features/terreni/shared';
 
 /*
  * The offline send queue (SPEC §7.5), as a pure reducer so it can be unit

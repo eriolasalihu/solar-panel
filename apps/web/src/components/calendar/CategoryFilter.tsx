@@ -1,5 +1,5 @@
 import { Box, Button } from '@mantine/core';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import {
   CALENDAR_CATEGORIES,
   CALENDAR_CATEGORY_ORDER,

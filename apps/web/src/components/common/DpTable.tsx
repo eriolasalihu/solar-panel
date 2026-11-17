@@ -2,8 +2,7 @@ import { ActionIcon, Box, Table, Text } from '@mantine/core';
 import { IconChevronRight, IconPencil, IconX } from '@tabler/icons-react';
 import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
 import type { TableHeader } from '@/interfaces';
-import { cx } from './cx';
-import EmptyState from './EmptyState';
+import { cx, EmptyState } from '@/components/common';
 
 type DpTableProps<T> = {
   headers: TableHeader<T>[];

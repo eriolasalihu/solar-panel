@@ -8,8 +8,7 @@ import {
 } from '@mantine/core';
 import { IconChevronDown, IconDots, type Icon } from '@tabler/icons-react';
 import { Fragment, useState } from 'react';
-import { IconTile } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, IconTile } from '@/components/common';
 import { STOCK_ACTIONS, type Tone } from '@/config';
 
 type MoreAction = {

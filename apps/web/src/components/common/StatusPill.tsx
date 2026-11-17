@@ -1,7 +1,7 @@
 import { Box } from '@mantine/core';
 import type { Icon } from '@tabler/icons-react';
 import { TONE_CLASSES, type StatusLook, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 type PillSize = 'sm' | 'md';
 

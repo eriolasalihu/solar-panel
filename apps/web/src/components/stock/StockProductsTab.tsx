@@ -18,8 +18,7 @@ import { stockProductHeaders } from '@/config/tableHeaders';
 import { usePagination, useStockProductFilters } from '@/hooks';
 import type { ListFilter, StockStatus } from '@/interfaces';
 import { stockProductPath } from '@/routes/paths';
-import ProductsEmptyState from './ProductsEmptyState';
-import StockTable from './StockTable';
+import { ProductsEmptyState, StockTable } from '@/components/stock';
 
 /**
  * "Produktet": every product in one table — categories, search, the

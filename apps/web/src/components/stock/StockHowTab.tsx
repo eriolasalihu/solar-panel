@@ -8,7 +8,7 @@ import {
 } from '@/config';
 import { StockRole, StockStatus } from '@/interfaces';
 import { Card, NumberedSteps, Panel } from '@/components/common';
-import { StockStatusBadge } from './StockBadges';
+import { StockStatusBadge } from '@/components/stock';
 
 /** "Ndihmë": short guides in big numbered steps, then the words used. */
 const StockHowTab = () => (

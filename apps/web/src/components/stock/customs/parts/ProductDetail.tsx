@@ -6,18 +6,20 @@ import {
   customsRequestPath,
   type CustomsRequestPrefill,
 } from '@/routes/paths';
-import { leftInShipment } from '../model/customsMath';
 import {
   arrivedText,
+  type CustomsRelease,
   dayMonth,
   daysLeftText,
   DESTINATIONS,
   DOCUMENT_TONE,
+  type IsoDay,
+  leftInShipment,
   num,
   pieces,
-} from '../model/customsText';
-import type { ProductRow } from '../model/customsView';
-import type { CustomsRelease, IsoDay, ShipmentDocument } from '../model/types';
+  type ProductRow,
+  type ShipmentDocument,
+} from '@/components/stock/customs/model';
 
 interface ProductDetailProps {
   row: ProductRow;

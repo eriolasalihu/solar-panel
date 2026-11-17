@@ -2,8 +2,7 @@ import { Box, Text } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import type { Tone } from '@/config';
-import ActionCard from './ActionCard';
-import { cx } from './cx';
+import { ActionCard, cx } from '@/components/common';
 
 type ListRowProps = {
   /** Left: an IconTile, an avatar, a time. */

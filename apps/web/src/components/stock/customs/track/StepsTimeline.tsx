@@ -1,27 +1,24 @@
 import { Box, Text, Title } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
-import { customsSum } from '../model/customsMath';
+import { Card, cx } from '@/components/common';
 import {
+  type CustomsRelease,
+  customsSum,
   destinationText,
   eur,
+  type IsoDay,
   momentText,
   num,
   ofPerson,
   pieces,
+  type ProductCustomsSettings,
   STEP_NAMES,
+  type StepNumber,
   stepOwner,
+  type StepRecord,
   STEPS,
-} from '../model/customsText';
-import type {
-  CustomsRelease,
-  IsoDay,
-  ProductCustomsSettings,
-  StepNumber,
-  StepRecord,
-} from '../model/types';
-import StepActions from './StepActions';
+} from '@/components/stock/customs/model';
+import { StepActions } from '@/components/stock/customs/track';
 
 interface StepsTimelineProps {
   release: CustomsRelease;

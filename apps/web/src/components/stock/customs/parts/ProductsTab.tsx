@@ -3,14 +3,18 @@ import { useElementSize } from '@mantine/hooks';
 import { IconPackage } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IconTile } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, IconTile } from '@/components/common';
 import { customsRequestPath } from '@/routes/paths';
-import { kwp, num, stayText } from '../model/customsText';
-import type { Hold, ProductRow } from '../model/customsView';
-import type { CustomsRelease, IsoDay } from '../model/types';
-import ProductDetail from './ProductDetail';
-import QuantityBar from './QuantityBar';
+import {
+  type CustomsRelease,
+  type Hold,
+  type IsoDay,
+  kwp,
+  num,
+  type ProductRow,
+  stayText,
+} from '@/components/stock/customs/model';
+import { ProductDetail, QuantityBar } from '@/components/stock/customs/parts';
 
 interface ProductsTabProps {
   rows: ProductRow[];

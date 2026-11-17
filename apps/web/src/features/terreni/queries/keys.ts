@@ -1,4 +1,4 @@
-import type { ReportsQuery } from '../shared/terreni-types';
+import type { ReportsQuery } from '@/features/terreni/shared';
 
 // Every Terreni query starts with 'terreni', so one invalidation of
 // TERRENI_KEYS.all (a live event, a mutation) refreshes the whole module.

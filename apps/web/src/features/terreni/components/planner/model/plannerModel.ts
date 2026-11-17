@@ -2,8 +2,12 @@
 // the Albanian texts, with no React. Follows the build spec's sections "Data
 // and status logic" and "Timeline, labels and hover box".
 
-import { MONTHS_LONG, MONTHS_SHORT } from '../../../shared/terreni-blueprint';
-import { addDays, daysBetween } from '../../../shared/terreni-progress';
+import {
+  addDays,
+  daysBetween,
+  MONTHS_LONG,
+  MONTHS_SHORT,
+} from '@/features/terreni/shared';
 import type {
   ChartRange,
   DayRange,

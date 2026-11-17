@@ -12,7 +12,7 @@ import {
 } from '@/schema';
 import { formatDayLabel, pluralize, toApiDate } from '@/utils';
 import { FormModal } from '@/components/common';
-import ShipmentLines from './ShipmentLines';
+import { ShipmentLines } from '@/components/stock';
 
 type ReceiveShipmentModalProps = {
   /** The shipment being received; null keeps the modal closed. */

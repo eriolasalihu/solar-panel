@@ -2,19 +2,22 @@ import { Box, Text } from '@mantine/core';
 import { IconBriefcaseOff } from '@tabler/icons-react';
 import {
   ActiveFilters,
+  cx,
   EmptyState,
   FilterPills,
   LoadState,
 } from '@/components/common';
-import { cx } from '@/components/common/cx';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
 import { useProjectBoard } from '@/hooks';
 import type { IProjectListItem, ProjectStatus } from '@/interfaces';
 import { formatKw, pluralize } from '@/utils';
-import BoardColumnView, { EmptyColumn } from './BoardColumnView';
-import ProjectCard from './ProjectCard';
-import { ProjectSearch } from './ProjectFilters';
-import ProjectsOverviewList from './ProjectsOverviewList';
+import {
+  BoardColumnView,
+  EmptyColumn,
+  ProjectCard,
+  ProjectSearch,
+  ProjectsOverviewList,
+} from '@/components/projects';
 
 /** A column's power, or null when none of its projects has one. */
 const powerOf = (projects: IProjectListItem[]) =>

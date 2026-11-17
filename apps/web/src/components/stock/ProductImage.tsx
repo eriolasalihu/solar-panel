@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { IconTile } from '@/components/common';
 import type { ProductCategory } from '@/interfaces';
 import { apiFileUrl } from '@/utils';
-import CategoryIcon from './CategoryIcon';
-import ProductPhotoViewer from './ProductPhotoViewer';
+import { CategoryIcon, ProductPhotoViewer } from '@/components/stock';
 
 type ProductImageSize =
   'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'hero' | 'cover' | 'banner';

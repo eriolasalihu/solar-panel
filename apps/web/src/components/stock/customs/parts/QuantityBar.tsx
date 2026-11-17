@@ -1,6 +1,5 @@
 import { Box } from '@mantine/core';
-import { num } from '../model/customsText';
-import type { Quantities } from '../model/types';
+import { num, type Quantities } from '@/components/stock/customs/model';
 
 interface QuantityBarProps {
   quantities: Quantities;

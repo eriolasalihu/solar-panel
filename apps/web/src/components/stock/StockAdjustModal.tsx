@@ -8,8 +8,7 @@ import { useSelectedStockProduct } from '@/hooks';
 import { stockAdjustSchema, type StockAdjustFormValues } from '@/schema';
 import { formatQuantity, parseCount } from '@/utils';
 import { FormModal } from '@/components/common';
-import ProductSelect from './ProductSelect';
-import UnitSuffix from './UnitSuffix';
+import { ProductSelect, UnitSuffix } from '@/components/stock';
 
 type StockAdjustModalProps = {
   opened: boolean;

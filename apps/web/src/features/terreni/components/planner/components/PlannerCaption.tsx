@@ -1,6 +1,8 @@
 import { Box, Text } from '@mantine/core';
-import { labelDay } from '../model/plannerModel';
-import type { ChartRange } from '../model/types';
+import {
+  type ChartRange,
+  labelDay,
+} from '@/features/terreni/components/planner/model';
 
 interface PlannerCaptionProps {
   range: ChartRange;

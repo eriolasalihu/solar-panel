@@ -8,19 +8,19 @@ import {
   completeReleaseStep,
   createRelease,
   loadCustomsState,
+  type RealCustomsInput,
   rejectReleaseRequest,
   reserveForProject,
-  type RealCustomsInput,
-} from '../api/customsApi';
-import type { StepInput } from '../model/customsMath';
-import { todayIso } from '../model/customsText';
-import type {
-  CustomsReservation,
-  CustomsState,
-  IsoDay,
-  ProjectRef,
-  ReleaseRequest,
-} from '../model/types';
+} from '@/components/stock/customs/api';
+import {
+  type CustomsReservation,
+  type CustomsState,
+  type IsoDay,
+  type ProjectRef,
+  type ReleaseRequest,
+  type StepInput,
+  todayIso,
+} from '@/components/stock/customs/model';
 
 const CUSTOMS_KEY = ['stock', 'customs', 'board'] as const;
 const INVALIDATE = [CUSTOMS_KEY] as const;

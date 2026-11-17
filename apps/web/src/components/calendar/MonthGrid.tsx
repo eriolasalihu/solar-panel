@@ -1,7 +1,6 @@
 import { Box, Skeleton } from '@mantine/core';
 import { isSameMonth, isToday, parseISO } from 'date-fns';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx } from '@/components/common';
 import {
   CALENDAR_CATEGORIES,
   CALENDAR_CELL_ITEMS,

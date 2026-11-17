@@ -8,7 +8,7 @@ import {
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { ShipmentStatus, type IShipment } from '@/interfaces';
-import MoreActionsMenu from './MoreActionsMenu';
+import { MoreActionsMenu } from '@/components/stock';
 
 /**
  * A shipment still on its way: the main button marks it as arrived ("Malli

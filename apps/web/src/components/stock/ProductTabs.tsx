@@ -21,10 +21,12 @@ import {
 } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import type { IStockProduct } from '@/interfaces';
-import DamageReportsTable from './DamageReportsTable';
-import MovementTimeline from './MovementTimeline';
-import ProductRequestsList from './ProductRequestsList';
-import { storageRows } from './storageRows';
+import {
+  DamageReportsTable,
+  MovementTimeline,
+  ProductRequestsList,
+  storageRows,
+} from '@/components/stock';
 
 type ProductTabsProps = {
   product: IStockProduct;

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { createTerreniApi } from '../api';
+import { createTerreniApi } from '@/features/terreni/api';
 import type {
   ReportsQuery,
   TerreniAccessLevel,
   TerreniCapabilities,
-} from '../shared/terreni-types';
+} from '@/features/terreni/shared';
 import { TERRENI_KEYS } from './keys';
 
 // The reads of the module, each one endpoint of docs/terreni-toke/api.md

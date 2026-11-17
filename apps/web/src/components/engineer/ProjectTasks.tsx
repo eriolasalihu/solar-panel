@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 import { PHASE_LABELS } from '@/config';
 import { useEngineerTasks } from '@/hooks';
 import type { IEngineerProject } from '@/interfaces';
-import EngineerSection from './EngineerSection';
-import RemainingCard from './RemainingCard';
-import TaskList from './TaskList';
-import TaskProgressModal from './TaskProgressModal';
+import {
+  EngineerSection,
+  RemainingCard,
+  TaskList,
+  TaskProgressModal,
+} from '@/components/engineer';
 
 type ProjectTasksProps = {
   project: IEngineerProject;

@@ -5,8 +5,7 @@ import { shipmentHistoryHeaders } from '@/config/tableHeaders';
 import { usePagination, useStockPermissions } from '@/hooks';
 import { ShipmentStatus } from '@/interfaces';
 import { DpPagination, EmptyState, LoadState } from '@/components/common';
-import ShipmentCard from './ShipmentCard';
-import StockTable from './StockTable';
+import { ShipmentCard, StockTable } from '@/components/stock';
 
 /**
  * "Malli që vjen" (to the customs depot): what is on its way as cards

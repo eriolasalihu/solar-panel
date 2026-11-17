@@ -1,5 +1,5 @@
 import { Box } from '@mantine/core';
-import { pct } from './plannerUi';
+import { pct } from '@/features/terreni/components/planner/components';
 
 interface TodayLineProps {
   /** % of the range. */

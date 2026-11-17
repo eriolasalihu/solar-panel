@@ -1,7 +1,7 @@
 import { Box, Loader, Text, UnstyledButton } from '@mantine/core';
 import { CHECKLIST_STATE_LOOKS } from '@/config';
 import { ChecklistState, type IEngineerTask } from '@/interfaces';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { taskProgress } from '@/utils';
 
 type TaskListProps = {

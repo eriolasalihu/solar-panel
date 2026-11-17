@@ -4,7 +4,7 @@ import { DAMAGE_LOCATIONS } from '@/config';
 import { useIsMobile } from '@/hooks';
 import type { IDamageReport } from '@/interfaces';
 import { formatQuantity } from '@/utils';
-import DamageDetails from './DamageDetails';
+import { DamageDetails } from '@/components/stock';
 
 type DamageDetailDrawerProps = {
   /** The report opened; null keeps the drawer closed. */

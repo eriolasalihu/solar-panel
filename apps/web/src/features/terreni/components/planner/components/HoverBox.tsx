@@ -1,9 +1,13 @@
 import { Box, Text, Tooltip } from '@mantine/core';
 import type { ReactElement } from 'react';
-import { cx } from '@/components/common/cx';
-import { dayWithYear, hoverLines } from '../model/plannerModel';
-import type { BarLayout, ScheduledRow } from '../model/types';
-import { TIP_TONE } from './plannerUi';
+import { cx } from '@/components/common';
+import {
+  type BarLayout,
+  dayWithYear,
+  hoverLines,
+  type ScheduledRow,
+} from '@/features/terreni/components/planner/model';
+import { TIP_TONE } from '@/features/terreni/components/planner/components';
 
 interface HoverBoxProps {
   row: ScheduledRow;

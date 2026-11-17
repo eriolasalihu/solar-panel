@@ -4,7 +4,7 @@ import { STOCK_ACTIONS } from '@/config';
 import { useStockImport } from '@/hooks';
 import { pluralize } from '@/utils';
 import { Callout, FormModal, NumberedSteps } from '@/components/common';
-import ImportPreview from './ImportPreview';
+import { ImportPreview } from '@/components/stock';
 
 type StockImportModalProps = {
   opened: boolean;

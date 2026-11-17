@@ -1,10 +1,16 @@
 import { Box, UnstyledButton } from '@mantine/core';
-import { cx } from '@/components/common/cx';
-import type { HoverTriggerProps } from '../hooks/usePhaseHover';
-import { barName } from '../model/plannerRows';
-import type { BarLayout, ScheduledRow } from '../model/types';
-import HoverBox from './HoverBox';
-import { BAR_TONE, pct } from './plannerUi';
+import { cx } from '@/components/common';
+import type { HoverTriggerProps } from '@/features/terreni/components/planner/hooks';
+import {
+  type BarLayout,
+  barName,
+  type ScheduledRow,
+} from '@/features/terreni/components/planner/model';
+import {
+  BAR_TONE,
+  HoverBox,
+  pct,
+} from '@/features/terreni/components/planner/components';
 
 interface PlannerBarProps {
   row: ScheduledRow;

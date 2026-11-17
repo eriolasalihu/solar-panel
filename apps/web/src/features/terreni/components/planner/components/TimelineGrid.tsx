@@ -1,6 +1,6 @@
 import { Box } from '@mantine/core';
-import type { Timeline } from '../model/types';
-import { pct } from './plannerUi';
+import type { Timeline } from '@/features/terreni/components/planner/model';
+import { pct } from '@/features/terreni/components/planner/components';
 
 interface TimelineGridProps {
   timeline: Timeline;

@@ -1,5 +1,5 @@
 import type { IReportPlanItem } from '@/interfaces';
-import ReportList, { ReportListItem } from './ReportList';
+import { ReportList, ReportListItem } from '@/components/reports';
 
 /** Next week's tasks and events: the title, then "who · day". */
 const PlanList = ({ items }: { items: IReportPlanItem[] }) => (

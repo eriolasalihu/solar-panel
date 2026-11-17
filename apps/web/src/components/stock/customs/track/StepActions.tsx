@@ -8,10 +8,14 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import useNotification from '@/hooks/useNotification';
-import { useCompleteStep } from '../hooks/useCustoms';
-import { clampQuantity } from '../model/customsMath';
-import { stepOwner, toPerson } from '../model/customsText';
-import type { CustomsRelease, TransportDetails } from '../model/types';
+import { useCompleteStep } from '@/components/stock/customs/hooks';
+import {
+  clampQuantity,
+  type CustomsRelease,
+  stepOwner,
+  toPerson,
+  type TransportDetails,
+} from '@/components/stock/customs/model';
 
 interface StepActionsProps {
   release: CustomsRelease;

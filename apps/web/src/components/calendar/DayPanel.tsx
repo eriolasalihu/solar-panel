@@ -2,8 +2,7 @@ import { Box, Button } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { Card } from '@/components/common';
 import type { ICalendarItem } from '@/interfaces';
-import DayHeading from './DayHeading';
-import DayItems from './DayItems';
+import { DayHeading, DayItems } from '@/components/calendar';
 
 type DayPanelProps = {
   /** 'yyyy-MM-dd' */

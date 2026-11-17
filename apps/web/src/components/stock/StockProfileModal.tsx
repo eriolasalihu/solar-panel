@@ -14,8 +14,7 @@ import {
   parseDecimal,
 } from '@/utils';
 import { FormModal } from '@/components/common';
-import SpecsEditor from './SpecsEditor';
-import WarehouseField from './WarehouseField';
+import { SpecsEditor, WarehouseField } from '@/components/stock';
 
 type StockProfileModalProps = {
   /** The product whose profile is edited; null keeps the modal closed. */

@@ -15,7 +15,7 @@ import { useCalcParams } from '@/hooks';
 import type { ICalcParams } from '@/interfaces';
 import { calcParamsSchema, type CalcParamsFormValues } from '@/schema';
 import { formatDayLabel, formatNumber, parseDecimal } from '@/utils';
-import DecimalInput from './DecimalInput';
+import { DecimalInput } from '@/components/engineer';
 
 const toForm = (p: ICalcParams): CalcParamsFormValues => ({
   ...(Object.fromEntries(

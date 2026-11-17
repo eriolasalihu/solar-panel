@@ -6,9 +6,7 @@ import {
 } from '@tabler/icons-react';
 import type { ReactElement, ReactNode } from 'react';
 import { TONE_TEXT_CLASSES, type Tone } from '@/config';
-import ActionCard from './ActionCard';
-import { cx } from './cx';
-import IconTile from './IconTile';
+import { ActionCard, cx, IconTile } from '@/components/common';
 
 type StatCardLayout = 'stack' | 'inline' | 'compact' | 'tile';
 

@@ -1,8 +1,8 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useAuthStore } from '@/stores';
-import { createTerreniApi } from '../api';
-import type { TerreniEvent, TerreniEventType } from '../shared/terreni-types';
+import { createTerreniApi } from '@/features/terreni/api';
+import type { TerreniEvent, TerreniEventType } from '@/features/terreni/shared';
 import { TERRENI_KEYS } from './keys';
 
 // Terreni live (docs/terreni-toke/api.md §8): one EventSource per tab on

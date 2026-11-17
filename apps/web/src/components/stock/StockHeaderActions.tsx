@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { customsRequestPath, ROUTE_PATHS } from '@/routes/paths';
-import MoreActionsMenu from './MoreActionsMenu';
+import { MoreActionsMenu } from '@/components/stock';
 
 /**
  * The page header's buttons, by role — the only place each stock action

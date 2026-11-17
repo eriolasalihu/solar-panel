@@ -4,7 +4,7 @@ import { FilterPills, LoadState, SearchInput } from '@/components/common';
 import { MOVEMENT_TYPE_FILTERS, STOCK_LOAD_ERRORS } from '@/config';
 import { useInfiniteList, useListFilter } from '@/hooks';
 import type { IStockMovement } from '@/interfaces';
-import MovementTimeline from './MovementTimeline';
+import { MovementTimeline } from '@/components/stock';
 
 const listOptions = {
   categoryOf: (m: IStockMovement) => m.type,

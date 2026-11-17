@@ -25,36 +25,36 @@ import {
 } from 'react-router-dom';
 import {
   Callout,
+  cx,
   DpPageHeader,
   DpPagination,
   DpTable,
   FilterPills,
   LoadState,
 } from '@/components/common';
-import { cx } from '@/components/common/cx';
 import { usePagination, useRoles } from '@/hooks';
 import type { TableHeader } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import {
+  activePhasesText,
   Banner,
   Bar,
   Chip,
   LiveChip,
+  ReviewPanel,
+  RoofNoticeModal,
   TCard,
   TCardHeader,
   TEmpty,
-} from '../components/ui';
-import ReviewPanel from '../components/ReviewPanel';
-import RoofNoticeModal from '../components/RoofNoticeModal';
-import { activePhasesText } from '../components/phaseText';
+} from '@/features/terreni/components';
 import {
   formatDayOrToday,
   formatLastReport,
   formatPct,
   formatPhotos,
   formatTime,
-} from '../format/format';
-import { useOfflineQueue } from '../offline';
+} from '@/features/terreni/format';
+import { useOfflineQueue } from '@/features/terreni/offline';
 import {
   useReviewQueue,
   useReviewReport,
@@ -63,7 +63,7 @@ import {
   useTerreniProject,
   useTerreniProjects,
   useTerreniReport,
-} from '../queries';
+} from '@/features/terreni/queries';
 import {
   TERRENI_PATHS,
   terreniProjectPath,
@@ -71,8 +71,12 @@ import {
   terreniReviewPath,
   terreniReviewQueuePath,
 } from '../routes';
-import { REPORT_DEADLINE, ROOF_NOTICE } from '../shared/terreni-blueprint';
-import type { ProjectRow, ReviewQueueItem } from '../shared/terreni-types';
+import {
+  type ProjectRow,
+  REPORT_DEADLINE,
+  type ReviewQueueItem,
+  ROOF_NOTICE,
+} from '@/features/terreni/shared';
 import TerreniClosed from './TerreniClosed';
 import '../terreni.css';
 

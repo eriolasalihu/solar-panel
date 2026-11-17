@@ -1,6 +1,6 @@
 import { Text } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 /**
  * A small uppercase overline above a group of content ("CHECKLIST"). Only

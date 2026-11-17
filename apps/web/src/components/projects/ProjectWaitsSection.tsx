@@ -3,7 +3,7 @@ import { IconClock } from '@tabler/icons-react';
 import { LoadState, Panel } from '@/components/common';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectActions, useStageFilter } from '@/hooks';
-import WaitsList from './WaitsList';
+import { WaitsList } from '@/components/projects';
 
 /** "Çka presim nga të tjerët" for this project (KEDS, the client…). */
 const ProjectWaitsSection = () => {

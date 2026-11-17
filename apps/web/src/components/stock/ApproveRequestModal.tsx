@@ -4,7 +4,7 @@ import { FormModal, TagPill } from '@/components/common';
 import { toneToMantine } from '@/config';
 import type { IStockRequest } from '@/interfaces';
 import { formatQuantity } from '@/utils';
-import RequestSummaryCard from './RequestSummaryCard';
+import { RequestSummaryCard } from '@/components/stock';
 
 type ApproveRequestModalProps = {
   /** The request being approved; null keeps the modal closed. */

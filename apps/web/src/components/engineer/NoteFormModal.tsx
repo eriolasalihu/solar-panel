@@ -28,7 +28,7 @@ import { ENGINEER_TEXT } from '@/config';
 import { useProjectPhotoUpload } from '@/hooks';
 import type { IEngineerNote } from '@/interfaces';
 import { noteSchema, type NoteFormValues } from '@/schema';
-import NotePhotoButtons from './NotePhotoButtons';
+import { NotePhotoButtons } from '@/components/engineer';
 
 /** As many as the server takes for one note. */
 const MAX_PHOTOS = 10;

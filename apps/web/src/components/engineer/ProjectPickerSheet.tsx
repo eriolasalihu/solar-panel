@@ -2,7 +2,7 @@ import { Box, Text, UnstyledButton } from '@mantine/core';
 import { ENGINEER_TEXT } from '@/config';
 import type { IEngineerProject } from '@/interfaces';
 import { phaseLine } from '@/utils';
-import InfoSheet from './InfoSheet';
+import { InfoSheet } from '@/components/engineer';
 
 type ProjectPickerSheetProps = {
   opened: boolean;

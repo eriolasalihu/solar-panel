@@ -3,13 +3,13 @@
 // replaces each body with a request to the back end and keeps the
 // signatures, so no screen changes.
 
-import type { StepInput } from '../model/customsMath';
 import type {
   CustomsRelease,
   CustomsReservation,
   CustomsState,
   ReleaseRequest,
-} from '../model/types';
+  StepInput,
+} from '@/components/stock/customs/model';
 import {
   MOCK_RECEIVERS,
   mockCancel,

@@ -6,25 +6,22 @@ import {
   clearReleaseDraft,
   releaseDraft,
   saveReleaseDraft,
-} from '@/components/stock/customs/api/customsApi';
+} from '@/components/stock/customs/api';
 import {
   CustomsCard,
+  SummaryCard,
   TransportCard,
-} from '@/components/stock/customs/form/CostCards';
-import SummaryCard from '@/components/stock/customs/form/SummaryCard';
-import WhatCard from '@/components/stock/customs/form/WhatCard';
-import WhereCard from '@/components/stock/customs/form/WhereCard';
+  WhatCard,
+  WhereCard,
+} from '@/components/stock/customs/form';
 import {
+  type ProjectChoice,
   useCreateRelease,
   useCustoms,
-  type ProjectChoice,
-} from '@/components/stock/customs/hooks/useCustoms';
-import { useCustomsAccess } from '@/components/stock/customs/hooks/useCustomsAccess';
-import { useReleaseForm } from '@/components/stock/customs/hooks/useReleaseForm';
-import type {
-  CustomsState,
-  IsoDay,
-} from '@/components/stock/customs/model/types';
+  useCustomsAccess,
+  useReleaseForm,
+} from '@/components/stock/customs/hooks';
+import type { CustomsState, IsoDay } from '@/components/stock/customs/model';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import useNotification from '@/hooks/useNotification';
 import {

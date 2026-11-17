@@ -1,7 +1,10 @@
 // Shared classes and helpers for the planner's components. Colours are the
 // --c-pl-* tokens (theme.css), as Tailwind classes `pl-*`.
 
-import type { HoverTone, PhaseState } from '../model/types';
+import type {
+  HoverTone,
+  PhaseState,
+} from '@/features/terreni/components/planner/model';
 
 /** The phase number and name take their state's colour. */
 export const NAME_INK: Record<PhaseState, string> = {

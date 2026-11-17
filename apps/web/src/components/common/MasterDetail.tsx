@@ -1,7 +1,6 @@
 import { Box } from '@mantine/core';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import Card from './Card';
-import { cx } from './cx';
+import { Card, cx } from '@/components/common';
 
 type MasterDetailProps = {
   /** The open item's panel (a DetailPanel); null shows `children` instead. */

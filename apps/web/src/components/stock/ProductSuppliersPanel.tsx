@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Panel, TagPill } from '@/components/common';
 import { useStockPermissions } from '@/hooks';
 import type { IStockProduct } from '@/interfaces';
-import ProductSuppliersModal from './ProductSuppliersModal';
+import { ProductSuppliersModal } from '@/components/stock';
 
 /**
  * "Furnitorët" on a product's page: every supplier that sells it, the main

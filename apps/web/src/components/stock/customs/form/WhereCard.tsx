@@ -1,9 +1,15 @@
 import { Box, Select, Text, TextInput } from '@mantine/core';
-import type { ProjectChoice } from '../hooks/useCustoms';
-import { RECEIVERS, type ReleaseForm } from '../hooks/useReleaseForm';
-import { dayMonth, DESTINATIONS } from '../model/customsText';
-import type { IsoDay } from '../model/types';
-import { Choice, FormCard } from './FormCard';
+import {
+  type ProjectChoice,
+  RECEIVERS,
+  type ReleaseForm,
+} from '@/components/stock/customs/hooks';
+import {
+  dayMonth,
+  DESTINATIONS,
+  type IsoDay,
+} from '@/components/stock/customs/model';
+import { Choice, FormCard } from '@/components/stock/customs/form';
 
 interface WhereCardProps {
   form: ReleaseForm;

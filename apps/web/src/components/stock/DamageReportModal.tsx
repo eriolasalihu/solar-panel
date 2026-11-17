@@ -27,11 +27,13 @@ import {
 } from '@/interfaces';
 import { damageReportSchema, type DamageReportFormValues } from '@/schema';
 import { formatQuantity, parseCount, pluralize } from '@/utils';
-import ChoiceCards from './ChoiceCards';
-import DamagePhotoField from './DamagePhotoField';
-import FormStep from './FormStep';
-import ProductImage from './ProductImage';
-import UnitSuffix from './UnitSuffix';
+import {
+  ChoiceCards,
+  DamagePhotoField,
+  FormStep,
+  ProductImage,
+  UnitSuffix,
+} from '@/components/stock';
 
 /** A product the report can be about, with how many are free now. */
 type DamageProductOption = Omit<StockProductRef, 'sku'> & {

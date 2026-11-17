@@ -5,7 +5,7 @@ import { STOCK_REQUEST_STATUS_LOOKS } from '@/config';
 import { requestDecision } from '@/config/tableHeaders';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
 import { formatDayLabel, formatQuantity } from '@/utils';
-import RequestActions from './RequestActions';
+import { RequestActions } from '@/components/stock';
 
 /** Closed requests shown before "Shfaq të gjitha". */
 const CLOSED_PREVIEW = 5;

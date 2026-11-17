@@ -3,29 +3,25 @@ import type { ReactNode } from 'react';
 import { Card, TagPill } from '@/components/common';
 import type { Tone } from '@/config';
 import {
+  type CustomsProduct,
+  type CustomsRelease,
+  type CustomsState,
   customsSum,
-  hasLeftCustoms,
-  kwpOf,
-  quantitiesOf,
-} from '../model/customsMath';
-import {
   dayMonth,
   daysLeftText,
   destinationText,
+  type DocumentState,
   eur,
+  hasLeftCustoms,
+  type IsoDay,
   kwp,
+  kwpOf,
   num,
   percent,
   pieces,
-} from '../model/customsText';
-import type {
-  CustomsProduct,
-  CustomsRelease,
-  CustomsState,
-  DocumentState,
-  IsoDay,
-} from '../model/types';
-import SumLines from '../form/SumLines';
+  quantitiesOf,
+} from '@/components/stock/customs/model';
+import { SumLines } from '@/components/stock/customs/form';
 
 interface ReleaseSideCardsProps {
   release: CustomsRelease;

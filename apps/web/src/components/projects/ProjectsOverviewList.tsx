@@ -5,7 +5,7 @@ import { projectHeaders } from '@/config/tableHeaders';
 import { usePagination } from '@/hooks';
 import type { IProjectListItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
-import ProjectListCard from './ProjectListCard';
+import { ProjectListCard } from '@/components/projects';
 
 /**
  * "Të gjitha projektet": compact cards on a phone (nothing scrolls

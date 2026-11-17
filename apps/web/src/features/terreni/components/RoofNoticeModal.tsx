@@ -1,7 +1,7 @@
 import { Button, Modal } from '@mantine/core';
-import type { ProjectRow } from '../shared/terreni-types';
-import { Sketch } from '../sketches';
-import { Banner } from './ui';
+import type { ProjectRow } from '@/features/terreni/shared';
+import { Sketch } from '@/features/terreni/sketches';
+import { Banner } from '@/features/terreni/components';
 
 /**
  * A roof / factory / house project has no ground phases: the notice the

@@ -1,7 +1,7 @@
 import { IconCheck, IconInfoCircle } from '@tabler/icons-react';
 import { Box, Button, Text, type MantineColor } from '@mantine/core';
 import type { FormEvent, ReactNode } from 'react';
-import { Sheet, SheetFooter } from './Sheet';
+import { Sheet, SheetFooter } from '@/components/common';
 
 type FormModalProps = {
   opened: boolean;

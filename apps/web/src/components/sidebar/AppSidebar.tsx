@@ -1,8 +1,7 @@
 import { Box, NavLink, Text } from '@mantine/core';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { useNavSections, useRoles } from '@/hooks';
-import BrandMark from './BrandMark';
-import { isActivePath } from './mobileTabs';
+import { BrandMark, isActivePath } from '@/components/sidebar';
 
 /**
  * The admin navigation: a navy panel that floats on the page with round

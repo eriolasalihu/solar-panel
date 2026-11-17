@@ -1,5 +1,5 @@
 import { Box, Text } from '@mantine/core';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 
 interface LegendEntry {
   label: string;

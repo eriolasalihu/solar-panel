@@ -1,6 +1,5 @@
 import { Box, Tooltip } from '@mantine/core';
-import { PersonAvatar } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, PersonAvatar } from '@/components/common';
 
 type ManagerOption = { value: string; label: string; count: number };
 

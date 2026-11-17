@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays } from '../../../shared/terreni-progress';
+import { addDays, type PhaseView } from '@/features/terreni/shared';
 import { barLayout, plannerRange, timelineLayout } from './plannerLayout';
 import { monthName, positionOf } from './plannerModel';
 import type {
@@ -9,7 +9,6 @@ import type {
   PhaseState,
   ScheduledRow,
 } from './types';
-import type { PhaseView } from '../../../shared/terreni-types';
 
 // The local project's field window (Parku Solar Drenas).
 const RANGE: ChartRange = {

@@ -5,9 +5,9 @@ import {
   PROJECT_CARD_TEXT,
 } from '@/config';
 import type { IEngineerProject } from '@/interfaces';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { phasesDone } from '@/utils';
-import PhaseBar from './PhaseBar';
+import { PhaseBar } from '@/components/engineer';
 
 type PhaseProgressProps = {
   project: Pick<IEngineerProject, 'phase' | 'finished'>;

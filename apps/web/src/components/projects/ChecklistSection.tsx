@@ -8,8 +8,7 @@ import {
   useProjectStageView,
 } from '@/hooks';
 import { ChecklistState } from '@/interfaces';
-import ChecklistList from './ChecklistList';
-import StageNotes from './StageNotes';
+import { ChecklistList, StageNotes } from '@/components/projects';
 
 /**
  * "Lista e kontrollit" of the stage picked on the stepper (the current one

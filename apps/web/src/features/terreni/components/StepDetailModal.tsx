@@ -2,15 +2,25 @@ import { Button, Modal, TextInput } from '@mantine/core';
 import { IconCamera, IconCheck, IconClipboardText } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks';
-import { formatQty } from '../format/format';
-import { useSetStepDone, useSetStepTitle, useTerreniReports } from '../queries';
+import { formatQty } from '@/features/terreni/format';
+import {
+  useSetStepDone,
+  useSetStepTitle,
+  useTerreniReports,
+} from '@/features/terreni/queries';
 import type {
   PhaseView,
   StepView,
   TerreniCapabilities,
-} from '../shared/terreni-types';
-import { photoSrc } from './ReportRow';
-import { Bar, Chip, Eyebrow, SketchBox, Tag } from './ui';
+} from '@/features/terreni/shared';
+import {
+  Bar,
+  Chip,
+  Eyebrow,
+  photoSrc,
+  SketchBox,
+  Tag,
+} from '@/features/terreni/components';
 
 /**
  * A sub-step in full: the sketch, what is done and how it is reported,

@@ -9,12 +9,19 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ReportPhotos } from '@/components/common';
 import { useIsMobile } from '@/hooks';
-import { formatDayYear, formatTime } from '../format/format';
-import { useReviewReport } from '../queries';
+import { formatDayYear, formatTime } from '@/features/terreni/format';
+import { useReviewReport } from '@/features/terreni/queries';
 import { terreniProjectPath } from '../routes';
-import type { ReportView, TerreniCapabilities } from '../shared/terreni-types';
-import { ReportStatusChip } from './ReportRow';
-import { Banner, Chip, Eyebrow } from './ui';
+import type {
+  ReportView,
+  TerreniCapabilities,
+} from '@/features/terreni/shared';
+import {
+  Banner,
+  Chip,
+  Eyebrow,
+  ReportStatusChip,
+} from '@/features/terreni/components';
 
 /**
  * One report in full, in a panel from the right (the whole screen on a

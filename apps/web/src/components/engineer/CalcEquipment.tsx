@@ -1,5 +1,5 @@
 import { Box, Select, Text, type ComboboxItem } from '@mantine/core';
-import ProductImage from '@/components/stock/ProductImage';
+import { ProductImage } from '@/components/stock';
 import {
   ProductCategory,
   type ISolarCalcResult,

@@ -1,10 +1,10 @@
 import { IconChevronRight } from '@tabler/icons-react';
 import { Link, NavLink as RouterNavLink, useLocation } from 'react-router-dom';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 import { initials } from '@/utils';
-import { isActivePath, useMobileNav } from './mobileTabs';
+import { isActivePath, useMobileNav } from '@/components/sidebar';
 
 type MoreMenuProps = {
   opened: boolean;

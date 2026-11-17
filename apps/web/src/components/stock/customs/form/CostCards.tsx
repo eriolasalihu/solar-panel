@@ -1,9 +1,12 @@
 import { Box, Text, TextInput } from '@mantine/core';
-import type { ReleaseForm } from '../hooks/useReleaseForm';
-import { eur, num, percent } from '../model/customsText';
-import type { ProductCustomsSettings } from '../model/types';
-import { FormCard } from './FormCard';
-import SumLines from './SumLines';
+import type { ReleaseForm } from '@/components/stock/customs/hooks';
+import {
+  eur,
+  num,
+  percent,
+  type ProductCustomsSettings,
+} from '@/components/stock/customs/model';
+import { FormCard, SumLines } from '@/components/stock/customs/form';
 
 interface CustomsCardProps {
   form: ReleaseForm;

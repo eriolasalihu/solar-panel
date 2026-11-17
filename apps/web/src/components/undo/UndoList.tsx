@@ -1,7 +1,6 @@
 import { Box, Button, Text } from '@mantine/core';
 import { useUndoAction, useUndoActions } from '@/api/queries';
-import { LoadState, TagPill } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, LoadState, TagPill } from '@/components/common';
 import type { IUndoAction } from '@/interfaces';
 import { timeAgo } from '@/utils';
 

@@ -6,9 +6,9 @@ import {
   IconMap,
   type Icon,
 } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { pluralize } from '@/utils';
-import type { TodayCounts } from './useTodayCounts';
+import type { TodayCounts } from '@/components/dashboard';
 
 /** How a tile reads: tinted blue (to do), tinted red (late), or plain. */
 type Look = 'primary' | 'danger' | 'plain';

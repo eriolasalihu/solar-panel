@@ -1,8 +1,10 @@
 import { Box, Text } from '@mantine/core';
-import { cx } from '@/components/common/cx';
-import { monthName } from '../model/plannerModel';
-import type { Timeline } from '../model/types';
-import { pct } from './plannerUi';
+import { cx } from '@/components/common';
+import {
+  monthName,
+  type Timeline,
+} from '@/features/terreni/components/planner/model';
+import { pct } from '@/features/terreni/components/planner/components';
 
 interface TimelineHeaderProps {
   timeline: Timeline;

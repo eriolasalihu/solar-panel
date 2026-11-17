@@ -18,10 +18,12 @@ import { useDamageReportView } from '@/hooks';
 import type { IDamageReport } from '@/interfaces';
 import { projectPath, stockProductPath } from '@/routes/paths';
 import { formatDayLabel } from '@/utils';
-import DamageDecisionPanel from './DamageDecisionPanel';
-import DamageGallery from './DamageGallery';
-import DamageImpact from './DamageImpact';
-import DamageTimeline from './DamageTimeline';
+import {
+  DamageDecisionPanel,
+  DamageGallery,
+  DamageImpact,
+  DamageTimeline,
+} from '@/components/stock';
 
 const Section = ({
   title,

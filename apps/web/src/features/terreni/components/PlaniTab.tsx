@@ -6,19 +6,27 @@ import {
   IconPlayerPlay,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { DayInput } from '@/components/common';
-import { cx } from '@/components/common/cx';
-import { avatarLetters, formatDay } from '../format/format';
-import { useSetOption, useSetPlan, useSetQuantities } from '../queries';
+import { cx, DayInput } from '@/components/common';
+import { avatarLetters, formatDay } from '@/features/terreni/format';
+import {
+  useSetOption,
+  useSetPlan,
+  useSetQuantities,
+} from '@/features/terreni/queries';
 import type {
   MemberRoleCode,
   MemberView,
   ProjectDetail,
   TemplateView,
   TerreniCapabilities,
-} from '../shared/terreni-types';
-import PhasePlanner from './planner/PhasePlanner';
-import { Eyebrow, Tag, TCard, TCardHeader } from './ui';
+} from '@/features/terreni/shared';
+import { PhasePlanner } from '@/features/terreni/components/planner';
+import {
+  Eyebrow,
+  Tag,
+  TCard,
+  TCardHeader,
+} from '@/features/terreni/components';
 
 const QUANTITY_FIELDS: { key: string; label: string }[] = [
   { key: 'panele', label: 'Panele (copë)' },

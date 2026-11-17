@@ -1,19 +1,20 @@
 import { Box, Text } from '@mantine/core';
 import { TagPill } from '@/components/common';
 import {
+  type CustomsProduct,
+  type CustomsRelease,
+  type CustomsShipment,
+  dayMonth,
   daysInCustoms,
+  type DocumentState,
+  eur,
   holdsStock,
+  type IsoDay,
   leftInShipment,
+  num,
+  pieces,
   releasedFromShipment,
-} from '../model/customsMath';
-import { dayMonth, eur, num, pieces } from '../model/customsText';
-import type {
-  CustomsProduct,
-  CustomsRelease,
-  CustomsShipment,
-  DocumentState,
-  IsoDay,
-} from '../model/types';
+} from '@/components/stock/customs/model';
 
 interface ShipmentsTabProps {
   shipments: CustomsShipment[];

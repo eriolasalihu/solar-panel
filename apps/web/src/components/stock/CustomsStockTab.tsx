@@ -5,21 +5,23 @@ import { Callout, Card, LoadState } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import type { CustomsTab } from '@/routes/paths';
 import { formatDate } from '@/utils/formatDate';
-import { useCustoms } from './customs/hooks/useCustoms';
-import { useCustomsAccess } from './customs/hooks/useCustomsAccess';
-import { quantitiesOf } from './customs/model/customsMath';
+import { useCustoms, useCustomsAccess } from '@/components/stock/customs/hooks';
 import {
   attentionList,
   openReleases,
   productRows,
+  quantitiesOf,
   waitingProjects,
-} from './customs/model/customsView';
-import CustomsStatCards from './customs/parts/CustomsStatCards';
-import ProductsTab from './customs/parts/ProductsTab';
-import ReleasesTab from './customs/parts/ReleasesTab';
-import ReserveModal from './customs/parts/ReserveModal';
-import ShipmentsTab from './customs/parts/ShipmentsTab';
-import { AttentionCard, WaitingProjectsCard } from './customs/parts/SideCards';
+} from '@/components/stock/customs/model';
+import {
+  AttentionCard,
+  CustomsStatCards,
+  ProductsTab,
+  ReleasesTab,
+  ReserveModal,
+  ShipmentsTab,
+  WaitingProjectsCard,
+} from '@/components/stock/customs/parts';
 
 const TABS: { value: CustomsTab; label: string }[] = [
   { value: 'produktet', label: 'Produktet' },

@@ -3,10 +3,9 @@ import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Callout } from '@/components/common';
 import { getApiErrorMessage } from '@/utils';
-import { createTerreniApi } from '../api';
-import ReportForm from '../components/ReportForm';
-import { Banner } from '../components/ui';
-import { useReporterContext } from '../queries';
+import { createTerreniApi } from '@/features/terreni/api';
+import { Banner, ReportForm } from '@/features/terreni/components';
+import { useReporterContext } from '@/features/terreni/queries';
 import { TERRENI_PATHS } from '../routes';
 
 /**

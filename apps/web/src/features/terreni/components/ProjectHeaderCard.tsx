@@ -1,10 +1,16 @@
 import { IconRuler } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { projectPath } from '@/routes/paths';
-import { formatQty } from '../format/format';
-import type { ProjectDetail } from '../shared/terreni-types';
-import { inWorkText } from './phaseText';
-import { Chip, LiveChip, ProgressRing, Tag, TCard } from './ui';
+import { formatQty } from '@/features/terreni/format';
+import type { ProjectDetail } from '@/features/terreni/shared';
+import {
+  Chip,
+  inWorkText,
+  LiveChip,
+  ProgressRing,
+  Tag,
+  TCard,
+} from '@/features/terreni/components';
 
 /** The seven numbers of the strip, in the prototype's order and words. */
 const QUANTITY_STRIP: { key: string; label: string; unit?: string }[] = [

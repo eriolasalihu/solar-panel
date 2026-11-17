@@ -1,7 +1,7 @@
 import { IconDots } from '@tabler/icons-react';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
-import { cx } from '@/components/common/cx';
-import { isActivePath, useMobileNav } from './mobileTabs';
+import { cx } from '@/components/common';
+import { isActivePath, useMobileNav } from '@/components/sidebar';
 
 type MobileTabBarProps = {
   /** The "Më shumë" screen is showing. */

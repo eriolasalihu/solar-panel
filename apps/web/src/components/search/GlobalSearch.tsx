@@ -40,11 +40,10 @@ import {
   type SearchModule,
   type SearchResult,
 } from '@/interfaces';
-import { TOP_BAR_CONTROL } from '@/components/common/topBar';
+import { TOP_BAR_CONTROL } from '@/components/common';
 import { useIsLogistics } from '@/hooks';
 import { searchPath } from '@/routes/paths';
-import SearchResultRow from './SearchResultRow';
-import { useSearchRecent } from './useSearchRecent';
+import { SearchResultRow, useSearchRecent } from '@/components/search';
 
 const PLACEHOLDER = 'Kërko projekte, raporte, produkte, njerëz…';
 

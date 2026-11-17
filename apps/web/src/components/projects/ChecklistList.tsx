@@ -4,9 +4,11 @@ import { ConfirmModal } from '@/components/common';
 import { STAGE_BY_KEY } from '@/config';
 import { useProjectChecklist } from '@/hooks';
 import type { IChecklistItem, ProjectStage } from '@/interfaces';
-import AddChecklistItem from './AddChecklistItem';
-import ChecklistNoteModal from './ChecklistNoteModal';
-import ChecklistRow from './ChecklistRow';
+import {
+  AddChecklistItem,
+  ChecklistNoteModal,
+  ChecklistRow,
+} from '@/components/projects';
 
 type ChecklistListProps = {
   projectId: number;

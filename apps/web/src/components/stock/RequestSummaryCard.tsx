@@ -1,7 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import type { IStockRequest, ProductCategory } from '@/interfaces';
 import { formatDayLabel, formatQuantity, projectPlace } from '@/utils';
-import ProductImage from './ProductImage';
+import { ProductImage } from '@/components/stock';
 
 /**
  * The request at the top of every request dialog (approve, reject, "U

@@ -12,8 +12,7 @@ import { useStockActions } from '@/hooks';
 import type { IDamageReport, TableHeader } from '@/interfaces';
 import { ROUTE_PATHS, projectPath } from '@/routes/paths';
 import { formatQuantity, pluralize, timeAgo } from '@/utils';
-import DamageRowActions from './DamageRowActions';
-import DamageThumb from './DamageThumb';
+import { DamageRowActions, DamageThumb } from '@/components/stock';
 
 const C = DAMAGE_TEXT.columns;
 

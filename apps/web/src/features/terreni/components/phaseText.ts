@@ -1,8 +1,10 @@
 import type { ChipTone } from './ui';
-import { formatDay, formatQty } from '../format/format';
-import { PHASE_STATUS_LABELS } from '../shared/terreni-blueprint';
-import type { PhaseStatus } from '../shared/terreni-progress';
-import type { PhaseView } from '../shared/terreni-types';
+import { formatDay, formatQty } from '@/features/terreni/format';
+import {
+  PHASE_STATUS_LABELS,
+  type PhaseStatus,
+  type PhaseView,
+} from '@/features/terreni/shared';
 
 // The words of a phase's state, shared by the rail, the hero, the list
 // and the reporter's cards (the prototype's STATUS_TXT / renderPhaseCard).

@@ -1,12 +1,19 @@
 import { IconBuildingArch } from '@tabler/icons-react';
 import { Fragment } from 'react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import type {
   ProjectDetail,
   TemplatePhaseView,
   TemplateView,
-} from '../shared/terreni-types';
-import { Banner, Eyebrow, SketchBox, Tag, TCard, TCardHeader } from './ui';
+} from '@/features/terreni/shared';
+import {
+  Banner,
+  Eyebrow,
+  SketchBox,
+  Tag,
+  TCard,
+  TCardHeader,
+} from '@/features/terreni/components';
 
 const Node = ({
   phase,

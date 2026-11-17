@@ -7,10 +7,16 @@ import {
   TextInput,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import { useReserve, type ProjectChoice } from '../hooks/useCustoms';
-import { clampQuantity } from '../model/customsMath';
-import { num } from '../model/customsText';
-import type { CustomsProduct, IsoDay } from '../model/types';
+import {
+  type ProjectChoice,
+  useReserve,
+} from '@/components/stock/customs/hooks';
+import {
+  clampQuantity,
+  type CustomsProduct,
+  type IsoDay,
+  num,
+} from '@/components/stock/customs/model';
 
 interface ReserveModalProps {
   /** The product to reserve; null keeps the window closed. */

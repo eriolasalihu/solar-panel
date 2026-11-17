@@ -1,9 +1,17 @@
 import { ActionIcon, Box, NumberInput, Text } from '@mantine/core';
 import { IconMinus, IconPlus } from '@tabler/icons-react';
-import { QUICK_QUANTITIES, type ReleaseForm } from '../hooks/useReleaseForm';
-import { kwp, num, stayText } from '../model/customsText';
-import type { CustomsState, IsoDay } from '../model/types';
-import { Choice, FormCard } from './FormCard';
+import {
+  QUICK_QUANTITIES,
+  type ReleaseForm,
+} from '@/components/stock/customs/hooks';
+import {
+  type CustomsState,
+  type IsoDay,
+  kwp,
+  num,
+  stayText,
+} from '@/components/stock/customs/model';
+import { Choice, FormCard } from '@/components/stock/customs/form';
 
 interface WhatCardProps {
   form: ReleaseForm;

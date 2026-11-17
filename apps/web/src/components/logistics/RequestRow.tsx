@@ -16,7 +16,7 @@ import type {
   StockRequestQueue,
 } from '@/interfaces';
 import { formatQuantity, projectPlace } from '@/utils';
-import RequestAge from './RequestAge';
+import { RequestAge } from '@/components/logistics';
 
 /**
  * One request as a row: a checkbox (for doing several at once), the

@@ -1,7 +1,7 @@
 import { Box, Text, UnstyledButton } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { TONE_TEXT_CLASSES, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 export type SelectListRow = {
   /** A photo or icon tile, 32–40px. */

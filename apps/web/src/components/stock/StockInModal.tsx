@@ -21,8 +21,7 @@ import { useSelectedStockProduct } from '@/hooks';
 import { stockInSchema, type StockInFormValues } from '@/schema';
 import { emptyToNull, formatQuantity, parseCount, toApiDate } from '@/utils';
 import { FormModal, UploadProgress } from '@/components/common';
-import ProductSelect from './ProductSelect';
-import UnitSuffix from './UnitSuffix';
+import { ProductSelect, UnitSuffix } from '@/components/stock';
 
 type StockInModalProps = {
   opened: boolean;

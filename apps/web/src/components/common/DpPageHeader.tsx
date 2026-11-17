@@ -1,6 +1,6 @@
 import { Box, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 type DpPageHeaderProps = {
   title: string;

@@ -2,7 +2,7 @@ import { Box, Button, CloseButton, Drawer, Text } from '@mantine/core';
 import { IconFilter, IconX } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { useIsMobile } from '@/hooks';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 type FilterDrawerProps = {
   opened: boolean;

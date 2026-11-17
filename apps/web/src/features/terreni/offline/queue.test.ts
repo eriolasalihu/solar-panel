@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SubmitReportInput } from '../shared/terreni-types';
+import type { SubmitReportInput } from '@/features/terreni/shared';
 import {
   EMPTY_QUEUE,
   isComplete,

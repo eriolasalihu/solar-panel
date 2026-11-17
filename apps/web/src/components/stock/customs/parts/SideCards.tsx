@@ -1,10 +1,13 @@
 import { Box, Button, Text, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
-import { Card, TagPill } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, TagPill } from '@/components/common';
 import { customsReleasePath, customsRequestPath } from '@/routes/paths';
-import { dayMonth, num } from '../model/customsText';
-import type { Attention, WaitingProject } from '../model/customsView';
+import {
+  type Attention,
+  dayMonth,
+  num,
+  type WaitingProject,
+} from '@/components/stock/customs/model';
 
 interface WaitingProjectsCardProps {
   waiting: WaitingProject[];

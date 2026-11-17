@@ -1,7 +1,7 @@
 import { Box, createPolymorphicComponent, type BoxProps } from '@mantine/core';
 import { forwardRef, type ReactNode } from 'react';
 import { TONE_EDGE_CLASSES, TONE_SURFACE_CLASSES, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 

@@ -8,14 +8,16 @@ import { PROJECT_ACTIONS } from '@/config';
 import { ProjectActionsContext, useProjectStageMove } from '@/hooks';
 import type { IProjectDetail, ProjectDialog } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
-import DocumentUploadModal from './DocumentUploadModal';
-import EventFormModal from './EventFormModal';
-import IssueFormModal from './IssueFormModal';
-import ProjectFormModal from './ProjectFormModal';
-import ReportFormModal from './ReportFormModal';
-import ResolveIssueModal from './ResolveIssueModal';
-import StageDueModal from './StageDueModal';
-import StageMoveModal from './StageMoveModal';
+import {
+  DocumentUploadModal,
+  EventFormModal,
+  IssueFormModal,
+  ProjectFormModal,
+  ReportFormModal,
+  ResolveIssueModal,
+  StageDueModal,
+  StageMoveModal,
+} from '@/components/projects';
 
 type ProjectActionsProviderProps = {
   project: IProjectDetail;

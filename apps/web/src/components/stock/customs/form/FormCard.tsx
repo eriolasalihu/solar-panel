@@ -1,7 +1,6 @@
 import { Box, Title, UnstyledButton } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { Card, TagPill } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, TagPill } from '@/components/common';
 
 interface FormCardProps {
   number: number;

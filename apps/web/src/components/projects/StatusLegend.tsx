@@ -1,7 +1,7 @@
 import { Box } from '@mantine/core';
 import { PROJECT_STATUS_SENTENCES } from '@/config';
 import { ProjectStatus } from '@/interfaces';
-import ProjectStatusBadge from './ProjectStatusBadge';
+import { ProjectStatusBadge } from '@/components/projects';
 
 /** Every project status as a small pill with the sentence that explains it. */
 const StatusLegend = () => (

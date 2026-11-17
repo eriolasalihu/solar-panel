@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PhaseView } from '../../../shared/terreni-types';
+import type { PhaseView } from '@/features/terreni/shared';
 import {
   barName,
   isNotApplicable,

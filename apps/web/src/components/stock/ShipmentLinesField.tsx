@@ -8,7 +8,7 @@ import {
   type UseFormRegister,
 } from 'react-hook-form';
 import type { ShipmentFormValues } from '@/schema';
-import ProductSelect from './ProductSelect';
+import { ProductSelect } from '@/components/stock';
 
 type ShipmentLinesFieldProps = {
   control: Control<ShipmentFormValues>;

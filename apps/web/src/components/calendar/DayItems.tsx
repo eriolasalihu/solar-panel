@@ -1,7 +1,7 @@
 import { Stack, Text } from '@mantine/core';
 import { CALENDAR_TEXT } from '@/config';
 import type { ICalendarItem } from '@/interfaces';
-import CalendarItemRow from './CalendarItemRow';
+import { CalendarItemRow } from '@/components/calendar';
 
 type DayItemsProps = {
   items: ICalendarItem[];

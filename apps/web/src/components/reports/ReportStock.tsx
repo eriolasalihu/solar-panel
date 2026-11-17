@@ -4,7 +4,7 @@ import { reportLook, STOCK_TABS } from '@/config';
 import type { ICompanyReport } from '@/interfaces';
 import { stockProductPath, stockTabPath } from '@/routes/paths';
 import { formatDayLabel, pluralize } from '@/utils';
-import ReportList, { ReportListItem } from './ReportList';
+import { ReportList, ReportListItem } from '@/components/reports';
 
 /** Lines per list in the company's report; the rest are on Stoku. */
 const STOCK_SHOWN = 5;

@@ -20,8 +20,7 @@ import { Callout, Card, LoadState } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import { useRequestQueues, useRequestSelection } from '@/hooks';
 import type { StockRequestQueue } from '@/interfaces';
-import BulkDecideModal from './BulkDecideModal';
-import RequestRow from './RequestRow';
+import { BulkDecideModal, RequestRow } from '@/components/logistics';
 
 const QUEUE_TEXT: Record<
   StockRequestQueue,

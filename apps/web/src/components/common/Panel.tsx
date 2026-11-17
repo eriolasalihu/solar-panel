@@ -1,7 +1,6 @@
 import { Text } from '@mantine/core';
 import { useId, type ReactNode } from 'react';
-import Card from './Card';
-import SectionHeader from './SectionHeader';
+import { Card, SectionHeader } from '@/components/common';
 
 type PanelProps = {
   title: string;

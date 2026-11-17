@@ -1,7 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import type { ICalcParams, ISolarCalcResult } from '@/interfaces';
 import { calcFormulaRows } from '@/utils';
-import InfoSheet from './InfoSheet';
+import { InfoSheet } from '@/components/engineer';
 
 type CalcFormulasSheetProps = {
   opened: boolean;

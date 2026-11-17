@@ -1,8 +1,12 @@
 import { Skeleton } from '@mantine/core';
-import { cx } from '@/components/common/cx';
-import { formatQty } from '../format/format';
-import type { HartaView, PhaseView, TableView } from '../shared/terreni-types';
-import { Banner, TCard } from './ui';
+import { cx } from '@/components/common';
+import { formatQty } from '@/features/terreni/format';
+import type {
+  HartaView,
+  PhaseView,
+  TableView,
+} from '@/features/terreni/shared';
+import { Banner, TCard } from '@/features/terreni/components';
 
 const STEP_NAMES = [
   'pa filluar',

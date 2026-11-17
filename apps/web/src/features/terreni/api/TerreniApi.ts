@@ -38,7 +38,7 @@ import type {
   TemplateCheckView,
   TemplateView,
   TerreniMe,
-} from '../shared/terreni-types';
+} from '@/features/terreni/shared';
 
 /** The text fields sent with a photo's bytes. */
 export interface PhotoMeta {

@@ -20,3 +20,4 @@ export {
   useOfflineQueue,
 } from './useOfflineQueue';
 export { syncQueue } from './sync';
+export { resetQueueMemory } from './store';

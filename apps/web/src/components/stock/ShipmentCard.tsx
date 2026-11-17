@@ -6,8 +6,7 @@ import { SHIPMENT_STATUS_LOOKS, TONE_TEXT_CLASSES } from '@/config';
 import type { IShipment } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 import { daysUntil, formatDayLabel, formatQuantity, timeAgo } from '@/utils';
-import ProductImage from './ProductImage';
-import ShipmentActions from './ShipmentActions';
+import { ProductImage, ShipmentActions } from '@/components/stock';
 
 /** "Kinë · Prodhues paneli": where it comes from. */
 const shipmentFrom = (s: IShipment) =>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Tone } from '@/config';
-import Card, { type CardPadding } from './Card';
+import { Card, type CardPadding } from '@/components/common';
 
 type ActionCardProps = {
   /** A route, or '#id' to jump to a block on the same screen. */

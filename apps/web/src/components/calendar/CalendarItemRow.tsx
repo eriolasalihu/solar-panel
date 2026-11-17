@@ -1,8 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
-import { TagPill } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, TagPill } from '@/components/common';
 import {
   CALENDAR_CATEGORIES,
   CALENDAR_TEXT,

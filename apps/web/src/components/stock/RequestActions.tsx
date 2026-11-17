@@ -5,7 +5,7 @@ import { isEnough, STOCK_ACTIONS } from '@/config';
 import { useStockActions, useStockPermissions } from '@/hooks';
 import { StockRequestStatus, type IStockRequest } from '@/interfaces';
 import { requestWhat } from '@/utils';
-import RequestStockPill from './RequestStockPill';
+import { RequestStockPill } from '@/components/stock';
 
 type RequestActionsProps = {
   request: IStockRequest;

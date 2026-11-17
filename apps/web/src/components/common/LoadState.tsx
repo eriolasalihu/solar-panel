@@ -1,7 +1,6 @@
 import { Skeleton, Stack } from '@mantine/core';
 import type { ReactNode } from 'react';
-import Callout from './Callout';
-import EmptyState from './EmptyState';
+import { Callout, EmptyState } from '@/components/common';
 
 type LoadStateProps = {
   loading?: boolean;

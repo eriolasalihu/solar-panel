@@ -1,16 +1,19 @@
 import { Box, Text } from '@mantine/core';
 import { IconLock } from '@tabler/icons-react';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx } from '@/components/common';
 import {
+  countOf,
   customsDue,
+  type CustomsState,
+  eurWhole,
+  kwp,
   kwpOf,
+  num,
+  pieces,
   quantitiesOf,
   totalQuantities,
-} from '../model/customsMath';
-import { countOf, eurWhole, kwp, num, pieces } from '../model/customsText';
-import { waitingProjects } from '../model/customsView';
-import type { CustomsState } from '../model/types';
+  waitingProjects,
+} from '@/components/stock/customs/model';
 
 interface CustomsStatCardsProps {
   state: CustomsState;

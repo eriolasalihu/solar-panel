@@ -1,10 +1,10 @@
 import { ActionIcon, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconSparkles, IconX } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { ASSISTANT_TEXT } from '@/config';
 import { useAssistantAccess } from '@/hooks';
-import AssistantChat from './AssistantChat';
+import { AssistantChat } from '@/components/assistant';
 
 /**
  * The chat with the company's Claude, like a website's chat: a round ✨

@@ -15,7 +15,7 @@ import {
   StatusPill,
 } from '@/components/common';
 import { OVERLOADED_LOOK } from '@/config';
-import TaskList from '@/components/work/TaskList';
+import { TaskList } from '@/components/work';
 import { type IStructurePerson } from '@/interfaces';
 import { pluralize } from '@/utils';
 

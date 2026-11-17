@@ -6,8 +6,7 @@ import { Panel } from '@/components/common';
 import { useTaskAccess } from '@/hooks';
 import type { ITask } from '@/interfaces';
 import { isOverdue, pluralize } from '@/utils';
-import TaskRow from './TaskRow';
-import TaskToggleConfirm from './TaskToggleConfirm';
+import { TaskRow, TaskToggleConfirm } from '@/components/dashboard';
 
 /**
  * "Detyrat e mia" on Sot: what the owners gave the signed-in person,

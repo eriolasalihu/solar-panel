@@ -1,7 +1,7 @@
 import { Box, SegmentedControl } from '@mantine/core';
 import { IconLayoutKanban, IconList } from '@tabler/icons-react';
 import { useProjectBoard, type BoardView } from '@/hooks';
-import ManagerAvatars from './ManagerAvatars';
+import { ManagerAvatars } from '@/components/projects';
 
 const VIEW_OPTIONS = [
   {

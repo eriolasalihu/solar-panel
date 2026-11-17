@@ -8,22 +8,23 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { BrandLogo, ConfirmModal } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { BrandLogo, ConfirmModal, cx } from '@/components/common';
 import { useAppBar } from '@/hooks';
 import useNotification from '@/hooks/useNotification';
 import { useOnline } from '@/hooks/useOnline';
 import { useAuthStore } from '@/stores';
-import { createTerreniApi } from '../api';
-import { useOfflineQueue } from '../offline';
-import { resetQueueMemory } from '../offline/store';
+import { createTerreniApi } from '@/features/terreni/api';
+import { resetQueueMemory, useOfflineQueue } from '@/features/terreni/offline';
 import {
   clearServiceWorkerData,
   applyTerreniManifest,
 } from '../pwa/registerSw';
-import { useReporterContext, useTerreniEvents } from '../queries';
+import {
+  useReporterContext,
+  useTerreniEvents,
+} from '@/features/terreni/queries';
 import { TERRENI_PATHS } from '../routes';
-import { REPORT_STATUS_LABELS } from '../shared/terreni-blueprint';
+import { REPORT_STATUS_LABELS } from '@/features/terreni/shared';
 import '../terreni.css';
 
 const FOCUS =

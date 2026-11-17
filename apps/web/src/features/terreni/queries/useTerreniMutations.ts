@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useApiMutation } from '@/api/queries/useApiMutation';
-import { createTerreniApi } from '../api';
+import { createTerreniApi } from '@/features/terreni/api';
 import type {
   CheckInput,
   DecideCheckInput,
@@ -16,7 +16,7 @@ import type {
   SetQuantitiesInput,
   StepDoneInput,
   StepTitleInput,
-} from '../shared/terreni-types';
+} from '@/features/terreni/shared';
 import { TERRENI_KEYS } from './keys';
 
 // The writes of the module (docs/terreni-toke/api.md), each through

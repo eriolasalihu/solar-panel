@@ -1,11 +1,10 @@
 import { Box, Skeleton } from '@mantine/core';
 import { isToday, parseISO } from 'date-fns';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx } from '@/components/common';
 import { CALENDAR_WEEKDAYS_SHORT } from '@/config';
 import type { ICalendarItem } from '@/interfaces';
 import { formatLongDate } from '@/utils';
-import DayItems from './DayItems';
+import { DayItems } from '@/components/calendar';
 
 type WeekViewProps = {
   /** The week's 7 days, 'yyyy-MM-dd', Monday first. */

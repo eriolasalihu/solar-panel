@@ -13,9 +13,11 @@ import { ConfirmModal, Panel, PersonAvatar } from '@/components/common';
 import { useTaskAccess } from '@/hooks';
 import type { ITask } from '@/interfaces';
 import { isOverdue, pluralize } from '@/utils';
-import AssignTaskModal from './AssignTaskModal';
-import TaskRow from './TaskRow';
-import TaskToggleConfirm from './TaskToggleConfirm';
+import {
+  AssignTaskModal,
+  TaskRow,
+  TaskToggleConfirm,
+} from '@/components/dashboard';
 
 type Person = NonNullable<ITask['assignee']>;
 

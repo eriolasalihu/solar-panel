@@ -7,7 +7,7 @@ import {
 } from 'react-router-dom';
 import type { TerreniTab } from '../routes';
 import { terreniProjectPath, terreniReportPath } from '../routes';
-import type { ProjectDetail } from '../shared/terreni-types';
+import type { ProjectDetail } from '@/features/terreni/shared';
 
 const TABS: TerreniTab[] = ['faza', 'harta', 'plani', 'raportet', 'blueprint'];
 

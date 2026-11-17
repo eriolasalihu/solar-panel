@@ -3,7 +3,7 @@ import { IconPoint, type Icon } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { TONE_CLASSES, TONE_TEXT_CLASSES, type Tone } from '@/config';
 import { formatDate, formatDayLabel } from '@/utils';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 export type HistoryItem = {
   key: string | number;

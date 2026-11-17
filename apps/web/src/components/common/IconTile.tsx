@@ -1,7 +1,7 @@
 import type { Icon } from '@tabler/icons-react';
 import { isValidElement, type ReactElement } from 'react';
 import { TONE_CLASSES, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 type IconTileSize = 'sm' | 'md' | 'lg' | 'xl';
 

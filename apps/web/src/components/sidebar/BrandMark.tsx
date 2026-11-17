@@ -1,5 +1,5 @@
 import { IconSolarPanel } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 
 type BrandMarkProps = {
   /** 'sidebar': on the navy sidebar. 'canvas': on the page (phone top bar). */

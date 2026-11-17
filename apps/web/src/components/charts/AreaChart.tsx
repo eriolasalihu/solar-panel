@@ -1,6 +1,6 @@
 import { useElementSize } from '@mantine/hooks';
 import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { niceScale, smoothPath } from './geometry';
+import { niceScale, smoothPath } from '@/components/charts';
 
 export interface AreaPoint {
   label: string;

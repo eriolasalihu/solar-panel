@@ -10,7 +10,7 @@ import {
 import type { ICityYield } from '@/interfaces';
 import type { CalcInputFormValues } from '@/schema';
 import { formatNumber } from '@/utils';
-import DecimalInput from './DecimalInput';
+import { DecimalInput } from '@/components/engineer';
 
 type CalcInputFormProps = {
   form: UseFormReturn<CalcInputFormValues>;

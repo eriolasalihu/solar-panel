@@ -1,6 +1,5 @@
 import { Box, Text, Tooltip } from '@mantine/core';
-import CountUp from '@/components/common/CountUp';
-import { cx } from '@/components/common/cx';
+import { CountUp, cx } from '@/components/common';
 import { formatNumber } from '@/utils';
 
 export type ShareSegment = {

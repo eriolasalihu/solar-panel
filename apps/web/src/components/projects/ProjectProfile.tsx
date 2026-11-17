@@ -15,27 +15,29 @@ import {
   type ProjectProfileTab,
 } from '@/interfaces';
 import { terreniProjectPath } from '@/features/terreni/routes';
-import AlertList from './AlertList';
-import ChecklistSection from './ChecklistSection';
-import NextStepCard from './NextStepCard';
-import ProfileActionBar from './ProfileActionBar';
-import ProjectDetailsSection from './ProjectDetailsSection';
-import ProjectDocumentsSection from './ProjectDocumentsSection';
-import ProjectOffersSection from './ProjectOffersSection';
-import ProjectFigures from './ProjectFigures';
-import ProjectHeader from './ProjectHeader';
-import ProjectHistorySection from './ProjectHistorySection';
-import ProjectIssuesSection from './ProjectIssuesSection';
-import ProjectMaterialDocsSection from './ProjectMaterialDocsSection';
-import ProjectMaterialSection from './ProjectMaterialSection';
-import ProjectSiteShipmentsSection from './ProjectSiteShipmentsSection';
-import ProjectPaymentsSection from './ProjectPaymentsSection';
-import ProjectPlanSection from './ProjectPlanSection';
-import ProjectReportsSection from './ProjectReportsSection';
-import ProjectWaitsSection from './ProjectWaitsSection';
-import StageFieldReports from './StageFieldReports';
-import StageStepper from './StageStepper';
-import StageSummarySection from './StageSummarySection';
+import {
+  AlertList,
+  ChecklistSection,
+  NextStepCard,
+  ProfileActionBar,
+  ProjectDetailsSection,
+  ProjectDocumentsSection,
+  ProjectFigures,
+  ProjectHeader,
+  ProjectHistorySection,
+  ProjectIssuesSection,
+  ProjectMaterialDocsSection,
+  ProjectMaterialSection,
+  ProjectOffersSection,
+  ProjectPaymentsSection,
+  ProjectPlanSection,
+  ProjectReportsSection,
+  ProjectSiteShipmentsSection,
+  ProjectWaitsSection,
+  StageFieldReports,
+  StageStepper,
+  StageSummarySection,
+} from '@/components/projects';
 
 /**
  * The Terreni tab opens the project's own Terreni page (the tab click
@@ -98,14 +100,14 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
     </>
   ),
   documents: DocumentsTab,
-  money: ProjectPaymentsSection,
+  money: () => <ProjectPaymentsSection />,
   issues: () => (
     <>
       <ProjectIssuesSection />
       <ProjectWaitsSection />
     </>
   ),
-  history: ProjectHistorySection,
+  history: () => <ProjectHistorySection />,
 };
 
 /**

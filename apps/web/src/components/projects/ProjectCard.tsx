@@ -7,13 +7,12 @@ import {
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, PersonAvatar } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, PersonAvatar } from '@/components/common';
 import { SITE_TYPE_LABELS, STAGE_BY_KEY, STAGE_COUNT } from '@/config';
 import type { IProjectListItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
 import { formatDate, formatKw } from '@/utils';
-import ProjectStatusBadge from './ProjectStatusBadge';
+import { ProjectStatusBadge } from '@/components/projects';
 
 /** A small grey chip in the card's footer. */
 const Chip = ({

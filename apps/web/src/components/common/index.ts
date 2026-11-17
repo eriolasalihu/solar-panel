@@ -2,7 +2,7 @@
 // component for what).
 
 // Surfaces and structure
-export { default as Card } from './Card';
+export { default as Card, type CardPadding } from './Card';
 export { default as Panel } from './Panel';
 export { default as SectionHeader } from './SectionHeader';
 export { default as SectionLabel } from './SectionLabel';
@@ -52,7 +52,7 @@ export { default as CardTabs, type CardTab } from './CardTabs';
 export { default as PersonAvatar } from './PersonAvatar';
 export { default as PhotoDrafts } from './PhotoDrafts';
 export { default as ReportPhotos } from './ReportPhotos';
-export { default as PhotoViewer } from './PhotoViewer';
+export { default as PhotoViewer, type ViewerPhoto } from './PhotoViewer';
 export { default as UploadProgress } from './UploadProgress';
 export { default as VoicePlayer } from './VoicePlayer';
 
@@ -67,3 +67,6 @@ export {
   default as HistoryTimeline,
   type HistoryItem,
 } from './HistoryTimeline';
+export { default as ActionCard } from './ActionCard';
+export { cx } from './cx';
+export { TOP_BAR_CONTROL } from './topBar';

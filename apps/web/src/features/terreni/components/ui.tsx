@@ -6,10 +6,10 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
-import { cx } from '@/components/common/cx';
-import { CONTROL_TAG, PROPOSAL_TAG } from '../shared/terreni-blueprint';
-import { Sketch } from '../sketches';
-import { formatPct } from '../format/format';
+import { cx } from '@/components/common';
+import { CONTROL_TAG, PROPOSAL_TAG } from '@/features/terreni/shared';
+import { Sketch } from '@/features/terreni/sketches';
+import { formatPct } from '@/features/terreni/format';
 
 // The small pieces every Terreni screen is built from, after the
 // prototype's .chip, .tag-*, .bar, .ring, .banner, .thumb and .eyebrow,

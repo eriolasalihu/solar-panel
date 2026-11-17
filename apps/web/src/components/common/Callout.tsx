@@ -10,7 +10,7 @@ import {
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { TONE_SURFACE_CLASSES, TONE_TEXT_CLASSES, type Tone } from '@/config';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 type CalloutProps = {
   /** 'info' by default. */

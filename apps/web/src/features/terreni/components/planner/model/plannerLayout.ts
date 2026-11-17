@@ -1,7 +1,7 @@
 // Where things sit on the planner's timeline: the date range, the header's
 // month names and "Sot" label, and each phase's bar. Plain numbers, no React.
 
-import { addDays } from '../../../shared/terreni-progress';
+import { addDays } from '@/features/terreni/shared';
 import {
   chartRange,
   extensionEnd,

@@ -1,7 +1,10 @@
 import { Box, Text } from '@mantine/core';
-import { cx } from '@/components/common/cx';
-import { STEP_SHORT, STEPS } from '../model/customsText';
-import type { CustomsRelease } from '../model/types';
+import { cx } from '@/components/common';
+import {
+  type CustomsRelease,
+  STEP_SHORT,
+  STEPS,
+} from '@/components/stock/customs/model';
 
 interface StepBarProps {
   release: CustomsRelease;

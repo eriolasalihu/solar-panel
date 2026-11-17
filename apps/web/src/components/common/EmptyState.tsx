@@ -1,8 +1,7 @@
 import { Box, Text } from '@mantine/core';
 import { IconInbox, type Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
-import { cx } from './cx';
-import IconTile from './IconTile';
+import { cx, IconTile } from '@/components/common';
 
 type EmptyStateProps = {
   /** The tile's icon; a tray (nothing here yet) by default. */

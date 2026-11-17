@@ -1,9 +1,8 @@
 import { Box, Text } from '@mantine/core';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx } from '@/components/common';
 import { formatKw } from '@/utils';
 import type { IProjectListItem } from '@/interfaces';
-import ProjectCard from './ProjectCard';
+import { ProjectCard } from '@/components/projects';
 
 type BoardColumnViewProps = {
   label: string;

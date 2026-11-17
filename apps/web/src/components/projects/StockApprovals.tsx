@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Panel } from '@/components/common';
 import type { IWaitItem } from '@/interfaces';
 import { pluralize } from '@/utils';
-import { FoldButton, StockRule, WaitRow } from './WaitingOn';
+import { FoldButton, StockRule, WaitRow } from '@/components/projects';
 
 /** Two requests show; the rest fold under "+ 1 tjetër". */
 const FOLD_AFTER = 2;

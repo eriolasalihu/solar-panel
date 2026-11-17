@@ -1,10 +1,10 @@
 import { Box, Text } from '@mantine/core';
 import { IconCornerDownLeft } from '@tabler/icons-react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import { SEARCH_MODULE_LOOKS, searchTagText } from '@/config';
 import type { SearchResult } from '@/interfaces';
 import { formatDate, timeAgo } from '@/utils';
-import Highlight from './Highlight';
+import { Highlight } from '@/components/search';
 
 /** Reports and meetings have a day that matters; the rest don't. */
 const dayOf = (result: SearchResult) =>

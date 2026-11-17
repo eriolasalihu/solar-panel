@@ -10,7 +10,7 @@ import {
   useStockPermissions,
 } from '@/hooks';
 import type { IProjectReport } from '@/interfaces';
-import ReportItem from './ReportItem';
+import { ReportItem } from '@/components/projects';
 
 /** "Raporte të shpejta" (a few words and photos), newest first. */
 const ProjectReportsSection = () => {

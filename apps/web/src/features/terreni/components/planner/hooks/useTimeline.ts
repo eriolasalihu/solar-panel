@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
-import { timelineLayout } from '../model/plannerLayout';
-import { positionOf } from '../model/plannerModel';
-import type { ChartRange, IsoDay, Timeline } from '../model/types';
+import {
+  type ChartRange,
+  type IsoDay,
+  positionOf,
+  type Timeline,
+  timelineLayout,
+} from '@/features/terreni/components/planner/model';
 
 /**
  * The timeline for a range, laid out for its measured width. Laid out again

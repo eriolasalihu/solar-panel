@@ -25,13 +25,13 @@ import { sq } from 'date-fns/locale';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  cx,
   IconTile,
   Panel,
   SectionLabel,
   StatusPill,
   TagPill,
 } from '@/components/common';
-import { cx } from '@/components/common/cx';
 import { PROJECT_STAGES, reportLook, STAGE_COUNT, type Tone } from '@/config';
 import type {
   ICompanyReport,

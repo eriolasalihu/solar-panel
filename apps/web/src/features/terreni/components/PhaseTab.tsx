@@ -16,7 +16,7 @@ import {
   IconPlus,
 } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import useNotification from '@/hooks/useNotification';
 import {
   formatDay,
@@ -25,7 +25,7 @@ import {
   formatQty,
   formatRate,
   relativeDays,
-} from '../format/format';
+} from '@/features/terreni/format';
 import {
   useDecideCheck,
   usePatchPhase,
@@ -33,29 +33,32 @@ import {
   useSetCheck,
   useSetPhaseStatus,
   useTerreniReports,
-} from '../queries';
-import { addDays, daysBetween } from '../shared/terreni-progress';
-import type {
-  CheckView,
-  PhaseView,
-  ProjectDetail,
-  ReportView,
-  StepView,
-  TerreniCapabilities,
-} from '../shared/terreni-types';
-import { isUnitPhase, statusChipTone, statusLabel } from './phaseText';
-import ReportRow from './ReportRow';
+} from '@/features/terreni/queries';
+import {
+  addDays,
+  type CheckView,
+  daysBetween,
+  type PhaseView,
+  type ProjectDetail,
+  type ReportView,
+  type StepView,
+  type TerreniCapabilities,
+} from '@/features/terreni/shared';
 import {
   Banner,
   Bar,
   Chip,
   Eyebrow,
+  isUnitPhase,
+  ReportRow,
   SketchBox,
+  statusChipTone,
+  statusLabel,
   Tag,
   TCard,
   TCardHeader,
   TEmpty,
-} from './ui';
+} from '@/features/terreni/components';
 
 type PhaseTabProps = {
   detail: ProjectDetail;

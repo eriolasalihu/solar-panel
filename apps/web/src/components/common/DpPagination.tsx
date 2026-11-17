@@ -1,7 +1,7 @@
 import { Box, Divider, Pagination, Select, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import type { PaginationState } from '@/interfaces';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 const PAGE_SIZES = ['10', '20', '50'];
 

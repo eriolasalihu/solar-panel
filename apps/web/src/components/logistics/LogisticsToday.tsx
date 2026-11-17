@@ -17,9 +17,11 @@ import {
   StockStatus,
   type StockRequestQueue,
 } from '@/interfaces';
-import RequestQueue from './RequestQueue';
-import ShortagesPanel from './ShortagesPanel';
-import StockArrivals from './StockArrivals';
+import {
+  RequestQueue,
+  ShortagesPanel,
+  StockArrivals,
+} from '@/components/logistics';
 
 /** A tile's note when it is a problem: red words, the number stays ink. */
 const Alert = ({ children }: { children: ReactNode }) => (

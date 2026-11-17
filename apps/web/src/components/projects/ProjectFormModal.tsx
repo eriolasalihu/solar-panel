@@ -20,7 +20,7 @@ import {
 } from '@/config';
 import { useProjectForm } from '@/hooks';
 import type { IProjectDetail } from '@/interfaces';
-import ClientField from './ClientField';
+import { ClientField } from '@/components/projects';
 
 type ProjectFormModalProps = {
   opened: boolean;

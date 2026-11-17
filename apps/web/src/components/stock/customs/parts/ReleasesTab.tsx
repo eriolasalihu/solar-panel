@@ -2,9 +2,14 @@ import { Box, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import { TagPill } from '@/components/common';
 import { customsReleasePath } from '@/routes/paths';
-import { destinationText, pieces, releaseChip } from '../model/customsText';
-import type { CustomsProduct, CustomsRelease } from '../model/types';
-import StepBar from './StepBar';
+import {
+  type CustomsProduct,
+  type CustomsRelease,
+  destinationText,
+  pieces,
+  releaseChip,
+} from '@/components/stock/customs/model';
+import { StepBar } from '@/components/stock/customs/parts';
 
 interface ReleasesTabProps {
   releases: CustomsRelease[];

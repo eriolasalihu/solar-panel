@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { sketch } from './sketches';
+import { sketch } from '@/features/terreni/sketches';
 
 interface SketchProps {
   /** A phase or sub-step code: "F3", "F3.1", "P6.4". */

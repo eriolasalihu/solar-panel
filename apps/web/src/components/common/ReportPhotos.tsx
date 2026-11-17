@@ -1,8 +1,7 @@
 import { Box, UnstyledButton } from '@mantine/core';
 import { useState } from 'react';
 import { apiFileUrl } from '@/utils';
-import { cx } from './cx';
-import PhotoViewer, { type ViewerPhoto } from './PhotoViewer';
+import { cx, PhotoViewer, type ViewerPhoto } from '@/components/common';
 
 /**
  * A report's photos (field report, damage report) as square thumbnails;

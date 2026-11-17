@@ -1,6 +1,6 @@
 import { Box } from '@mantine/core';
 import type { IStructurePerson } from '@/interfaces';
-import PersonCard from './PersonCard';
+import { PersonCard } from '@/components/company';
 
 type PeopleRowProps = {
   people: IStructurePerson[];

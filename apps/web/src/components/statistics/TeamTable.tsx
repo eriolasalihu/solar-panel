@@ -1,5 +1,5 @@
 import { Avatar, Box, Table, Text } from '@mantine/core';
-import { cx } from '@/components/common/cx';
+import { cx } from '@/components/common';
 import type { TeamRow } from '@/hooks';
 import { formatEuro, formatNumber } from '@/utils';
 

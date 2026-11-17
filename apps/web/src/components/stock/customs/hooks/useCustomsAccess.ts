@@ -1,12 +1,13 @@
 import { useStockPermissions } from '@/hooks';
 import { useAuthStore } from '@/stores';
 import {
+  type CustomsPerson,
+  type CustomsRelease,
   isTurnOf,
   mayCancel,
+  type Requester,
   seesAmounts,
-  type CustomsPerson,
-} from '../model/customsAccess';
-import type { CustomsRelease, Requester } from '../model/types';
+} from '@/components/stock/customs/model';
 
 /**
  * "Financa" has no role of its own yet (round 2): for now it is read from

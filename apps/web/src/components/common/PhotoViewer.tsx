@@ -7,7 +7,7 @@ import {
 } from '@tabler/icons-react';
 import { useRef, type KeyboardEvent, type TouchEvent } from 'react';
 import { apiFileUrl } from '@/utils';
-import { cx } from './cx';
+import { cx } from '@/components/common';
 
 /**
  * A photo the viewer can show: a project file, a damage report's photo…

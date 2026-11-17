@@ -17,7 +17,7 @@ import { DealOutcome, type IShipment } from '@/interfaces';
 import { shipmentSchema, type ShipmentFormValues } from '@/schema';
 import { emptyToNull, formatDayLabel, pluralize, toApiDate } from '@/utils';
 import { FormModal } from '@/components/common';
-import ShipmentLinesField from './ShipmentLinesField';
+import { ShipmentLinesField } from '@/components/stock';
 
 type ShipmentFormModalProps = {
   opened: boolean;

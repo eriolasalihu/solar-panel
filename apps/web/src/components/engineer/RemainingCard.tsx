@@ -2,8 +2,7 @@ import { Box, Button, Text } from '@mantine/core';
 import { IconCalculator } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, SectionHeader } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx, SectionHeader } from '@/components/common';
 import { ENGINEER_BUTTON, ENGINEER_TEXT } from '@/config';
 import {
   EngineerPhase,
@@ -12,7 +11,7 @@ import {
 } from '@/interfaces';
 import { engineerCalcPath } from '@/routes/paths';
 import { remainingHint } from '@/utils';
-import TaskList from './TaskList';
+import { TaskList } from '@/components/engineer';
 
 type RemainingCardProps = {
   project: IEngineerProject;

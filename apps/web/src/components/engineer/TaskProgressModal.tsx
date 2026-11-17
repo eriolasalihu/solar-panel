@@ -7,7 +7,7 @@ import { ENGINEER_BUTTON } from '@/config';
 import type { IEngineerTask } from '@/interfaces';
 import { taskProgressSchema, type TaskProgressFormValues } from '@/schema';
 import { formatNumber, parseDecimal } from '@/utils';
-import DecimalInput from './DecimalInput';
+import { DecimalInput } from '@/components/engineer';
 
 type TaskProgressModalProps = {
   /** The measured item; the sheet is open while it is set. */

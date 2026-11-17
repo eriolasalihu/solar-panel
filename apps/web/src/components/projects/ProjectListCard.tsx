@@ -1,7 +1,6 @@
 import { Avatar, Box, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
-import { Card } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { Card, cx } from '@/components/common';
 import { STAGE_COUNT } from '@/config';
 import type { IProjectListItem } from '@/interfaces';
 import { projectPath } from '@/routes/paths';
@@ -11,8 +10,7 @@ import {
   stageSentence,
   stageShort,
 } from '@/utils';
-import { NextStepBox } from './ProjectCard';
-import ProjectStatusBadge from './ProjectStatusBadge';
+import { NextStepBox, ProjectStatusBadge } from '@/components/projects';
 
 /**
  * A project in "Listë" on a phone: its initials, the name with what and

@@ -1,6 +1,6 @@
 // The planner's types ("Afatet e fazave", Terreni, change U25).
 
-import type { PhaseView } from '../../../shared/terreni-types';
+import type { PhaseView } from '@/features/terreni/shared';
 
 /** A calendar day, 'yyyy-mm-dd'. "Today" comes from the server (Europe/Belgrade). */
 export type IsoDay = string;

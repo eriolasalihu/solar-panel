@@ -1,14 +1,18 @@
 import { Button, Select, Skeleton } from '@mantine/core';
 import { IconClipboardText, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useTerreniReports } from '../queries';
+import { useTerreniReports } from '@/features/terreni/queries';
 import type {
   ProjectDetail,
   ReportView,
   TerreniCapabilities,
-} from '../shared/terreni-types';
-import ReportRow from './ReportRow';
-import { TCard, TCardHeader, TEmpty } from './ui';
+} from '@/features/terreni/shared';
+import {
+  ReportRow,
+  TCard,
+  TCardHeader,
+  TEmpty,
+} from '@/features/terreni/components';
 
 /**
  * The "Raportet" tab: every report of the project, newest first, with a

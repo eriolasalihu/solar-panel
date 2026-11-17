@@ -4,8 +4,7 @@ import { Link } from 'react-router-dom';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectActions } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
-import ProjectMoreMenu from './ProjectMoreMenu';
-import ProjectStatusBadge from './ProjectStatusBadge';
+import { ProjectMoreMenu, ProjectStatusBadge } from '@/components/projects';
 
 /**
  * The top of the profile's band: "← Projektet", the title with its status

@@ -15,21 +15,19 @@
 import {
   cancelRelease,
   completeStep,
+  type CustomsProduct,
+  type CustomsRelease,
+  type CustomsReservation,
+  type CustomsShipment,
+  type CustomsState,
+  type IsoDay,
+  type ProductCustomsSettings,
+  type ProjectRef,
   rejectRelease,
+  type ReleaseRequest,
   sendRequest,
   type StepInput,
-} from '../model/customsMath';
-import type {
-  CustomsProduct,
-  CustomsRelease,
-  CustomsReservation,
-  CustomsShipment,
-  CustomsState,
-  IsoDay,
-  ProductCustomsSettings,
-  ProjectRef,
-  ReleaseRequest,
-} from '../model/types';
+} from '@/components/stock/customs/model';
 
 /** The real data the mock is built around. */
 export interface RealCustomsInput {

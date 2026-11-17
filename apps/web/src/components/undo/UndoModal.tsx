@@ -1,5 +1,5 @@
 import { Box, Modal, Text } from '@mantine/core';
-import UndoList from './UndoList';
+import { UndoList } from '@/components/undo';
 
 /**
  * "Zhbëj një veprim", opened from the user menu: the latest actions, each

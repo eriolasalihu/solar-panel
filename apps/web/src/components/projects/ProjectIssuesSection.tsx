@@ -4,7 +4,7 @@ import { LoadState, Panel } from '@/components/common';
 import { PROJECT_ACTIONS } from '@/config';
 import { useProjectActions, useStageFilter } from '@/hooks';
 import { IssueStatus } from '@/interfaces';
-import IssueRow from './IssueRow';
+import { IssueRow } from '@/components/projects';
 
 /** "Problemet": open ones first; "Zgjidhe" asks how it was solved. */
 const ProjectIssuesSection = () => {

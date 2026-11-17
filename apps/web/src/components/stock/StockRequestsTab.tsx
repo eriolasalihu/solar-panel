@@ -16,7 +16,7 @@ import {
 } from '@/config';
 import { useListFilter, usePagination, useStockPermissions } from '@/hooks';
 import type { IStockRequest } from '@/interfaces';
-import RequestCard from './RequestCard';
+import { RequestCard } from '@/components/stock';
 
 /** The stock rule's steps, in the words "Sot" uses for them. */
 const STOCK_RULE = ['Raporto marrjen', 'Stoku miraton', 'Konfirmo shkarkimin'];

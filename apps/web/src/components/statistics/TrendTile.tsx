@@ -2,11 +2,10 @@ import { Box, Text } from '@mantine/core';
 import { IconArrowUpRight, type Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { IconTile } from '@/components/common';
-import { cx } from '@/components/common/cx';
+import { cx, IconTile } from '@/components/common';
 import { TONE_TEXT_CLASSES, type Tone } from '@/config';
 import type { Trend } from '@/hooks';
-import TrendPill from './TrendPill';
+import { TrendPill } from '@/components/statistics';
 
 type TrendTileProps = {
   label: string;

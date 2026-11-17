@@ -1,7 +1,7 @@
 import { StatusPill } from '@/components/common';
 import { reportLook } from '@/config';
 import type { IReportWait } from '@/interfaces';
-import ReportList, { ReportListItem } from './ReportList';
+import { ReportList, ReportListItem } from '@/components/reports';
 
 /** What we are waiting for, with how long (or until when) as a pill. */
 const WaitList = ({ waits }: { waits: IReportWait[] }) => (

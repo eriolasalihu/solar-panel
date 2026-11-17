@@ -1,9 +1,9 @@
 import {
+  daysBetween,
+  formatDay,
   MONTHS_LONG,
   PROJECT_TIMEZONE,
-  formatDay,
-} from '../shared/terreni-blueprint';
-import { daysBetween } from '../shared/terreni-progress';
+} from '@/features/terreni/shared';
 
 // Numbers and days as the prototype writes them: "2.080", "1,2 tabela/ditë",
 // "9 nën 2026", "16:40", "pas 3 ditësh". Pure functions (format.test.ts).

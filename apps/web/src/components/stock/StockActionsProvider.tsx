@@ -9,17 +9,19 @@ import { ProductFormModal } from '@/components/products';
 import { StockActionsContext } from '@/hooks';
 import type { StockDialog } from '@/interfaces';
 import { damageWhat, requestWhat } from '@/utils';
-import ApproveRequestModal from './ApproveRequestModal';
-import DamageDetailDrawer from './DamageDetailDrawer';
-import ReceiveShipmentModal from './ReceiveShipmentModal';
-import RejectRequestModal from './RejectRequestModal';
-import ShipmentFormModal from './ShipmentFormModal';
-import StockAdjustModal from './StockAdjustModal';
-import StockDamageReportModal from './StockDamageReportModal';
-import StockImportModal from './StockImportModal';
-import StockInModal from './StockInModal';
-import StockProfileModal from './StockProfileModal';
-import StockRequestModal from './StockRequestModal';
+import {
+  ApproveRequestModal,
+  DamageDetailDrawer,
+  ReceiveShipmentModal,
+  RejectRequestModal,
+  ShipmentFormModal,
+  StockAdjustModal,
+  StockDamageReportModal,
+  StockImportModal,
+  StockInModal,
+  StockProfileModal,
+  StockRequestModal,
+} from '@/components/stock';
 
 /**
  * Owns every dialog of the stock workspace, so any card, row or header
