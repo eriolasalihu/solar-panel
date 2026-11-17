@@ -114,6 +114,9 @@ const StockPage = () => {
         <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
           <DpPageHeader
             title='Stoku'
+            // Between a phone and a wide screen the buttons do not fit
+            // beside the title and the switch: they go under them.
+            className='sm:max-xl:!flex-col'
             // Which stock, right by the title: a small switch, the open one
             // white on the soft track.
             aside={

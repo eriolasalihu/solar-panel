@@ -89,16 +89,18 @@ const CustomsStockTab = () => {
 
           <Box className='grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]'>
             <Card padding='none' className='min-w-0 overflow-hidden'>
-              <Box className='flex flex-wrap items-center gap-2 border-b border-line px-4 py-3'>
+              <Box className='flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-3 py-3 sm:px-4'>
                 <Box
                   role='tablist'
                   aria-label='Stoku doganor'
-                  className='flex flex-wrap gap-1'
+                  // On a phone the three tabs share one row.
+                  className='flex gap-1 max-sm:grid max-sm:w-full max-sm:grid-cols-3'
                 >
                   {TABS.map(({ value, label }) => (
                     <Button
                       key={value}
                       size='sm'
+                      className='max-sm:!px-1 max-sm:!text-[13px]'
                       role='tab'
                       id={`customs-tab-${value}`}
                       aria-controls='customs-tabpanel'
@@ -134,7 +136,7 @@ const CustomsStockTab = () => {
                   ))}
                 </Box>
                 {updatedAt > 0 && (
-                  <Text className='ml-auto text-caption text-secondary'>
+                  <Text className='ml-auto text-caption text-secondary max-sm:w-full max-sm:text-right'>
                     Përditësuar sot, {formatDate(new Date(updatedAt), 'HH:mm')}
                   </Text>
                 )}

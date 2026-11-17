@@ -15,7 +15,7 @@ const QuantityBar = ({ quantities }: QuantityBarProps) => {
     <Box
       role='img'
       aria-label={`${num(reserved)} të rezervuara, ${num(free)} të lira`}
-      className='mt-1.5 flex h-1.5 w-[124px] overflow-hidden rounded-full bg-line'
+      className='mt-1.5 flex h-1.5 w-full max-w-[124px] overflow-hidden rounded-full bg-line'
     >
       <Box
         className='h-full bg-warning-solid'

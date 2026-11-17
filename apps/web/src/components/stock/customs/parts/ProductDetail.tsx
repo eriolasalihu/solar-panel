@@ -49,7 +49,7 @@ const ProductDetail = ({
   const requestPath = (prefill: CustomsRequestPrefill) =>
     customsRequestPath({ productId: product.id, ...prefill });
   return (
-    <Box className='mx-4 mb-4 grid gap-6 rounded-tile bg-surface-muted p-4 md:grid-cols-3'>
+    <Box className='mx-4 mb-4 grid gap-5 rounded-tile bg-surface-muted p-4 lg:grid-cols-3'>
       <Box>
         <Text className={HEADING}>Nga cila dërgesë</Text>
         {shipments.map((shipment) => (

@@ -45,7 +45,7 @@ const SummaryCard = ({
     <Box
       component='aside'
       aria-label='Përmbledhja'
-      className='rounded-card bg-navy p-5 text-on-navy shadow-card xl:sticky xl:top-4'
+      className='rounded-card bg-navy p-5 text-on-navy shadow-card max-xl:order-1 xl:sticky xl:top-4'
     >
       <Text className='text-sub font-bold text-white'>Përmbledhja</Text>
       <Title order={2} className='mt-2 text-[19px] font-extrabold text-white'>

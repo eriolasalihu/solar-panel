@@ -109,7 +109,10 @@ const RequestForm = ({
 
   return (
     <Box className='mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]'>
-      <Box className='flex min-w-0 flex-col gap-4'>
+      {/* Below a wide screen the cards and the summary are one column,
+          and the summary (with the send button) comes right after the
+          two cards the person fills in, before the read-only ones. */}
+      <Box className='flex min-w-0 flex-col gap-4 max-xl:contents'>
         {draft && (
           <Callout
             tone='info'
@@ -123,12 +126,16 @@ const RequestForm = ({
         )}
         <WhatCard form={form} state={state} today={today} />
         <WhereCard form={form} projects={projects} today={today} />
-        <CustomsCard
-          form={form}
-          settings={form.product ? state.settings[form.product.id] : undefined}
-          seesAmounts={access.seesAmounts}
-        />
-        <TransportCard form={form} />
+        <Box className='flex min-w-0 flex-col gap-4 max-xl:order-2'>
+          <CustomsCard
+            form={form}
+            settings={
+              form.product ? state.settings[form.product.id] : undefined
+            }
+            seesAmounts={access.seesAmounts}
+          />
+          <TransportCard form={form} />
+        </Box>
       </Box>
       <SummaryCard
         form={form}

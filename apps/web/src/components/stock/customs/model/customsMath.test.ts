@@ -10,6 +10,7 @@ import {
   customsSum,
   daysInCustoms,
   freeAfterRequest,
+  fulfilledReservation,
   kwpOf,
   nextReleaseNumber,
   quantitiesOf,
@@ -381,6 +382,26 @@ describe('a request and its reservation', () => {
       quantity: 100,
     });
     expect(openReserved(s)).toMatchObject([{ id: 1, quantity: 250 }]);
+  });
+  it('a request fulfils a reservation only on its own product, site and project', () => {
+    const fits = {
+      productId: PNL560,
+      destination: 'site',
+      projectId: 7,
+    } as const;
+    expect(fulfilledReservation(state(), 1, fits)).toBe(1);
+    expect(
+      fulfilledReservation(state(), 1, { ...fits, destination: 'main_depot' }),
+    ).toBeNull();
+    expect(
+      fulfilledReservation(state(), 1, { ...fits, projectId: 5 }),
+    ).toBeNull();
+    expect(
+      fulfilledReservation(state(), 1, { ...fits, productId: PNL520 }),
+    ).toBeNull();
+    expect(fulfilledReservation(state(), null, fits)).toBeNull();
+    // Back on the reservation's own project and site, it fits again.
+    expect(fulfilledReservation(state(), 1, fits)).toBe(1);
   });
   it('what stays free: the reservation is used first', () => {
     expect(freeAfterRequest(PNL560, 250, 1, state())).toBe(750);

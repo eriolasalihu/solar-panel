@@ -6,6 +6,7 @@ import {
   clampQuantity,
   customsSum,
   freeAfterRequest,
+  fulfilledReservation,
   kwpOf,
   requestLimit,
 } from '../model/customsMath';
@@ -103,10 +104,11 @@ const start = (
       r.id === prefill.reservationId &&
       r.productId === productId &&
       r.releaseNumber === null &&
-      r.project.id === projectId &&
-      (prefill.destination ?? 'site') === 'site',
+      r.project.id === projectId,
   );
+  // Kept as the form's origin; it counts only while the request fits it.
   const reservationId = reservation?.id ?? null;
+  const destination = prefill.destination ?? 'site';
   return {
     productId,
     quantity:
@@ -114,9 +116,13 @@ const start = (
         ? 0
         : clampQuantity(
             prefill.quantity ?? 0,
-            requestLimit(productId, reservationId, state),
+            requestLimit(
+              productId,
+              destination === 'site' ? reservationId : null,
+              state,
+            ),
           ),
-    destination: prefill.destination ?? 'site',
+    destination,
     projectId,
     receiver: RECEIVERS[0] ?? null,
     // A reservation carries the day it is needed; else the project's own.
@@ -148,9 +154,25 @@ export function useReleaseForm(
     const product =
       state.products.find((p) => p.id === values.productId) ?? null;
     const project = projects.find((p) => p.id === values.projectId) ?? null;
-    const limit = product
-      ? requestLimit(product.id, values.reservationId, state)
-      : 0;
+    // The form remembers the reservation it was opened from; it counts
+    // only while the request still fits it (same product, a site, the
+    // reservation's own project), and counts again when it fits again.
+    const reservationFor = (
+      productId: number | null,
+      destination: Destination,
+      projectId: number | null,
+    ) =>
+      fulfilledReservation(state, values.reservationId, {
+        productId,
+        destination,
+        projectId,
+      });
+    const reservationId = reservationFor(
+      values.productId,
+      values.destination,
+      values.projectId,
+    );
+    const limit = product ? requestLimit(product.id, reservationId, state) : 0;
     const quantity = clampQuantity(values.quantity, limit);
     const settings = product ? state.settings[product.id] : undefined;
     const onSite = values.destination === 'site';
@@ -159,19 +181,20 @@ export function useReleaseForm(
     const deadline =
       project?.dueOn && project.dueOn >= today ? project.dueOn : null;
     const byProject = values.useProjectDate && deadline !== null;
-    // The reservation this request fulfils, while it still fits: a site
-    // request for the reservation's own project.
-    const reservation = state.reservations.find(
-      (r) => r.id === values.reservationId && r.releaseNumber === null,
-    );
-    const fits = (destination: Destination, projectId: number | null) =>
-      reservation !== undefined &&
-      destination === 'site' &&
-      reservation.project.id === projectId;
-    const keepReservation = (
+    /** The quantity, capped at what a changed request may ask for. */
+    const capped = (
+      productId: number,
       destination: Destination,
       projectId: number | null,
-    ) => (fits(destination, projectId) ? values.reservationId : null);
+    ) =>
+      clampQuantity(
+        quantity,
+        requestLimit(
+          productId,
+          reservationFor(productId, destination, projectId),
+          state,
+        ),
+      );
     const neededOn = byProject ? deadline : values.pickedDate || null;
 
     let problem: string | null = null;
@@ -195,7 +218,7 @@ export function useReleaseForm(
       project,
       limit,
       remaining: product
-        ? freeAfterRequest(product.id, quantity, values.reservationId, state)
+        ? freeAfterRequest(product.id, quantity, reservationId, state)
         : 0,
       deadline,
       kwp: kwpOf(quantity, product?.watts ?? null),
@@ -205,57 +228,35 @@ export function useReleaseForm(
       freeOf: (productId) =>
         requestLimit(
           productId,
-          productId === values.productId ? values.reservationId : null,
+          reservationFor(productId, values.destination, values.projectId),
           state,
         ),
       problem,
-      setProduct: (productId) => {
-        // Another product: the reservation no longer applies, and the
-        // quantity is kept, capped at what that product has free.
-        const reservationId =
-          productId === values.productId ? values.reservationId : null;
+      // A change keeps the quantity, capped at what the new choice allows.
+      setProduct: (productId) =>
         patch({
           productId,
-          reservationId,
-          quantity: clampQuantity(
-            quantity,
-            requestLimit(productId, reservationId, state),
-          ),
-        });
-      },
+          quantity: capped(productId, values.destination, values.projectId),
+        }),
       setQuantity: (next) => patch({ quantity: clampQuantity(next, limit) }),
       stepQuantity: (direction) =>
         patch({
           quantity: clampQuantity(quantity + direction * QUANTITY_STEP, limit),
         }),
-      // Away from the reservation's project or site: the request no
-      // longer fulfils it, so its quantity is no longer this request's.
-      setDestination: (destination) => {
-        const reservationId = keepReservation(destination, values.projectId);
+      setDestination: (destination) =>
         patch({
           destination,
-          reservationId,
           quantity: product
-            ? clampQuantity(
-                quantity,
-                requestLimit(product.id, reservationId, state),
-              )
+            ? capped(product.id, destination, values.projectId)
             : 0,
-        });
-      },
-      setProject: (projectId) => {
-        const reservationId = keepReservation(values.destination, projectId);
+        }),
+      setProject: (projectId) =>
         patch({
           projectId,
-          reservationId,
           quantity: product
-            ? clampQuantity(
-                quantity,
-                requestLimit(product.id, reservationId, state),
-              )
+            ? capped(product.id, values.destination, projectId)
             : 0,
-        });
-      },
+        }),
       setReceiver: (receiver) => patch({ receiver }),
       useProjectDeadline: () => patch({ useProjectDate: true }),
       pickDate: (day) => patch({ useProjectDate: false, pickedDate: day }),
@@ -271,7 +272,7 @@ export function useReleaseForm(
                   : null,
               receiver: onSite ? values.receiver : null,
               neededOn: onSite ? neededOn : null,
-              reservationId: values.reservationId,
+              reservationId,
               requestedBy: by,
             }
           : null,

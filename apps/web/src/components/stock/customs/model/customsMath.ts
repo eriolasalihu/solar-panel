@@ -6,6 +6,7 @@ import type {
   CustomsShipment,
   CustomsState,
   CustomsSum,
+  Destination,
   IsoDay,
   IsoMoment,
   ProductCustomsSettings,
@@ -184,6 +185,28 @@ const ownReservation = (
       r.productId === productId &&
       r.releaseNumber === null,
   );
+
+/**
+ * The reservation a request would fulfil, if any: an open one, for the
+ * same product, when the goods go to a site of the reservation's own
+ * project. Returns its id, else null (a depot, another project or another
+ * product leaves the reservation as it is).
+ */
+export function fulfilledReservation(
+  state: Pick<CustomsState, 'reservations'>,
+  reservationId: number | null,
+  request: {
+    productId: number | null;
+    destination: Destination;
+    projectId: number | null;
+  },
+): number | null {
+  if (request.productId === null || request.destination !== 'site') {
+    return null;
+  }
+  const own = ownReservation(state, request.productId, reservationId);
+  return own && own.project.id === request.projectId ? own.id : null;
+}
 
 /**
  * The most a request may ask for: the product's free quantity, plus the
