@@ -1,0 +1,239 @@
+// ---------- Stoku doganor: shipments, reservations, releases ----------
+// Goods that arrived in the customs warehouse and how they leave it. Every
+// number on the page (Në doganë, Rezervuar, I lirë, the customs sum) is
+// derived from these records (src/modules/customs/customs.math.ts): no
+// total is stored. Spec: docs/STOKU-DOGANOR-LIVE.md.
+
+enum CustomsDestination {
+  SITE // direkt në terren (a project)
+  MAIN_DEPOT // depoja kryesore
+  SECOND_DEPOT // depoja e dytë
+}
+
+enum CustomsReleaseStatus {
+  ACTIVE // on its way through the six steps
+  COMPLETED // received (step 6 done)
+  REJECTED // at step 2, with a reason
+  CANCELLED // before the goods left customs
+}
+
+enum CustomsFileKind {
+  INVOICE // Fatura
+  PACKING_LIST // Packing list
+  CMR // CMR
+  ORIGIN_CERTIFICATE // Certifikata e origjinës
+  PAYMENT_PROOF // step 3
+  RECEIPT_PHOTO // step 6
+}
+
+enum CustomsRecord {
+  SHIPMENT
+  RESERVATION
+  RELEASE
+  SETTINGS
+}
+
+/// Goods that arrived in the customs warehouse ("dërgesa doganore"): one
+/// product per shipment. `quantity` is what arrived and never shrinks; what
+/// is left is derived from the releases that took from it.
+model CustomsShipment {
+  id                Int                        @id @default(autoincrement())
+  number            String                     @unique // DRG-YYYY-NNN, made by the server
+  productId         Int
+  product           Product                    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity          Int
+  supplierId        Int?
+  supplier          Supplier?                  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  containerNumber   String?
+  arrivedOn         DateTime                   @db.Date
+  storageCostPerDay Decimal?                   @db.Decimal(12, 2) // EUR; Financa
+  note              String?
+  /// Made from the customs quantity the app held before this module (the
+  /// "Doganor" mark on stock movements), not typed in as a new arrival.
+  opening           Boolean                    @default(false)
+  /// Sent by the form, so a repeated call makes no second shipment.
+  clientKey         String?                    @unique
+  files             CustomsFile[]
+  allocations       CustomsReleaseAllocation[]
+  createdById       Int?
+  createdBy         User?                      @relation("CustomsShipmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  @@index([productId, arrivedOn])
+  @@index([supplierId])
+  @@index([createdById])
+}
+
+/// Stock held for a project before a release is asked for. A release made
+/// from it uses that part up (see CustomsRelease.reservationId); removed
+/// reservations keep their row for the history.
+model CustomsReservation {
+  id          Int              @id @default(autoincrement())
+  productId   Int
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  projectId   Int
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  quantity    Int
+  neededOn    DateTime?        @db.Date
+  removedAt   DateTime?
+  clientKey   String?          @unique
+  releases    CustomsRelease[]
+  createdById Int?
+  createdBy   User?            @relation("CustomsReservationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([productId])
+  @@index([projectId])
+  @@index([createdById])
+}
+
+/// One release from customs ("zhdoganim"), from the request (step 1) to the
+/// receipt (step 6). `currentStep` is the step waiting to be done.
+model CustomsRelease {
+  id               Int                        @id @default(autoincrement())
+  number           String                     @unique // ZHD-NNNN, made by the server
+  productId        Int
+  product          Product                    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity         Int
+  destination      CustomsDestination
+  projectId        Int? // only for SITE
+  project          Project?                   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  receiverId       Int? // who was asked to receive on site
+  receiver         User?                      @relation("CustomsReleaseReceiver", fields: [receiverId], references: [id], onDelete: SetNull)
+  neededOn         DateTime?                  @db.Date
+  requestedById    Int
+  requestedBy      User                       @relation("CustomsReleaseRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  /// The reservation it was made from: that part of it counts here.
+  reservationId    Int?
+  reservation      CustomsReservation?        @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  status           CustomsReleaseStatus       @default(ACTIVE)
+  currentStep      Int                        @default(2)
+  waitingSince     DateTime                   @default(now())
+  rejectReason     String?
+  closedAt         DateTime? // rejected, cancelled or received
+  // Step 3: the amount really paid (filled in with the estimate).
+  customsPaid      Decimal?                   @db.Decimal(12, 2)
+  // Step 5 (Besi may fill it in from the approval on).
+  carrier          String?
+  truckPlate       String?
+  driverPhone      String?
+  pickupOn         DateTime?                  @db.Date
+  transportCost    Decimal?                   @db.Decimal(12, 2)
+  // Step 6: what arrived in good condition.
+  receivedQuantity Int?
+  receiptNote      String?
+  /// The last "Kujtoje …" (at most one a day).
+  remindedAt       DateTime?
+  clientKey        String?                    @unique
+  allocations      CustomsReleaseAllocation[]
+  steps            CustomsReleaseStep[]
+  files            CustomsFile[]
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+
+  @@index([productId, status])
+  @@index([status, currentStep])
+  @@index([projectId])
+  @@index([receiverId])
+  @@index([requestedById])
+  @@index([reservationId])
+}
+
+/// How much a release takes from a shipment (oldest first, set at the
+/// approval), with that shipment's DUD number from step 4.
+model CustomsReleaseAllocation {
+  id         Int             @id @default(autoincrement())
+  releaseId  Int
+  release    CustomsRelease  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  shipmentId Int
+  shipment   CustomsShipment @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  quantity   Int
+  dudNumber  String?
+
+  @@unique([releaseId, shipmentId])
+  @@index([shipmentId])
+}
+
+/// A completed step: who and when. When an admin did a step that was
+/// someone else's turn, `insteadOf` names them ("Vigan (Admin) në vend të
+/// Erzës"). An undo removes the row; the history keeps what happened.
+model CustomsReleaseStep {
+  id        Int            @id @default(autoincrement())
+  releaseId Int
+  release   CustomsRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  step      Int // 1–6
+  doneById  Int?
+  doneBy    User?          @relation("CustomsStepDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  doneAt    DateTime       @default(now())
+  insteadOf String?
+
+  @@unique([releaseId, step])
+  @@index([doneById])
+}
+
+/// A file of a shipment (its four documents) or of a release (the payment
+/// proof, the receipt photos): UPLOADS_DIR/customs/{...}/{uuid}.ext.
+model CustomsFile {
+  id           Int              @id @default(autoincrement())
+  kind         CustomsFileKind
+  shipmentId   Int?
+  shipment     CustomsShipment? @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  releaseId    Int?
+  release      CustomsRelease?  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  name         String
+  storagePath  String // relative to the uploads root
+  mime         String // from the file's content
+  size         Int
+  uploadedById Int?
+  uploadedBy   User?            @relation("CustomsFileUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+
+  @@index([shipmentId])
+  @@index([releaseId])
+  @@index([uploadedById])
+}
+
+/// Per product, entered in the app by Financa or an admin (never in code):
+/// until then the estimate shows "—". Watt per piece is Product.powerWatts.
+model CustomsProductSettings {
+  productId    Int      @id
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customsValue Decimal? @db.Decimal(12, 2) // EUR per piece
+  dutyRate     Decimal? @db.Decimal(6, 4) // 0.1000 = 10 %
+  vatRate      Decimal? @db.Decimal(6, 4)
+  updatedById  Int?
+  updatedBy    User?    @relation("CustomsSettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt    DateTime @updatedAt
+}
+
+/// An unsent request ("Ruaj si draft"): one per person, seen only by them,
+/// reserving nothing.
+model CustomsDraft {
+  userId    Int      @id
+  user      User     @relation("CustomsDraftOwner", fields: [userId], references: [id], onDelete: Cascade)
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+/// What happened to a shipment, reservation or release: every step,
+/// correction, undo and cancellation, with who, when, the old and the new
+/// value and the reason. Append-only (a database trigger refuses updates
+/// and deletes).
+model CustomsHistory {
+  id       Int           @id @default(autoincrement())
+  record   CustomsRecord
+  recordId Int
+  action   String // e.g. "STEP_DONE", "STEP_UNDONE", "CORRECTED", "CANCELLED"
+  step     Int?
+  userId   Int?
+  user     User?         @relation("CustomsHistoryUser", fields: [userId], references: [id], onDelete: SetNull)
+  at       DateTime      @default(now())
+  old      Json?
+  new      Json?
+  reason   String?
+
+  @@index([record, recordId, at])
+  @@index([userId])
+}

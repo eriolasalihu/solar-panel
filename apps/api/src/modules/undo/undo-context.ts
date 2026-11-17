@@ -26,6 +26,9 @@ export const UNDO_SKIPPED_PATHS = [
   /^\/undo(\/|$)/,
   /^\/notifications(\/|$)/,
   /^\/trash(\/|$)/,
+  // Stoku doganor keeps its own history and its own rules for undoing a
+  // step; the general "Zhbëj" must not take a step back behind them.
+  /^\/stock\/customs\//,
 ];
 
 /** The SQL that tags the current transaction (read by undo_record_row()). */

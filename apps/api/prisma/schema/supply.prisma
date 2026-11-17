@@ -2,66 +2,71 @@
 
 /// Manufacturer or exporter that ACSOLAR buys products from (mostly China).
 model Supplier {
-  id           Int               @id @default(autoincrement())
-  name         String
-  country      String            @default("China")
-  contactName  String?
-  email        String?
-  phone        String?
-  notes        String?
-  products     Product[]
+  id               Int               @id @default(autoincrement())
+  name             String
+  country          String            @default("China")
+  contactName      String?
+  email            String?
+  phone            String?
+  notes            String?
+  products         Product[]
   /// Every product this supplier sells, not only the ones where it is the
   /// main supplier.
-  productLinks ProductSupplier[]
-  shipments    Shipment[]
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  productLinks     ProductSupplier[]
+  shipments        Shipment[]
+  customsShipments CustomsShipment[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 }
 
 /// Something ACSOLAR sells: a panel model, an inverter, a battery...
 model Product {
-  id             Int               @id @default(autoincrement())
-  name           String
-  sku            String            @unique
-  category       ProductCategory
-  powerWatts     Int? // e.g. 550 for a 550W panel
-  unitCost       Decimal           @db.Decimal(12, 2) // what ACSOLAR pays the supplier (EUR)
-  salePrice      Decimal           @db.Decimal(12, 2) // what ACSOLAR charges (EUR)
-  stockQuantity  Int               @default(0)
-  supplierId     Int // the main supplier; also in `suppliers`
-  supplier       Supplier          @relation(fields: [supplierId], references: [id])
-  suppliers      ProductSupplier[]
-  documents      ProductDocument[]
-  projectItems   ProjectItem[]
+  id                  Int                     @id @default(autoincrement())
+  name                String
+  sku                 String                  @unique
+  category            ProductCategory
+  powerWatts          Int? // e.g. 550 for a 550W panel
+  unitCost            Decimal                 @db.Decimal(12, 2) // what ACSOLAR pays the supplier (EUR)
+  salePrice           Decimal                 @db.Decimal(12, 2) // what ACSOLAR charges (EUR)
+  stockQuantity       Int                     @default(0)
+  supplierId          Int // the main supplier; also in `suppliers`
+  supplier            Supplier                @relation(fields: [supplierId], references: [id])
+  suppliers           ProductSupplier[]
+  documents           ProductDocument[]
+  projectItems        ProjectItem[]
   // ---- Stock profile (see the Stock section below) ----
   // stockQuantity above is the physical quantity; it only changes through
   // StockMovement rows written in the same transaction.
-  unit           StockUnit         @default(PIECE)
-  minQuantity    Int               @default(0) // below this (free stock) = "Nën minimum"
-  warehouseId    Int?
-  warehouse      Warehouse?        @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
-  location       String? // e.g. "Rreshti 1–4"
-  packaging      String? // e.g. "Paletë me 36 copë"
-  storageNote    String? // e.g. "Mos e ruaj nën 0 °C"
-  specs          Json              @default("[]") // [{ label, value }], in display order
+  unit                StockUnit               @default(PIECE)
+  minQuantity         Int                     @default(0) // below this (free stock) = "Nën minimum"
+  warehouseId         Int?
+  warehouse           Warehouse?              @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  location            String? // e.g. "Rreshti 1–4"
+  packaging           String? // e.g. "Paletë me 36 copë"
+  storageNote         String? // e.g. "Mos e ruaj nën 0 °C"
+  specs               Json                    @default("[]") // [{ label, value }], in display order
   // ---- For the engineer's calculator ("Për kalkulim") ----
-  vocVolts       Decimal?          @db.Decimal(6, 2) // panel open-circuit voltage
-  maxDcVolts     Int? // inverter max DC input voltage
-  areaM2         Decimal?          @db.Decimal(5, 2) // panel area
+  vocVolts            Decimal?                @db.Decimal(6, 2) // panel open-circuit voltage
+  maxDcVolts          Int? // inverter max DC input voltage
+  areaM2              Decimal?                @db.Decimal(5, 2) // panel area
   // ---- Photo (UPLOADS_DIR/products/{id}/{uuid}.ext; served by a signed link) ----
-  imagePath      String? // relative to the uploads root
-  imageMime      String? // from the file's content, e.g. "image/jpeg"
-  imageUpdatedAt DateTime? // cache-buster for the link
-  imageCredit    String? // licensed photos: "Foto: {author} · {license} · {source}"
-  stockRequests  StockRequest[]
-  movements      StockMovement[]
-  shipmentLines  ShipmentLine[]
-  damageReports  DamageReport[]
+  imagePath           String? // relative to the uploads root
+  imageMime           String? // from the file's content, e.g. "image/jpeg"
+  imageUpdatedAt      DateTime? // cache-buster for the link
+  imageCredit         String? // licensed photos: "Foto: {author} · {license} · {source}"
+  stockRequests       StockRequest[]
+  movements           StockMovement[]
+  shipmentLines       ShipmentLine[]
+  damageReports       DamageReport[]
+  customsShipments    CustomsShipment[]
+  customsReservations CustomsReservation[]
+  customsReleases     CustomsRelease[]
+  customsSettings     CustomsProductSettings?
   // Archived: no longer sold or stocked, kept for its history. Hidden from
   // the lists and pickers; it can be brought back.
-  archivedAt     DateTime?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  archivedAt          DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
 
   @@index([supplierId])
   @@index([warehouseId])

@@ -21,6 +21,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { StockModule } from './modules/stock/stock.module';
+import { CustomsModule } from './modules/customs/customs.module';
 import { EngineerModule } from './modules/engineer/engineer.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { TrashModule } from './modules/trash/trash.module';
@@ -54,6 +55,7 @@ import { TerreniModule } from './modules/terreni/terreni.module';
     FinanceModule,
     NotificationsModule,
     StockModule,
+    CustomsModule,
     EngineerModule,
     // Terreni (ground parks): the engineer's blueprint, the field reports
     // from the phone and the review. It replaced the old FieldModule.

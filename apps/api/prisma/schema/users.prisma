@@ -3,40 +3,54 @@
 /// Someone who can log in to the admin app. The password is never stored,
 /// only its bcrypt hash.
 model User {
-  id                       Int                    @id @default(autoincrement())
+  id                       Int                      @id @default(autoincrement())
   fullName                 String
-  email                    String                 @unique
+  email                    String                   @unique
   passwordHash             String
   // The person in Company structure this login belongs to (optional).
-  employeeId               Int?                   @unique
-  employee                 Employee?              @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  employeeId               Int?                     @unique
+  employee                 Employee?                @relation(fields: [employeeId], references: [id], onDelete: SetNull)
   phaseChanges             PhaseChange[]
   meetings                 Meeting[]
   followUps                FollowUp[]
   invoices                 Invoice[]
   // What this login may do in the Stock module. Not in the token: read from
   // the database on every stock request, so a change applies immediately.
-  stockRole                StockRole              @default(VIEWER)
-  stockRequests            StockRequest[]         @relation("StockRequestRequestedBy")
-  decidedRequests          StockRequest[]         @relation("StockRequestDecidedBy")
-  issuedRequests           StockRequest[]         @relation("StockRequestIssuedBy")
+  stockRole                StockRole                @default(VIEWER)
+  stockRequests            StockRequest[]           @relation("StockRequestRequestedBy")
+  decidedRequests          StockRequest[]           @relation("StockRequestDecidedBy")
+  issuedRequests           StockRequest[]           @relation("StockRequestIssuedBy")
   stockMovements           StockMovement[]
   productDocuments         ProductDocument[]
-  damageReported           DamageReport[]         @relation("DamageReportReportedBy")
-  damageDecided            DamageReport[]         @relation("DamageReportDecidedBy")
-  createdShipments         Shipment[]             @relation("ShipmentCreatedBy")
-  receivedShipments        Shipment[]             @relation("ShipmentReceivedBy")
+  damageReported           DamageReport[]           @relation("DamageReportReportedBy")
+  damageDecided            DamageReport[]           @relation("DamageReportDecidedBy")
+  createdShipments         Shipment[]               @relation("ShipmentCreatedBy")
+  receivedShipments        Shipment[]               @relation("ShipmentReceivedBy")
   notifications            Notification[]
+  // ---- Stoku doganor ----
+  // "Financa" (Erza): pays customs, enters the DUD, sets the rates and sees
+  // the amounts. Set by an admin on "Përdoruesit"; the other customs roles
+  // follow stockRole (src/modules/customs/customs.permissions.ts).
+  customsFinance           Boolean                  @default(false)
+  customsShipments         CustomsShipment[]        @relation("CustomsShipmentCreatedBy")
+  customsReservations      CustomsReservation[]     @relation("CustomsReservationCreatedBy")
+  customsReleasesAsked     CustomsRelease[]         @relation("CustomsReleaseRequestedBy")
+  customsReleasesReceiving CustomsRelease[]         @relation("CustomsReleaseReceiver")
+  customsStepsDone         CustomsReleaseStep[]     @relation("CustomsStepDoneBy")
+  customsFiles             CustomsFile[]            @relation("CustomsFileUploadedBy")
+  customsSettings          CustomsProductSettings[] @relation("CustomsSettingsUpdatedBy")
+  customsDraft             CustomsDraft?            @relation("CustomsDraftOwner")
+  customsHistory           CustomsHistory[]         @relation("CustomsHistoryUser")
   // Projects workspace (who did what)
   checklistDone            ProjectChecklistItem[]
   projectEvents            ProjectEvent[]
   projectReports           ProjectReport[]
   projectFiles             ProjectFile[]
-  issuesOpened             ProjectIssue[]         @relation("ProjectIssueCreatedBy")
-  issuesResolved           ProjectIssue[]         @relation("ProjectIssueResolvedBy")
+  issuesOpened             ProjectIssue[]           @relation("ProjectIssueCreatedBy")
+  issuesResolved           ProjectIssue[]           @relation("ProjectIssueResolvedBy")
   projectActivity          ProjectActivity[]
   stageNotes               ProjectStageNote[]
-  tasksGiven               Task[]                 @relation("TaskCreatedBy")
+  tasksGiven               Task[]                   @relation("TaskCreatedBy")
   // Engineer workspace
   solarCalculations        SolarCalculation[]
   engineerSettings         EngineerSettings[]
@@ -46,31 +60,31 @@ model User {
   // STAFF logs in with email + password. FIELD_WORKER (the subcontractor's
   // reporter on site, "raportuesi i terrenit") logs in with phone + PIN and
   // may only use /terreni/my/* (enforced by the AuthGuard on every request).
-  kind                     UserKind               @default(STAFF)
-  phone                    String?                @unique // normalised: "+38344111222"
+  kind                     UserKind                 @default(STAFF)
+  phone                    String?                  @unique // normalised: "+38344111222"
   pinHash                  String? // bcrypt, like passwordHash
   contractorId             Int?
-  contractor               Contractor?            @relation(fields: [contractorId], references: [id], onDelete: SetNull)
-  active                   Boolean                @default(true)
-  failedPinAttempts        Int                    @default(0)
+  contractor               Contractor?              @relation(fields: [contractorId], references: [id], onDelete: SetNull)
+  active                   Boolean                  @default(true)
+  failedPinAttempts        Int                      @default(0)
   lockedUntil              DateTime?
   // ---- Terreni (ground parks) ----
   // Rroni = INXHINIER, Agoni = INXHINIER_ASISTENT, set by an admin on
   // "Përdoruesit". Admins/owners need no role; field workers are reporters.
-  terreniRole              TerreniRole            @default(NONE)
-  terreniChecksDecided     TerreniTemplateCheck[] @relation("TerreniCheckDecidedBy")
-  terreniBlueprintsMade    TerreniBlueprint[]     @relation("TerreniBlueprintCreatedBy")
-  terreniPhasesResponsible TerreniPhase[]         @relation("TerreniPhaseResponsible")
-  terreniPhasesDone        TerreniPhase[]         @relation("TerreniPhaseDoneBy")
-  terreniStepsDone         TerreniStep[]          @relation("TerreniStepDoneBy")
-  terreniPhaseChecksDone   TerreniPhaseCheck[]    @relation("TerreniCheckDoneBy")
-  terreniReports           TerreniReport[]        @relation("TerreniReportReporter")
-  terreniReviews           TerreniReport[]        @relation("TerreniReportReviewedBy")
-  terreniProblemsOpened    TerreniProblem[]       @relation("TerreniProblemOpenedBy")
-  terreniProblemsResolved  TerreniProblem[]       @relation("TerreniProblemResolvedBy")
+  terreniRole              TerreniRole              @default(NONE)
+  terreniChecksDecided     TerreniTemplateCheck[]   @relation("TerreniCheckDecidedBy")
+  terreniBlueprintsMade    TerreniBlueprint[]       @relation("TerreniBlueprintCreatedBy")
+  terreniPhasesResponsible TerreniPhase[]           @relation("TerreniPhaseResponsible")
+  terreniPhasesDone        TerreniPhase[]           @relation("TerreniPhaseDoneBy")
+  terreniStepsDone         TerreniStep[]            @relation("TerreniStepDoneBy")
+  terreniPhaseChecksDone   TerreniPhaseCheck[]      @relation("TerreniCheckDoneBy")
+  terreniReports           TerreniReport[]          @relation("TerreniReportReporter")
+  terreniReviews           TerreniReport[]          @relation("TerreniReportReviewedBy")
+  terreniProblemsOpened    TerreniProblem[]         @relation("TerreniProblemOpenedBy")
+  terreniProblemsResolved  TerreniProblem[]         @relation("TerreniProblemResolvedBy")
   terreniMemberships       TerreniMember[]
-  createdAt                DateTime               @default(now())
-  updatedAt                DateTime               @updatedAt
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
 
   @@index([contractorId])
 }
