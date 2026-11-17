@@ -204,11 +204,11 @@ const RequestCard = ({
             </Text>
           </Box>
 
-          <Box className='mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1'>
-            <Text className='text-[28px] font-extrabold leading-tight tabular-nums tracking-tightest text-default sm:text-[32px]'>
+          <Box className='mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1'>
+            <Text className='text-title font-extrabold tabular-nums text-default'>
               {formatQuantity(r.quantity, r.product.unit)}
             </Text>
-            <Text className='text-lead font-bold text-default sm:text-title'>
+            <Text className='text-lead font-bold text-default'>
               {r.product.name}
             </Text>
             <Text className='text-sub text-secondary'>
@@ -219,6 +219,7 @@ const RequestCard = ({
                   <Anchor
                     component={Link}
                     to={projectPath(r.project.id)}
+                    inherit
                     className='font-semibold text-primary-fg'
                   >
                     {r.project.title}

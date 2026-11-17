@@ -9,12 +9,6 @@ import {
   seesAmounts,
 } from '@/components/stock/customs/model';
 
-/**
- * "Financa" has no role of its own yet (round 2): for now it is read from
- * the person's title in the company structure.
- */
-const FINANCE_TITLE = /financ|kontabil/i;
-
 export interface CustomsAccess {
   /** The logged-in person, as a release names them. */
   me: Requester;
@@ -36,9 +30,8 @@ export function useCustomsAccess(): CustomsAccess {
     name: (user?.fullName ?? '').split(' ')[0] ?? '',
     isAdmin,
     managesStock: canManage,
-    isFinance:
-      user?.customsFinance === true ||
-      FINANCE_TITLE.test(user?.employee?.role ?? ''),
+    // Financa is a role set on "Përdoruesit" (User.customsFinance).
+    isFinance: user?.customsFinance === true,
   };
   return {
     me: {
