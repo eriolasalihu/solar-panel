@@ -1,0 +1,2611 @@
+{
+ "template": {
+  "code": "kulm-v1",
+  "version": 1,
+  "name": "Projekte në kulm",
+  "projectTypes": [
+   "kulm",
+   "fabrike"
+  ],
+  "source": "Dokumenti i inxhinierit të ACE Solar «Fazat e punës – Projekte në kulm»",
+  "note": "Titujt, numërimi dhe radha e fazave dhe nënfazave janë nga dokumenti i inxhinierit. Gjithçka me isProposal: true shfaqet me etiketën Propozim derisa ta miratojë inxhinieri."
+ },
+ "sections": [
+  {
+   "id": "para",
+   "name": "Para terrenit",
+   "subtitle": "Zyra, inxhinieria dhe porositë: fazat 1–6 të dokumentit"
+  },
+  {
+   "id": "terren",
+   "name": "Në terren",
+   "subtitle": "Faza 7 e dokumentit, «Implementimi i projektit solar në kulm», e ndarë në 7 faza terreni (7a–7g)"
+  }
+ ],
+ "options": [],
+ "quantityKeys": [
+  {
+   "key": "panele",
+   "label": "panele"
+  },
+  {
+   "key": "uprofila",
+   "label": "U-profila"
+  },
+  {
+   "key": "stringje",
+   "label": "stringje"
+  },
+  {
+   "key": "invertere",
+   "label": "inverterë"
+  },
+  {
+   "key": "kanale_metalike",
+   "label": "kanale metalike",
+   "unit": "m"
+  },
+  {
+   "key": "fusha",
+   "label": "fusha të kulmit"
+  }
+ ],
+ "quantitiesIsProposal": true,
+ "gate": {
+  "afterPhase": "P6",
+  "opensWhen": [
+   "P5",
+   "P6"
+  ],
+  "isProposal": true,
+  "textOpen": "Porta e terrenit e hapur — projekti i miratuar dhe materiali gati për objekt.",
+  "textClosed": "Porta e terrenit e mbyllur — pritet miratimi i projektit (faza 5) dhe materiali në objekt (faza 6)."
+ },
+ "progressRules": {
+  "steps": "pct = nënfazat e shënuara / nënfazat gjithsej",
+  "guide_checklist": "faza pa nënfaza në dokument: pct = hapat e propozuar të shënuar / hapat gjithsej (guideSteps.isChecklist = true)",
+  "unit": "pct = sasia e fazës e miratuar / objektivi (quantities[unitQuantityKey])",
+  "unit_first_step": "pct = sasia e nënfazës së parë / objektivi; faza quhet e kryer vetëm kur edhe nënfazat me isEngineerCheck janë kryer për çdo fushë",
+  "avg_steps": "pct = mesatarja e përqindjeve të nënfazave (nënfazë me sasi: e kryer / objektivi; nënfazë me ✓: 0 ose 100)"
+ },
+ "phases": [
+  {
+   "code": "P1",
+   "section": "para",
+   "nr": "1",
+   "ref": "1",
+   "sort": 1,
+   "title": "Takimi me klientin",
+   "shortTitle": "Takimi me klientin",
+   "subtitle": "Të dhënat e objektit, të konsumit dhe të kyçjes: baza për gjithçka që vjen pas",
+   "sketchId": "P1",
+   "why": "Te kulmi, sistemi ndërtohet për konsumin e vetë objektit. Prandaj puna nis nga klienti dhe nga konsumi i tij, jo nga sipërfaqja e kulmit. Çka mungon këtu kthehet si vonesë te oferta.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Edon / Vigan (takimi) · Rroni (të dhënat teknike)",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "P1.1",
+     "nr": "1.1",
+     "ref": "1a",
+     "sort": 1,
+     "title": "Përmbledhja e informacioneve dhe kërkesave të klientit",
+     "sketchId": "P1.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Mblidhet gjithçka që duhet për një projekt paraprak, pa pasur nevojë për takim të dytë.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Objekti: lokacioni i saktë (pin në hartë), lloji i objektit (fabrikë, depo, qendër tregtare), kush është pronar i objektit dhe i kulmit.",
+      "Kulmi, aq sa di klienti: lloji i mbulesës (llamarinë trapezoidale, panel sanduiç, beton), viti i ndërtimit, a ka rrjedhje sot, a ekziston projekti i objektit.",
+      "Energjia: faturat e 12 muajve të fundit, grupi tarifor, niveli i tensionit të kyçjes (0,4 kV apo 10 kV), fuqia e angazhuar, trafoja (e klientit apo e operatorit).",
+      "Regjimi i punës: ndërrimet, fundjavat, pushimet sezonale. Tregon sa energji shpenzohet në orët me diell.",
+      "Qëllimi i klientit: ulja e faturës, kapaciteti që ka në mendje, buxheti, afati, zgjerimet e planifikuara (makineri, karikues, ftohje).",
+      "Kushtet në objekt: qasja në kulm, orari kur lejohet puna, interneti për monitorim, personi kontaktues teknik."
+     ],
+     "howToIsProposal": true,
+     "record": "Kartela e projektit në aplikacion, me foto të faturave dhe kontaktet.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P1.2",
+     "nr": "1.2",
+     "ref": "1b",
+     "sort": 2,
+     "title": "Kërkesa për matjet 15 minutëshe",
+     "sketchId": "P1.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Matjet 15 minutëshe janë lakorja e ngarkesës: fuqia që objekti merr nga rrjeti, e regjistruar nga njehsori çdo 15 minuta. Pa to, kapaciteti caktohet me hamendje nga faturat mujore.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Klientit i shpjegohet çka kërkohet dhe pse: për ta dimensionuar sistemin sipas konsumit real.",
+      "Klienti nënshkruan autorizimin që ACE t'i kërkojë të dhënat në emër të tij nga operatori ose furnizuesi.",
+      "Kërkohen 12 muaj të plotë (verë dhe dimër), në Excel ose CSV: energjia aktive për çdo 15 minuta.",
+      "Kur arrijnë, kontrollohen: a mungojnë muaj ose ditë, cila është njësia (kW apo kWh), a përputhet shuma mujore me faturat.",
+      "Kur njehsori nuk ruan matje 15 minutëshe: përdoren faturat mujore me orarin e punës, ose matet me analizator rrjeti për 1–2 javë."
+     ],
+     "howToIsProposal": true,
+     "record": "Data e kërkesës, data e arritjes dhe skedari i matjeve te projekti.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Projekti nuk kalon në fazën 2 pa lokacionin e saktë, llojin e kulmit dhe faturat 12-mujore.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Kërkesa për matjet 15 minutëshe dërgohet menjëherë pas takimit; data e pritur shënohet te projekti.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Niveli i tensionit dhe fuqia e angazhuar janë shënuar: ato caktojnë kufirin e kapacitetit dhe procedurën e kyçjes.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Kur klienti është qiramarrës, merret pëlqimi me shkrim i pronarit të objektit.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Kartela e klientit dhe e objektit",
+     "isProposal": true
+    },
+    {
+     "name": "Faturat e 12 muajve",
+     "isProposal": true
+    },
+    {
+     "name": "Autorizimi i klientit për marrjen e të dhënave",
+     "isProposal": true
+    },
+    {
+     "name": "Matjet 15 minutëshe (kur arrijnë)",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Matjet 15 minutëshe vonohen ose vijnë jo të plota dhe e mbajnë ofertën.",
+    "Viti i matur nuk është përfaqësues (prodhim i ulët, objekt i ri)."
+   ],
+   "dependsOn": [],
+   "dependsOnText": [
+    "Fillimi i projektit"
+   ],
+   "enablesText": [
+    "2 Projekti paraprak"
+   ]
+  },
+  {
+   "code": "P2",
+   "section": "para",
+   "nr": "2",
+   "ref": "2",
+   "sort": 2,
+   "title": "Përpilimi i projektit përmes matjeve të kulmit nga Google Maps/Geoportal/Google Earth",
+   "shortTitle": "Projekti paraprak",
+   "subtitle": "Kapaciteti dhe vendosja paraprake e paneleve, pa dalë ende në kulm",
+   "sketchId": "P2",
+   "why": "Kapaciteti i duhur është ai që objekti e shpenzon vetë. Sistemi tepër i madh e dërgon energjinë në rrjet me vlerë më të ulët; tepër i vogli lë kursim pa shfrytëzuar. Kulmi dhe kyçja vendosin kufirin e sipërm.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Rroni · Agoni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "P2.1",
+     "nr": "2.1",
+     "ref": "2a",
+     "sort": 1,
+     "title": "Përcaktimi i kapacitetit duke marrë parasysh matjet 15 minutëshe",
+     "sketchId": "P2.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Nga lakorja e ngarkesës del sa kWp i duhen objektit, jo sa zë kulmi.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Matjet pastrohen: boshllëqet, vlerat zero nga ndërprerjet e rrymës, ndërrimi i orës.",
+      "Nxirret profili i konsumit: dita e punës dhe fundjava, vera dhe dimri, fuqia maksimale, konsumi më i ulët në orët me diell.",
+      "Simulohet prodhimi orar i sistemit për këtë lokacion (PV*SOL, PVsyst ose PVGIS) për 3–4 kapacitete.",
+      "Për secilin kapacitet llogaritet: energjia e shpenzuar në objekt, teprica që shkon në rrjet, pjesa e konsumit që mbulohet.",
+      "Kontrollohen kufijtë: sipërfaqja e kulmit (2.2), fuqia e angazhuar dhe kushtet e operatorit për kyçje.",
+      "Zgjidhet kapaciteti (kWp DC dhe kW AC) dhe arsyeja shkruhet në një fjali."
+     ],
+     "howToIsProposal": true,
+     "record": "Kapaciteti i zgjedhur, prodhimi vjetor i pritur, përqindja e vetë-konsumit dhe e tepricës.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P2.2",
+     "nr": "2.2",
+     "ref": "2b",
+     "sort": 2,
+     "title": "Analiza e kulmit dhe hijeve",
+     "sketchId": "P2.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Sa panele zë kulmi realisht, pasi hiqen pengesat, hijet dhe zonat që duhen lënë të lira.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Kulmi matet nga pamja satelitore: gjatësia dhe gjerësia e çdo sipërfaqeje. Shënohet data e imazhit.",
+      "Përcaktohet orientimi dhe pjerrësia e përafërt e çdo sipërfaqeje.",
+      "Shënohen pengesat: dritaret e kulmit dhe shiritat e tejdukshëm, oxhaqet, ventilimet, klimat, parapeti.",
+      "Shënohen burimet e hijes: objektet fqinje, pjesët më të larta të të njëjtit objekt, drunjtë, shtyllat.",
+      "Panelet vendosen paraprakisht, me zona të lira në skajet e kulmit, rreth pengesave dhe për shtigjet e mirëmbajtjes.",
+      "Simulohet hija në dimër, në mëngjes dhe pasdite; panelet me hije të rëndë hiqen.",
+      "Del numri i paneleve që zë kulmi dhe krahasohet me kapacitetin e hapit 2.1."
+     ],
+     "howToIsProposal": true,
+     "record": "Skica paraprake e kulmit me panele (PDF), numri i paneleve dhe sipërfaqja e shfrytëzuar.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Kapaciteti i zgjedhur është më i vogli nga tri vlera: çka kërkon konsumi, çka zë kulmi, çka lejon kyçja.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Klienti pyetet a ka ndryshuar kulmi pas datës së imazhit satelitor (aneks, klima të reja).",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Simulimi bëhet me modelin e panelit dhe të inverterit që do të ofertohen.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Regjimi i kyçjes caktohet që këtu, sepse ndikon te kapaciteti dhe te Smart Meter-i (kufizimi i eksportit).",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Projekti paraprak: vendosja e paneleve dhe kapaciteti",
+     "isProposal": true
+    },
+    {
+     "name": "Raporti i simulimit: prodhimi, vetë-konsumi, teprica",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Imazh satelitor i vjetër ose i shtrembëruar: kulmi real del më i vogël.",
+    "Matje jo përfaqësuese: kapacitet i gabuar."
+   ],
+   "dependsOn": [
+    "P1"
+   ],
+   "dependsOnText": [
+    "1 Takimi me klientin"
+   ],
+   "enablesText": [
+    "3 Ofertimi"
+   ]
+  },
+  {
+   "code": "P3",
+   "section": "para",
+   "nr": "3",
+   "ref": "3",
+   "sort": 3,
+   "title": "Ofertimi",
+   "shortTitle": "Ofertimi",
+   "subtitle": "Paramasa dhe oferta sipas kapacitetit të përcaktuar",
+   "sketchId": "P3",
+   "why": "Oferta jepet para se dikush të ketë hipur në kulm. Prandaj ajo duhet të thotë hapur se çka është matur nga sateliti dhe çka konfirmohet më vonë, në fazën 4.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Rroni (paramasa, oferta) · miratimi: Edon / Vigan",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "P3.1",
+     "nr": "3.1",
+     "ref": "3a",
+     "sort": 1,
+     "title": "Përpilimi i paramasës sipas kapacitetit të përcaktuar",
+     "sketchId": "P3.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Paramasa është lista e sasive nga e cila del çmimi. Më vonë bëhet bazë për listën e materialeve.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Panelet: numri nga projekti paraprak dhe modeli.",
+      "Konstruksioni sipas llojit të kulmit: U-profilat, mesoret, fundoret, vidat me gomë.",
+      "Inverterët: numri dhe fuqia; pajisjet e komunikimit dhe Smart Meter-i.",
+      "Kabllot DC: gjatësia e vlerësuar nga vendosja e paneleve deri tek inverterët, me konektorë.",
+      "Kabllot AC, kanalet metalike me kapakë, kuadrot mbrojtës, tokëzimi.",
+      "Puna dhe shërbimet: montimi nga nënkontraktori, ngritja e materialit në kulm, transporti, projekti elektrik dhe procedura e kyçjes.",
+      "Rezervë për të panjohurat e kulmit, deri sa të bëhen matjet finale."
+     ],
+     "howToIsProposal": true,
+     "record": "Paramasa (Excel), e lidhur me projektin paraprak.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P3.2",
+     "nr": "3.2",
+     "ref": "3b",
+     "sort": 2,
+     "title": "Përpilimi i ofertës sipas kapacitetit të përcaktuar",
+     "sketchId": "P3.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Oferta teknike dhe financiare që i dërgohet klientit.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Pjesa teknike: kapaciteti, pajisjet me markë, model dhe garanci, skica e kulmit me panele.",
+      "Pjesa e energjisë: prodhimi vjetor i pritur, vetë-konsumi, kursimi vjetor dhe kthimi i investimit, nga simulimi i fazës 2.",
+      "Pjesa financiare: çmimi, kushtet e pagesës, afati i realizimit, vlefshmëria e ofertës.",
+      "Kushtet: kapaciteti dhe çmimi konfirmohen pas matjeve finale të kulmit. Shkruhet çka nuk përfshihet (riparimi i kulmit, përforcimi i kyçjes, taksat e operatorit).",
+      "Miratimi nga Edon ose Vigan, dërgimi te klienti, ndjekja.",
+      "Pranimi nga klienti (kontrata) e hap fazën 4."
+     ],
+     "howToIsProposal": true,
+     "record": "Versioni i ofertës, data e dërgimit dhe statusi: dërguar, pranuar ose refuzuar.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Sasitë e paramasës dalin nga projekti paraprak: numri i paneleve, i inverterëve, metrat e kabllove.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Oferta thotë qartë se kapaciteti konfirmohet pas matjeve finale të kulmit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Oferta miratohet nga Edon ose Vigan para dërgimit.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Çdo version i ofertës ruhet; klienti merr vetëm versionin e fundit.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Paramasa (Excel)",
+     "isProposal": true
+    },
+    {
+     "name": "Oferta (PDF) me statusin e saj",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Çmimet e materialit ndryshojnë mes ofertës dhe porosisë.",
+    "Kulmi real ndryshon nga matja satelitore dhe kapaciteti i ofertuar nuk del."
+   ],
+   "dependsOn": [
+    "P2"
+   ],
+   "dependsOnText": [
+    "2 Projekti paraprak"
+   ],
+   "enablesText": [
+    "4 Matjet finale të kulmit"
+   ]
+  },
+  {
+   "code": "P4",
+   "section": "para",
+   "nr": "4",
+   "ref": "4",
+   "sort": 4,
+   "title": "Matjet finale të kulmit të objektit pas ofertimit",
+   "shortTitle": "Matjet finale të kulmit",
+   "subtitle": "Dalja në kulm: përmasat reale, gjendja e mbulesës dhe rreziqet, para se të projektohet",
+   "sketchId": "P4",
+   "why": "Sistemi rri 25 vjet mbi këtë kulm dhe çdo vidë e shpon atë. Çka nuk shihet dhe nuk fotografohet tani, më vonë bëhet përgjegjësi e ACE-s.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Rroni · Agoni (në kulm)",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "P4.1",
+     "nr": "4.1",
+     "ref": "4a",
+     "sort": 1,
+     "title": "Matjet dhe inspektimi i kulmit (defektet në kulm, rreziqet për rrjedhje nga kulmi etj)",
+     "sketchId": "P4.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Matet kulmi real dhe vlerësohet a mund ta mbajë sistemin dhe a duhet riparuar para montimit.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Siguria së pari: qasje e sigurt në kulm dhe pajisje mbrojtëse. Dritaret e kulmit dhe shiritat e tejdukshëm nuk shkelen.",
+      "Përmasat reale: gjatësia dhe gjerësia e çdo sipërfaqeje, pjerrësia, lartësia e objektit, parapeti.",
+      "Mbulesa: lloji (llamarinë trapezoidale, panel sanduiç), materiali dhe trashësia e llamarinës, gjerësia e kreshtës dhe hapi i valëve, drejtimi i tyre.",
+      "Konstruksioni mbajtës i kulmit: lloji, distanca mes traversave, gjendja. Këto i duhen vlerësimit statik.",
+      "Pengesat me pozicion të saktë: dritaret e kulmit, kapakët e tymit, ventilimet, klimat, ulluqet, rrufepritësi.",
+      "Defektet: ndryshku, llamarina e deformuar, vidat e liruara, gomat e vjetruara, bashkimet e hapura, gjurmët e rrjedhjes nga brenda objektit.",
+      "Foto e çdo defekti dhe foto të përgjithshme të kulmit para punës.",
+      "Pjesa elektrike: kuadri kryesor dhe vendi i lirë në të, pika e kyçjes, rruga e kabllove nga kulmi, vendi i inverterëve, tokëzimi ekzistues.",
+      "Përfundimi: kulmi është gati, duhet riparuar para montimit (dhe kush e riparon), ose zona të caktuara nuk përdoren."
+     ],
+     "howToIsProposal": true,
+     "record": "Procesverbali i inspektimit me foto dhe skica e kulmit me përmasa reale.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Statika: konstruksioni i kulmit e mban peshën shtesë të sistemit, bashkë me borën dhe erën. Kur objekti nuk ka projekt statik, kërkohet mendimi i një inxhinieri të statikës.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Trashësia e llamarinës dhe lloji i panelit sanduiç plotësojnë kërkesat e prodhuesit të konstruksionit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Defektet ekzistuese i dërgohen klientit me shkrim dhe me foto para fillimit të punës.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Përmasat reale krahasohen me projektin paraprak; ndryshimi i kapacitetit kalon te hapi 5.1.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Procesverbali i inspektimit të kulmit, me foto",
+     "isProposal": true
+    },
+    {
+     "name": "Skica e kulmit me përmasa reale dhe pengesa",
+     "isProposal": true
+    },
+    {
+     "name": "Vlerësimi statik (kur kërkohet)",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Rrjedhje që ekzistonte para punës i ngarkohet më vonë ACE-s.",
+    "Kulm i vjetër ose llamarinë tepër e hollë: duhet riparim ose zgjidhje tjetër konstruksioni.",
+    "Rënie përmes dritares së kulmit gjatë matjeve."
+   ],
+   "dependsOn": [
+    "P3"
+   ],
+   "dependsOnText": [
+    "3 Ofertimi (oferta e pranuar)"
+   ],
+   "enablesText": [
+    "5 Projektimi i sistemit solar"
+   ]
+  },
+  {
+   "code": "P5",
+   "section": "para",
+   "nr": "5",
+   "ref": "5",
+   "sort": 5,
+   "title": "Projektimi i sistemit solar",
+   "shortTitle": "Projektimi i sistemit",
+   "subtitle": "Projekti për ekzekutim. Këtu dalin sasitë e projektit dhe emërtimet që përdoren deri në komisionim",
+   "sketchId": "P5",
+   "why": "Gjithçka që nënkontraktori bën në kulm del nga ky projekt: ku shkon çdo profil, cili string tek cili inverter, nga kalon çdo kabllo. Gabimi këtu përsëritet në çdo rresht.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Rroni · Agoni · Edon",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "P5.1",
+     "nr": "5.1",
+     "ref": "5a",
+     "sort": 1,
+     "title": "Definimi i saktë i kapacitetit të sistemit solar (nëse ndryshon)",
+     "sketchId": "P5.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": "nëse ndryshon",
+     "questionNote": null,
+     "description": "Kapaciteti përfundimtar pas matjeve reale të kulmit.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vendosja paraprake e paneleve bartet mbi përmasat reale të kulmit.",
+      "Hiqen panelet nga zonat që nuk përdoren: defektet, pengesat, pjesët ku statika nuk lejon.",
+      "Del numri përfundimtar i paneleve (kWp DC) dhe konfirmohet fuqia e inverterëve (kW AC).",
+      "Kur kapaciteti ndryshon nga oferta: njoftohet klienti, përditësohet oferta dhe, kur duhet, aplikimi për kyçje."
+     ],
+     "howToIsProposal": true,
+     "record": "Kapaciteti përfundimtar dhe arsyeja e ndryshimit.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P5.2",
+     "nr": "5.2",
+     "ref": "5b",
+     "sort": 2,
+     "title": "Projektimi i situacionit të sistemit solar",
+     "sketchId": "P5.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Situacioni tregon vendin e saktë të çdo paneli, profili dhe stringu në kulm.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vendosja përfundimtare e paneleve sipas drejtimit të valëve të llamarinës dhe sistemit të konstruksionit.",
+      "Zonat e lira: skajet e kulmit (era), dritaret e kulmit dhe kapakët e tymit, shtigjet e mirëmbajtjes dhe qasja për zjarrfikësit.",
+      "Plani i konstruksionit: pozicioni i U-profilave mbi kreshta, numri i vidave për profil dhe zonat e kapjes së panelit, sipas llogaritjes së prodhuesit për erën dhe borën e lokacionit.",
+      "Plani i stringjeve: sa panele në string, cili string në cilën hyrje (MPPT) të cilit inverter. Panelet me orientim të ndryshëm nuk përzihen në të njëjtën hyrje.",
+      "Emërtimet: çdo inverter dhe string merr emrin që mbetet deri në fund (p.sh. INV1-S03). I njëjti emër përdoret te kabllot, etiketat dhe protokollet.",
+      "Kulmi ndahet në fusha me emra (Fusha A, B…). Sipas tyre raportohet progresi nga terreni."
+     ],
+     "howToIsProposal": true,
+     "record": "Situacioni (DWG dhe PDF) dhe plani i stringjeve me emërtime.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P5.3",
+     "nr": "5.3",
+     "ref": "5c",
+     "sort": 3,
+     "title": "Pozicionimi i inverterëve, kanaleve të kabllove etj.",
+     "sketchId": "P5.3",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Ku vendosen inverterët dhe nga kalojnë kabllot, nga paneli deri te pika e kyçjes.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vendi i inverterëve: afër paneleve, i mbrojtur nga dielli direkt dhe shiu, me distancat e ventilimit sipas prodhuesit, i arritshëm për servis.",
+      "Trasetë e kanaleve metalike: në kulm, zbritja nga kulmi, deri tek inverterët dhe te kuadri.",
+      "Depërtimet nëpër kulm ose mur: ku janë dhe si mbyllen kundër ujit.",
+      "Kuadri mbrojtës AC dhe pika e kyçjes në kuadrin kryesor të objektit.",
+      "Skema njëvijore: ndërprerësit, mbrojtja nga mbitensionet në DC dhe AC, seksionet e kabllove, tokëzimi, raporti me rrufepritësin ekzistues.",
+      "Komunikimi: pajisja e komunikimit, lidhja mes inverterëve, vendi i Smart Meter-it dhe i transformatorëve të rrymës, interneti."
+     ],
+     "howToIsProposal": true,
+     "record": "Plani i inverterëve dhe i kanaleve, skema njëvijore.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "P5.4",
+     "nr": "5.4",
+     "ref": "5d",
+     "sort": 4,
+     "title": "Përpilimi i listës së materialeve të nevojshme për implementimin e projektit",
+     "sketchId": "P5.4",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Lista e plotë e materialeve. Prej saj bëhet porosia dhe prej saj dalin sasitë që maten në terren.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Lista nxirret nga situacioni, jo nga oferta: panele, U-profila, mesore, fundore, vida, inverterë, kabllo DC sipas stringjeve, kabllo AC, kanale me kapakë, kuadro, tokëzim, komunikim, Smart Meter, etiketa.",
+      "Shtohet rezerva: panele, konektorë, vida, material i imët.",
+      "Krahasohet me stokun bashkë me Besin: çka ka në depo dhe çka porositet.",
+      "Krahasohet me paramasën e ofertës; ndryshimet e kostos i shkojnë Edonit.",
+      "Sasitë e projektit shënohen në aplikacion si objektiva të progresit: panele, U-profila, stringje, inverterë, metra kanal."
+     ],
+     "howToIsProposal": true,
+     "record": "Lista e materialeve dhe sasitë e projektit.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Tensioni i stringut në temperaturën më të ulët të lokacionit nuk e kalon tensionin maksimal të inverterit; rryma mbetet brenda kufirit të hyrjes.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Vendosja respekton zonat e lira dhe zonat e kapjes së panelit sipas manualit të prodhuesit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Konstruksioni ka llogaritjen e prodhuesit për erën dhe borën e lokacionit.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Sasitë e listës përputhen me situacionin: panelet me mesoret, fundoret dhe U-profilat; stringjet me metrat e kabllos.",
+     "isProposal": true
+    },
+    {
+     "sort": 5,
+     "text": "Projekti elektrik është në formën që e kërkon operatori për kyçje.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Situacioni i sistemit (DWG, PDF)",
+     "isProposal": true
+    },
+    {
+     "name": "Plani i stringjeve me emërtime",
+     "isProposal": true
+    },
+    {
+     "name": "Skema njëvijore",
+     "isProposal": true
+    },
+    {
+     "name": "Plani i inverterëve dhe i kanaleve",
+     "isProposal": true
+    },
+    {
+     "name": "Lista e materialeve dhe sasitë e projektit",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Kapaciteti ndryshon pas ofertës dhe duhet rinegocim me klientin.",
+    "String i projektuar me tension tepër të lartë për dimër: dëmton inverterin.",
+    "Emërtime të ndryshme në projekt dhe në terren."
+   ],
+   "dependsOn": [
+    "P4"
+   ],
+   "dependsOnText": [
+    "4 Matjet finale të kulmit"
+   ],
+   "enablesText": [
+    "6 Porosia dhe dërgimi",
+    "7.3 Kabllot DC",
+    "7.5 Inverterët"
+   ]
+  },
+  {
+   "code": "P6",
+   "section": "para",
+   "nr": "6",
+   "ref": "6",
+   "sort": 6,
+   "title": "Porosia e materialeve/Dërgimi i materialeve",
+   "shortTitle": "Porosia dhe dërgimi i materialeve",
+   "subtitle": "Çdo material ose porositet, ose del nga stoku. Në të dy rastet ndiqet deri në objekt",
+   "sketchId": "P6",
+   "why": "Në kulm puna ndalet për një kuti vidash njësoj si për panelet. Prandaj çdo grup materiali ndiqet veç e veç, me status dhe datë.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Edon · Vigan (porosia) · Besi (logjistika, stoku)",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Statusi për çdo grup materiali",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": {
+    "title": "Si ecën çdo grup materiali",
+    "intro": null,
+    "isChecklist": false,
+    "isProposal": true,
+    "steps": [
+     {
+      "code": "P6.H1",
+      "sort": 1,
+      "text": "Lista e materialeve (5.4) ndahet në dy: çka del nga stoku dhe çka porositet."
+     },
+     {
+      "code": "P6.H2",
+      "sort": 2,
+      "text": "Porosia: konfirmimi me datën e arritjes; statusi Porositur → Në transport → Në depo."
+     },
+     {
+      "code": "P6.H3",
+      "sort": 3,
+      "text": "Dalja nga stoku sipas rregullit të stokut: kërkesa në aplikacion, miratimi nga Besi, konfirmimi i shkarkimit nga depoja."
+     },
+     {
+      "code": "P6.H4",
+      "sort": 4,
+      "text": "Dërgimi në objekt sipas radhës së punës: konstruksioni i pari, pastaj kabllot DC, panelet, inverterët dhe kuadrot."
+     },
+     {
+      "code": "P6.H5",
+      "sort": 5,
+      "text": "Pranimi në objekt: sasia, dëmtimet dhe numrat serikë kontrollohen para se të nënshkruhet fletëdërgesa."
+     }
+    ]
+   },
+   "steps": [
+    {
+     "code": "P6.1",
+     "nr": "6.1",
+     "ref": "6a",
+     "sort": 1,
+     "title": "Panelet solare",
+     "sketchId": "P6.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Modeli dhe fuqia sipas projektit; i njëjti lloj brenda një stringu.",
+      "Sasia me rezervë.",
+      "Lista e numrave serikë nga prodhuesi ruhet te projekti.",
+      "Në pranim: paleta të padëmtuara, pa xham të thyer."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.2",
+     "nr": "6.2",
+     "ref": "6b",
+     "sort": 2,
+     "title": "Konstruksioni",
+     "sketchId": "P6.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "U-profilat, mesoret dhe fundoret sipas trashësisë së kornizës së panelit.",
+      "Vidat me gomë, të llojit që i përgjigjet llamarinës (çelik apo alumin).",
+      "Sasitë sipas planit të konstruksionit, me rezervë për vidat."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.3",
+     "nr": "6.3",
+     "ref": "6c",
+     "sort": 3,
+     "title": "Inverterët",
+     "sketchId": "P6.3",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Modeli dhe fuqia sipas skemës.",
+      "Profilet mbajtëse të zinktuara dhe ankorat për montim.",
+      "Numrat serikë ruhen për garanci dhe për monitorim."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.4",
+     "nr": "6.4",
+     "ref": "6d",
+     "sort": 4,
+     "title": "Kabllot DC",
+     "sketchId": "P6.4",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Kabllo solare, kuq e zi, me seksionin e projektit.",
+      "Gjatësia sipas planit të stringjeve, me rezervë.",
+      "Konektorë të të njëjtit lloj dhe prodhues me ata të paneleve."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.5",
+     "nr": "6.5",
+     "ref": "6e",
+     "sort": 5,
+     "title": "Kabllot AC",
+     "sketchId": "P6.5",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Seksioni dhe gjatësia sipas skemës: nga inverterët te kuadri dhe nga kuadri te pika e kyçjes.",
+      "Kapikordat për çdo seksion.",
+      "Kabllot e tokëzimit, të komunikimit dhe të internetit, që dokumenti nuk i përmend veçmas te porosia."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.6",
+     "nr": "6.6",
+     "ref": "6f",
+     "sort": 6,
+     "title": "Kanalet metalike",
+     "sketchId": "P6.6",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Gjerësitë sipas trasesë, të zinktuara për jashtë.",
+      "Kapakët, bashkueset dhe mbajtëset.",
+      "Goma mbrojtëse për skajet (përdoret te hapi 7.6.4)."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "P6.7",
+     "nr": "6.7",
+     "ref": "6g",
+     "sort": 7,
+     "title": "Kuadrot mbrojtës dhe pajisjet përcjellëse",
+     "sketchId": "P6.7",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Çka kontrollohet",
+     "howTo": [
+      "Kuadri AC sipas skemës njëvijore: ndërprerësit, mbrojtja nga mbitensionet.",
+      "Pajisjet përcjellëse: pajisja e komunikimit, Smart Meter-i dhe transformatorët e rrymës.",
+      "Etiketat dhe tabelat paralajmëruese."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Çdo grup materiali ka status dhe datë të pritur, të krahasuar me fillimin e fazës që e përdor.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Dalja nga stoku ndjek rregullin: kërkesë, miratim nga Besi, konfirmim i shkarkimit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Konektorët DC janë të të njëjtit lloj dhe prodhues me konektorët e paneleve.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Numrat serikë të paneleve dhe të inverterëve janë te projekti.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Konfirmimet e porosive me datat e arritjes",
+     "isProposal": true
+    },
+    {
+     "name": "Daljet nga stoku dhe fletëdërgesat",
+     "isProposal": true
+    },
+    {
+     "name": "Lista e numrave serikë",
+     "isProposal": true
+    },
+    {
+     "name": "Statusi për çdo grup: Porositur → Në transport → Në depo → Në objekt",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Vonesë në transport që e shtyn fillimin në kulm.",
+    "Material i dëmtuar që zbulohet vonë.",
+    "Mungesë e materialit të imët që e ndal punën në kulm."
+   ],
+   "dependsOn": [
+    "P5"
+   ],
+   "dependsOnText": [
+    "5 Projektimi i sistemit solar"
+   ],
+   "enablesText": [
+    "7.1 Përgatitja e punishtes (porta e terrenit)"
+   ]
+  },
+  {
+   "code": "F1",
+   "section": "terren",
+   "nr": "7.1",
+   "ref": "7a",
+   "sort": 7,
+   "title": "Përgatitjet e punishtes për fillimin e punës",
+   "shortTitle": "Përgatitja e punishtes",
+   "subtitle": "Siguria në lartësi, ngritja e materialit në kulm dhe shënimi i vijave të para",
+   "sketchId": "F1",
+   "why": "Punishtja është kulmi i një objekti që punon. Dy gjërat që nuk falen janë rënia nga lartësia dhe pesha e grumbulluar në një pikë të kulmit.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Nënkontraktori · Besi (materiali) · Agoni (pranimi në objekt)",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "guide_checklist",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": {
+    "title": "Hapat e fazës",
+    "intro": "Dokumenti nuk e ndan këtë fazë në nënfaza. Hapat më poshtë janë propozim.",
+    "isChecklist": true,
+    "isProposal": true,
+    "steps": [
+     {
+      "code": "F1.H1",
+      "sort": 1,
+      "text": "Takimi i fillimit në objekt me klientin dhe nënkontraktorin: orari i punës, zonat e ndaluara, kontakti i objektit, kush e ndal rrymën kur duhet."
+     },
+     {
+      "code": "F1.H2",
+      "sort": 2,
+      "text": "Siguria në lartësi: qasje e fiksuar në kulm, litarë sigurimi ose pika ankorimi, mbrojtje në skaje, rrip sigurimi për çdo punëtor."
+     },
+     {
+      "code": "F1.H3",
+      "sort": 3,
+      "text": "Dritaret e kulmit dhe shiritat e tejdukshëm shënohen dhe mbrohen: nuk e mbajnë peshën e njeriut."
+     },
+     {
+      "code": "F1.H4",
+      "sort": 4,
+      "text": "Zona poshtë ngritjes rrethohet; hyrjet e objektit mbrohen."
+     },
+     {
+      "code": "F1.H5",
+      "sort": 5,
+      "text": "Materiali ngrihet me vinç ose teleskop. Paletat vendosen mbi traversat mbajtëse dhe shpërndahen nëpër kulm."
+     },
+     {
+      "code": "F1.H6",
+      "sort": 6,
+      "text": "Pranimi i materialit: sasia sipas fletëdërgesës, dëmtimet, numrat serikë. Materiali fiksohet kundër erës."
+     },
+     {
+      "code": "F1.H7",
+      "sort": 7,
+      "text": "Kulmi fotografohet para punës dhe pastrohet aty ku do të montohet."
+     },
+     {
+      "code": "F1.H8",
+      "sort": 8,
+      "text": "Shënohet vija referuese dhe pozicionet e para të U-profilave, sipas situacionit."
+     },
+     {
+      "code": "F1.H9",
+      "sort": 9,
+      "text": "Veglat dhe moti: vidhosëse me kufizues, çelës dinamometrik; nuk punohet me erë të fortë, shi ose akull."
+     }
+    ]
+   },
+   "steps": [],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Askush nuk ngjitet në kulm pa pajisje sigurimi; dritaret e kulmit janë shënuar dhe mbrojtur.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Paletat janë mbi traversa dhe të shpërndara, jo të grumbulluara në një vend.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Materiali i pranuar përputhet me listën; dalja nga stoku është regjistruar.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Fotot e kulmit para punës janë te projekti.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "Rënie nga skaji ose përmes dritares së kulmit.",
+    "Paleta të grumbulluara që e deformojnë kulmin.",
+    "Era që i lëviz panelet e pafiksuara."
+   ],
+   "dependsOn": [
+    "P6"
+   ],
+   "dependsOnText": [
+    "6 Porosia dhe dërgimi (porta e terrenit)"
+   ],
+   "enablesText": [
+    "7.2 Montimi i konstruksionit"
+   ]
+  },
+  {
+   "code": "F2",
+   "section": "terren",
+   "nr": "7.2",
+   "ref": "7b",
+   "sort": 8,
+   "title": "Montimi i konstruksionit të paneleve solare",
+   "shortTitle": "Montimi i konstruksionit",
+   "subtitle": "U-profilat mbi kreshta, fundoret dhe mesoret, pastaj dy inspektime para se kulmi të mbulohet",
+   "sketchId": "F2",
+   "why": "Çdo U-profil fiksohet me vida që e shpojnë mbulesën. Një vidë e shtrënguar keq është rrjedhje që del me shiun e parë, kur vendi është tashmë nën panele. Prandaj dokumenti kërkon dy inspektime para se të vazhdohet.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "U-profila (copë) · inspektimet për fushë",
+   "unitCode": "uprofila",
+   "unitLabel": "U-profila të montuar",
+   "unitQuantityKey": "uprofila",
+   "progressRule": "unit_first_step",
+   "isSequential": true,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "F2.1",
+     "nr": "7.2.1",
+     "ref": "7b.i",
+     "sort": 1,
+     "title": "Montimi i U-Profilave",
+     "sketchId": "F2.1",
+     "kind": "unit",
+     "unitCode": "uprofila",
+     "unitLabel": "U-profila",
+     "unitQuantityKey": "uprofila",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "U-profilat janë profile të shkurtra që fiksohen mbi kreshtat (valët e larta) të llamarinës dhe i mbajnë panelet.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vija referuese shënohet me spango ose laser sipas situacionit; pozicionet e profilave shënohen mbi kreshta.",
+      "Kreshta pastrohet; nën profil duhet të jetë goma (EPDM).",
+      "Profili fiksohet me vida vetëshpuese me rondelë gome, vetëm në kreshtë, asnjëherë në luginën ku rrjedh uji.",
+      "Vida shtrëngohet me vidhosëse me kufizues derisa goma të shtypet lehtë: as e tepruar, as e lirë.",
+      "Numri i vidave për profil dhe distanca mes profilave sipas planit të konstruksionit; në skajet e kulmit janë më të dendura.",
+      "Rreshtimi kontrollohet me spango çdo disa profila.",
+      "Ashklat e metalit fshihen të njëjtën ditë: ndryshken dhe e dëmtojnë mbulesën."
+     ],
+     "howToIsProposal": true,
+     "record": "U-profila të montuar sot, sipas fushës.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F2.2",
+     "nr": "7.2.2",
+     "ref": "7b.ii",
+     "sort": 2,
+     "title": "Vendosja e fundoreve",
+     "sketchId": "F2.2",
+     "kind": "unit",
+     "unitCode": "fusha",
+     "unitLabel": "fusha",
+     "unitQuantityKey": "fusha",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Fundoret (end-clamps) e mbajnë panelin e parë dhe të fundit të çdo rreshti.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vendosen në U-profilat e skajeve të çdo rreshti, sipas situacionit.",
+      "Lloji i fundores i përgjigjet trashësisë së kornizës së panelit.",
+      "Lihen të pashtrënguara; shtrëngohen kur vendoset paneli (faza 7.4)."
+     ],
+     "howToIsProposal": true,
+     "record": "Fushat ku fundoret janë vendosur.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F2.3",
+     "nr": "7.2.3",
+     "ref": "7b.iii",
+     "sort": 3,
+     "title": "Vendosja e fundoreve",
+     "sketchId": "F2.3",
+     "kind": "unit",
+     "unitCode": "fusha",
+     "unitLabel": "fusha",
+     "unitQuantityKey": "fusha",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": true,
+     "conditionTag": null,
+     "questionNote": "Në dokument pikat ii dhe iii kanë të njëjtin titull. Supozimi: pika iii është «Vendosja e mesoreve», sepse hapi 7.4.1 teston bulonat e mesoreve dhe të fundoreve. Titulli mbetet si në dokument derisa ta konfirmojë inxhinieri.",
+     "description": "Sipas supozimit: mesoret (mid-clamps) vendosen mes dy paneleve fqinje dhe i mbajnë të dy.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Vendosen në U-profilat mes paneleve, sipas situacionit.",
+      "Lihen të pashtrënguara deri te montimi i paneleve.",
+      "Kur sistemi i parasheh, mesoret me dhëmbëza bëjnë edhe lidhjen e kornizave për barazimin e potencialeve."
+     ],
+     "howToIsProposal": true,
+     "record": "Fushat ku mesoret janë vendosur.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F2.4",
+     "nr": "7.2.4",
+     "ref": "7b.iv",
+     "sort": 4,
+     "title": "Inspektimi i të gjithë bulonave të konstruksionit",
+     "sketchId": "F2.4",
+     "kind": "unit",
+     "unitCode": "fusha",
+     "unitLabel": "fusha",
+     "unitQuantityKey": "fusha",
+     "isEngineerCheck": true,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Kontrolli i çdo vide dhe buloni, sa janë ende të dukshëm.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Çdo vidë e U-profilave: e ulur drejt, me gomën e shtypur njëtrajtësisht.",
+      "Vida që rrotullohet bosh nuk mban dhe rrjedh: zëvendësohet me vidë riparimi dhe vendi mbyllet.",
+      "Bulonat e fundoreve dhe të mesoreve janë në vend dhe të llojit të duhur.",
+      "Çka është kontrolluar shënohet me marker, si te projektet në tokë.",
+      "Mungesat rregullohen para se të shtrihen kabllot në atë fushë."
+     ],
+     "howToIsProposal": true,
+     "record": "Fusha e inspektuar, numri i vidave të zëvendësuara, foto.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F2.5",
+     "nr": "7.2.5",
+     "ref": "7b.v",
+     "sort": 5,
+     "title": "Inspektimi i kulmit (mundësia për rrjedhje etj)",
+     "sketchId": "F2.5",
+     "kind": "unit",
+     "unitCode": "fusha",
+     "unitLabel": "fusha",
+     "unitQuantityKey": "fusha",
+     "isEngineerCheck": true,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Kontrolli i mbulesës pas shpimit, para se panelet ta mbulojnë.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Kulmi ecet fushë pas fushe: vrima të hapura gabim, llamarinë e deformuar nga shkelja, ashkla metali, mbeturina.",
+      "Vrimat e gabuara mbyllen me vidë me gomë ose me masë izoluese për kulme.",
+      "Ulluqet dhe rrjedha e ujit: asgjë nuk i bllokon.",
+      "Nga brenda objektit, aty ku shihet: dritë ose lagështi në vijat e vidave.",
+      "Foto e çdo fushe pas konstruksionit. Kur ka dyshim: provë me ujë ose kontroll pas shiut të parë."
+     ],
+     "howToIsProposal": true,
+     "record": "Fusha e inspektuar, defektet e gjetura dhe të mbyllura, foto.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Vidat janë vetëm në kreshta dhe secila ka gomën e vet.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Numri i vidave dhe pozicioni i profilave sipas planit të konstruksionit, sidomos në skajet e kulmit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Kulmi mbetet pa ashkla metali në fund të çdo dite.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Në asnjë fushë nuk shtrihen kabllo e nuk montohen panele para se hapat 7.2.4 dhe 7.2.5 të jenë kryer për atë fushë.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "Rrjedhje nga vida të shtrënguara keq, që shfaqet kur vendi është nën panele.",
+    "Ndryshk nga ashklat e metalit.",
+    "Llamarinë e deformuar nga shkelja mes traversave."
+   ],
+   "dependsOn": [
+    "F1"
+   ],
+   "dependsOnText": [
+    "7.1 Përgatitja e punishtes"
+   ],
+   "enablesText": [
+    "7.3 Kabllot DC",
+    "7.4 Panelet"
+   ]
+  },
+  {
+   "code": "F3",
+   "section": "terren",
+   "nr": "7.3",
+   "ref": "7c",
+   "sort": 9,
+   "title": "Shtrirja e kabllove DC",
+   "shortTitle": "Shtrirja e kabllove DC",
+   "subtitle": "Kabllot e stringjeve shtrihen para paneleve: pas montimit nuk arrihen më lehtë",
+   "sketchId": "F3",
+   "why": "Te kulmi kabllot DC shtrihen para paneleve, ndryshe nga parku në tokë. Sapo vendosen panelet, hapësira nën to mbyllet. Çdo kabllo e paetiketuar ose e dëmtuar sot kërkon nesër çmontim panelesh.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Nënkontraktori · elektricisti · mbikëqyr Rroni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Stringje (copë)",
+   "unitCode": "stringje",
+   "unitLabel": "stringje të shtrira",
+   "unitQuantityKey": "stringje",
+   "progressRule": "unit",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": "Pjesa e kabllove që kalon në kanal metalik varet nga hapi 7.5.4, që në dokument vjen më vonë. Pyetje për inxhinierin: kanalet në kulm montohen para kësaj faze?",
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "F3.1",
+     "nr": "7.3.1",
+     "ref": "7c.i",
+     "sort": 1,
+     "title": "Shtrirja e kabllove DC sipas stringjeve për inverterë të caktuar",
+     "sketchId": "F3.1",
+     "kind": "unit",
+     "unitCode": "stringje",
+     "unitLabel": "stringje",
+     "unitQuantityKey": "stringje",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Çdo string ka kabllot e veta, me emër, nga vendi i tij në kulm deri tek inverteri që i është caktuar në projekt.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Punohet me planin e stringjeve në dorë: cili string, në cilën fushë, tek cili inverter.",
+      "Çdo kabllo etiketohet në të dy skajet para shtrirjes, me emrin e stringut dhe polaritetin (p.sh. INV1-S03 +).",
+      "Kabllot shtrihen përgjatë profilave ose në kanal, pa prekur llamarinën dhe pa mbetur aty ku mblidhet uji.",
+      "Kablloja plus dhe minus e të njëjtit string shkojnë bashkë, afër njëra-tjetrës.",
+      "Fiksimi me kapëse ose fasheta rezistente ndaj diellit, larg skajeve të mprehta; përkulja sipas prodhuesit të kabllos.",
+      "Te vendi i stringut lihet rezervë për lidhje; skajet e lira mbyllen që të mos hyjë uji.",
+      "Konektorët shtypen me darën e duhur dhe janë të të njëjtit lloj me ata të paneleve; nuk montohen në shi.",
+      "Para se të mbulohen: kontrollohet vazhdimësia dhe identiteti i çdo kablloje (cili skaj i takon cilit string) dhe fotografohet traseja."
+     ],
+     "howToIsProposal": true,
+     "record": "Stringjet e shtrira sot dhe fotot e trasesë.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Çdo kabllo ka etiketë në të dy skajet, sipas planit të stringjeve.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Asnjë kabllo nuk prek llamarinën ose skaje të mprehta; asnjë konektor nuk rri në ujë.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Plusi dhe minusi i stringut janë shtrirë bashkë.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Fotot e trasesë janë bërë para montimit të paneleve.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "String i çuar tek inverteri i gabuar: zbulohet vetëm në komisionim.",
+    "Izolim i dëmtuar nga skajet e llamarinës: defekt izolimi që e ndal inverterin.",
+    "Konektor i shtypur keq ose i përzier: nxehje dhe rrezik zjarri."
+   ],
+   "dependsOn": [
+    "F2",
+    "P5"
+   ],
+   "dependsOnText": [
+    "7.2 Konstruksioni (fusha e inspektuar)",
+    "5 Plani i stringjeve"
+   ],
+   "enablesText": [
+    "7.4 Panelet",
+    "7.5 Lidhja DC"
+   ]
+  },
+  {
+   "code": "F4",
+   "section": "terren",
+   "nr": "7.4",
+   "ref": "7d",
+   "sort": 10,
+   "title": "Montimi i paneleve solare",
+   "shortTitle": "Montimi i paneleve",
+   "subtitle": "Panelet vendosen mbi U-profila, lidhen në stringje dhe çdo bulon testohet",
+   "sketchId": "F4",
+   "why": "Paneli prodhon tension sapo e sheh drita, edhe pa qenë i lidhur me inverterin. Nga ky hap kulmi është instalim elektrik nën tension.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Nënkontraktori · mbikëqyr Agoni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Panele (copë)",
+   "unitCode": "panele",
+   "unitLabel": "panele të montuara",
+   "unitQuantityKey": "panele",
+   "progressRule": "unit",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": {
+    "title": "Hapat e montimit",
+    "intro": "Dokumenti jep vetëm testimin e bulonave si nënfazë. Hapat e montimit më poshtë janë propozim.",
+    "isChecklist": false,
+    "isProposal": true,
+    "steps": [
+     {
+      "code": "F4.H1",
+      "sort": 1,
+      "text": "Kontrolli para montimit: xhami, korniza, kutia e lidhjes, kabllot. Paneli i dëmtuar nuk montohet; fotografohet me numrin serik."
+     },
+     {
+      "code": "F4.H2",
+      "sort": 2,
+      "text": "Bartja: dy veta për panel. Paneli nuk mbahet nga kabllot dhe nuk shkelet."
+     },
+     {
+      "code": "F4.H3",
+      "sort": 3,
+      "text": "Vendosja mbi U-profila sipas situacionit, me kutinë e lidhjes nga ana që e kërkon stringu."
+     },
+     {
+      "code": "F4.H4",
+      "sort": 4,
+      "text": "Kapja me fundore dhe mesore vetëm në zonat që i lejon prodhuesi i panelit."
+     },
+     {
+      "code": "F4.H5",
+      "sort": 5,
+      "text": "Panelet lidhen në seri gjatë vendosjes: konektori deri në klik, kabllot të fiksuara nën panel, pa prekur kulmin."
+     },
+     {
+      "code": "F4.H6",
+      "sort": 6,
+      "text": "Stringu lidhet me kabllot e shtrira në fazën 7.3, sipas etiketës."
+     },
+     {
+      "code": "F4.H7",
+      "sort": 7,
+      "text": "Sapo mbyllet një string, maten tensioni (Voc) dhe polariteti; vlera shënohet. Gabimi gjendet sa stringu është ende i arritshëm."
+     },
+     {
+      "code": "F4.H8",
+      "sort": 8,
+      "text": "Rreshtimi dhe hapësira mes paneleve kontrollohen në çdo rresht."
+     },
+     {
+      "code": "F4.H9",
+      "sort": 9,
+      "text": "Në fund të ditës asnjë panel i pafiksuar nuk mbetet në kulm."
+     }
+    ]
+   },
+   "steps": [
+    {
+     "code": "F4.1",
+     "nr": "7.4.1",
+     "ref": "7d.i",
+     "sort": 1,
+     "title": "Testimi i bulonave të mesoreve dhe fundoreve",
+     "sketchId": "F4.1",
+     "kind": "unit",
+     "unitCode": "fusha",
+     "unitLabel": "fusha",
+     "unitQuantityKey": "fusha",
+     "isEngineerCheck": true,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Bulonat që i mbajnë panelet shtrëngohen me moment të matur dhe shënohen.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Çdo mesore dhe fundore shtrëngohet me çelës dinamometrik, me momentin e prodhuesit të konstruksionit.",
+      "Mesorja i kap të dy panelet; fundorja rri e plotë mbi kornizë.",
+      "Buloni i testuar shënohet me marker.",
+      "Testimi bëhet rresht pas rreshti, të njëjtën ditë me montimin."
+     ],
+     "howToIsProposal": true,
+     "record": "Rreshtat ose fushat e testuara.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Panelet e dëmtuara nuk montohen; dëmtimet raportohen me foto dhe numër serik.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Kapja është në zonat e lejuara dhe bulonat e testuar janë të shënuar.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Çdo string i mbyllur ka vlerën e Voc dhe polaritetin të shënuar.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Kabllot nën panele janë të fiksuara dhe nuk e prekin kulmin.",
+     "isProposal": true
+    },
+    {
+     "sort": 5,
+     "text": "Mbi panele nuk ecet.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "Mikroçarje nga shkelja ose bartja e gabuar: nuk shihen me sy, por e ulin prodhimin.",
+    "Polaritet i ndërruar në string.",
+    "Era gjatë montimit."
+   ],
+   "dependsOn": [
+    "F2",
+    "F3"
+   ],
+   "dependsOnText": [
+    "7.2 Konstruksioni",
+    "7.3 Kabllot DC"
+   ],
+   "enablesText": [
+    "7.5 Lidhja DC",
+    "7.6 Punët përfundimtare"
+   ]
+  },
+  {
+   "code": "F5",
+   "section": "terren",
+   "nr": "7.5",
+   "ref": "7e",
+   "sort": 11,
+   "title": "Montimi i inverterëve dhe lidhja e kabllove",
+   "shortTitle": "Inverterët dhe lidhjet",
+   "subtitle": "Montimi mekanik, kanalet, pastaj lidhjet: DC, AC, tokëzimi, komunikimi, kuadri dhe Smart Meter-i",
+   "sketchId": "F5",
+   "why": "Këtu sistemi bëhet instalim elektrik i lidhur me objektin e klientit. Çdo lidhje bëhet pa tension, matet para se të mbyllet dhe shënohet në protokoll.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Elektricisti i nënkontraktorit · mbikëqyr Rroni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Inverterë (copë) · lidhjet për inverter",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "avg_steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": "Lidhjet bëhen me ndërprerësit DC dhe AC të hapur dhe të siguruar. Stringjet janë nën tension sa herë ka dritë. Punon vetëm elektricist i kualifikuar.",
+   "questionNote": "Hapat 7.5.1–7.5.4 janë montim mekanik dhe mund të ecin paralel me punët në kulm. Për lidhjet 7.5.5–7.5.11 dokumenti nuk thotë a kanë radhë të detyrueshme: kuadri mbrojtës (7.5.10) zakonisht montohet para lidhjes AC (7.5.6). Për t'u konfirmuar nga inxhinieri.",
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "F5.1",
+     "nr": "7.5.1",
+     "ref": "7e.i",
+     "sort": 1,
+     "title": "Montimi i profileve mbajtëse të zinktuara të inverterëve",
+     "sketchId": "F5.1",
+     "kind": "unit",
+     "unitCode": "invertere",
+     "unitLabel": "inverterë",
+     "unitQuantityKey": "invertere",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Mbajtësja ku varen inverterët.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Pozicioni sipas projektit (5.3), me distancat e ventilimit që i kërkon prodhuesi.",
+      "Muri ose konstruksioni kontrollohet a e mban peshën.",
+      "Profilet fiksohen në nivel, me ankora që i përgjigjen bazës (beton, tullë, çelik).",
+      "Kur inverterët janë jashtë: strehë kundër diellit direkt dhe shiut."
+     ],
+     "howToIsProposal": true,
+     "record": "Pozicionet e gatshme.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.2",
+     "nr": "7.5.2",
+     "ref": "7e.ii",
+     "sort": 2,
+     "title": "Montimi i inverterëve",
+     "sketchId": "F5.2",
+     "kind": "unit",
+     "unitCode": "invertere",
+     "unitLabel": "inverterë",
+     "unitQuantityKey": "invertere",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Pas shpaketimit: kontrolli për dëmtime dhe modeli sipas projektit.",
+      "Ngritja me dy veta ose me mjet; varja në mbajtëse dhe sigurimi me vidat e bllokimit.",
+      "Ndërprerësi DC në OFF; hyrjet që nuk përdoren mbeten të mbyllura.",
+      "Numri serik shënohet me emrin dhe pozicionin (INV1, INV2…)."
+     ],
+     "howToIsProposal": true,
+     "record": "Inverterët e montuar, me numër serik dhe emër.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.3",
+     "nr": "7.5.3",
+     "ref": "7e.iii",
+     "sort": 3,
+     "title": "Montimi i pajisjeve të komunikimit",
+     "sketchId": "F5.3",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Pajisja që i mbledh të dhënat e inverterëve dhe i dërgon në platformën e monitorimit.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Montohet në kuadër ose pranë inverterëve, e mbrojtur nga uji dhe nxehtësia.",
+      "Merr furnizimin e vet me rrymë.",
+      "Vendi ka kabllo interneti ose sinjal të mirë.",
+      "Numri serik shënohet te projekti."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.4",
+     "nr": "7.5.4",
+     "ref": "7e.iv",
+     "sort": 4,
+     "title": "Montimi i kanaleve metalike të kabllove",
+     "sketchId": "F5.4",
+     "kind": "unit",
+     "unitCode": "kanale_metalike",
+     "unitLabel": "m",
+     "unitQuantityKey": "kanale_metalike",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Trasetë sipas projektit: nga kulmi tek inverterët dhe nga inverterët te kuadri.",
+      "Mbajtëset fiksohen në distancat e rekomanduara; në kulm kanali ngrihet nga mbulesa që uji të rrjedhë nën të.",
+      "Kabllot DC, AC dhe të komunikimit ndahen: kanale të veçanta ose ndarëse.",
+      "Pjesët e kanalit lidhen mes vete që të kenë vazhdimësi elektrike dhe kanali tokëzohet.",
+      "Skajet e prera pastrohen nga tehet dhe mbrohen kundër ndryshkut.",
+      "Kabllot vendosen pa e mbushur kanalin tepër; kapakët vihen në hapin 7.6.4."
+     ],
+     "howToIsProposal": true,
+     "record": "Metra kanal të montuar.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.5",
+     "nr": "7.5.5",
+     "ref": "7e.v",
+     "sort": 5,
+     "title": "Lidhja e kabllove DC",
+     "sketchId": "F5.5",
+     "kind": "unit",
+     "unitCode": "stringje",
+     "unitLabel": "stringje",
+     "unitQuantityKey": "stringje",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Para lidhjes çdo string matet: polariteti dhe tensioni (Voc). Vlera krahasohet me atë të pritur dhe me stringjet e tjera të njëjta.",
+      "Matet rezistenca e izolimit e stringut.",
+      "Ndërprerësi DC i inverterit është në OFF.",
+      "Stringu lidhet në hyrjen që ia cakton plani: emri në etiketë është emri i hyrjes.",
+      "Konektori futet deri në klik; hyrjet e lira mbeten me kapak.",
+      "Vlerat shënohen në protokollin e stringjeve."
+     ],
+     "howToIsProposal": true,
+     "record": "Stringjet e lidhura, me Voc dhe izolimin.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.6",
+     "nr": "7.5.6",
+     "ref": "7e.vi",
+     "sort": 6,
+     "title": "Lidhja e kabllove AC",
+     "sketchId": "F5.6",
+     "kind": "unit",
+     "unitCode": "invertere",
+     "unitLabel": "inverterë",
+     "unitQuantityKey": "invertere",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Punohet pa tension: ndërprerësi në kuadër i hapur dhe i siguruar kundër kyçjes.",
+      "Kablloja nga inverteri te kuadri mbrojtës: seksioni sipas projektit, kapikorda të shtypura me darën e duhur.",
+      "Terminalet shtrëngohen me momentin e prodhuesit; radha e fazave L1, L2, L3, N dhe PE.",
+      "Kablloja nga kuadri mbrojtës te pika e kyçjes lidhet në koordinim me klientin, sepse kërkon ndalje të rrymës së objektit.",
+      "Para tensionit matet rezistenca e izolimit e kabllove AC.",
+      "Hyrjet e kabllove mbyllen me gjëndra kabllosh."
+     ],
+     "howToIsProposal": true,
+     "record": "Inverterët e lidhur në AC, me vlerat e izolimit.",
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.7",
+     "nr": "7.5.7",
+     "ref": "7e.vii",
+     "sort": 7,
+     "title": "Lidhja e kabllove të tokëzimit",
+     "sketchId": "F5.7",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Trupi i çdo inverteri lidhet në tokëzim.",
+      "Konstruksioni dhe kornizat e paneleve lidhen në barazimin e potencialeve, sipas sistemit.",
+      "Kanalet metalike dhe kuadrot lidhen po ashtu.",
+      "Të gjitha çohen te shina kryesore e tokëzimit të objektit.",
+      "Rrufepritësi ekzistues: lidhja ose distanca prej tij, sipas projektit.",
+      "Matet vazhdimësia e çdo lidhjeje dhe rezistenca e tokëzimit; vlerat shkojnë në protokoll."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.8",
+     "nr": "7.5.8",
+     "ref": "7e.viii",
+     "sort": 8,
+     "title": "Lidhja e kabllove të komunikimit",
+     "sketchId": "F5.8",
+     "kind": "unit",
+     "unitCode": "invertere",
+     "unitLabel": "inverterë",
+     "unitQuantityKey": "invertere",
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Kablloja e komunikimit lidhet inverter pas inverteri, në varg, deri te pajisja e komunikimit.",
+      "Radha e telave (A dhe B) është e njëjtë në çdo inverter; mbështjellja e kabllos tokëzohet në një skaj.",
+      "Tek inverteri i fundit aktivizohet rezistenca e fundit të linjës, kur e kërkon prodhuesi.",
+      "Çdo inverter merr adresën e vet.",
+      "Kablloja e komunikimit mbahet e ndarë nga kabllot e fuqisë."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.9",
+     "nr": "7.5.9",
+     "ref": "7e.ix",
+     "sort": 9,
+     "title": "Lidhja e kabllos së internetit tek pajisjet e komunikimit",
+     "sketchId": "F5.9",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Kabllo rrjeti nga rrjeti i klientit deri te pajisja e komunikimit; kur nuk ka kabllo: kartelë SIM ose Wi-Fi.",
+      "Me personin e IT-së së klientit: porta e lirë, adresa dhe qasja në internet.",
+      "Testi: pajisja del online në platformën e monitorimit."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.10",
+     "nr": "7.5.10",
+     "ref": "7e.x",
+     "sort": 10,
+     "title": "Montimi i kuadrove mbrojtës",
+     "sketchId": "F5.10",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Kuadri AC montohet sipas projektit, afër inverterëve ose pikës së kyçjes.",
+      "Përmbajtja sipas skemës njëvijore: ndërprerës për çdo inverter, ndërprerësi kryesor, mbrojtja nga mbitensionet.",
+      "Kuadri tokëzohet; hyrjet e kabllove mbyllen.",
+      "Çdo ndërprerës etiketohet me emrin e inverterit; në kuadër vihet paralajmërimi për dy burime furnizimi.",
+      "Skema ngjitet në derën e kuadrit."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F5.11",
+     "nr": "7.5.11",
+     "ref": "7e.xi",
+     "sort": 11,
+     "title": "Montimi i Smart Meter",
+     "sketchId": "F5.11",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Smart Meter-i i sistemit mat energjinë në pikën e kyçjes: sa merr objekti nga rrjeti dhe sa i jep. Me të punojnë monitorimi i vetë-konsumit dhe kufizimi i eksportit. Nuk është njehsori i operatorit.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Montohet në kuadrin kryesor, te pika e kyçjes.",
+      "Transformatorët e rrymës vendosen në çdo fazë, me drejtimin sipas udhëzimit të prodhuesit.",
+      "Lidhjet e tensionit merren me siguresa; faza e tensionit përputhet me fazën e transformatorit të rrymës.",
+      "Kablloja e komunikimit çohet te pajisja e komunikimit ose tek inverteri.",
+      "Në konfigurim vendoset raporti i transformatorëve të rrymës.",
+      "Testi me inverterë të fikur: fuqia e matur është konsumi i objektit, me shenjën e duhur.",
+      "Kur kërkohet kufizim i eksportit: vendoset vlera dhe testohet."
+     ],
+     "howToIsProposal": true,
+     "record": "Numri serik, raporti i transformatorëve dhe rezultati i testit.",
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Çdo string matet (polariteti, Voc, izolimi) dhe shënohet para lidhjes në inverter.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Terminalet AC shtrëngohen me momentin e prodhuesit; izolimi i kabllove AC matet para tensionit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Vazhdimësia e tokëzimit matet për inverterët, konstruksionin, kanalet dhe kuadrot.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Transformatorët e rrymës të Smart Meter-it: drejtimi dhe faza e saktë, e provuar me inverterë të fikur.",
+     "isProposal": true
+    },
+    {
+     "sort": 5,
+     "text": "Numrat serikë të inverterëve, të pajisjes së komunikimit dhe të Smart Meter-it janë te projekti.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "Polaritet i ndërruar në DC: dëmton inverterin.",
+    "Lidhje AC e lirë që nxehet.",
+    "Transformatorë rryme të kthyer mbrapsht: monitorim dhe kufizim eksporti i gabuar.",
+    "Ndalje e rrymës së objektit pa koordinim me klientin."
+   ],
+   "dependsOn": [
+    "P5",
+    "F3",
+    "F4"
+   ],
+   "dependsOnText": [
+    "5 Projekti",
+    "7.3 dhe 7.4 për lidhjen DC"
+   ],
+   "enablesText": [
+    "7.6 Punët përfundimtare",
+    "7.7 Komisionimi"
+   ]
+  },
+  {
+   "code": "F6",
+   "section": "terren",
+   "nr": "7.6",
+   "ref": "7f",
+   "sort": 12,
+   "title": "Punët përfundimtare",
+   "shortTitle": "Punët përfundimtare",
+   "subtitle": "Emërtimet, izolimi i depërtimeve dhe mbyllja e kanaleve: sistemi bëhet i lexueshëm dhe i mbyllur",
+   "sketchId": "F6",
+   "why": "Këto punë nuk shtojnë asnjë kilovat, por e bëjnë sistemin të mirëmbajtshëm: kush vjen pas pesë vjetësh duhet ta gjejë stringun nga etiketa, jo duke hapur kanale.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Nënkontraktori · Agoni",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "steps",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": null,
+   "steps": [
+    {
+     "code": "F6.1",
+     "nr": "7.6.1",
+     "ref": "7f.i",
+     "sort": 1,
+     "title": "Emërtimet e inverterëve",
+     "sketchId": "F6.1",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Etiketë e qëndrueshme ndaj diellit në çdo inverter, me emrin sipas skemës.",
+      "I njëjti emër te ndërprerësi i tij në kuadër dhe në platformën e monitorimit."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F6.2",
+     "nr": "7.6.2",
+     "ref": "7f.ii",
+     "sort": 2,
+     "title": "Emërtimet e stringjeve",
+     "sketchId": "F6.2",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Etiketë në të dy skajet e çdo stringu: tek inverteri dhe te fusha e paneleve.",
+      "Emrat përputhen me planin e stringjeve.",
+      "Kur në terren ka ndryshuar diçka, plani përditësohet sipas gjendjes së ekzekutuar."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F6.3",
+     "nr": "7.6.3",
+     "ref": "7f.iii",
+     "sort": 3,
+     "title": "Izolimet dhe përmirësimet në depërtimet e kabllove",
+     "sketchId": "F6.3",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Çdo depërtim nëpër kulm ose mur mbyllet kundër ujit me gjëndër, manshetë ose masë izoluese rezistente ndaj diellit.",
+      "Depërtimet nëpër mure kundër zjarrit mbyllen me material kundër zjarrit.",
+      "Hyrjet e kanaleve dhe të gypave mbyllen kundër brejtësve.",
+      "Foto e çdo depërtimi pas izolimit."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F6.4",
+     "nr": "7.6.4",
+     "ref": "7f.iv",
+     "sort": 4,
+     "title": "Montimi i kapakëve të kanalit metalik me gomë mbrojtëse",
+     "sketchId": "F6.4",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": false,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": null,
+     "descriptionIsProposal": true,
+     "howToLabel": "Hap pas hapi",
+     "howTo": [
+      "Para mbylljes: kabllot e rregulluara dhe foto e kanalit të hapur.",
+      "Goma mbrojtëse vihet në skajet dhe daljet ku kablloja kalon mbi tehun e llamarinës.",
+      "Kapakët fiksohen që të mos i marrë era.",
+      "Vazhdimësia e tokëzimit të kanalit mbetet edhe pas mbylljes."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    },
+    {
+     "code": "F6.5",
+     "nr": "7.6.5",
+     "ref": "7f.v",
+     "sort": 5,
+     "title": "Etj.",
+     "sketchId": "F6.5",
+     "kind": "check",
+     "unitCode": null,
+     "unitLabel": null,
+     "unitQuantityKey": null,
+     "isEngineerCheck": false,
+     "isEditableSlot": true,
+     "isQuestion": false,
+     "conditionTag": null,
+     "questionNote": null,
+     "description": "Vend i lirë në dokumentin e inxhinierit, për punë të tjera përfundimtare. Më poshtë: çka mund të hyjë këtu.",
+     "descriptionIsProposal": true,
+     "howToLabel": "Mund të hyjnë",
+     "howTo": [
+      "Pastrimi i kulmit dhe i paneleve; largimi i ambalazhit.",
+      "Materiali i mbetur kthehet në depo dhe regjistrohet në Stok.",
+      "Tabelat paralajmëruese: DC nën tension, dy burime furnizimi, skema për zjarrfikësit.",
+      "Fotot përfundimtare të çdo fushe, të inverterëve dhe të kuadrove."
+     ],
+     "howToIsProposal": true,
+     "record": null,
+     "recordIsProposal": true
+    }
+   ],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Emërtimet përputhen me skemën njëvijore dhe me planin e stringjeve.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Çdo depërtim ka foto pas izolimit.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Kulmi dorëzohet i pastër; materiali i mbetur është regjistruar në Stok.",
+     "isProposal": true
+    }
+   ],
+   "results": [],
+   "risks": [
+    "Etiketa që nuk përputhen me skemën: humbje kohe në çdo defekt të ardhshëm.",
+    "Depërtim i paizoluar: rrjedhje në objekt."
+   ],
+   "dependsOn": [
+    "F4",
+    "F5"
+   ],
+   "dependsOnText": [
+    "7.4 Panelet",
+    "7.5 Inverterët dhe lidhjet"
+   ],
+   "enablesText": [
+    "7.7 Komisionimi"
+   ]
+  },
+  {
+   "code": "F7",
+   "section": "terren",
+   "nr": "7.7",
+   "ref": "7g",
+   "sort": 13,
+   "title": "Komisionimi i sistemit solar",
+   "shortTitle": "Komisionimi",
+   "subtitle": "Testet, lëshimi në punë, kyçja dhe dorëzimi te klienti",
+   "sketchId": "F7",
+   "why": "Komisionimi është prova se sistemi është i sigurt dhe se prodhon aq sa është premtuar në ofertë. Çka nuk matet dhe nuk shkruhet sot, nuk mund të kërkohet nesër në garanci.",
+   "whyIsProposal": true,
+   "responsibleDefault": "Rroni · Edon · klienti · operatori i rrjetit",
+   "responsibleIsProposal": true,
+   "reportingUnitText": "Listë kontrolli · stringje të testuara",
+   "unitCode": null,
+   "unitLabel": null,
+   "unitQuantityKey": null,
+   "progressRule": "guide_checklist",
+   "isSequential": false,
+   "optionKey": null,
+   "safetyNote": null,
+   "questionNote": null,
+   "guideSteps": {
+    "title": "Hapat e fazës",
+    "intro": "Dokumenti nuk e ndan këtë fazë në nënfaza. Hapat më poshtë janë propozim; radha e testeve ndjek standardin IEC 62446-1.",
+    "isChecklist": true,
+    "isProposal": true,
+    "steps": [
+     {
+      "code": "F7.H1",
+      "sort": 1,
+      "text": "Parakushtet: fazat 7.2–7.6 të kryera dhe pëlqimi i operatorit për lëshim në punë."
+     },
+     {
+      "code": "F7.H2",
+      "sort": 2,
+      "text": "Inspektimi vizual i gjithë sistemit: kulmi, kabllot, kanalet, inverterët, kuadrot, etiketat."
+     },
+     {
+      "code": "F7.H3",
+      "sort": 3,
+      "text": "Testet në anën AC: vazhdimësia e tokëzimit, izolimi, puna e ndërprerësve dhe e mbrojtjeve."
+     },
+     {
+      "code": "F7.H4",
+      "sort": 4,
+      "text": "Testet në anën DC për çdo string, në këtë radhë: vazhdimësia e tokëzimit, polariteti, tensioni (Voc), rryma, rezistenca e izolimit."
+     },
+     {
+      "code": "F7.H5",
+      "sort": 5,
+      "text": "Ndezja: së pari AC, pastaj DC. Inverterët sinkronizohen me rrjetin; vendosen parametrat e rrjetit sipas kërkesave të operatorit."
+     },
+     {
+      "code": "F7.H6",
+      "sort": 6,
+      "text": "Monitorimi: të gjithë inverterët online, Smart Meter-i me vlera të sakta, kufizimi i eksportit i provuar kur kërkohet."
+     },
+     {
+      "code": "F7.H7",
+      "sort": 7,
+      "text": "Testi i shkyçjes: ndalet rrjeti, inverterët ndalen vetë dhe rikyçen pasi kthehet rrjeti."
+     },
+     {
+      "code": "F7.H8",
+      "sort": 8,
+      "text": "Kontrolli i prodhimit në ditë me diell: krahasohen inverterët dhe stringjet mes vete. Me termokamerë shihen pikat e nxehta në panele dhe lidhje."
+     },
+     {
+      "code": "F7.H9",
+      "sort": 9,
+      "text": "Pranimi teknik nga operatori dhe ndërrimi i njehsorit, sipas procedurës së kyçjes."
+     },
+     {
+      "code": "F7.H10",
+      "sort": 10,
+      "text": "Dorëzimi te klienti: dosja e sistemit, trajnimi për monitorimin dhe për rastet e alarmit, procesverbali i nënshkruar."
+     }
+    ]
+   },
+   "steps": [],
+   "checks": [
+    {
+     "sort": 1,
+     "text": "Protokolli i stringjeve është i plotë: polariteti, Voc, rryma dhe izolimi për çdo string.",
+     "isProposal": true
+    },
+    {
+     "sort": 2,
+     "text": "Testi i shkyçjes së rrjetit është bërë dhe shënuar.",
+     "isProposal": true
+    },
+    {
+     "sort": 3,
+     "text": "Monitorimi është online dhe klienti ka qasjen e vet.",
+     "isProposal": true
+    },
+    {
+     "sort": 4,
+     "text": "Dosja e dorëzimit është e plotë: projekti i ekzekutuar, plani i stringjeve, protokollet e testeve, numrat serikë, garancitë, manualet.",
+     "isProposal": true
+    }
+   ],
+   "results": [
+    {
+     "name": "Protokolli i komisionimit dhe i stringjeve",
+     "isProposal": true
+    },
+    {
+     "name": "Dosja e sistemit (gjendja e ekzekutuar)",
+     "isProposal": true
+    },
+    {
+     "name": "Procesverbali i dorëzimit, i nënshkruar nga klienti",
+     "isProposal": true
+    }
+   ],
+   "risks": [
+    "Kyçje e vonuar nga operatori: sistemi rri i gatshëm pa prodhuar.",
+    "String me vlerë të ulët që zbulohet pas dorëzimit."
+   ],
+   "dependsOn": [
+    "F6"
+   ],
+   "dependsOnText": [
+    "7.6 Punët përfundimtare",
+    "pëlqimi i operatorit"
+   ],
+   "enablesText": [
+    "Dorëzimi te klienti"
+   ]
+  }
+ ],
+ "parallelTrack": {
+  "key": "kycja",
+  "title": "Leja dhe kyçja",
+  "isProposal": true,
+  "source": "Faqja e KEDS-it «Prosumatorët», lexuar më 16 nëntor 2026. Verifikohet me KEDS dhe ZRrE për çdo projekt.",
+  "steps": [
+   {
+    "code": "K1",
+    "sort": 1,
+    "title": "Pëlqimi elektroenergjetik",
+    "when": "me fazat 1–2"
+   },
+   {
+    "code": "K2",
+    "sort": 2,
+    "title": "Autorizimi nga ZRrE",
+    "when": "pas fazës 2"
+   },
+   {
+    "code": "K3",
+    "sort": 3,
+    "title": "Aprovimi i projektit, leje-hyrja",
+    "when": "pas fazës 5"
+   },
+   {
+    "code": "K4",
+    "sort": 4,
+    "title": "Pranimi teknik",
+    "when": "pas fazës 7.6"
+   },
+   {
+    "code": "K5",
+    "sort": 5,
+    "title": "Marrëveshja për kyçje",
+    "when": "me KEDS"
+   },
+   {
+    "code": "K6",
+    "sort": 6,
+    "title": "Ndërrimi i njehsorit",
+    "when": "te faza 7.7"
+   },
+   {
+    "code": "K7",
+    "sort": 7,
+    "title": "Marrëveshja për vetë-konsum",
+    "when": "me furnizuesin"
+   }
+  ]
+ },
+ "openQuestions": [
+  {
+   "ref": "7b.iii",
+   "question": "Pika iii e konstruksionit ka të njëjtin titull me pikën ii. A duhet të jetë «Vendosja e mesoreve»?"
+  },
+  {
+   "ref": "Lloji i kulmit",
+   "question": "U-profilat vlejnë për llamarinë trapezoidale dhe panel sanduiç. A ka ACE projekte në kulm të rrafshët (beton, membranë), ku konstruksioni është tjetër? Nëse po, faza 7.2 duhet të ketë variant."
+  },
+  {
+   "ref": "Njësia e progresit",
+   "question": "Si numërohet progresi i konstruksionit në kulm: me U-profila, me rreshta apo me fusha? Propozimi: U-profila për montimin, fusha për inspektimet."
+  },
+  {
+   "ref": "7c dhe 7e.iv",
+   "question": "Kanalet metalike në kulm montohen para shtrirjes së kabllove DC (7c), apo më vonë, siç është në dokument (7e.iv)?"
+  },
+  {
+   "ref": "7e.v–xi",
+   "question": "A kanë radhë të detyrueshme lidhjet te faza 7.5? Kuadri mbrojtës (x) montohet para lidhjes AC (vi)?"
+  },
+  {
+   "ref": "6g",
+   "question": "«Pajisjet përcjellëse» janë pajisjet e monitorimit (komunikimi, Smart Meter)? Ku porositen kabllot e tokëzimit, të komunikimit dhe të internetit?"
+  },
+  {
+   "ref": "1b",
+   "question": "Nga kush i merrni sot matjet 15 minutëshe (operatori, furnizuesi, klienti vetë), për sa muaj, dhe çka bëni kur nuk ka?"
+  },
+  {
+   "ref": "Statika",
+   "question": "Kush e vlerëson a e mban kulmi sistemin dhe në cilën fazë? Propozimi: te faza 4, para projektimit."
+  },
+  {
+   "ref": "Kyçja",
+   "question": "Kush e udhëheq procedurën me KEDS dhe ZRrE dhe kur fillon? A hyn në aplikacion si pistë paralele? Cili regjim vlen për projektet mbi kufijtë e skemës (100 kW dhe 200 kW)?"
+  },
+  {
+   "ref": "Vlerat",
+   "question": "Cilat janë momentet e shtrëngimit për vidat, mesoret dhe fundoret e sistemit që përdorni? Shkruhen te kontrollet 7.2.4 dhe 7.4.1."
+  },
+  {
+   "ref": "Raportimi",
+   "question": "Kush raporton nga kulmi dhe kush i miraton raportet: njësoj si te projektet në tokë?"
+  }
+ ],
+ "changesFromDocument": [
+  "Asnjë fazë ose nënfazë nuk është hequr apo shtuar: 55 pikat e dokumentit janë të gjitha këtu, në radhën origjinale (7 faza, 25 nënfaza, 23 hapa të nivelit të tretë).",
+  "Faza 7 e dokumentit, «Implementimi i projektit solar në kulm», bëhet seksioni «Në terren». Nënfazat e saj 7a–7g numërohen 7.1–7.7, si te projektet në tokë.",
+  "Drejtshkrimi është normalizuar me ë dhe ç (Permbledhja → Përmbledhja). Dy rregullime të vogla: «parasyshe» → «parasysh» (2a) dhe «Montimi kuadrove» → «Montimi i kuadrove» (7e.x).",
+  "Pika 7b.iii përsërit titullin e 7b.ii («Vendosja e fundoreve»). Është lënë si në dokument, me etiketën Pyetje.",
+  "Kllapa «(nëse ndryshon)» te 5a shfaqet edhe si etiketë pranë titullit.",
+  "Pika 7f.v «Etj.» është vend i lirë që plotësohet për çdo projekt.",
+  "Gjithçka tjetër është propozim: hapat brenda nënfazave, kontrollet e inxhinierit, përgjegjësit, njësitë e raportimit, rezultatet, rreziqet dhe pista e kyçjes."
+ ],
+ "demoProject": {
+  "name": "Demo · Fabrika Ferizaj, 600 kWp",
+  "type": "fabrike",
+  "today": "2026-11-19",
+  "quantities": {
+   "panele": 1026,
+   "uprofila": 2052,
+   "stringje": 57,
+   "invertere": 5,
+   "kanale_metalike": 240,
+   "fusha": 3
+  },
+  "fields": [
+   {
+    "id": "A",
+    "strings": 19,
+    "panels": 342,
+    "uprofila": 684
+   },
+   {
+    "id": "B",
+    "strings": 19,
+    "panels": 342,
+    "uprofila": 684
+   },
+   {
+    "id": "C",
+    "strings": 19,
+    "panels": 342,
+    "uprofila": 684
+   }
+  ],
+  "stringsPerInverter": [
+   12,
+   12,
+   11,
+   11,
+   11
+  ],
+  "panelsPerString": 18,
+  "expected": {
+   "projectPct": 64,
+   "phasesDone": 7,
+   "phasesApplicable": 13,
+   "F2": {
+    "done": 1368,
+    "target": 2052,
+    "pct": 67
+   },
+   "F3": {
+    "done": 19,
+    "target": 57,
+    "pct": 33
+   },
+   "F4": {
+    "done": 198,
+    "target": 1026,
+    "pct": 19
+   },
+   "F5": {
+    "pct": 16,
+    "steps": {
+     "F5.1": "5/5",
+     "F5.2": "2/5",
+     "F5.4": "96/240 m"
+    }
+   }
+  }
+ }
+}
