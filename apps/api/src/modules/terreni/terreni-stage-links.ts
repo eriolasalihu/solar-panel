@@ -27,6 +27,27 @@ export const PHASE_STAGE_LINKS: Record<string, string[]> = {
 };
 
 /**
+ * The same links for a roof project (template kulm-v1, where the codes
+ * mean other phases): 1 Takimi me klientin, 3 Ofertimi, 6 Porosia dhe
+ * dërgimi, 7.1 Përgatitja, 7.2 Konstruksioni, 7.4 Panelet, 7.5 Inverterët
+ * dhe lidhjet, 7.7 Komisionimi.
+ */
+export const KULM_PHASE_STAGE_LINKS: Record<string, string[]> = {
+  P1: ['1.1', '1.2'],
+  P3: ['2.1'],
+  P6: ['3.2', '3.3', '3.4'],
+  F1: ['4.1'],
+  F2: ['4.2'],
+  F4: ['4.3'],
+  F5: ['4.5', '4.4'],
+  F7: ['4.6', '5.2', '5.3'],
+};
+
+/** Phase codes repeat across templates: the links of this template. */
+export const stageLinksFor = (templateCode: string | null | undefined) =>
+  templateCode === 'kulm-v1' ? KULM_PHASE_STAGE_LINKS : PHASE_STAGE_LINKS;
+
+/**
  * The number and short title of each linked phase, as the blueprint
  * numbers them (docs/terreni-toke/blueprint-toke.json; checked against it
  * by terreni-stage-links.spec.ts). Only for the label on a stage step: the
@@ -76,10 +97,13 @@ const STAGE_ORDER = [
 export const stageIndex = (stage: ProjectStage) => STAGE_ORDER.indexOf(stage);
 
 /** The furthest stage the phases in KRYER ask for (null: no link). */
-export function stageForDonePhases(doneCodes: string[]): ProjectStage | null {
+export function stageForDonePhases(
+  doneCodes: string[],
+  links: Record<string, string[]> = PHASE_STAGE_LINKS,
+): ProjectStage | null {
   let best: ProjectStage | null = null;
   for (const code of doneCodes) {
-    for (const step of PHASE_STAGE_LINKS[code] ?? []) {
+    for (const step of links[code] ?? []) {
       const stage = stageOfStep(step);
       if (stage && (best === null || stageIndex(stage) > stageIndex(best))) {
         best = stage;

@@ -450,7 +450,7 @@ const chunk = (type: string, data: Buffer) => {
 };
 
 /** A 64×48 flat PNG in the ACE navy, for demo photos. */
-function placeholderPng(width = 64, height = 48) {
+export function placeholderPng(width = 64, height = 48) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);

@@ -26,8 +26,18 @@ import {
   type BlueprintOption,
 } from './shared/terreni-blueprint';
 import {
+  fieldLabelAt,
+  isRoofTemplate,
+  roofFromConfig,
+  roofQuantities,
+  spreadStrings,
+  type KulmParallelTrack,
+  type RoofConfig,
+} from './shared/terreni-kulm';
+import {
   hartaTotals,
   MESSAGES,
+  minPhotosFor,
   phaseDoneQty,
   phaseProgress,
   segmentsFromLength,
@@ -49,6 +59,7 @@ import type {
   MemberView,
   MountTypeInput,
   OpenProblemInput,
+  PermitStepInput,
   PhasePatchInput,
   PhaseStatusInput,
   PhaseView,
@@ -71,7 +82,7 @@ import type {
 import { REVIEWER_WHERE } from './terreni-access';
 import { TerreniEventsService } from './terreni-events.service';
 import {
-  PHASE_STAGE_LINKS,
+  stageLinksFor,
   stageForDonePhases,
   stageIndex,
   stageMoveReason,
@@ -87,6 +98,7 @@ import {
   memberView,
   num,
   optionsOf,
+  PERMIT_STATUS_DB,
   phaseInclude,
   PhaseRow,
   phaseRef,
@@ -97,6 +109,7 @@ import {
   projectSelect,
   projectStateOf,
   quantitiesOf,
+  roofView,
   sortedPhases,
   sortedSteps,
   stepView,
@@ -112,10 +125,27 @@ import {
   TerreniStateService,
   todayIso,
 } from './terreni-state.service';
-import { TerreniTemplateService } from './terreni-template.service';
+import {
+  kulmEnabled,
+  noticeFor,
+  TerreniTemplateService,
+} from './terreni-template.service';
 import type { TerreniContext } from './terreni.guard';
 
 export { todayIso };
+
+const ROOF_CONFIG_REQUIRED =
+  'Shkruani fushat e kulmit: stringjet për çdo fushë, inverterët dhe panelet për string.';
+const ROOF_STRUCTURE_LOCKED =
+  'Panelet, stringjet dhe fushat e kulmit vendosen kur hapen fazat e punës dhe nuk ndryshohen këtu.';
+const PERMIT_STEP_NOT_FOUND = 'Hapi i lejes nuk u gjet';
+const OTHER_TEMPLATE_OPEN =
+  'Projekti i ka fazat e punës të hapura me një lloj tjetër montimi. Ktheni llojin e montimit si më parë.';
+const MOUNT_TYPE_LOCKED_ROOF =
+  'Projekti ka punë të raportuar në kulm: lloji i montimit ndryshohet vetëm mes llojeve të kulmit.';
+const NO_PERMIT_TRACK = 'Ky projekt nuk e ka pistën "Leja dhe kyçja".';
+/** The quantities of a roof project that follow from its fields and strings. */
+const ROOF_STRUCTURE_KEYS = ['panele', 'stringje', 'fusha'];
 
 type Tx = Prisma.TransactionClient;
 
@@ -179,13 +209,19 @@ export class TerreniProjectsService {
   /** GET /terreni/projects */
   async list(_actor: TerreniContext): Promise<ProjectList> {
     const today = todayIso();
-    const [projects, template] = await Promise.all([
-      this.prisma.project.findMany({
-        select: projectSelect,
-        orderBy: { updatedAt: 'desc' },
-      }),
-      this.template.engineTemplate(),
-    ]);
+    const projects = await this.prisma.project.findMany({
+      select: projectSelect,
+      orderBy: { updatedAt: 'desc' },
+    });
+    // What each mount type gets: its template's code, or null (a notice).
+    const codeByType = new Map<MountType, string | null>();
+    for (const type of Object.values(MountType)) {
+      codeByType.set(type, await this.template.codeFor(type));
+    }
+    const engines = new Map<string, Loaded['template']>();
+    for (const code of new Set(codeByType.values())) {
+      if (code) engines.set(code, await this.template.engineTemplate(code));
+    }
     const ids = projects.map((p) => p.id);
     const [blueprints, phases, problems, lastReports, todayReports, queue] =
       await Promise.all([
@@ -243,8 +279,17 @@ export class TerreniProjectsService {
     const todayIds = new Set(todayReports.map((r) => r.projectId));
 
     const rows: ProjectRowView[] = projects.map((p) => {
-      const header = projectHeader(p);
+      const code = codeByType.get(p.mountType) ?? null;
+      const header = {
+        ...projectHeader(p),
+        phasesAvailable: code !== null,
+        notice: code === null ? noticeFor(p.mountType) : null,
+      };
       const bp = bpById.get(p.id);
+      // The blueprint counts only while its template serves the mount type
+      // (a ground blueprint on a project changed to a roof stays hidden).
+      const template =
+        bp && bp.template.code === code ? engines.get(code) : undefined;
       const last = lastById.get(p.id);
       const lastReport = last
         ? {
@@ -254,7 +299,7 @@ export class TerreniProjectsService {
             status: last.status,
           }
         : null;
-      if (!bp || p.mountType !== MountType.TOKE) {
+      if (!bp || !template) {
         return {
           ...header,
           hasBlueprint: !!bp,
@@ -303,6 +348,7 @@ export class TerreniProjectsService {
           .map((r) => ({ id: r.id, title: r.title })),
         reviewQueue: queue,
       },
+      kulmEnabled: kulmEnabled(),
     };
   }
 
@@ -367,6 +413,10 @@ export class TerreniProjectsService {
     const projectId = await this.state.memberProjectId(actor);
     const loaded = await this.state.load(this.prisma, projectId);
     const today = loaded.today;
+    const roofCard =
+      loaded.blueprint && loaded.roof
+        ? roofView(loaded.blueprint, loaded.roof)
+        : null;
     const [progress, mine, hasReportToday, tables, segments] =
       await Promise.all([
         this.state.progress(this.prisma, loaded),
@@ -427,9 +477,10 @@ export class TerreniProjectsService {
         steps: sortedSteps(phase)
           .filter((s) => stepsByCode.get(s.code)?.applicable)
           .map((s) => stepView(s, stepsByCode.get(s.code)!)),
-        photosRequired: phase.code === 'F7' ? 3 : 1,
+        photosRequired: minPhotosFor(phase.code, loaded.templateCode),
         tableLabels: tables.map((x) => x.label),
         segmentCount: segments,
+        ...(roofCard && { roof: roofCard, templateCode: loaded.templateCode }),
       });
     }
     return {
@@ -458,20 +509,53 @@ export class TerreniProjectsService {
       const project = await this.state.project(tx, projectId);
       const existing = await tx.terreniBlueprint.findUnique({
         where: { projectId },
-        select: { projectId: true },
+        select: { projectId: true, template: { select: { code: true } } },
       });
-      if (existing) return false;
-      if (project.mountType !== MountType.TOKE) {
-        throw new ConflictException(NOT_TOKE);
+      // The mount type's template: toke-v1, kulm-v1 (KULM and FABRIKE with
+      // TERRENI_KULM_V1 on), or none — then the project keeps its notice.
+      const templateCode = await this.template.codeFor(project.mountType);
+      if (existing) {
+        // Phases opened under another mount type are never replaced here.
+        if (templateCode && existing.template.code !== templateCode) {
+          throw new ConflictException(OTHER_TEMPLATE_OPEN);
+        }
+        return false;
       }
+      if (!templateCode) {
+        throw new ConflictException(
+          kulmEnabled() ? `${noticeFor(project.mountType)}.` : NOT_TOKE,
+        );
+      }
+      const isRoof = isRoofTemplate(templateCode);
       const [template, engine] = await Promise.all([
-        this.template.load(),
-        this.template.engineTemplate(),
+        this.template.load(templateCode),
+        this.template.engineTemplate(templateCode),
       ]);
       const quantities = this.checkQuantities(
         dto.quantities ?? {},
         engine.quantityKeys,
       );
+      // Roof: the fields and strings come from the configuration, and
+      // panele, stringje and fusha follow from it.
+      let roofConfig: RoofConfig | null = null;
+      if (isRoof) {
+        if (!dto.roof) throw new BadRequestException(ROOF_CONFIG_REQUIRED);
+        const totalStrings = dto.roof.stringsPerField.reduce(
+          (n, s) => n + s,
+          0,
+        );
+        roofConfig = {
+          fields: dto.roof.stringsPerField.map((strings, i) => ({
+            id: fieldLabelAt(i),
+            strings,
+          })),
+          stringsPerInverter: spreadStrings(totalStrings, dto.roof.inverters),
+          panelsPerString: dto.roof.panelsPerString,
+        };
+        Object.assign(quantities, roofQuantities(roofConfig), {
+          invertere: dto.roof.inverters,
+        });
+      }
       const options: Record<string, boolean> = Object.fromEntries(
         engine.optionKeys.map((k) => [k, true]),
       );
@@ -495,6 +579,7 @@ export class TerreniProjectsService {
           quantities: asJson(quantities),
           quantitiesNote: dto.quantitiesNote?.trim() || null,
           blocks: asJson(blocks),
+          ...(roofConfig && { roofConfig: asJson(roofConfig) }),
           workdays,
           fieldStart: fieldStart ? toDbDay(fieldStart) : null,
           plannedEnd: plannedEnd ? toDbDay(plannedEnd) : null,
@@ -536,14 +621,34 @@ export class TerreniProjectsService {
             })),
         ),
       });
-      await tx.terreniTable.createMany({
-        data: tablesFromBlocks(blocks).map((t) => ({ projectId, ...t })),
-      });
-      await tx.terreniTrenchSegment.createMany({
-        data: segmentsFromLength(quantities.kanale ?? 0).map((s) =>
-          this.segmentData(projectId, s),
-        ),
-      });
+      if (roofConfig) {
+        await this.createRoof(
+          tx,
+          projectId,
+          roofConfig,
+          quantities.uprofila ?? 0,
+        );
+        const track = (template.parallelTrack ??
+          null) as KulmParallelTrack | null;
+        if (track) {
+          await tx.terreniPermitStep.createMany({
+            data: track.steps.map((s) => ({
+              projectId,
+              code: s.code,
+              sort: s.sort,
+            })),
+          });
+        }
+      } else {
+        await tx.terreniTable.createMany({
+          data: tablesFromBlocks(blocks).map((t) => ({ projectId, ...t })),
+        });
+        await tx.terreniTrenchSegment.createMany({
+          data: segmentsFromLength(quantities.kanale ?? 0).map((s) =>
+            this.segmentData(projectId, s),
+          ),
+        });
+      }
       await audit(tx, {
         projectId,
         tableName: 'TerreniBlueprint',
@@ -554,6 +659,7 @@ export class TerreniProjectsService {
           options,
           quantities,
           blocks,
+          ...(roofConfig && { roofConfig }),
           workdays,
           fieldStart,
           plannedEnd,
@@ -563,7 +669,7 @@ export class TerreniProjectsService {
         tx,
         projectId,
         actor.user.id,
-        `Fazat e punës në tokë u krijuan (${template.phases.length} faza)`,
+        `Fazat e punës në ${isRoof ? 'kulm' : 'tokë'} u krijuan (${template.phases.length} faza)`,
       );
       return true;
     }, TX);
@@ -649,6 +755,13 @@ export class TerreniProjectsService {
       const sent = this.checkQuantities(dto.quantities, template.quantityKeys);
       const before = quantitiesOf(blueprint);
       const after = { ...before, ...sent };
+      if (loaded.roof) {
+        for (const key of ROOF_STRUCTURE_KEYS) {
+          if ((after[key] ?? 0) !== (before[key] ?? 0)) {
+            throw new ConflictException(ROOF_STRUCTURE_LOCKED);
+          }
+        }
+      }
       // A target below what is already done is refused.
       for (const phase of phases) {
         const enginePhase = template.phases.find((p) => p.code === phase.code)!;
@@ -685,7 +798,15 @@ export class TerreniProjectsService {
           }),
         },
       });
-      if ((before.kanale ?? 0) !== (after.kanale ?? 0)) {
+      if (loaded.roof && (before.uprofila ?? 0) !== (after.uprofila ?? 0)) {
+        await this.retargetUprofila(
+          tx,
+          projectId,
+          blueprint.roofConfig as unknown as RoofConfig,
+          after.uprofila ?? 0,
+        );
+      }
+      if (!loaded.roof && (before.kanale ?? 0) !== (after.kanale ?? 0)) {
         await this.regenerateSegments(
           tx,
           projectId,
@@ -862,10 +983,13 @@ export class TerreniProjectsService {
     await this.prisma.$transaction(async (tx) => {
       const project = await this.state.project(tx, projectId);
       if (project.mountType === dto.mountType) return;
-      if (
-        project.mountType === MountType.TOKE &&
-        dto.mountType !== MountType.TOKE
-      ) {
+      // Started phases lock the type to the ones their template serves
+      // (ground stays ground; a roof may still move between KULM and FABRIKE).
+      const [fromCode, toCode] = await Promise.all([
+        this.template.codeFor(project.mountType),
+        this.template.codeFor(dto.mountType),
+      ]);
+      if (fromCode !== null && fromCode !== toCode) {
         const started = await tx.terreniPhase.count({
           where: {
             projectId,
@@ -874,7 +998,13 @@ export class TerreniProjectsService {
             },
           },
         });
-        if (started > 0) throw new ConflictException(MOUNT_TYPE_LOCKED);
+        if (started > 0) {
+          throw new ConflictException(
+            isRoofTemplate(fromCode)
+              ? MOUNT_TYPE_LOCKED_ROOF
+              : MOUNT_TYPE_LOCKED,
+          );
+        }
       }
       await tx.project.update({
         where: { id: projectId },
@@ -1024,7 +1154,12 @@ export class TerreniProjectsService {
     phase: EnginePhase,
     actorId: number,
   ) {
-    const steps = PHASE_STAGE_LINKS[phase.code];
+    const bp = await tx.terreniBlueprint.findUnique({
+      where: { projectId },
+      select: { template: { select: { code: true } } },
+    });
+    const links = stageLinksFor(bp?.template.code);
+    const steps = links[phase.code];
     if (!steps?.length) return;
     const items = await tx.projectChecklistItem.findMany({
       where: {
@@ -1052,7 +1187,7 @@ export class TerreniProjectsService {
       where: { id: projectId },
       select: { stage: true },
     });
-    const target = stageForDonePhases([phase.code]);
+    const target = stageForDonePhases([phase.code], links);
     if (target && stageIndex(target) > stageIndex(project.stage)) {
       await this.projectsService.changeStageIn(
         tx,
@@ -1552,6 +1687,124 @@ export class TerreniProjectsService {
   // ---------- Helpers ----------
 
   /** Keys ⊆ quantityKeys, values numbers ≥ 0 (400 otherwise). */
+  // ---------- Roof projects: fields, strings, the permit track ----------
+
+  /** The fields and strings of a new roof project, from its configuration. */
+  private async createRoof(
+    tx: Tx,
+    projectId: number,
+    config: RoofConfig,
+    uprofilaTotal: number,
+  ) {
+    const roof = roofFromConfig(config, uprofilaTotal);
+    await tx.terreniRoofField.createMany({
+      data: roof.fields.map((f) => ({
+        projectId,
+        label: f.label,
+        sort: f.sort,
+        panelsTarget: f.panelsTarget,
+        uprofilaTarget: f.uprofilaTarget,
+      })),
+    });
+    const fields = await tx.terreniRoofField.findMany({
+      where: { projectId },
+      select: { id: true, label: true },
+    });
+    const fieldId = new Map(fields.map((f) => [f.label, f.id]));
+    await tx.terreniString.createMany({
+      data: roof.strings.map((s) => ({
+        projectId,
+        fieldId: fieldId.get(s.fieldLabel)!,
+        name: s.name,
+        inverter: s.inverter,
+        nr: s.nr,
+        sort: s.sort,
+        panelsTarget: s.panelsTarget,
+      })),
+    });
+  }
+
+  /**
+   * A new U-profile total is shared by the fields again (by their panels);
+   * a field never gets fewer than it already has mounted.
+   */
+  private async retargetUprofila(
+    tx: Tx,
+    projectId: number,
+    config: RoofConfig,
+    uprofilaTotal: number,
+  ) {
+    const wanted = roofFromConfig(
+      {
+        ...config,
+        fields: config.fields.map((f) => ({ ...f, uprofila: undefined })),
+      },
+      uprofilaTotal,
+    ).fields;
+    const rows = await tx.terreniRoofField.findMany({ where: { projectId } });
+    for (const row of rows) {
+      const target = wanted.find((f) => f.label === row.label)?.uprofilaTarget;
+      if (target === undefined) continue;
+      if (target < row.uprofilaDone) {
+        throw new ConflictException(
+          `Sasia e re e U-profilave i lë Fushës ${row.label} ${target}, më pak se sa janë montuar (${row.uprofilaDone}).`,
+        );
+      }
+      if (target !== row.uprofilaTarget) {
+        await tx.terreniRoofField.update({
+          where: { id: row.id },
+          data: { uprofilaTarget: target },
+        });
+      }
+    }
+  }
+
+  /** PATCH /terreni/projects/:projectId/permit/:code — "Leja dhe kyçja". */
+  async setPermitStep(
+    projectId: number,
+    code: string,
+    dto: PermitStepInput,
+    actor: TerreniContext,
+  ): Promise<ProjectDetail> {
+    await this.prisma.$transaction(async (tx) => {
+      const loaded = await this.state.loadWithBlueprint(tx, projectId);
+      if (!loaded.roof) throw new ConflictException(NO_PERMIT_TRACK);
+      const row = await tx.terreniPermitStep.findUnique({
+        where: { projectId_code: { projectId, code } },
+      });
+      if (!row) throw new NotFoundException(PERMIT_STEP_NOT_FOUND);
+      const status = PERMIT_STATUS_DB[dto.status];
+      // A step marked done without a date is done today.
+      const doneDate =
+        dto.status === 'kryer'
+          ? toDbDay(dto.doneDate ?? isoDay(row.doneDate) ?? loaded.today)
+          : dto.doneDate
+            ? toDbDay(dto.doneDate)
+            : null;
+      const note = dto.note === undefined ? row.note : dto.note?.trim() || null;
+      await tx.terreniPermitStep.update({
+        where: { id: row.id },
+        data: { status, doneDate, note, updatedById: actor.user.id },
+      });
+      await audit(tx, {
+        projectId,
+        tableName: 'TerreniPermitStep',
+        rowId: row.id,
+        action: 'permit.set',
+        actorId: actor.user.id,
+        before: {
+          code,
+          status: row.status,
+          doneDate: isoDay(row.doneDate),
+          note: row.note,
+        },
+        after: { code, status, doneDate: isoDay(doneDate), note },
+      });
+    });
+    this.events.emit({ type: 'plan.updated', projectId });
+    return this.detail(projectId, actor);
+  }
+
   private checkQuantities(
     quantities: Record<string, unknown>,
     keys: string[],
@@ -1739,18 +1992,24 @@ export class TerreniProjectsService {
     return problemView(row);
   }
 
-  /** Every live TOKE project with an open gate and a field phase in work. */
+  /**
+   * Every live project with an open gate and a field phase in work: ground
+   * projects, and roof projects once TERRENI_KULM_V1 is on.
+   */
   async projectsExpectingReports(today: string) {
+    const types: MountType[] = [];
+    for (const type of Object.values(MountType)) {
+      if (await this.template.codeFor(type)) types.push(type);
+    }
     const projects = await this.prisma.project.findMany({
       where: {
-        mountType: MountType.TOKE,
+        mountType: { in: types },
         outcome: DealOutcome.OPEN,
         terreniBlueprint: { isNot: null },
         terreniPhases: { some: { status: TerreniPhaseStatus.NE_PUNE } },
       },
       select: projectSelect,
     });
-    const template = await this.template.engineTemplate();
     const result: { project: (typeof projects)[number]; workdays: number[] }[] =
       [];
     for (const project of projects) {
@@ -1759,6 +2018,10 @@ export class TerreniProjectsService {
         select: blueprintSelect,
       });
       if (!bp) continue;
+      if (!(await this.template.serves(bp.template.code, project.mountType))) {
+        continue;
+      }
+      const template = await this.template.engineTemplate(bp.template.code);
       const phases = sortedPhases(
         await this.prisma.terreniPhase.findMany({
           where: { projectId: project.id },

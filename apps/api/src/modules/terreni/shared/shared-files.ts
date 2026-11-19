@@ -6,6 +6,7 @@ export const SHARED_FILES = [
   'terreni-progress.ts',
   'terreni-blueprint.ts',
   'terreni-types.ts',
+  'terreni-kulm.ts',
 ] as const;
 
 /** From this folder to the web's copy. */

@@ -43,7 +43,10 @@ import type {
   StepTitleInput,
   SubmitReportInput,
   MemberRoleCode,
+  PermitStepInput,
+  RoofInput,
 } from '../shared/terreni-types';
+import type { PermitStatus } from '../shared/terreni-kulm';
 
 // The request bodies of /terreni (docs/terreni-toke/api.md). Each class
 // implements the shared input type, so the web's payloads and these
@@ -53,8 +56,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MESSAGE = 'Data duhet të jetë në formatin yyyy-MM-dd';
 /** "P1" … "F12" */
 const PHASE_CODE = /^[PF]\d{1,2}$/;
-/** "F3.1" */
-const STEP_CODE = /^[PF]\d{1,2}\.\d{1,2}$/;
+/** "F3.1"; "F1.H3" is a proposed step of a roof checklist guide. */
+const STEP_CODE = /^[PF]\d{1,2}\.H?\d{1,2}$/;
+/** Roof projects: a field ("A") and a string ("INV1-S03"). */
+const FIELD_LABEL = /^[A-Z]{1,3}$/;
+const STRING_NAME = /^INV\d{1,3}-S\d{2,3}$/;
 /** "A", "B" … "AB" (block ids), "A7" (table labels) */
 const BLOCK_ID = /^[A-Z]{1,3}$/;
 const TABLE_LABEL = /^[A-Z]{1,3}\d{1,3}$/;
@@ -76,7 +82,55 @@ export class BlockDto {
   tables: number;
 }
 
+/** The roof configuration of "Fillo fazat e punës" (roof projects). */
+export class RoofInputDto implements RoofInput {
+  @IsArray({ message: 'Shkruani stringjet për çdo fushë.' })
+  @ArrayMinSize(1, { message: 'Projekti duhet të ketë të paktën një fushë.' })
+  @ArrayMaxSize(26, { message: 'Më së shumti 26 fusha.' })
+  @IsInt({
+    each: true,
+    message: 'Stringjet për fushë duhet të jenë numër i plotë.',
+  })
+  @Min(1, {
+    each: true,
+    message: 'Çdo fushë duhet të ketë të paktën një string.',
+  })
+  @Max(500, { each: true })
+  stringsPerField: number[];
+
+  @IsInt({ message: 'Numri i inverterëve duhet të jetë numër i plotë.' })
+  @Min(1, { message: 'Projekti duhet të ketë të paktën një inverter.' })
+  @Max(200)
+  inverters: number;
+
+  @IsInt({ message: 'Panelet për string duhet të jenë numër i plotë.' })
+  @Min(1, { message: 'Një string duhet të ketë të paktën një panel.' })
+  @Max(100)
+  panelsPerString: number;
+}
+
+export class PermitStepDto implements PermitStepInput {
+  @IsIn(['planifikuar', 'ne_proces', 'kryer'], {
+    message: 'Statusi duhet të jetë planifikuar, ne_proces ose kryer',
+  })
+  status: PermitStatus;
+
+  @IsOptional()
+  @Matches(DAY, { message: DAY_MESSAGE })
+  doneDate?: string | null;
+
+  @IsOptional()
+  @trim()
+  @IsString()
+  @MaxLength(1000)
+  note?: string | null;
+}
+
 export class InstantiateBlueprintDto implements InstantiateInput {
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RoofInputDto)
+  roof?: RoofInputDto | null;
   @IsOptional()
   @IsObject({ message: 'Sasitë duhet të jenë objekt {çelës: numër}' })
   quantities?: Record<string, number>;
@@ -316,6 +370,22 @@ export class ReportLineDto {
   @IsInt()
   @Min(0)
   segmentIndex?: number | null;
+
+  @IsOptional()
+  @Matches(FIELD_LABEL, { message: 'Fusha shënohet me shkronjë, p.sh. A' })
+  fieldLabel?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @Matches(STRING_NAME, { each: true, message: 'Stringu shënohet si INV1-S03' })
+  stringLabels?: string[] | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @Matches(STRING_NAME, { each: true, message: 'Stringu shënohet si INV1-S03' })
+  vocLabels?: string[] | null;
 
   @IsOptional()
   @trim()

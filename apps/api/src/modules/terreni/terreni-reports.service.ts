@@ -24,6 +24,12 @@ import {
   type LineInput,
   type Violation,
 } from './shared/terreni-progress';
+import {
+  applyRoofLines,
+  isRoofTemplate,
+  unknownRoofPlaces,
+  type RoofState,
+} from './shared/terreni-kulm';
 import type {
   CheckReportResult,
   PhotoUploadResult,
@@ -68,6 +74,7 @@ type Tx = Prisma.TransactionClient;
 const REPORT_NOT_FOUND = 'Raporti nuk u gjet';
 const REPORT_EXISTS = 'Ky raport ekziston tashmë.';
 const OFFICE_PHASE = 'Fazat 1–7 nuk raportohen nga terreni.';
+const OFFICE_PHASE_ROOF = 'Fazat 1–6 nuk raportohen nga terreni.';
 const FUTURE_DATE = 'Data e raportit nuk mund të jetë në të ardhmen.';
 const NO_LINES = 'Raporti duhet të ketë të paktën një rresht.';
 const SUPERSEDED_MISSING = 'Raporti që zëvendësohet nuk u gjet.';
@@ -132,7 +139,9 @@ export class TerreniReportsService {
     const phase = loaded.phases.find((p) => p.code === dto.phaseCode);
     if (!phase) throw new NotFoundException(PHASE_NOT_FOUND);
     if (phase.templatePhase.section === 'PARA') {
-      throw new BadRequestException(OFFICE_PHASE);
+      throw new BadRequestException(
+        isRoofTemplate(loaded.templateCode) ? OFFICE_PHASE_ROOF : OFFICE_PHASE,
+      );
     }
     if (dto.reportDate > loaded.today) {
       throw new BadRequestException(FUTURE_DATE);
@@ -170,6 +179,9 @@ export class TerreniReportsService {
         checkDone: l.checkDone === true,
         tableLabel: l.tableLabel ?? null,
         segmentIndex: l.segmentIndex ?? null,
+        fieldLabel: l.fieldLabel ?? null,
+        stringLabels: l.stringLabels ?? [],
+        vocLabels: l.vocLabels ?? [],
         // Only an engineer lets a line pass a cap or the order.
         overrideReason: actor.capabilities.review
           ? l.overrideReason?.trim() || null
@@ -183,6 +195,16 @@ export class TerreniReportsService {
       lines,
       dto.reportDate,
     );
+    // Roof projects: the fields and strings named must exist, and the
+    // roof's own order rules warn like the caps do.
+    let roofSoft: Violation[] = [];
+    if (loaded.roof) {
+      const unknown = unknownRoofPlaces(loaded.roof, lines);
+      if (unknown.length) throw new BadRequestException(unknown.join(' '));
+      if (!hardViolations(result).length) {
+        roofSoft = applyRoofLines(loaded.roof, phase.code, lines).violations;
+      }
+    }
     return {
       phaseId: phase.id,
       phaseCode: phase.code,
@@ -192,8 +214,8 @@ export class TerreniReportsService {
       lines,
       stepIdByCode: new Map(phase.steps.map((s) => [s.code, s.id])),
       hard: hardViolations(result),
-      soft: softViolations(result),
-      photosRequired: minPhotosFor(phase.code),
+      soft: [...softViolations(result), ...roofSoft],
+      photosRequired: minPhotosFor(phase.code, loaded.templateCode),
     };
   }
 
@@ -249,6 +271,9 @@ export class TerreniReportsService {
                 checkDone: l.checkDone,
                 tableLabel: l.tableLabel ?? null,
                 segmentIndex: l.segmentIndex ?? null,
+                fieldLabel: l.fieldLabel ?? null,
+                stringLabels: l.stringLabels ?? [],
+                vocLabels: l.vocLabels ?? [],
                 overrideReason: l.overrideReason ?? null,
               })),
             },
@@ -612,7 +637,7 @@ export class TerreniReportsService {
       // APPROVED: the lines are applied to the phase, once.
       const loaded = await this.state.loadWithBlueprint(tx, projectId);
       const phase = this.state.phaseOf(loaded, phaseCode);
-      const required = minPhotosFor(phaseCode);
+      const required = minPhotosFor(phaseCode, loaded.templateCode);
       const uploaded = row.photos.filter((p) => p.storagePath).length;
       if (uploaded < required) {
         throw new ConflictException(
@@ -635,6 +660,9 @@ export class TerreniReportsService {
         checkDone: l.checkDone,
         tableLabel: l.tableLabel,
         segmentIndex: l.segmentIndex,
+        fieldLabel: l.fieldLabel,
+        stringLabels: l.stringLabels,
+        vocLabels: l.vocLabels,
         overrideReason: overrides.get(l.id) ?? l.overrideReason,
       }));
       const reportDate = isoDay(row.reportDate)!;
@@ -645,10 +673,14 @@ export class TerreniReportsService {
         lines,
         reportDate,
       );
-      if (result.violations.length) {
-        throw new ConflictException(
-          result.violations.map((v) => v.message).join(' '),
-        );
+      // Roof projects: the same lines on the fields and strings. An order
+      // rule left without a reason refuses the approval, like a cap.
+      const roofResult = loaded.roof
+        ? applyRoofLines(loaded.roof, phaseCode, lines)
+        : null;
+      const open = [...result.violations, ...(roofResult?.violations ?? [])];
+      if (open.length) {
+        throw new ConflictException(open.map((v) => v.message).join(' '));
       }
       for (const [lineId, reason] of overrides) {
         const line = row.lines.find((l) => l.id === lineId)!;
@@ -719,7 +751,7 @@ export class TerreniReportsService {
           tableLabel: l.tableLabel,
           segmentIndex: l.segmentIndex,
         }));
-      if (phaseCode === 'F3' || phaseCode === 'F4') {
+      if (!roofResult && (phaseCode === 'F3' || phaseCode === 'F4')) {
         const rows = await tx.terreniTable.findMany({ where: { projectId } });
         const synced = syncTables(
           rows.map((t) => this.projects.tableState(t)),
@@ -728,7 +760,9 @@ export class TerreniReportsService {
         );
         await this.projects.writeTables(tx, rows, synced);
       }
-      if (phaseCode === 'F6' || phaseCode === 'F7') {
+      if (roofResult) {
+        await this.writeRoof(tx, projectId, roofResult.roof);
+      } else if (phaseCode === 'F6' || phaseCode === 'F7') {
         await this.writeSegments(tx, projectId, totals, explicit);
       }
 
@@ -841,6 +875,59 @@ export class TerreniReportsService {
       phase: detail.phases.find((p) => p.code === phaseCode) ?? null,
       progress: detail.progress,
     };
+  }
+
+  /** The fields and strings of a roof project after an approval. */
+  private async writeRoof(tx: Tx, projectId: number, next: RoofState) {
+    const fields = await tx.terreniRoofField.findMany({
+      where: { projectId },
+      include: { strings: true },
+    });
+    for (const row of fields) {
+      const f = next.fields.find((x) => x.label === row.label);
+      if (
+        f &&
+        (f.uprofilaDone !== row.uprofilaDone ||
+          f.endClamps !== row.endClamps ||
+          f.midClamps !== row.midClamps ||
+          f.boltsInspected !== row.boltsInspected ||
+          f.roofInspected !== row.roofInspected ||
+          f.clampBoltsTested !== row.clampBoltsTested)
+      ) {
+        await tx.terreniRoofField.update({
+          where: { id: row.id },
+          data: {
+            uprofilaDone: f.uprofilaDone,
+            endClamps: f.endClamps,
+            midClamps: f.midClamps,
+            boltsInspected: f.boltsInspected,
+            roofInspected: f.roofInspected,
+            clampBoltsTested: f.clampBoltsTested,
+          },
+        });
+      }
+      for (const sRow of row.strings) {
+        const s = next.strings.find((x) => x.name === sRow.name);
+        if (
+          !s ||
+          (s.dcLaid === sRow.dcLaid &&
+            s.panelsMounted === sRow.panelsMounted &&
+            s.vocMeasured === sRow.vocMeasured &&
+            s.connected === sRow.connected)
+        ) {
+          continue;
+        }
+        await tx.terreniString.update({
+          where: { id: sRow.id },
+          data: {
+            dcLaid: s.dcLaid,
+            panelsMounted: s.panelsMounted,
+            vocMeasured: s.vocMeasured,
+            connected: s.connected,
+          },
+        });
+      }
+    }
   }
 
   /** Trench segments after an F6 / F7 approval. */

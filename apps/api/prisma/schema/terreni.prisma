@@ -82,24 +82,35 @@ enum TerreniMemberRole {
 
 /// One blueprint, e.g. "toke-v1". Upserted by code (prisma/seeds/seed-terreni-blueprint.ts).
 model TerreniTemplate {
-  id           Int                    @id @default(autoincrement())
-  code         String                 @unique // "toke-v1"
-  projectType  MountType // TOKE
-  name         String
-  source       String?
-  createdFrom  String?
-  version      Int                    @default(1)
-  isActive     Boolean                @default(true)
+  id             Int                    @id @default(autoincrement())
+  code           String                 @unique // "toke-v1"
+  projectType    MountType // TOKE
+  name           String
+  source         String?
+  createdFrom    String?
+  version        Int                    @default(1)
+  isActive       Boolean                @default(true)
   /// The keys a project's quantities may use: panele, tabela, pila…
-  quantityKeys String[]               @default([])
+  quantityKeys   String[]               @default([])
   /// [{ key, label, documentNote }]: kontejneri, rrethoja, trafostacioni.
-  options      Json                   @default("[]")
+  options        Json                   @default("[]")
   /// [{ key, label, subtitle, description }]: para, terren.
-  sections     Json                   @default("[]")
-  phases       TerreniTemplatePhase[]
-  blueprints   TerreniBlueprint[]
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
+  sections       Json                   @default("[]")
+  /// Every mount type the template serves (kulm-v1: KULM, FABRIKE). Empty:
+  /// only projectType.
+  projectTypes   MountType[]            @default([])
+  /// { afterPhase, opensWhen: ["P5","P6"], isProposal, textOpen, textClosed }.
+  /// Null: the ground gate (P6 + P7).
+  gate           Json?
+  /// The parallel track "Leja dhe kyçja": { key, title, isProposal, source,
+  /// steps: [{ code, sort, title, when }] }. Null: the template has none.
+  parallelTrack  Json?
+  /// [{ key, label, unit? }]: how the quantities are named on the screens.
+  quantityLabels Json?
+  phases         TerreniTemplatePhase[]
+  blueprints     TerreniBlueprint[]
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
 }
 
 /// One phase of the template: P1…P7, F1…F12. Titles are the engineer's.
@@ -129,6 +140,25 @@ model TerreniTemplatePhase {
   dependsOn             String[]               @default([])
   enables               String[]               @default([])
   documentRemark        String?
+  // ---- Added with the roof template (kulm-v1); null on the ground one ----
+  /// "Pse ka rëndësi": one or two sentences in the hero.
+  why                   String?
+  whyIsProposal         Boolean                @default(true)
+  /// Red "Siguria." banner (roof 7.5).
+  safetyNote            String?
+  /// An open question for the engineer (amber banner, Pyetje tag).
+  questionNote          String?
+  /// steps | guide_checklist | unit | unit_first_step | avg_steps. Null:
+  /// the ground rules (unit when unitQuantityKey is set, else steps).
+  progressRule          String?
+  /// { title, intro, isChecklist, isProposal, steps: [{ code, sort, text }] }:
+  /// the proposed steps of a phase the document does not split.
+  guide                 Json?
+  /// "U-profila (copë) · inspektimet për fushë", shown as the reporting unit.
+  reportingUnitText     String?
+  /// "7.1 Përgatitja e punishtes": the dependency chips as the pack words them.
+  dependsOnText         String[]               @default([])
+  enablesText           String[]               @default([])
   steps                 TerreniTemplateStep[]
   checks                TerreniTemplateCheck[]
   projectPhases         TerreniPhase[]
@@ -159,6 +189,20 @@ model TerreniTemplateStep {
   isEditableSlot        Boolean              @default(false) // "Etj.": renamed per project
   documentNote          String?
   optionKey             String?
+  // ---- Added with the roof template (kulm-v1) ----
+  unitLabel             String?
+  /// string[]: the numbered "Hap pas hapi" list of the sub-phase window.
+  howTo                 Json?
+  howToLabel            String?
+  /// What gets recorded or reported ("Si raportohet").
+  record                String?
+  isQuestion            Boolean              @default(false)
+  questionNote          String?
+  /// "nëse ndryshon" (roof 5.1): a small grey tag next to the title.
+  conditionTag          String?
+  /// A proposed step of a checklist guide (roof 7.1, 7.7): ticked like a
+  /// sub-phase, shown in the guide card, not in "Nënfazat".
+  isGuide               Boolean              @default(false)
   projectSteps          TerreniStep[]
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
@@ -203,6 +247,10 @@ model TerreniBlueprint {
   quantitiesNote String?
   /// [{ id: "A", tables: 14 }, …]: generates TerreniTable rows.
   blocks         Json            @default("[]")
+  /// Roof projects: { fields: [{ id, strings, panels, uprofila }],
+  /// stringsPerInverter: [12, 12, 11…], panelsPerString }: generates
+  /// TerreniRoofField and TerreniString rows. Null on ground projects.
+  roofConfig     Json?
   timezone       String          @default("Europe/Belgrade")
   /// ISO weekdays the forecast counts (Mon–Sat by default).
   workdays       Int[]           @default([1, 2, 3, 4, 5, 6])
@@ -332,6 +380,83 @@ model TerreniTrenchSegment {
   @@unique([projectId, segIndex])
 }
 
+// ---------- Roof projects ("Projekte në kulm"): fields and strings ----------
+
+/// One zone of the roof ("Fusha A"): its targets and what is done on it.
+/// uprofilaDone (7.2.1), endClamps (7.2.2), midClamps (7.2.3),
+/// boltsInspected (7.2.4), roofInspected (7.2.5), clampBoltsTested (7.4.1).
+model TerreniRoofField {
+  id               Int             @id @default(autoincrement())
+  projectId        Int
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label            String // "A"
+  sort             Int
+  panelsTarget     Int             @default(0)
+  uprofilaTarget   Int             @default(0)
+  uprofilaDone     Int             @default(0)
+  endClamps        Boolean         @default(false)
+  midClamps        Boolean         @default(false)
+  boltsInspected   Boolean         @default(false)
+  roofInspected    Boolean         @default(false)
+  clampBoltsTested Boolean         @default(false)
+  strings          TerreniString[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([projectId, label])
+}
+
+/// One PV string, named after its inverter ("INV1-S03"; the name is set in
+/// phase 5.2 and never changes). dcLaid (7.3), panelsMounted (7.4),
+/// vocMeasured (7.4), connected to the inverter (7.5.5).
+model TerreniString {
+  id            Int              @id @default(autoincrement())
+  projectId     Int
+  project       Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fieldId       Int
+  field         TerreniRoofField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  name          String // "INV1-S03"
+  inverter      Int // 1
+  nr            Int // 3
+  sort          Int
+  panelsTarget  Int              @default(0)
+  dcLaid        Boolean          @default(false)
+  panelsMounted Int              @default(0)
+  vocMeasured   Boolean          @default(false)
+  connected     Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([projectId, name])
+  @@index([fieldId])
+}
+
+enum TerreniPermitStatus {
+  PLANIFIKUAR
+  NE_PROCES
+  KRYER
+}
+
+/// One step of the parallel track "Leja dhe kyçja" (KEDS, ZRrE, the
+/// supplier) on one project. It informs; it never enters the progress.
+model TerreniPermitStep {
+  id          Int                 @id @default(autoincrement())
+  projectId   Int
+  project     Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  code        String // "K1"
+  sort        Int
+  status      TerreniPermitStatus @default(PLANIFIKUAR)
+  doneDate    DateTime?           @db.Date
+  note        String?
+  updatedById Int?
+  updatedBy   User?               @relation("TerreniPermitUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@unique([projectId, code])
+  @@index([updatedById])
+}
+
 // ---------- Field reports ----------
 
 /// A report from the site. The id is made by the client (UUID), so the
@@ -389,6 +514,11 @@ model TerreniReportLine {
   checkDone      Boolean       @default(false)
   tableLabel     String?
   segmentIndex   Int?
+  /// Roof projects: the field ("A") and the strings ("INV1-S03") the line
+  /// is about, and the strings whose Voc was measured (7.4).
+  fieldLabel     String?
+  stringLabels   String[]      @default([])
+  vocLabels      String[]      @default([])
   /// An engineer let this line pass a cap or the order once: why (audited).
   overrideReason String?
 

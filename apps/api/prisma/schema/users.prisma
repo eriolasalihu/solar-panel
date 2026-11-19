@@ -85,6 +85,7 @@ model User {
   terreniProblemsOpened    TerreniProblem[]         @relation("TerreniProblemOpenedBy")
   terreniProblemsResolved  TerreniProblem[]         @relation("TerreniProblemResolvedBy")
   terreniMemberships       TerreniMember[]
+  terreniPermitSteps       TerreniPermitStep[]      @relation("TerreniPermitUpdatedBy")
   createdAt                DateTime                 @default(now())
   updatedAt                DateTime                 @updatedAt
 

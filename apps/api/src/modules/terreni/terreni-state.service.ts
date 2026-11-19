@@ -30,6 +30,15 @@ import {
   type Violation,
 } from './shared/terreni-progress';
 import { PROJECT_TIMEZONE } from './shared/terreni-blueprint';
+import {
+  applyRoofLines,
+  fieldName,
+  isFieldCountStep,
+  isRoofTemplate,
+  stringListLabel,
+  type KulmParallelTrack,
+  type RoofState,
+} from './shared/terreni-kulm';
 import type {
   HartaView,
   PhotoView,
@@ -53,6 +62,7 @@ import {
   PhaseRow,
   phaseRef,
   phaseView,
+  permitView,
   problemInclude,
   problemView,
   projectHeader,
@@ -60,10 +70,17 @@ import {
   projectSelect,
   projectStateOf,
   quantitiesOf,
+  roofFieldInclude,
+  roofStateOf,
+  roofView,
   sortedPhases,
   toDbDay,
 } from './terreni-state';
-import { TerreniTemplateService } from './terreni-template.service';
+import {
+  noticeFor,
+  TEMPLATE_CODE,
+  TerreniTemplateService,
+} from './terreni-template.service';
 import type { TerreniContext } from './terreni.guard';
 
 export type Db = Prisma.TransactionClient | PrismaService;
@@ -100,8 +117,12 @@ export interface Loaded {
   /** Sorted by the template's order; empty without a blueprint. */
   phases: PhaseRow[];
   template: EngineTemplate;
+  /** The template's code: the blueprint's, else the mount type's, else ground. */
+  templateCode: string;
   /** null without a blueprint. */
   state: ProjectState | null;
+  /** The fields and strings of a roof project; null on ground projects. */
+  roof: RoofState | null;
   today: string;
 }
 
@@ -112,7 +133,14 @@ export const reportInclude = {
       id: true,
       code: true,
       templatePhase: {
-        select: { code: true, nr: true, shortTitle: true, section: true },
+        select: {
+          code: true,
+          nr: true,
+          shortTitle: true,
+          section: true,
+          unitCode: true,
+          template: { select: { code: true } },
+        },
       },
     },
   },
@@ -133,7 +161,13 @@ export const reportInclude = {
           code: true,
           titleOverride: true,
           templateStep: {
-            select: { nr: true, title: true, unitCode: true, kind: true },
+            select: {
+              nr: true,
+              title: true,
+              unitCode: true,
+              unitLabel: true,
+              kind: true,
+            },
           },
         },
       },
@@ -169,9 +203,8 @@ export class TerreniStateService {
   }
 
   async load(db: Db, projectId: number): Promise<Loaded> {
-    const [project, template, blueprint, phases] = await Promise.all([
+    const [project, blueprint, phases] = await Promise.all([
       this.project(db, projectId),
-      this.template.engineTemplate(),
       db.terreniBlueprint.findUnique({
         where: { projectId },
         select: blueprintSelect,
@@ -181,15 +214,58 @@ export class TerreniStateService {
         include: phaseInclude,
       }),
     ]);
+    // The blueprint's own template; before it exists, the mount type's.
+    const templateCode =
+      blueprint?.template.code ??
+      (await this.template.codeFor(project.mountType)) ??
+      TEMPLATE_CODE;
+    const [template, roofRows] = await Promise.all([
+      this.template.engineTemplate(templateCode),
+      blueprint && isRoofTemplate(templateCode)
+        ? db.terreniRoofField.findMany({
+            where: { projectId },
+            include: roofFieldInclude,
+          })
+        : null,
+    ]);
     const sorted = blueprint ? sortedPhases(phases) : [];
     return {
       project,
       blueprint,
       phases: sorted,
       template,
+      templateCode,
       state: blueprint ? projectStateOf(blueprint, sorted) : null,
+      roof: roofRows ? roofStateOf(roofRows) : null,
       today: todayIso(),
     };
+  }
+
+  /** The header with what the mount type gets: phases, or a notice. */
+  async header(project: ProjectRow) {
+    const code = await this.template.codeFor(project.mountType);
+    return {
+      ...projectHeader(project),
+      phasesAvailable: code !== null,
+      notice: code === null ? noticeFor(project.mountType) : null,
+      templateCode: code,
+    };
+  }
+
+  /** "Leja dhe kyçja" of a roof project (null: the template has no track). */
+  async permit(db: Db, loaded: Loaded) {
+    if (!loaded.blueprint || !isRoofTemplate(loaded.templateCode)) return null;
+    const [template, rows] = await Promise.all([
+      db.terreniTemplate.findUnique({
+        where: { id: loaded.blueprint.templateId },
+        select: { parallelTrack: true },
+      }),
+      db.terreniPermitStep.findMany({
+        where: { projectId: loaded.project.id },
+      }),
+    ]);
+    const track = (template?.parallelTrack ?? null) as KulmParallelTrack | null;
+    return track ? permitView(track, rows) : null;
   }
 
   /** Like load(), but a project without a blueprint is refused (404). */
@@ -319,7 +395,7 @@ export class TerreniStateService {
   async detail(db: Db, projectId: number): Promise<ProjectDetail> {
     const loaded = await this.load(db, projectId);
     const { project, blueprint, phases, today } = loaded;
-    const [progress, problems, members, reportsCount, todayCount] =
+    const [progress, problems, members, reportsCount, todayCount, permit] =
       await Promise.all([
         this.progress(db, loaded),
         db.terreniProblem.findMany({
@@ -337,8 +413,9 @@ export class TerreniStateService {
         db.terreniReport.count({
           where: { projectId, deletedAt: null, reportDate: toDbDay(today) },
         }),
+        this.permit(db, loaded),
       ]);
-    const header = projectHeader(project);
+    const header = await this.header(project);
     if (!blueprint || !progress || !loaded.state) {
       return {
         today,
@@ -384,7 +461,7 @@ export class TerreniStateService {
     const tablesWanted = tablesFromBlocks(blocksOf(blueprint)).length;
     const tablesTarget = Math.floor(quantities.tabela ?? 0);
     const bpWarnings: string[] = [];
-    if (tablesWanted !== tablesTarget) {
+    if (!loaded.roof && tablesWanted !== tablesTarget) {
       bpWarnings.push(
         `Blloqet kanë ${fmtQty(tablesWanted)} tabela, sasia e projektit thotë ${fmtQty(tablesTarget)}.`,
       );
@@ -412,6 +489,10 @@ export class TerreniStateService {
       members: members.map(memberView),
       reportsCount,
       hasReportToday: progress.gateOpen ? todayCount > 0 : null,
+      ...(loaded.roof && {
+        permit,
+        roof: roofView(blueprint, loaded.roof),
+      }),
     };
   }
 
@@ -462,6 +543,8 @@ export class TerreniStateService {
           layersDone: s.layersDone,
         })),
       },
+      ...(blueprint &&
+        loaded.roof && { roof: roofView(blueprint, loaded.roof) }),
     };
   }
 
@@ -489,16 +572,34 @@ export class TerreniStateService {
   /** "+14 pila · 8.3.1 (B7)", "+52 panele (A7)", "✓ 8.6.1". */
   lineLabel(line: ReportRow['lines'][number], phaseUnit: string | null) {
     const step = line.projectStep;
-    const where = line.tableLabel
-      ? ` (${line.tableLabel})`
-      : line.segmentIndex !== null
-        ? ` (seg. ${line.segmentIndex + 1})`
+    // Roof lines name a field or strings: "+114 U-profila · 7.2.1 · Fusha B".
+    const roofPlace = line.stringLabels.length
+      ? ` · ${stringListLabel(line.stringLabels)}`
+      : line.fieldLabel
+        ? ` · ${fieldName(line.fieldLabel)}`
         : '';
+    const voc = line.vocLabels.length
+      ? ` · Voc: ${stringListLabel(line.vocLabels)}`
+      : '';
+    const where =
+      (line.tableLabel
+        ? ` (${line.tableLabel})`
+        : line.segmentIndex !== null
+          ? ` (seg. ${line.segmentIndex + 1})`
+          : '') +
+      roofPlace +
+      voc;
     if (step && step.templateStep.kind === 'CHECK') {
       return `✓ ${step.templateStep.nr}${where}`;
     }
+    // A sub-phase counted in fields, with its field named: "7.2.4 · Fusha A".
+    if (step && line.fieldLabel && isFieldCountStep(step.code)) {
+      return `${step.templateStep.nr}${where}`;
+    }
     const qty = num(line.qtyDelta);
-    const unit = step ? step.templateStep.unitCode : phaseUnit;
+    const unit = step
+      ? (step.templateStep.unitLabel ?? step.templateStep.unitCode)
+      : phaseUnit;
     const base = `+${fmtQty(qty)}${unit ? ` ${unit}` : ''}`;
     return step
       ? `${base} · ${step.templateStep.nr}${where}`
@@ -521,6 +622,9 @@ export class TerreniStateService {
       checkDone: l.checkDone,
       tableLabel: l.tableLabel,
       segmentIndex: l.segmentIndex,
+      fieldLabel: l.fieldLabel,
+      stringLabels: l.stringLabels,
+      vocLabels: l.vocLabels,
       overrideReason: l.overrideReason,
     }));
   }
@@ -535,14 +639,24 @@ export class TerreniStateService {
       this.lineInputs(row),
       isoDay(row.reportDate)!,
     );
-    return softViolations(result);
+    const soft = softViolations(result);
+    if (!loaded.roof) return soft;
+    // The roof's own order rules (fields and strings) on the same lines.
+    const roof = applyRoofLines(
+      loaded.roof,
+      row.projectPhase.code,
+      this.lineInputs(row),
+    );
+    return [...soft, ...roof.violations];
   }
 
   reportView(row: ReportRow, loaded: Loaded | null): ReportView {
     const phase = row.projectPhase.templatePhase;
+    // A roof report keeps its unit word once reviewed too ("+36 panele");
+    // ground labels stay exactly as they were.
     const phaseUnit =
       loaded?.template.phases.find((p) => p.code === phase.code)?.unitCode ??
-      null;
+      (isRoofTemplate(phase.template.code) ? phase.unitCode : null);
     const lines: ReportLineView[] = row.lines.map((l) => ({
       id: l.id,
       stepCode: l.projectStep?.code ?? null,
@@ -554,6 +668,9 @@ export class TerreniStateService {
       checkDone: l.checkDone,
       tableLabel: l.tableLabel,
       segmentIndex: l.segmentIndex,
+      fieldLabel: l.fieldLabel,
+      stringLabels: l.stringLabels,
+      vocLabels: l.vocLabels,
       overrideReason: l.overrideReason,
       label: this.lineLabel(l, phaseUnit),
     }));
@@ -583,7 +700,7 @@ export class TerreniStateService {
       photos,
       photosExpected: photos.length,
       photosUploaded: photos.filter((p) => p.uploaded).length,
-      photosRequired: minPhotosFor(phase.code),
+      photosRequired: minPhotosFor(phase.code, phase.template.code),
       warnings: this.warningsOf(row, loaded),
     };
   }

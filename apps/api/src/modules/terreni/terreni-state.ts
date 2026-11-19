@@ -1,10 +1,21 @@
 import {
   DealOutcome,
   Prisma,
+  TerreniPermitStatus,
   TerreniPhaseStatus,
   TerreniProposalStatus,
 } from '@prisma/client';
 import { MOUNT_TYPE_LABELS } from './shared/terreni-blueprint';
+import {
+  permitCurrentStep,
+  type KulmGate,
+  type KulmGuideJson,
+  type KulmParallelTrack,
+  type KulmQuantityKey,
+  type PermitStatus,
+  type RoofConfig,
+  type RoofState,
+} from './shared/terreni-kulm';
 import type {
   PhaseProgress,
   PhaseState,
@@ -17,11 +28,15 @@ import type {
   BlueprintView,
   CheckView,
   MemberView,
+  PermitView,
   PhaseRef,
   PhaseView,
   ProblemView,
   ProjectHeader,
+  RoofView,
   StepView,
+  TemplatePhaseView,
+  TemplateStepView,
 } from './shared/terreni-types';
 
 // Rows of the Terreni tables as the services read them, and the mapping of
@@ -55,12 +70,13 @@ export const blueprintSelect = {
   quantities: true,
   quantitiesNote: true,
   blocks: true,
+  roofConfig: true,
   timezone: true,
   workdays: true,
   fieldStart: true,
   plannedEnd: true,
   createdAt: true,
-  template: { select: { code: true } },
+  template: { select: { code: true, quantityLabels: true, gate: true } },
 } satisfies Prisma.TerreniBlueprintSelect;
 
 export type BlueprintRow = Prisma.TerreniBlueprintGetPayload<{
@@ -114,6 +130,81 @@ export const memberInclude = {
 export type MemberRow = Prisma.TerreniMemberGetPayload<{
   include: typeof memberInclude;
 }>;
+
+// ---------- Roof columns of the template (kulm-v1) ----------
+
+type StepExtrasRow = {
+  unitLabel: string | null;
+  howTo: Prisma.JsonValue | null;
+  howToLabel: string | null;
+  record: string | null;
+  isQuestion: boolean;
+  questionNote: string | null;
+  conditionTag: string | null;
+  isGuide: boolean;
+};
+
+/** The roof columns of a template step, as the views carry them. */
+export const stepExtras = (
+  s: StepExtrasRow,
+): Pick<
+  TemplateStepView,
+  | 'unitLabel'
+  | 'howTo'
+  | 'howToLabel'
+  | 'record'
+  | 'isQuestion'
+  | 'questionNote'
+  | 'conditionTag'
+  | 'isGuide'
+> => ({
+  unitLabel: s.unitLabel,
+  howTo: (s.howTo ?? []) as string[],
+  howToLabel: s.howToLabel,
+  record: s.record,
+  isQuestion: s.isQuestion,
+  questionNote: s.questionNote,
+  conditionTag: s.conditionTag,
+  isGuide: s.isGuide,
+});
+
+type PhaseExtrasRow = {
+  why: string | null;
+  whyIsProposal: boolean;
+  safetyNote: string | null;
+  questionNote: string | null;
+  progressRule: string | null;
+  guide: Prisma.JsonValue | null;
+  reportingUnitText: string | null;
+  dependsOnText: string[];
+  enablesText: string[];
+};
+
+/** The roof columns of a template phase, as the views carry them. */
+export const phaseExtras = (
+  p: PhaseExtrasRow,
+): Pick<
+  TemplatePhaseView,
+  | 'why'
+  | 'whyIsProposal'
+  | 'safetyNote'
+  | 'questionNote'
+  | 'progressRule'
+  | 'guide'
+  | 'reportingUnitText'
+  | 'dependsOnText'
+  | 'enablesText'
+> => ({
+  why: p.why,
+  whyIsProposal: p.whyIsProposal,
+  safetyNote: p.safetyNote,
+  questionNote: p.questionNote,
+  progressRule: p.progressRule,
+  guide: (p.guide ?? null) as KulmGuideJson | null,
+  reportingUnitText: p.reportingUnitText,
+  dependsOnText: p.dependsOnText,
+  enablesText: p.enablesText,
+});
 
 // ---------- Small conversions ----------
 
@@ -254,6 +345,10 @@ export const blueprintView = (
   derived,
   createdAt: bp.createdAt.toISOString(),
   ...(warnings.length ? { warnings } : {}),
+  roofConfig: (bp.roofConfig ?? null) as RoofConfig | null,
+  quantityLabels: (bp.template.quantityLabels ?? null) as
+    KulmQuantityKey[] | null,
+  gate: (bp.template.gate ?? null) as KulmGate | null,
 });
 
 export const stepView = (s: StepRow, progress: StepProgress): StepView => {
@@ -278,6 +373,7 @@ export const stepView = (s: StepRow, progress: StepProgress): StepView => {
     isEditableSlot: t.isEditableSlot,
     documentNote: t.documentNote,
     optionKey: t.optionKey,
+    ...stepExtras(t),
     projectStepId: s.id,
     applicable: progress.applicable,
     target: progress.target,
@@ -344,6 +440,7 @@ export const phaseView = (
     dependsOn: t.dependsOn,
     enables: t.enables,
     documentRemark: t.documentRemark,
+    ...phaseExtras(t),
     projectPhaseId: phase.id,
     status: progress.status,
     planStart: isoDay(phase.planStart),
@@ -462,3 +559,104 @@ export const phaseSnapshot = (phase: PhaseRow) => ({
     isDone: s.isDone,
   })),
 });
+
+// ---------- Roof projects: fields, strings, the permit track ----------
+
+export const roofFieldInclude = {
+  strings: { orderBy: { sort: 'asc' } },
+} satisfies Prisma.TerreniRoofFieldInclude;
+
+export type RoofFieldRow = Prisma.TerreniRoofFieldGetPayload<{
+  include: typeof roofFieldInclude;
+}>;
+
+/** The roof rows as the roof rules read them (shared/terreni-kulm.ts). */
+export const roofStateOf = (rows: RoofFieldRow[]): RoofState => {
+  const fields = [...rows].sort((a, b) => a.sort - b.sort);
+  return {
+    fields: fields.map((f) => ({
+      label: f.label,
+      sort: f.sort,
+      panelsTarget: f.panelsTarget,
+      uprofilaTarget: f.uprofilaTarget,
+      uprofilaDone: f.uprofilaDone,
+      endClamps: f.endClamps,
+      midClamps: f.midClamps,
+      boltsInspected: f.boltsInspected,
+      roofInspected: f.roofInspected,
+      clampBoltsTested: f.clampBoltsTested,
+    })),
+    strings: fields
+      .flatMap((f) =>
+        f.strings.map((s) => ({
+          name: s.name,
+          fieldLabel: f.label,
+          inverter: s.inverter,
+          nr: s.nr,
+          sort: s.sort,
+          panelsTarget: s.panelsTarget,
+          dcLaid: s.dcLaid,
+          panelsMounted: s.panelsMounted,
+          vocMeasured: s.vocMeasured,
+          connected: s.connected,
+        })),
+      )
+      .sort((a, b) => a.sort - b.sort),
+  };
+};
+
+export const roofView = (
+  bp: Pick<BlueprintRow, 'roofConfig'>,
+  roof: RoofState,
+): RoofView => {
+  const config = (bp.roofConfig ?? null) as RoofConfig | null;
+  return {
+    panelsPerString: config?.panelsPerString ?? 0,
+    stringsPerInverter: config?.stringsPerInverter ?? [],
+    fields: roof.fields,
+    strings: roof.strings,
+  };
+};
+
+export const PERMIT_STATUS_CODE: Record<TerreniPermitStatus, PermitStatus> = {
+  PLANIFIKUAR: 'planifikuar',
+  NE_PROCES: 'ne_proces',
+  KRYER: 'kryer',
+};
+
+export const PERMIT_STATUS_DB: Record<PermitStatus, TerreniPermitStatus> = {
+  planifikuar: TerreniPermitStatus.PLANIFIKUAR,
+  ne_proces: TerreniPermitStatus.NE_PROCES,
+  kryer: TerreniPermitStatus.KRYER,
+};
+
+/** The track of the template with the project's own statuses. */
+export const permitView = (
+  track: KulmParallelTrack,
+  rows: {
+    code: string;
+    status: TerreniPermitStatus;
+    doneDate: Date | null;
+    note: string | null;
+  }[],
+): PermitView => {
+  const byCode = new Map(rows.map((r) => [r.code, r]));
+  const steps = [...track.steps]
+    .sort((a, b) => a.sort - b.sort)
+    .map((s) => {
+      const row = byCode.get(s.code);
+      return {
+        ...s,
+        status: row ? PERMIT_STATUS_CODE[row.status] : ('planifikuar' as const),
+        doneDate: isoDay(row?.doneDate),
+        note: row?.note ?? null,
+      };
+    });
+  return {
+    title: track.title,
+    isProposal: track.isProposal,
+    source: track.source,
+    current: permitCurrentStep(steps),
+    steps,
+  };
+};

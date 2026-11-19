@@ -17,6 +17,7 @@ const files = [
   'terreni-progress.ts',
   'terreni-blueprint.ts',
   'terreni-types.ts',
+  'terreni-kulm.ts',
 ];
 const check = process.argv.includes('--check');
 

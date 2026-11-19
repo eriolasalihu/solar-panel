@@ -50,7 +50,10 @@ if ! DATABASE_URL="$url" npx prisma migrate diff --from-schema-datasource prisma
 fi
 echo "Migrations match the schema."
 
+# TERRENI_KULM_V1 is pinned off so a developer's own .env cannot change what
+# the ground tests see; the roof tests switch it on for themselves.
 NODE_ENV=test \
+TERRENI_KULM_V1=false \
 DATABASE_URL="$url" \
 JWT_SECRET="integration-test-secret-integration-test-secret" \
   npx jest --config test/jest-integration.json --runInBand "$@"

@@ -170,9 +170,19 @@ export async function seedTerreniBlueprint(
 if (require.main === module) {
   const prisma = new PrismaClient();
   seedTerreniBlueprint(prisma)
-    .then((r) => {
+    .then(async (r) => {
       console.log(
         `Terreni blueprint "toke-v1": ${r.phases} phases, ${r.steps} steps, ${r.checks} checks (template #${r.templateId}).`,
+      );
+      // The roof template rides along (required lazily: that file imports
+      // nothing from here, and the ground seed stays usable on its own).
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { seedTerreniKulm } = require('./seed-terreni-kulm') as {
+        seedTerreniKulm: (p: PrismaClient) => Promise<Record<string, number>>;
+      };
+      const k = await seedTerreniKulm(prisma);
+      console.log(
+        `Terreni blueprint "kulm-v1": ${k.phases} phases, ${k.steps} steps, ${k.guideSteps} guide steps, ${k.checks} checks, ${k.permitSteps} permit steps (template #${k.templateId}).`,
       );
     })
     .catch((error) => {

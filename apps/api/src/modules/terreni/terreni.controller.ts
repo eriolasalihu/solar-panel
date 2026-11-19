@@ -41,6 +41,7 @@ import {
   OpenProblemDto,
   PhasePatchDto,
   PhasePlanDto,
+  PermitStepDto,
   PhaseStatusDto,
   PhotoMetaDto,
   PlanDto,
@@ -65,7 +66,7 @@ import { TerreniTemplateService } from './terreni-template.service';
 import { CurrentTerreni, TerreniAccess, TerreniContext } from './terreni.guard';
 
 const PHASE_CODE = /^[PF]\d{1,2}$/;
-const STEP_CODE = /^[PF]\d{1,2}\.\d{1,2}$/;
+const STEP_CODE = /^[PF]\d{1,2}\.H?\d{1,2}$/;
 const OPTION_KEY = /^[a-z]{2,30}$/;
 
 export const phaseCode = (value: string) => {
@@ -142,8 +143,11 @@ export class TerreniController {
   @FieldWorkerAllowed()
   @TerreniAccess('read')
   @Get('template')
-  templateView() {
-    return this.template.view();
+  templateView(@Query('code') code?: string) {
+    // ?code=kulm-v1: the roof template ("Fazat e punës" of a roof project).
+    return this.template.view(
+      code && /^[a-z]+-v\d+$/.test(code) ? code : undefined,
+    );
   }
 
   /** Approve or delete an engineer-check proposal (template level) */
@@ -269,6 +273,21 @@ export class TerreniController {
     @CurrentTerreni() ctx: TerreniContext,
   ) {
     return this.projects.setMountType(projectId, dto, ctx);
+  }
+
+  /** Set one step of "Leja dhe kyçja" (roof projects): status, date, note */
+  @TerreniAccess('manage')
+  @Patch('projects/:projectId/permit/:code')
+  setPermitStep(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('code') code: string,
+    @Body() dto: PermitStepDto,
+    @CurrentTerreni() ctx: TerreniContext,
+  ) {
+    if (!/^K\d{1,2}$/.test(code)) {
+      throw new BadRequestException('Kodi i hapit nuk është i vlefshëm');
+    }
+    return this.projects.setPermitStep(projectId, code, dto, ctx);
   }
 
   // ---------- Phases, steps, checks ----------

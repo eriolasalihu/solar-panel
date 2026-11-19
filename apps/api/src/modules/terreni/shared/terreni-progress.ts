@@ -23,6 +23,19 @@ export type StepKind = 'unit' | 'check';
 export type PhaseStatus = 'planifikuar' | 'ne_pune' | 'kryer' | 'nuk_aplikohet';
 export type ProposalStatus = 'propozim' | 'miratuar' | 'fshire';
 
+/**
+ * How a phase counts its progress. Null / missing: the ground rules (a
+ * unit phase when unitQuantityKey is set, else its steps). The roof
+ * template (kulm-v1) names its rule:
+ * - steps, guide_checklist: steps ticked / steps
+ * - unit: the phase quantity / target
+ * - unit_first_step: the first step's quantity / target; closing the phase
+ *   also needs every engineer-check step done
+ * - avg_steps: the average of the steps' percentages
+ */
+export type ProgressRule =
+  'steps' | 'guide_checklist' | 'unit' | 'unit_first_step' | 'avg_steps';
+
 export interface EngineStep {
   code: string; // "F3.1"
   sort: number;
@@ -30,6 +43,10 @@ export interface EngineStep {
   unitCode: string | null; // "pila", "tabela", "m", "inverterë"
   unitQuantityKey: string | null; // key in quantities
   optionKey: string | null;
+  /** "7.2.4", for messages (optional: the ground template does not need it). */
+  nr?: string;
+  /** A sub-phase that is a quality gate too (roof 7.2.4, 7.2.5, 7.4.1). */
+  isEngineerCheck?: boolean;
 }
 
 export interface EngineCheck {
@@ -53,12 +70,24 @@ export interface EnginePhase {
   optionKey: string | null;
   steps: EngineStep[];
   checks: EngineCheck[];
+  progressRule?: ProgressRule | null;
+  /**
+   * The step whose quantity is the phase's (roof 7.2 -> "F2.1", 7.3 ->
+   * "F3.1"). Such a phase takes no phase-level line.
+   */
+  progressStepCode?: string | null;
 }
 
 export interface EngineTemplate {
+  /** "toke-v1" / "kulm-v1" (missing: the ground template). */
+  code?: string;
   quantityKeys: string[];
   optionKeys: string[];
   phases: EnginePhase[];
+  /** The phases that open the field gate (missing: GATE_PHASES). */
+  gatePhases?: string[];
+  /** The message of a report sent while the gate is closed. */
+  gateClosedMessage?: string;
 }
 
 // ---------- State (what the project has) ----------
@@ -175,6 +204,11 @@ export interface LineInput {
   checkDone: boolean;
   tableLabel?: string | null;
   segmentIndex?: number | null;
+  /** Roof projects: the field ("A") and the strings ("INV1-S03") named. */
+  fieldLabel?: string | null;
+  stringLabels?: string[] | null;
+  /** Roof 7.4: the strings whose Voc was measured. */
+  vocLabels?: string[] | null;
   /** An engineer lets this line pass a cap/order rule: why (audited). */
   overrideReason?: string | null;
 }
@@ -251,6 +285,8 @@ export const MESSAGES = {
     `Nënfazat nuk janë kryer: ${done} nga ${total}.`,
   blockerChecks: (done: number, total: number) =>
     `Kontrollet e miratuara të inxhinierit nuk janë kryer: ${done} nga ${total}.`,
+  blockerInspection: (nr: string, done: number, target: number, unit: string) =>
+    `Inspektimi ${nr} nuk është kryer kudo: ${fmtQty(done)} nga ${fmtQty(target)} ${unit}.`,
   autoDistribution: 'shpërndahet automatikisht në tabelat e radhës',
 } as const;
 
@@ -335,6 +371,9 @@ const stepState = (state: PhaseState, code: string): StepState =>
 
 /** The step whose done quantity is the phase's (sequential phases): the last unit step. */
 export const progressStep = (phase: EnginePhase): EngineStep | null => {
+  if (phase.progressStepCode) {
+    return phase.steps.find((s) => s.code === phase.progressStepCode) ?? null;
+  }
   if (!phase.isSequential) return null;
   const units = phase.steps.filter((s) => s.kind === 'unit');
   return units.length ? (units[units.length - 1] ?? null) : null;
@@ -484,7 +523,11 @@ export function phaseProgress(
   let target: number | null;
   let doneQty: number;
   let pct: number;
-  if (phase.unitQuantityKey) {
+  if (phase.progressRule === 'avg_steps' && appSteps.length) {
+    target = appSteps.length;
+    doneQty = stepsDone;
+    pct = appSteps.reduce((n, s) => n + s.pct, 0) / appSteps.length;
+  } else if (phase.unitQuantityKey) {
     target = quantityOf(project.quantities, phase.unitQuantityKey);
     doneQty = phaseDoneQty(phase, state);
     pct = target > 0 ? clamp01(doneQty / target) : 0;
@@ -533,6 +576,20 @@ export function phaseProgress(
     } else if (!unitPhase && appSteps.length && stepsDone < appSteps.length) {
       blockers.push(MESSAGES.blockerSteps(stepsDone, appSteps.length));
     }
+    if (phase.progressRule === 'unit_first_step') {
+      for (const s of appSteps) {
+        const engineStep = phase.steps.find((x) => x.code === s.code);
+        if (!engineStep?.isEngineerCheck || s.isDone) continue;
+        blockers.push(
+          MESSAGES.blockerInspection(
+            engineStep.nr ?? s.code,
+            s.doneQty,
+            s.target ?? 0,
+            s.unitCode ?? '',
+          ),
+        );
+      }
+    }
     if (checksRequiredDone < required.length) {
       blockers.push(
         MESSAGES.blockerChecks(checksRequiredDone, required.length),
@@ -578,7 +635,7 @@ export function gateOpen(
   template: EngineTemplate,
   state: ProjectState,
 ): boolean {
-  return GATE_PHASES.every((code) => {
+  return (template.gatePhases ?? GATE_PHASES).every((code) => {
     const phase = findPhase(template, code);
     const st = findPhaseState(state, code);
     return !!phase && !!st && st.status === 'kryer';
@@ -676,7 +733,7 @@ export function applyLines(
   } else if (current.status === 'kryer') {
     hard('PHASE_DONE', MESSAGES.phaseDone(phase.nr));
   } else if (phase.section === 'terren' && !gateOpen(template, state)) {
-    hard('GATE_CLOSED', MESSAGES.gateClosed);
+    hard('GATE_CLOSED', template.gateClosedMessage ?? MESSAGES.gateClosed);
   }
   if (violations.length) return { phase: current, violations, overridden };
 
@@ -696,7 +753,11 @@ export function applyLines(
       continue;
     }
     if (line.stepCode === null) {
-      if (!phase.unitQuantityKey || phase.isSequential) {
+      if (
+        !phase.unitQuantityKey ||
+        phase.isSequential ||
+        phase.progressStepCode
+      ) {
         hard(
           'PHASE_LEVEL_NOT_ALLOWED',
           MESSAGES.phaseLevelNotAllowed(phase.nr),
@@ -855,7 +916,8 @@ export function applyLines(
     if (next.status === 'planifikuar') next.status = 'ne_pune';
     if (!next.actualStart || reportDate < next.actualStart)
       next.actualStart = reportDate;
-    if (phase.isSequential) next.doneQty = phaseDoneQty(phase, next);
+    if (phase.isSequential || phase.progressStepCode)
+      next.doneQty = phaseDoneQty(phase, next);
   }
   return { phase: next, violations, overridden };
 }
@@ -1117,5 +1179,10 @@ export function hartaTotals(
 
 // ---------- Photos ----------
 
-/** Minimum photos a field report needs: 3 in the trench phase, else 1. */
-export const minPhotosFor = (phaseCode: string) => (phaseCode === 'F7' ? 3 : 1);
+/**
+ * Minimum photos a field report needs: 3 in the ground trench phase (8.7),
+ * else 1. Phase codes repeat across templates, so a roof template says who
+ * it is (`templateCode`): there F7 is the commissioning, 1 photo.
+ */
+export const minPhotosFor = (phaseCode: string, templateCode?: string) =>
+  phaseCode === 'F7' && (!templateCode || templateCode === 'toke-v1') ? 3 : 1;
