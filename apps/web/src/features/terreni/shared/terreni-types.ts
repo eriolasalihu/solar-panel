@@ -24,6 +24,16 @@ import type {
   Violation,
 } from './terreni-progress';
 import type { MountTypeCode, ReportStatusCode } from './terreni-blueprint';
+import type {
+  KulmGate,
+  KulmGuideJson,
+  KulmParallelStep,
+  KulmQuantityKey,
+  PermitStatus,
+  RoofConfig,
+  RoofFieldState,
+  RoofStringState,
+} from './terreni-kulm';
 
 export type { MountTypeCode, ReportStatusCode };
 
@@ -113,6 +123,19 @@ export interface TemplateStepView {
   isEditableSlot: boolean;
   documentNote: string | null;
   optionKey: string | null;
+  // ---- Roof template (kulm-v1); missing or null on the ground one ----
+  unitLabel?: string | null;
+  /** The numbered "Hap pas hapi" list (Propozim). */
+  howTo?: string[];
+  howToLabel?: string | null;
+  /** "Si raportohet": what gets recorded or reported. */
+  record?: string | null;
+  isQuestion?: boolean;
+  questionNote?: string | null;
+  /** "nëse ndryshon" */
+  conditionTag?: string | null;
+  /** A proposed step of a checklist guide (7.1, 7.7), ticked like a sub-phase. */
+  isGuide?: boolean;
 }
 
 export interface TemplateCheckView {
@@ -147,6 +170,17 @@ export interface TemplatePhaseView {
   dependsOn: string[];
   enables: string[];
   documentRemark: string | null;
+  // ---- Roof template (kulm-v1); missing or null on the ground one ----
+  why?: string | null;
+  whyIsProposal?: boolean;
+  safetyNote?: string | null;
+  questionNote?: string | null;
+  progressRule?: string | null;
+  /** The proposed steps of a phase the document does not split. */
+  guide?: KulmGuideJson | null;
+  reportingUnitText?: string | null;
+  dependsOnText?: string[];
+  enablesText?: string[];
   steps: TemplateStepView[];
   checks: TemplateCheckView[];
 }
@@ -163,6 +197,10 @@ export interface TemplateView {
   options: TemplateOptionView[];
   sections: TemplateSectionView[];
   phases: TemplatePhaseView[];
+  // ---- Roof template (kulm-v1) ----
+  projectTypes?: MountTypeCode[];
+  quantityLabels?: KulmQuantityKey[] | null;
+  gate?: KulmGate | null;
 }
 
 // ---------- Projects list ----------
@@ -212,6 +250,13 @@ export interface ProjectRow {
   /** null: not a ground project / blueprint not started (office). */
   hasReportToday: boolean | null;
   isLive: boolean;
+  /**
+   * The project's mount type has a template (TOKE always; KULM and FABRIKE
+   * with TERRENI_KULM_V1 on). false: the row shows `notice` and stays locked.
+   */
+  phasesAvailable?: boolean;
+  /** "Fazat për kulme: në përgatitje" / "Fazat për shtëpi: në përgatitje". */
+  notice?: string | null;
 }
 
 /** GET /terreni/projects */
@@ -227,6 +272,8 @@ export interface ProjectList {
     withoutReportToday: { id: number; title: string }[];
     reviewQueue: number;
   };
+  /** TERRENI_KULM_V1: roof projects have their phases. */
+  kulmEnabled?: boolean;
 }
 
 // ---------- Project detail ----------
@@ -244,6 +291,43 @@ export interface ProjectHeader {
   mountTypeLabel: string;
   stage: string;
   isLive: boolean;
+  /** See ProjectRow. */
+  phasesAvailable?: boolean;
+  notice?: string | null;
+  /** The template the project would get ("toke-v1" / "kulm-v1"), or null. */
+  templateCode?: string | null;
+}
+
+/** One step of "Leja dhe kyçja" on a project. */
+export interface PermitStepView extends KulmParallelStep {
+  status: PermitStatus;
+  doneDate: string | null;
+  note: string | null;
+}
+
+/** The parallel track "Leja dhe kyçja" (roof projects; a proposal). */
+export interface PermitView {
+  title: string;
+  isProposal: boolean;
+  source: string;
+  /** "hapi n nga 7" */
+  current: number;
+  steps: PermitStepView[];
+}
+
+/** PATCH /terreni/projects/:projectId/permit/:code */
+export interface PermitStepInput {
+  status: PermitStatus;
+  doneDate?: string | null;
+  note?: string | null;
+}
+
+/** The roof's fields and strings (GET …/harta, and the Plani card). */
+export interface RoofView {
+  panelsPerString: number;
+  stringsPerInverter: number[];
+  fields: RoofFieldState[];
+  strings: RoofStringState[];
 }
 
 export interface BlueprintView {
@@ -260,6 +344,10 @@ export interface BlueprintView {
   createdAt: string;
   /** e.g. the blocks' tables differ from quantities.tabela (never refused). */
   warnings?: string[];
+  // ---- Roof projects ----
+  roofConfig?: RoofConfig | null;
+  quantityLabels?: KulmQuantityKey[] | null;
+  gate?: KulmGate | null;
 }
 
 export interface StepView extends TemplateStepView {
@@ -356,6 +444,10 @@ export interface ProjectDetail {
   members: MemberView[];
   reportsCount: number;
   hasReportToday: boolean | null;
+  /** Roof projects: the parallel track; null / missing on ground projects. */
+  permit?: PermitView | null;
+  /** Roof projects: the fields and strings. */
+  roof?: RoofView | null;
 }
 
 // ---------- Harta ----------
@@ -393,6 +485,8 @@ export interface HartaView {
     layersM: number[];
     segments: SegmentView[];
   };
+  /** Roof projects: fields → strings instead of blocks → tables. */
+  roof?: RoofView | null;
 }
 
 // ---------- Reports ----------
@@ -406,6 +500,9 @@ export interface ReportLineView {
   checkDone: boolean;
   tableLabel: string | null;
   segmentIndex: number | null;
+  fieldLabel?: string | null;
+  stringLabels?: string[];
+  vocLabels?: string[];
   overrideReason: string | null;
   /** "+14 pila", "+2 tabela beams (B7)", "✓ 8.6.1" */
   label: string;
@@ -552,6 +649,19 @@ export interface InstantiateInput {
   workdays?: number[];
   fieldStart?: string | null;
   plannedEnd?: string | null;
+  /** Roof projects: the fields and strings are generated from this. */
+  roof?: RoofInput | null;
+}
+
+/**
+ * The roof configuration of "Fillo fazat e punës": strings per field
+ * (Fusha A, B, …), the inverters the strings are spread on, and the panels
+ * of one string. panele, stringje and fusha follow from it.
+ */
+export interface RoofInput {
+  stringsPerField: number[];
+  inverters: number;
+  panelsPerString: number;
 }
 
 export interface SetOptionInput {
@@ -636,6 +746,10 @@ export interface ReporterPhaseCard {
   /** Table labels / segment indexes the form may offer. */
   tableLabels: string[];
   segmentCount: number;
+  /** Roof projects: the fields and strings the form may offer. */
+  roof?: RoofView | null;
+  /** "kulm-v1" on roof projects (missing: ground). */
+  templateCode?: string;
 }
 
 /** GET /terreni/my/context */

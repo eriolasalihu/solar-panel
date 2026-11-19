@@ -2,7 +2,8 @@ import { IconRuler } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { projectPath } from '@/routes/paths';
 import { formatQty } from '@/features/terreni/format';
-import type { ProjectDetail } from '@/features/terreni/shared';
+import { isRoofTemplate, type ProjectDetail } from '@/features/terreni/shared';
+import { cx } from '@/components/common';
 import {
   Chip,
   inWorkText,
@@ -42,6 +43,12 @@ const ProjectHeaderCard = ({
   const title = project.capacityLabel
     ? `${project.title}, ${project.capacityLabel}`
     : project.title;
+  // A roof project names its own quantities (six, from its template).
+  const roof = isRoofTemplate(blueprint?.templateCode ?? project.templateCode);
+  const strip =
+    roof && blueprint?.quantityLabels?.length
+      ? blueprint.quantityLabels
+      : QUANTITY_STRIP;
 
   return (
     <TCard padding={false} as='section' aria-label='Projekti'>
@@ -57,11 +64,19 @@ const ProjectHeaderCard = ({
           </div>
           <div className='mt-3 flex flex-wrap items-center gap-2'>
             <Chip tone='primary'>
-              {project.mountTypeLabel} · fazat e punës në tokë
+              {roof
+                ? 'Në kulm · fazat e punës në kulm'
+                : `${project.mountTypeLabel} · fazat e punës në tokë`}
             </Chip>
             {progress && (
               <Chip tone='warning'>
-                {inWorkText(inProgress, progress.gateOpen)}
+                {inWorkText(inProgress, progress.gateOpen, roof)}
+              </Chip>
+            )}
+            {detail.permit && (
+              <Chip tone='soft'>
+                Kyçja: hapi {detail.permit.current} nga{' '}
+                {detail.permit.steps.length}
               </Chip>
             )}
             <LiveChip live={live} />
@@ -85,11 +100,23 @@ const ProjectHeaderCard = ({
       </div>
       {blueprint && (
         <>
-          <dl className='grid grid-cols-2 border-t border-line sm:grid-cols-4 xl:grid-cols-7'>
-            {QUANTITY_STRIP.map(({ key, label, unit }, i) => (
+          <dl
+            className={cx(
+              'grid grid-cols-2 border-t border-line',
+              roof
+                ? 'sm:grid-cols-3 xl:grid-cols-6'
+                : 'sm:grid-cols-4 xl:grid-cols-7',
+            )}
+          >
+            {strip.map(({ key, label, unit }, i) => (
               <div
                 key={key}
-                className='border-b border-r border-line px-4 py-3.5 last:border-r-0 sm:border-b-0 sm:px-[18px] [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:[&:nth-child(7n)]:border-r-0'
+                className={cx(
+                  'border-b border-r border-line px-4 py-3.5 last:border-r-0 sm:px-[18px] [&:nth-child(2n)]:border-r-0',
+                  roof
+                    ? 'sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 sm:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:[&:nth-child(3n)]:border-r xl:[&:nth-child(6n)]:border-r-0'
+                    : 'sm:border-b-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:[&:nth-child(7n)]:border-r-0',
+                )}
                 data-index={i}
               >
                 <dd className='text-lg font-extrabold tabular-nums text-default'>

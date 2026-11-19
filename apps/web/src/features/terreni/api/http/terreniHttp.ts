@@ -16,6 +16,7 @@ import type {
   PhaseStatusInput,
   PhaseView,
   PhotoUploadResult,
+  PermitStepInput,
   PlanInput,
   ProblemStatusCode,
   ProblemView,
@@ -71,7 +72,10 @@ const project = (projectId: number) => `/terreni/projects/${projectId}`;
 
 export const terreniHttp: TerreniApi = {
   me: () => get<TerreniMe>('/terreni/me'),
-  template: () => get<TemplateView>('/terreni/template'),
+  template: (code) =>
+    get<TemplateView>(
+      code ? `/terreni/template?code=${code}` : '/terreni/template',
+    ),
   decideCheck: (checkId, input: DecideCheckInput) =>
     post<TemplateCheckView>(
       `/terreni/template/checks/${checkId}/decide`,
@@ -97,6 +101,8 @@ export const terreniHttp: TerreniApi = {
     patch<ProjectDetail>(`${project(projectId)}/plan`, input),
   setMountType: (projectId, input: MountTypeInput) =>
     patch<ProjectDetail>(`${project(projectId)}/mount-type`, input),
+  setPermitStep: (projectId, code, input: PermitStepInput) =>
+    patch<ProjectDetail>(`${project(projectId)}/permit/${code}`, input),
 
   setPhaseStatus: (projectId, code, input: PhaseStatusInput) =>
     patch<PhaseView>(`${project(projectId)}/phases/${code}/status`, input),

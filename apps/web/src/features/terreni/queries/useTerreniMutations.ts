@@ -8,6 +8,7 @@ import type {
   OpenProblemInput,
   PhasePatchInput,
   PhaseStatusInput,
+  PermitStepInput,
   PlanInput,
   ProjectDetail,
   ResolveProblemInput,
@@ -108,6 +109,19 @@ export function useSetQuantities(projectId: number) {
       queryClient.setQueryData(TERRENI_KEYS.project(projectId), detail),
     invalidate: ALL,
     successMessage: 'Sasitë e projektit u ruajtën.',
+  });
+}
+
+/** One step of "Leja dhe kyçja" (roof projects). */
+export function useSetPermitStep(projectId: number) {
+  const queryClient = useQueryClient();
+  return useApiMutation({
+    mutationFn: ({ code, ...input }: PermitStepInput & { code: string }) =>
+      createTerreniApi().setPermitStep(projectId, code, input),
+    onSuccess: (detail) =>
+      queryClient.setQueryData(TERRENI_KEYS.project(projectId), detail),
+    invalidate: ALL,
+    successMessage: 'Hapi i lejes u ruajt.',
   });
 }
 

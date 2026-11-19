@@ -7,6 +7,7 @@ import type {
   TableView,
 } from '@/features/terreni/shared';
 import { Banner, TCard } from '@/features/terreni/components';
+import RoofHarta from './RoofHarta';
 
 const STEP_NAMES = [
   'pa filluar',
@@ -172,6 +173,9 @@ const HartaTab = ({
       </div>
     );
   }
+
+  // A roof project: fields → strings instead of blocks → tables.
+  if (harta.roof) return <RoofHarta phase={phase} roof={harta.roof} />;
 
   if (phase.code === 'F3') {
     return (

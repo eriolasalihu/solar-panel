@@ -38,17 +38,20 @@ import {
   addDays,
   type CheckView,
   daysBetween,
+  FREE_SLOT_TAG,
   type PhaseView,
   type ProjectDetail,
   type ReportView,
   type StepView,
   type TerreniCapabilities,
 } from '@/features/terreni/shared';
+import { GuideCard, PhaseNotes, WhyBox } from './RoofPhaseParts';
 import {
   Banner,
   Bar,
   Chip,
   Eyebrow,
+  isRoofPhase,
   isUnitPhase,
   ReportRow,
   SketchBox,
@@ -206,8 +209,17 @@ const Hero = ({
                   {p.unitLabel ?? p.unitCode}{' '}
                   <span className='text-xs font-normal text-tertiary'>
                     · objektivi {formatQty(p.target)} {p.unitCode}
+                    {phase.progressRule === 'unit_first_step'
+                      ? ' · inspektimet për fushë'
+                      : ''}
                   </span>
                 </>
+              ) : phase.guide?.isChecklist ? (
+                'Lista e hapave (✓ për çdo hap)'
+              ) : isRoofPhase(phase) &&
+                phase.reportingUnitText &&
+                phase.reportingUnitText !== 'Listë kontrolli' ? (
+                phase.reportingUnitText
               ) : phase.steps.length ? (
                 'Lista e hapave (✓ për çdo nënfazë)'
               ) : (
@@ -217,7 +229,12 @@ const Hero = ({
             <Fact label='Ref. në dokument'>
               <span className='tabular-nums'>{phase.ref}</span>{' '}
               <span className='text-xs font-normal text-tertiary'>
-                · {isPara ? 'Para terrenit' : 'Implementimi (8)'}
+                ·{' '}
+                {isPara
+                  ? 'Para terrenit'
+                  : isRoofPhase(phase)
+                    ? 'Implementimi (7)'
+                    : 'Implementimi (8)'}
               </span>
             </Fact>
             {phase.optionKey && (
@@ -235,6 +252,7 @@ const Hero = ({
               </Fact>
             )}
           </div>
+          <WhyBox phase={phase} />
         </div>
       </div>
     </TCard>
@@ -289,7 +307,8 @@ const ProgressCard = ({
     <>
       {p.stepsDone}{' '}
       <small className='text-[15px] font-semibold tracking-normal text-secondary'>
-        / {p.stepsApplicable} hapa
+        / {p.stepsApplicable}{' '}
+        {phase.progressRule === 'avg_steps' ? 'nënfaza të mbyllura' : 'hapa'}
       </small>
     </>
   ) : done ? (
@@ -475,7 +494,7 @@ const ProgressCard = ({
       <div className='flex flex-wrap items-baseline justify-between gap-3'>
         <div>
           <div className='text-[12.5px] text-secondary'>
-            {unit
+            {unit || phase.progressRule === 'avg_steps'
               ? 'Progresi · nga raportet e pranuara'
               : 'Progresi · nga hapat e shënuar'}
           </div>
@@ -607,9 +626,12 @@ const ProblemsCard = ({
 export const StepRow = ({
   step,
   onOpen,
+  roof = false,
 }: {
   step: StepView;
   onOpen: (step: StepView) => void;
+  /** A roof sub-phase: its own tags (Pyetje, the condition, "Vend i lirë"). */
+  roof?: boolean;
 }) => {
   const unit = step.kind === 'unit' && step.target !== null;
   let right: ReactNode;
@@ -682,8 +704,12 @@ export const StepRow = ({
           </span>
           <span>{step.title}</span>
           {step.documentNote && <Tag kind='opt'>{step.documentNote}</Tag>}
+          {step.isQuestion && <Tag kind='ask' />}
+          {step.conditionTag && <Tag kind='cond'>{step.conditionTag}</Tag>}
           {step.isEngineerCheck && <Tag kind='ctl' />}
-          {step.isEditableSlot && <Tag kind='opt'>editueshme</Tag>}
+          {step.isEditableSlot && (
+            <Tag kind='opt'>{roof ? FREE_SLOT_TAG : 'editueshme'}</Tag>
+          )}
         </div>
         {step.description && (
           <div className='mt-0.5 line-clamp-2 text-[12.5px] text-secondary'>
@@ -711,14 +737,17 @@ const StepsCard = ({
   onOpenStep: (step: StepView) => void;
 }) => {
   const notify = useNotification();
-  const applicable = phase.steps.filter((s) => s.applicable);
+  const roof = isRoofPhase(phase);
+  // The proposed steps of a checklist guide have their own card.
+  const steps = phase.steps.filter((s) => !s.isGuide);
+  const applicable = steps.filter((s) => s.applicable);
   const done = applicable.filter((s) =>
     s.kind === 'check' ? s.isDone : s.pct >= 1,
   ).length;
   const allUnit =
     applicable.length > 0 && applicable.every((s) => s.kind === 'unit');
-  const count = phase.steps.length
-    ? allUnit && !done
+  const count = steps.length
+    ? allUnit && !done && !roof
       ? ` (${applicable.length} hapa)`
       : ` (${done} nga ${applicable.length})`
     : '';
@@ -741,21 +770,25 @@ const StepsCard = ({
           title={`Nënfazat${count}`}
           sub={
             phase.isSequential
-              ? 'Radha është e detyrueshme: hapi tjetër fillon kur i pari është kryer për tabelën / segmentin.'
-              : phase.steps.length
-                ? 'Siç janë në dokumentin e inxhinierit.'
+              ? roof
+                ? 'Radha është e detyrueshme: hapi tjetër fillon kur i pari është kryer për fushën.'
+                : 'Radha është e detyrueshme: hapi tjetër fillon kur i pari është kryer për tabelën / segmentin.'
+              : steps.length
+                ? phase.guide && !phase.guide.isChecklist && phase.code === 'P6'
+                  ? 'Grupet e materialit, siç janë në dokumentin e inxhinierit.'
+                  : 'Siç janë në dokumentin e inxhinierit.'
                 : 'Dokumenti nuk ka nënfaza për këtë fazë.'
           }
           action={
             phase.isSequential ? (
               <span className='inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11.5px] font-semibold text-secondary'>
-                <IconList size={13} aria-hidden /> 1 → {phase.steps.length}
+                <IconList size={13} aria-hidden /> 1 → {steps.length}
               </span>
             ) : undefined
           }
         />
       </div>
-      {phase.steps.length === 0 ? (
+      {steps.length === 0 ? (
         <div className='px-5 pb-5 pt-4'>
           <Banner tone='info' className='mb-3'>
             {unit ? (
@@ -772,8 +805,13 @@ const StepsCard = ({
         </div>
       ) : (
         <div className='mt-3'>
-          {phase.steps.map((step) => (
-            <StepRow key={step.code} step={step} onOpen={onOpenStep} />
+          {steps.map((step) => (
+            <StepRow
+              key={step.code}
+              step={step}
+              onOpen={onOpenStep}
+              roof={roof}
+            />
           ))}
           {addButton && (
             <div className='border-t border-line px-5 py-3.5'>{addButton}</div>
@@ -963,6 +1001,48 @@ const DepButton = ({
   );
 };
 
+/**
+ * A dependency as the roof pack words it ("7.3 Kabllot DC"). It opens the
+ * phase whose number it starts with; a text without one is a plain chip.
+ */
+const DepText = ({
+  text,
+  detail,
+  onPick,
+}: {
+  text: string;
+  detail: ProjectDetail;
+  onPick: (code: string) => void;
+}) => {
+  const nr = text.split(' ')[0];
+  const target = detail.phases.find((p) => p.nr === nr);
+  const chip =
+    'inline-flex items-center gap-1.5 rounded-full bg-surface px-[11px] py-[5px] text-[12.5px] font-semibold ring-1 ring-line';
+  if (!target)
+    return <span className={cx(chip, 'text-secondary')}>{text}</span>;
+  const status = target.progress.status;
+  const DepIcon =
+    status === 'kryer'
+      ? IconCheck
+      : status === 'ne_pune'
+        ? IconPlayerPlay
+        : IconClock;
+  return (
+    <button
+      type='button'
+      onClick={() => onPick(target.code)}
+      className={cx(
+        chip,
+        'hover:ring-line-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+        status === 'kryer' ? 'text-success-fg' : 'text-secondary',
+      )}
+    >
+      <DepIcon size={13} aria-hidden />
+      {text}
+    </button>
+  );
+};
+
 // ---------- Mark done ----------
 
 const MarkDoneModal = ({
@@ -1085,11 +1165,22 @@ const PhaseTab = ({
         canResolve={capabilities.review}
       />
 
-      <StepsCard
+      {!na && <PhaseNotes phase={phase} />}
+
+      <GuideCard
         phase={phase}
+        projectId={detail.project.id}
         capabilities={capabilities}
-        onOpenStep={onOpenStep}
       />
+
+      {/* A checklist guide (roof 7.1, 7.7) stands in place of "Nënfazat". */}
+      {!phase.guide?.isChecklist && (
+        <StepsCard
+          phase={phase}
+          capabilities={capabilities}
+          onOpenStep={onOpenStep}
+        />
+      )}
 
       <ChecksCard
         phase={phase}
@@ -1145,7 +1236,16 @@ const PhaseTab = ({
             <div>
               <Eyebrow className='mb-2'>Varet nga</Eyebrow>
               <div className='flex flex-wrap gap-2'>
-                {phase.dependsOn.length ? (
+                {phase.dependsOnText?.length ? (
+                  phase.dependsOnText.map((text) => (
+                    <DepText
+                      key={text}
+                      text={text}
+                      detail={detail}
+                      onPick={onPick}
+                    />
+                  ))
+                ) : phase.dependsOn.length ? (
                   phase.dependsOn.map((code) => (
                     <DepButton
                       key={code}
@@ -1164,7 +1264,16 @@ const PhaseTab = ({
             <div>
               <Eyebrow className='mb-2'>Mundëson</Eyebrow>
               <div className='flex flex-wrap gap-2'>
-                {phase.enables.length ? (
+                {phase.enablesText?.length ? (
+                  phase.enablesText.map((text) => (
+                    <DepText
+                      key={text}
+                      text={text}
+                      detail={detail}
+                      onPick={onPick}
+                    />
+                  ))
+                ) : phase.enables.length ? (
                   phase.enables.map((code) => (
                     <DepButton
                       key={code}

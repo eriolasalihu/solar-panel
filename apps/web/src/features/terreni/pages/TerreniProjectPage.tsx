@@ -17,6 +17,7 @@ import {
   Banner,
   BlueprintTab,
   HartaTab,
+  NoPhasesNotice,
   PhaseRail,
   PhaseTab,
   PlaniTab,
@@ -25,6 +26,7 @@ import {
   reportablePhasesOf,
   ReportForm,
   ReviewPanel,
+  RoofStartModal,
   StepDetailModal,
   TCard,
   useProjectView,
@@ -40,8 +42,12 @@ import {
   useTerreniTemplate,
 } from '@/features/terreni/queries';
 import { TERRENI_PATHS, type TerreniTab } from '../routes';
-import type { ReportView, StepView } from '@/features/terreni/shared';
-import { Sketch } from '@/features/terreni/sketches';
+import {
+  isRoofTemplate,
+  type ReportView,
+  type StepView,
+} from '@/features/terreni/shared';
+import { Sketch, SketchTemplateContext } from '@/features/terreni/sketches';
 import TerreniClosed from './TerreniClosed';
 import '../terreni.css';
 
@@ -87,7 +93,17 @@ const TerreniProjectPage = () => {
   const [search, setSearch] = useSearchParams();
   const projectId = Number(useProjectView(undefined).projectId);
   const detail = useTerreniProject(projectId || null);
-  const template = useTerreniTemplate(!me.closed);
+  // The project's own template: the blueprint's, else its mount type's.
+  const templateCode =
+    detail.data?.blueprint?.templateCode ??
+    detail.data?.project.templateCode ??
+    null;
+  const isRoof = isRoofTemplate(templateCode);
+  const template = useTerreniTemplate(
+    !me.closed && (detail.isSuccess || detail.isError),
+    isRoof ? templateCode : null,
+  );
+  const [startingRoof, setStartingRoof] = useState(false);
   const view = useProjectView(detail.data);
   const [paraOpen, setParaOpen] = useState<boolean | null>(null);
   const [step, setStep] = useState<StepView | null>(null);
@@ -180,14 +196,53 @@ const TerreniProjectPage = () => {
     );
   }
 
-  // A roof project, or a ground one whose phases were never opened.
-  if (!data.blueprint || !data.progress) {
-    const ground = data.project.mountType === 'TOKE';
+  // A project without phases for its type, or one whose phases were never
+  // opened (ground: one click; roof: the fields and strings first).
+  const available =
+    data.project.phasesAvailable ?? data.project.mountType === 'TOKE';
+  if (!data.blueprint || !data.progress || !available) {
+    const ground = available && !isRoof;
     return (
       <Box className='flex flex-col gap-[18px]'>
         {back}
-        <ProjectHeaderCard detail={data} live={live} />
-        {ground ? (
+        <ProjectHeaderCard
+          detail={
+            available ? data : { ...data, blueprint: null, progress: null }
+          }
+          live={live}
+        />
+        {available && isRoof ? (
+          <>
+            <EmptyState
+              icon={IconPlayerPlay}
+              title='Fazat e punës në kulm nuk janë hapur ende për këtë projekt.'
+              action={
+                me.capabilities.manage ? (
+                  <Button
+                    onClick={() => setStartingRoof(true)}
+                    leftSection={<IconPlayerPlay size={16} aria-hidden />}
+                  >
+                    Fillo fazat e punës
+                  </Button>
+                ) : undefined
+              }
+            >
+              Inxhinieri i hap me “Fillo fazat e punës”: 13 fazat, nënfazat dhe
+              kontrollet e blueprint-it për kulme, me fushat dhe stringjet e
+              kulmit.
+            </EmptyState>
+            <RoofStartModal
+              opened={startingRoof}
+              onClose={() => setStartingRoof(false)}
+              loading={instantiate.isPending}
+              onSubmit={(input) =>
+                instantiate.mutate(input, {
+                  onSuccess: () => setStartingRoof(false),
+                })
+              }
+            />
+          </>
+        ) : ground ? (
           <EmptyState
             icon={IconPlayerPlay}
             title='Fazat e punës në tokë nuk janë hapur ende për këtë projekt.'
@@ -209,14 +264,12 @@ const TerreniProjectPage = () => {
         ) : (
           <TCard className='flex flex-col items-center gap-4 py-8 text-center'>
             <div className='w-40'>
-              <Sketch id='P1.3' className='tr-sketch' />
+              <Sketch id='P1.3' template='toke-v1' className='tr-sketch' />
             </div>
-            <Banner tone='warn' className='max-w-xl text-left'>
-              <b>Fazat e terrenit për kulme nuk janë ende në aplikacion.</b> Ky
-              blueprint vlen vetëm për projekte në tokë. Fazat për kulme,
-              fabrika dhe shtëpi dallojnë dhe do të ndërtohen veçmas, me
-              dokumentin e inxhinierit për to.
-            </Banner>
+            <NoPhasesNotice
+              notice={data.project.notice}
+              className='max-w-xl text-left'
+            />
           </TCard>
         )}
       </Box>
@@ -229,172 +282,176 @@ const TerreniProjectPage = () => {
   const shownReport = openReport ?? (linkedId ? (linked.data ?? null) : null);
 
   return (
-    <Box className='flex flex-col gap-[18px]'>
-      {back}
-      <ProjectHeaderCard detail={data} live={live} />
+    <SketchTemplateContext.Provider value={templateCode ?? undefined}>
+      <Box className='flex flex-col gap-[18px]'>
+        {back}
+        <ProjectHeaderCard detail={data} live={live} />
 
-      <div className='grid items-start gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)]'>
-        <PhaseRail
-          phases={data.phases}
-          progress={data.progress}
-          activeCode={view.phaseCode}
-          onPick={(code) => {
-            view.setPhase(code);
-            setParaOpen((open) =>
-              data.phases.find((p) => p.code === code)?.section === 'para'
-                ? true
-                : open,
-            );
-          }}
-          paraOpen={paraOpen}
-          onTogglePara={() =>
-            setParaOpen((open) => {
-              const allDone =
-                data.progress!.paraDone === data.progress!.paraTotal;
-              const current = open ?? (!allDone || phase?.section === 'para');
-              return !current;
-            })
-          }
-          strip={!wide}
-        />
+        <div className='grid items-start gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)]'>
+          <PhaseRail
+            phases={data.phases}
+            progress={data.progress}
+            gate={data.blueprint.gate}
+            activeCode={view.phaseCode}
+            onPick={(code) => {
+              view.setPhase(code);
+              setParaOpen((open) =>
+                data.phases.find((p) => p.code === code)?.section === 'para'
+                  ? true
+                  : open,
+              );
+            }}
+            paraOpen={paraOpen}
+            onTogglePara={() =>
+              setParaOpen((open) => {
+                const allDone =
+                  data.progress!.paraDone === data.progress!.paraTotal;
+                const current = open ?? (!allDone || phase?.section === 'para');
+                return !current;
+              })
+            }
+            strip={!wide}
+          />
 
-        <Tabs
-          value={view.tab}
-          onChange={(value) => value && view.setTab(value as TerreniTab)}
-          keepMounted={false}
-          className='flex min-w-0 flex-col gap-4'
-        >
-          <Tabs.List>
-            {TABS.map(({ value, label, icon: TabIcon }) => (
-              <Tabs.Tab
-                key={value}
-                value={value}
-                leftSection={<TabIcon size={15} aria-hidden />}
-              >
-                {value === 'raportet'
-                  ? `${label} (${data.reportsCount})`
-                  : label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
+          <Tabs
+            value={view.tab}
+            onChange={(value) => value && view.setTab(value as TerreniTab)}
+            keepMounted={false}
+            className='flex min-w-0 flex-col gap-4'
+          >
+            <Tabs.List>
+              {TABS.map(({ value, label, icon: TabIcon }) => (
+                <Tabs.Tab
+                  key={value}
+                  value={value}
+                  leftSection={<TabIcon size={15} aria-hidden />}
+                >
+                  {value === 'raportet'
+                    ? `${label} (${data.reportsCount})`
+                    : label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
 
-          <Tabs.Panel value='faza'>
-            {phase && (
-              <PhaseTab
+            <Tabs.Panel value='faza'>
+              {phase && (
+                <PhaseTab
+                  detail={data}
+                  phase={phase}
+                  capabilities={me.capabilities}
+                  onPick={(code) => view.setPhase(code)}
+                  onOpenStep={setStep}
+                  onReport={view.openReport}
+                  onAllReports={() => view.setTab('raportet')}
+                  onOpenReport={setOpenReport}
+                />
+              )}
+            </Tabs.Panel>
+            <Tabs.Panel value='harta'>
+              {phase && (
+                <HartaTab
+                  phase={phase}
+                  harta={harta.data}
+                  loading={harta.isLoading}
+                />
+              )}
+            </Tabs.Panel>
+            <Tabs.Panel value='plani'>
+              <PlaniTab
                 detail={data}
-                phase={phase}
-                capabilities={me.capabilities}
-                onPick={(code) => view.setPhase(code)}
-                onOpenStep={setStep}
-                onReport={view.openReport}
-                onAllReports={() => view.setTab('raportet')}
-                onOpenReport={setOpenReport}
-              />
-            )}
-          </Tabs.Panel>
-          <Tabs.Panel value='harta'>
-            {phase && (
-              <HartaTab
-                phase={phase}
-                harta={harta.data}
-                loading={harta.isLoading}
-              />
-            )}
-          </Tabs.Panel>
-          <Tabs.Panel value='plani'>
-            <PlaniTab
-              detail={data}
-              template={template.data}
-              capabilities={me.capabilities}
-              onPick={(code) => view.setPhase(code, true)}
-            />
-          </Tabs.Panel>
-          <Tabs.Panel value='raportet'>
-            <RaportetTab
-              detail={data}
-              capabilities={me.capabilities}
-              onReport={() =>
-                reportPhases[0] &&
-                view.openReport(
-                  view.phaseCode &&
-                    reportPhases.some((p) => p.phase.code === view.phaseCode)
-                    ? view.phaseCode
-                    : reportPhases[0].phase.code,
-                )
-              }
-              onOpen={setOpenReport}
-            />
-          </Tabs.Panel>
-          <Tabs.Panel value='blueprint'>
-            {template.data ? (
-              <BlueprintTab
                 template={template.data}
-                detail={data}
+                capabilities={me.capabilities}
                 onPick={(code) => view.setPhase(code, true)}
               />
+            </Tabs.Panel>
+            <Tabs.Panel value='raportet'>
+              <RaportetTab
+                detail={data}
+                capabilities={me.capabilities}
+                onReport={() =>
+                  reportPhases[0] &&
+                  view.openReport(
+                    view.phaseCode &&
+                      reportPhases.some((p) => p.phase.code === view.phaseCode)
+                      ? view.phaseCode
+                      : reportPhases[0].phase.code,
+                  )
+                }
+                onOpen={setOpenReport}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value='blueprint'>
+              {template.data ? (
+                <BlueprintTab
+                  template={template.data}
+                  detail={data}
+                  onPick={(code) => view.setPhase(code, true)}
+                />
+              ) : (
+                <Skeleton height={400} radius={18} />
+              )}
+            </Tabs.Panel>
+          </Tabs>
+        </div>
+
+        {phase && (
+          <StepDetailModal
+            projectId={data.project.id}
+            phase={phase}
+            step={step}
+            capabilities={me.capabilities}
+            onClose={() => setStep(null)}
+            onReport={(code) => {
+              setStep(null);
+              view.openReport(code);
+            }}
+          />
+        )}
+
+        <Sheet
+          opened={reporting !== null}
+          onClose={view.closeReport}
+          title={
+            reporting
+              ? `Raporto për fazën ${data.phases.find((p) => p.code === reporting)?.nr ?? ''} — ${data.phases.find((p) => p.code === reporting)?.shortTitle ?? ''}`
+              : 'Raport nga terreni'
+          }
+          size='lg'
+        >
+          {reporting !== null &&
+            (reportPhases.length ? (
+              <ReportForm
+                key={reporting}
+                scope={{ kind: 'project', projectId: data.project.id }}
+                projectTitle={data.project.title}
+                phases={reportPhases}
+                initialPhase={reporting}
+                today={data.today}
+                reporterLabel={reporterLabel}
+                check={(input) =>
+                  createTerreniApi().checkReport(data.project.id, input)
+                }
+                onDone={view.closeReport}
+                onCancel={view.closeReport}
+              />
             ) : (
-              <Skeleton height={400} radius={18} />
-            )}
-          </Tabs.Panel>
-        </Tabs>
-      </div>
+              <Banner tone='info'>
+                {data.progress.gateOpen
+                  ? 'Asnjë fazë në terren nuk pranon raporte tani.'
+                  : (data.blueprint.gate?.textClosed ??
+                    'Porta e terrenit është e mbyllur — puna në terren fillon pas porosisë (6) dhe piketimit (7).')}
+              </Banner>
+            ))}
+        </Sheet>
 
-      {phase && (
-        <StepDetailModal
-          projectId={data.project.id}
-          phase={phase}
-          step={step}
+        <ReviewPanel
+          report={shownReport}
+          loading={Boolean(linkedId) && !openReport && linked.isLoading}
           capabilities={me.capabilities}
-          onClose={() => setStep(null)}
-          onReport={(code) => {
-            setStep(null);
-            view.openReport(code);
-          }}
+          onClose={closeLinked}
         />
-      )}
-
-      <Sheet
-        opened={reporting !== null}
-        onClose={view.closeReport}
-        title={
-          reporting
-            ? `Raporto për fazën ${data.phases.find((p) => p.code === reporting)?.nr ?? ''} — ${data.phases.find((p) => p.code === reporting)?.shortTitle ?? ''}`
-            : 'Raport nga terreni'
-        }
-        size='lg'
-      >
-        {reporting !== null &&
-          (reportPhases.length ? (
-            <ReportForm
-              key={reporting}
-              scope={{ kind: 'project', projectId: data.project.id }}
-              projectTitle={data.project.title}
-              phases={reportPhases}
-              initialPhase={reporting}
-              today={data.today}
-              reporterLabel={reporterLabel}
-              check={(input) =>
-                createTerreniApi().checkReport(data.project.id, input)
-              }
-              onDone={view.closeReport}
-              onCancel={view.closeReport}
-            />
-          ) : (
-            <Banner tone='info'>
-              {data.progress.gateOpen
-                ? 'Asnjë fazë në terren nuk pranon raporte tani.'
-                : 'Porta e terrenit është e mbyllur — puna në terren fillon pas porosisë (6) dhe piketimit (7).'}
-            </Banner>
-          ))}
-      </Sheet>
-
-      <ReviewPanel
-        report={shownReport}
-        loading={Boolean(linkedId) && !openReport && linked.isLoading}
-        capabilities={me.capabilities}
-        onClose={closeLinked}
-      />
-    </Box>
+      </Box>
+    </SketchTemplateContext.Provider>
   );
 };
 

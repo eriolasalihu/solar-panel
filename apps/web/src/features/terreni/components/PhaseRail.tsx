@@ -6,8 +6,12 @@ import {
 } from '@tabler/icons-react';
 import { cx } from '@/components/common';
 import { formatDay, formatPct } from '@/features/terreni/format';
-import type { PhaseView, ProjectProgress } from '@/features/terreni/shared';
-import { Bar, railLine, SketchBox } from '@/features/terreni/components';
+import type {
+  KulmGate,
+  PhaseView,
+  ProjectProgress,
+} from '@/features/terreni/shared';
+import { Bar, railLine, SketchBox, Tag } from '@/features/terreni/components';
 
 type PhaseRailProps = {
   phases: PhaseView[];
@@ -19,6 +23,8 @@ type PhaseRailProps = {
   onTogglePara: () => void;
   /** A phone: one row that scrolls sideways instead of a column. */
   strip?: boolean;
+  /** A roof project: the gate's own words (missing: the ground gate). */
+  gate?: KulmGate | null;
 };
 
 const LINE_TONE = {
@@ -158,36 +164,56 @@ const SectionHead = ({
 export const GateCard = ({
   open,
   compact = false,
+  gate,
 }: {
   open: boolean;
   compact?: boolean;
-}) => (
-  <div
-    className={cx(
-      'flex items-center gap-2.5 rounded-xl border border-dashed border-line-strong bg-surface-muted px-3 py-2.5 text-xs text-secondary',
-      compact && 'w-[228px] shrink-0 self-stretch',
-    )}
-  >
-    {open ? (
-      <IconCheck size={16} aria-hidden className='shrink-0 text-success-fg' />
-    ) : (
-      <IconLock size={16} aria-hidden className='shrink-0 text-warning-fg' />
-    )}
-    <span>
-      {open ? (
-        <>
-          <b className='text-default'>Porta e terrenit e hapur</b> — materiali
-          në punishte dhe piketimi i kryer.
-        </>
-      ) : (
-        <>
-          <b className='text-default'>Porta e terrenit e mbyllur</b> — puna në
-          terren fillon pas porosisë (6) dhe piketimit (7).
-        </>
+  gate?: KulmGate | null;
+}) => {
+  // "Porta e terrenit e hapur — projekti i miratuar…": the part before
+  // the dash is the bold head, as on the ground gate.
+  const [head, ...rest] = (
+    gate ? (open ? gate.textOpen : gate.textClosed) : ''
+  ).split(' — ');
+  return (
+    <div
+      className={cx(
+        'flex items-center gap-2.5 rounded-xl border border-dashed border-line-strong bg-surface-muted px-3 py-2.5 text-xs text-secondary',
+        compact && 'w-[228px] shrink-0 self-stretch',
       )}
-    </span>
-  </div>
-);
+    >
+      {open ? (
+        <IconCheck size={16} aria-hidden className='shrink-0 text-success-fg' />
+      ) : (
+        <IconLock size={16} aria-hidden className='shrink-0 text-warning-fg' />
+      )}
+      <span>
+        {gate ? (
+          <>
+            <b className='text-default'>{head}</b>
+            {rest.length ? ` — ${rest.join(' — ')}` : ''}
+            {gate.isProposal && (
+              <>
+                {' '}
+                <Tag kind='prop' />
+              </>
+            )}
+          </>
+        ) : open ? (
+          <>
+            <b className='text-default'>Porta e terrenit e hapur</b> — materiali
+            në punishte dhe piketimi i kryer.
+          </>
+        ) : (
+          <>
+            <b className='text-default'>Porta e terrenit e mbyllur</b> — puna në
+            terren fillon pas porosisë (6) dhe piketimit (7).
+          </>
+        )}
+      </span>
+    </div>
+  );
+};
 
 /**
  * The left column of the blueprint view: "Para terrenit" (folded to one
@@ -202,6 +228,7 @@ const PhaseRail = ({
   paraOpen,
   onTogglePara,
   strip = false,
+  gate,
 }: PhaseRailProps) => {
   const para = phases.filter((p) => p.section === 'para');
   const terren = phases.filter((p) => p.section === 'terren');
@@ -260,7 +287,7 @@ const PhaseRail = ({
                 />
               ))
             : summary}
-          <GateCard open={progress.gateOpen} compact />
+          <GateCard open={progress.gateOpen} compact gate={gate} />
         </div>
         <SectionHead title='Në terren' count={terrenCount} />
         <div className='tr-strip -mx-2 flex gap-2 overflow-x-auto px-2 pb-1'>
@@ -301,7 +328,7 @@ const PhaseRail = ({
           ))
         : summary}
       <div className='mx-1.5 my-1.5'>
-        <GateCard open={progress.gateOpen} />
+        <GateCard open={progress.gateOpen} gate={gate} />
       </div>
       <SectionHead title='Në terren' count={terrenCount} />
       {terren.map((phase) => (

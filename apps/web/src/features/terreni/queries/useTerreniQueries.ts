@@ -53,10 +53,11 @@ export function useTerreniMe(enabled = true) {
 }
 
 /** The ground blueprint (19 phases, 51 steps, 51 checks); cached for the session. */
-export const useTerreniTemplate = (enabled = true) =>
+export const useTerreniTemplate = (enabled = true, code?: string | null) =>
   useQuery({
-    queryKey: TERRENI_KEYS.template,
-    queryFn: () => createTerreniApi().template(),
+    // A roof project names its template ("kulm-v1"); no code: the ground one.
+    queryKey: code ? TERRENI_KEYS.templateOf(code) : TERRENI_KEYS.template,
+    queryFn: () => createTerreniApi().template(code ?? undefined),
     staleTime: Infinity,
     enabled,
   });

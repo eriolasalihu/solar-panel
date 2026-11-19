@@ -14,6 +14,7 @@ import type {
   PhaseStatusInput,
   PhaseView,
   PhotoUploadResult,
+  PermitStepInput,
   PlanInput,
   ProblemStatusCode,
   ProblemView,
@@ -59,7 +60,8 @@ export interface PhotoMeta {
 export interface TerreniApi {
   // ---------- Me, template ----------
   me(): Promise<TerreniMe>;
-  template(): Promise<TemplateView>;
+  /** The ground template, or the one named ("kulm-v1": roof projects). */
+  template(code?: string): Promise<TemplateView>;
   decideCheck(
     checkId: number,
     input: DecideCheckInput,
@@ -90,6 +92,12 @@ export interface TerreniApi {
   setMountType(
     projectId: number,
     input: MountTypeInput,
+  ): Promise<ProjectDetail>;
+  /** Roof projects: one step of "Leja dhe kyçja". */
+  setPermitStep(
+    projectId: number,
+    code: string,
+    input: PermitStepInput,
   ): Promise<ProjectDetail>;
 
   // ---------- Phases, steps, checks ----------

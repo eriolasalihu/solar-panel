@@ -33,7 +33,12 @@ export const reportablePhasesOf = (
       unit: p.unit,
       progress: p.progress,
       steps: p.steps.filter((s) => s.applicable),
-      photosRequired: minPhotosFor(p.code),
+      photosRequired: minPhotosFor(p.code, detail.blueprint?.templateCode),
       tableLabels: harta?.tables.map((t) => t.label) ?? [],
       segmentCount: harta?.trench.segments.length ?? 0,
+      // A roof project: the fields and strings the place picker offers.
+      ...(detail.roof && {
+        roof: detail.roof,
+        templateCode: detail.blueprint?.templateCode,
+      }),
     }));

@@ -8,15 +8,18 @@ import {
   useSetStepTitle,
   useTerreniReports,
 } from '@/features/terreni/queries';
-import type {
-  PhaseView,
-  StepView,
-  TerreniCapabilities,
+import {
+  FREE_SLOT_TAG,
+  type PhaseView,
+  type StepView,
+  type TerreniCapabilities,
 } from '@/features/terreni/shared';
 import {
+  Banner,
   Bar,
   Chip,
   Eyebrow,
+  isRoofPhase,
   photoSrc,
   SketchBox,
   Tag,
@@ -55,6 +58,8 @@ const StepDetailModal = ({
   );
   if (!step) return null;
   const unit = step.kind === 'unit' && step.target !== null;
+  const roof = isRoofPhase(phase);
+  const howTo = step.howTo ?? [];
   const photos = (approved.data?.items ?? [])
     .filter((r) => r.lines.some((l) => l.stepCode === step.code))
     .flatMap((r) => r.photos.filter((p) => p.uploaded && p.url))
@@ -94,8 +99,12 @@ const StepDetailModal = ({
           <div className='flex flex-col gap-3'>
             <div className='flex flex-wrap items-center gap-1.5'>
               {step.documentNote && <Tag kind='opt'>{step.documentNote}</Tag>}
+              {step.isQuestion && <Tag kind='ask' />}
+              {step.conditionTag && <Tag kind='cond'>{step.conditionTag}</Tag>}
               {step.isEngineerCheck && <Tag kind='ctl' />}
-              {step.isEditableSlot && <Tag kind='opt'>editueshme</Tag>}
+              {step.isEditableSlot && (
+                <Tag kind='opt'>{roof ? FREE_SLOT_TAG : 'editueshme'}</Tag>
+              )}
               {!step.applicable ? (
                 <Chip tone='soft'>Nuk aplikohet për këtë projekt</Chip>
               ) : unit ? (
@@ -117,6 +126,9 @@ const StepDetailModal = ({
                 </Chip>
               )}
             </div>
+            {step.isQuestion && step.questionNote && (
+              <Banner tone='warn'>{step.questionNote}</Banner>
+            )}
             <div>
               <Eyebrow className='mb-1'>Çfarë bëhet</Eyebrow>
               <div className='text-sm text-default'>
@@ -132,7 +144,18 @@ const StepDetailModal = ({
             <div>
               <Eyebrow className='mb-1'>Si raportohet</Eyebrow>
               <div className='text-sm text-default'>
-                {unit ? (
+                {step.record ? (
+                  <>
+                    {step.record}
+                    {unit && (
+                      <span className='mt-1 block font-semibold tabular-nums'>
+                        {formatQty(step.doneQty)} /{' '}
+                        {formatQty(step.target ?? 0)} {step.unit?.code} ·{' '}
+                        {Math.round(step.pct * 100)}%
+                      </span>
+                    )}
+                  </>
+                ) : unit ? (
                   <>
                     Raportuesi shënon çdo ditë sasinë e re në{' '}
                     <b>{step.unit?.code}</b>. Progresi llogaritet ndaj
@@ -210,6 +233,27 @@ const StepDetailModal = ({
             )}
           </div>
         </div>
+
+        {howTo.length > 0 && (
+          <div>
+            <Eyebrow className='mb-2'>
+              {step.howToLabel ?? 'Hap pas hapi'} <Tag kind='prop' />
+            </Eyebrow>
+            <ol className='flex flex-col gap-2'>
+              {howTo.map((text, i) => (
+                <li
+                  key={text}
+                  className='grid grid-cols-[26px_minmax(0,1fr)] items-start gap-3 text-[13.5px] leading-snug text-default'
+                >
+                  <span className='grid h-[22px] w-[26px] place-items-center rounded-md bg-surface-muted font-mono text-xs font-semibold text-secondary'>
+                    {i + 1}
+                  </span>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         {phase.checks.length > 0 && (
           <div>

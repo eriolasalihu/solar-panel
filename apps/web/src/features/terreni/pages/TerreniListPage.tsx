@@ -72,6 +72,8 @@ import {
   terreniReviewQueuePath,
 } from '../routes';
 import {
+  KULM_LIST_BANNER,
+  PHASES_NOT_STARTED,
   type ProjectRow,
   REPORT_DEADLINE,
   type ReviewQueueItem,
@@ -79,6 +81,13 @@ import {
 } from '@/features/terreni/shared';
 import TerreniClosed from './TerreniClosed';
 import '../terreni.css';
+
+/**
+ * The row's mount type has its phases: ground always, roofs once the
+ * server says so (TERRENI_KULM_V1). The others show a notice and stay shut.
+ */
+const hasPhases = (row: ProjectRow) =>
+  row.phasesAvailable ?? row.mountType === 'TOKE';
 
 type ListTab = 'terren' | 'shqyrtim';
 type Filter = 'te-gjitha' | 'toke' | 'kulm' | 'pa-raport' | 'probleme';
@@ -109,14 +118,15 @@ const PhaseCell = ({ row }: { row: ProjectRow }) =>
           : row.progress.nextPhase
             ? [row.progress.nextPhase]
             : [],
+        row.mountType !== 'TOKE',
       )}
     </span>
-  ) : row.mountType === 'TOKE' ? (
-    <span className='text-secondary'>Fazat e punës nuk janë hapur ende</span>
+  ) : hasPhases(row) ? (
+    <span className='text-secondary'>{PHASES_NOT_STARTED}</span>
   ) : (
     <span className='inline-flex items-center gap-1.5 text-secondary'>
       <IconLock size={14} aria-hidden className='text-tertiary' />
-      {ROOF_NOTICE}
+      {row.notice ?? ROOF_NOTICE}
     </span>
   );
 
@@ -256,7 +266,7 @@ const PickProjectModal = ({
     <Modal opened={opened} onClose={onClose} title='Raport ditor' size='sm'>
       {ground.length === 0 ? (
         <Text className='text-sm text-secondary'>
-          Asnjë projekt në tokë nuk e ka portën e terrenit të hapur.
+          Asnjë projekt nuk e ka portën e terrenit të hapur.
         </Text>
       ) : (
         <Select
@@ -347,7 +357,7 @@ const TerreniListPage = () => {
   const queueCount = queue.data?.items.length ?? summary?.reviewQueue ?? 0;
 
   const openRow = (row: ProjectRow) => {
-    if (row.mountType === 'TOKE') void navigate(terreniProjectPath(row.id));
+    if (hasPhases(row)) void navigate(terreniProjectPath(row.id));
     else setRoof(row);
   };
 
@@ -362,7 +372,10 @@ const TerreniListPage = () => {
             {row.capacityLabel ? `, ${row.capacityLabel}` : ''}
           </b>
           <span className='text-xs text-secondary'>
-            {[row.location, row.mountType === 'TOKE' ? row.client : null]
+            {[
+              row.location,
+              row.mountType === 'TOKE' || row.progress ? row.client : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </span>
@@ -518,13 +531,19 @@ const TerreniListPage = () => {
               {missing.map((m) => m.title).join(' · ')}
             </Banner>
           )}
-          <Banner tone='warn'>
-            <b>
-              Fazat e punës në këtë ekran vlejnë vetëm për projekte në tokë.
-            </b>{' '}
-            Projektet në kulme, fabrika dhe shtëpi kanë faza të tjera terreni,
-            që do të ndërtohen veçmas — për to lista tregon “në përgatitje”.
-          </Banner>
+          {projects.data?.kulmEnabled ? (
+            <Banner tone='warn'>
+              <b>{KULM_LIST_BANNER.strong}</b> {KULM_LIST_BANNER.rest}
+            </Banner>
+          ) : (
+            <Banner tone='warn'>
+              <b>
+                Fazat e punës në këtë ekran vlejnë vetëm për projekte në tokë.
+              </b>{' '}
+              Projektet në kulme, fabrika dhe shtëpi kanë faza të tjera terreni,
+              që do të ndërtohen veçmas — për to lista tregon “në përgatitje”.
+            </Banner>
+          )}
           <div>
             <FilterPills
               value={filter}

@@ -6,6 +6,7 @@ export const TERRENI_KEYS = {
   all: ['terreni'] as const,
   me: ['terreni', 'me'] as const,
   template: ['terreni', 'template'] as const,
+  templateOf: (code: string) => ['terreni', 'template', code] as const,
   projects: ['terreni', 'projects'] as const,
   reviewQueue: ['terreni', 'review-queue'] as const,
   project: (projectId: number) => ['terreni', 'project', projectId] as const,

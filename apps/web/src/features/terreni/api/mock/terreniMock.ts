@@ -1187,6 +1187,13 @@ export class TerreniMockApi implements TerreniApi {
     return this.wait(this.detail(project));
   }
 
+  /** The mock has ground demo data only: roof projects keep their notice. */
+  setPermitStep(): Promise<ProjectDetail> {
+    return Promise.reject(
+      new Error('Leja dhe kyçja nuk është në të dhënat demo.'),
+    );
+  }
+
   setMountType(
     projectId: number,
     input: MountTypeInput,

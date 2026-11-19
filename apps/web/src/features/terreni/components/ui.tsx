@@ -7,7 +7,11 @@ import {
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { cx } from '@/components/common';
-import { CONTROL_TAG, PROPOSAL_TAG } from '@/features/terreni/shared';
+import {
+  CONTROL_TAG,
+  PROPOSAL_TAG,
+  QUESTION_TAG,
+} from '@/features/terreni/shared';
 import { Sketch } from '@/features/terreni/sketches';
 import { formatPct } from '@/features/terreni/format';
 
@@ -77,11 +81,15 @@ export const LiveChip = ({ live = true }: { live?: boolean }) => (
 
 // ---------- Tags ----------
 
-type TagKind = 'prop' | 'ctl' | 'opt';
+type TagKind = 'prop' | 'ctl' | 'opt' | 'ask' | 'cond';
 
 const TAG: Record<TagKind, string> = {
   prop: 'bg-warning-soft text-warning-fg',
   ctl: 'bg-primary-soft text-primary-fg',
+  // PYETJE: an open question for the engineer (roof template).
+  ask: 'bg-surface text-navy-fg border border-dashed border-navy-fg/50',
+  // A condition from the document: "nëse ndryshon".
+  cond: 'bg-surface-muted text-secondary normal-case tracking-normal',
   opt: 'bg-surface-muted text-secondary ring-1 ring-inset ring-line-strong [--tw-ring-color:transparent] border border-dashed border-line-strong',
 };
 
@@ -103,7 +111,13 @@ export const Tag = ({
     )}
   >
     {children ??
-      (kind === 'prop' ? PROPOSAL_TAG : kind === 'ctl' ? CONTROL_TAG : '')}
+      (kind === 'prop'
+        ? PROPOSAL_TAG
+        : kind === 'ctl'
+          ? CONTROL_TAG
+          : kind === 'ask'
+            ? QUESTION_TAG
+            : '')}
   </span>
 );
 

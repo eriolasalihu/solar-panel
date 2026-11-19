@@ -50,8 +50,11 @@ const WorkerFormModal = ({ opened, onClose, worker }: WorkerFormModalProps) => {
   };
   const valid = !errors.fullName && !errors.phone && !errors.pin;
 
-  // The ground projects, plus the one he is on if it is no longer listed.
-  const ground = (projects?.rows ?? []).filter((p) => p.mountType === 'TOKE');
+  // The projects that have field phases (ground; roofs once their phases
+  // are on), plus the one he is on if it is no longer listed.
+  const ground = (projects?.rows ?? []).filter(
+    (p) => p.phasesAvailable ?? p.mountType === 'TOKE',
+  );
   const options = [
     ...ground.map((p) => ({ value: String(p.id), label: p.title })),
     ...(worker?.project && !ground.some((p) => p.id === worker.project?.id)

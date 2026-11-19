@@ -26,13 +26,49 @@ import {
 } from '@/features/terreni/offline';
 import {
   type CheckReportResult,
+  fieldName,
+  isFieldCountStep,
   type LineInput,
   minPhotosFor,
   type ReporterPhaseCard,
+  ROOF_STEPS,
+  roofPlaceKind,
+  stringShort,
   type SubmitReportInput,
   type Violation,
 } from '@/features/terreni/shared';
 import { Banner, Eyebrow } from '@/features/terreni/components';
+
+const toggle = (list: string[], value: string) =>
+  list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+
+/** A chip of the place picker (a field, a string). */
+const PlaceChip = ({
+  active,
+  onClick,
+  title,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  title?: string;
+  children: React.ReactNode;
+}) => (
+  <button
+    type='button'
+    aria-pressed={active}
+    title={title}
+    onClick={onClick}
+    className={cx(
+      'rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ring-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+      active
+        ? 'bg-navy-fg text-canvas ring-transparent'
+        : 'bg-surface text-default ring-line hover:ring-line-strong',
+    )}
+  >
+    {children}
+  </button>
+);
 
 /** What the form needs of a phase (the reporter's cards carry exactly this). */
 export type ReportablePhase = ReporterPhaseCard;
@@ -92,6 +128,9 @@ const ReportForm = ({
   const [qty, setQty] = useState<Record<string, string>>({});
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [place, setPlace] = useState<string | null>(null);
+  // Roof: the strings named, and those whose Voc was measured (7.4).
+  const [strings, setStrings] = useState<string[]>([]);
+  const [voc, setVoc] = useState<string[]>([]);
   const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
   const [preparing, setPreparing] = useState(0);
   const [note, setNote] = useState('');
@@ -117,10 +156,44 @@ const ReportForm = ({
 
   const phase = phases.find((p) => p.phase.code === phaseCode) ?? null;
   const steps = useMemo(() => phase?.steps ?? [], [phase]);
-  const phaseLevel = Boolean(phase && phase.unit && !phase.isSequential);
-  const minPhotos = phase ? minPhotosFor(phase.phase.code) : 1;
-  const isTables = phase ? ['F3', 'F4'].includes(phase.phase.code) : false;
-  const isSegments = phase ? ['F6', 'F7'].includes(phase.phase.code) : false;
+  // A roof project: fields and strings instead of tables and segments.
+  const roof = phase?.roof ?? null;
+  const phaseLevel = Boolean(
+    phase &&
+    phase.unit &&
+    !phase.isSequential &&
+    // Roof 7.2 / 7.3 take their quantity on a sub-phase, not on the phase.
+    !(
+      roof &&
+      steps.some(
+        (s) =>
+          s.kind === 'unit' && s.unit?.quantityKey === phase.unit?.quantityKey,
+      )
+    ),
+  );
+  const minPhotos = phase
+    ? minPhotosFor(phase.phase.code, phase.templateCode)
+    : 1;
+  const isTables =
+    phase && !roof ? ['F3', 'F4'].includes(phase.phase.code) : false;
+  const isSegments =
+    phase && !roof ? ['F6', 'F7'].includes(phase.phase.code) : false;
+  const roofCode = roof && phase ? phase.phase.code : null;
+  const hasFieldPlace =
+    roofCode !== null &&
+    (phaseLevel
+      ? roofPlaceKind(roofCode, null) !== 'none'
+      : steps.some((s) => roofPlaceKind(roofCode, s.code) !== 'none'));
+  const hasStringPlace =
+    roofCode !== null &&
+    ((phaseLevel && roofPlaceKind(roofCode, null) === 'strings') ||
+      steps.some((s) => roofPlaceKind(roofCode, s.code) === 'strings'));
+  const fieldStrings = useMemo(
+    () =>
+      roof && place ? roof.strings.filter((s) => s.fieldLabel === place) : [],
+    [roof, place],
+  );
+  const isPanels = roofCode === ROOF_STEPS.panelsPhase;
   const segmentOptions = useMemo(
     () =>
       phase
@@ -150,12 +223,47 @@ const ReportForm = ({
         out.push({ stepCode: step.code, qtyDelta: 0, checkDone: true });
       }
     }
-    return out.map((line) => ({
-      ...line,
-      ...(isTables && place ? { tableLabel: place } : {}),
-      ...(isSegments && place ? { segmentIndex: Number(place) } : {}),
-    }));
-  }, [phaseLevel, qty, steps, checks, isTables, isSegments, place]);
+    // Roof: a sub-phase counted in fields is ticked for the chosen field.
+    if (roofCode && place) {
+      for (const step of steps) {
+        if (
+          step.kind === 'unit' &&
+          isFieldCountStep(step.code) &&
+          checks[step.code] &&
+          !out.some((l) => l.stepCode === step.code)
+        ) {
+          out.push({ stepCode: step.code, qtyDelta: 1, checkDone: false });
+        }
+      }
+    }
+    return out.map((line) => {
+      const kind = roofCode ? roofPlaceKind(roofCode, line.stepCode) : 'none';
+      return {
+        ...line,
+        ...(isTables && place ? { tableLabel: place } : {}),
+        ...(isSegments && place ? { segmentIndex: Number(place) } : {}),
+        ...(kind !== 'none' && place ? { fieldLabel: place } : {}),
+        ...(kind === 'strings' && place && strings.length
+          ? { stringLabels: strings }
+          : {}),
+        ...(isPanels && line.stepCode === null && voc.length
+          ? { vocLabels: voc }
+          : {}),
+      };
+    });
+  }, [
+    phaseLevel,
+    qty,
+    steps,
+    checks,
+    isTables,
+    isSegments,
+    place,
+    roofCode,
+    strings,
+    voc,
+    isPanels,
+  ]);
 
   const dirty =
     !done &&
@@ -308,6 +416,8 @@ const ReportForm = ({
           setQty({});
           setChecks({});
           setPlace(null);
+          setStrings([]);
+          setVoc([]);
           setWarnings([]);
           setErrors([]);
         }}
@@ -348,7 +458,32 @@ const ReportForm = ({
               </div>
             )}
             {steps.map((step) =>
-              step.kind === 'unit' ? (
+              roof &&
+              place &&
+              step.kind === 'unit' &&
+              isFieldCountStep(step.code) ? (
+                <Checkbox
+                  key={step.code}
+                  className='border-t border-line py-2.5'
+                  size='md'
+                  label={
+                    <span className='text-[13px]'>
+                      <b>{step.nr}</b> {step.title} · {fieldName(place)}
+                      <span className='block text-xs text-secondary'>
+                        deri tani {formatQty(step.doneQty)} /{' '}
+                        {formatQty(step.target ?? 0)} {step.unit?.code}
+                      </span>
+                    </span>
+                  }
+                  checked={Boolean(checks[step.code])}
+                  onChange={(e) =>
+                    setChecks({
+                      ...checks,
+                      [step.code]: e.currentTarget.checked,
+                    })
+                  }
+                />
+              ) : step.kind === 'unit' ? (
                 <div
                   key={step.code}
                   className='grid grid-cols-[minmax(0,1fr)_120px] items-center gap-2.5 border-t border-line py-2'
@@ -405,6 +540,71 @@ const ReportForm = ({
           </div>
         )}
       </div>
+
+      {phase && roof && hasFieldPlace && (
+        <div>
+          <Eyebrow className='mb-1.5'>Fusha e kulmit (opsionale)</Eyebrow>
+          <div className='flex flex-wrap gap-1.5'>
+            {roof.fields.map((f) => (
+              <PlaceChip
+                key={f.label}
+                active={place === f.label}
+                onClick={() => {
+                  setPlace(place === f.label ? null : f.label);
+                  setStrings([]);
+                  setVoc([]);
+                }}
+              >
+                {fieldName(f.label)}
+              </PlaceChip>
+            ))}
+          </div>
+          {hasStringPlace && place && (
+            <>
+              <Eyebrow className='mb-1.5 mt-3'>
+                Stringjet e {fieldName(place)} (opsionale)
+              </Eyebrow>
+              <div className='flex flex-wrap gap-1.5'>
+                {fieldStrings.map((s) => (
+                  <PlaceChip
+                    key={s.name}
+                    active={strings.includes(s.name)}
+                    title={s.name}
+                    onClick={() => setStrings(toggle(strings, s.name))}
+                  >
+                    {stringShort(s.name)}
+                  </PlaceChip>
+                ))}
+              </div>
+            </>
+          )}
+          {isPanels && place && (
+            <>
+              <Eyebrow className='mb-1.5 mt-3'>
+                Voc i matur sot (stringjet e mbyllura)
+              </Eyebrow>
+              <div className='flex flex-wrap gap-1.5'>
+                {fieldStrings
+                  .filter((s) => !s.vocMeasured)
+                  .map((s) => (
+                    <PlaceChip
+                      key={s.name}
+                      active={voc.includes(s.name)}
+                      title={s.name}
+                      onClick={() => setVoc(toggle(voc, s.name))}
+                    >
+                      {stringShort(s.name)}
+                    </PlaceChip>
+                  ))}
+              </div>
+            </>
+          )}
+          <div className='mt-1.5 text-xs text-tertiary'>
+            Pa zgjedhje, sasia shpërndahet automatikisht në zonat e radhës. Emri
+            i stringut: 1.03 = INV1-S03.
+          </div>
+        </div>
+      )}
 
       {phase && (isTables || isSegments) && (
         <div>

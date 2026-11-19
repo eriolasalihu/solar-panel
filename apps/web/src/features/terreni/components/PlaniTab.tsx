@@ -13,14 +13,16 @@ import {
   useSetPlan,
   useSetQuantities,
 } from '@/features/terreni/queries';
-import type {
-  MemberRoleCode,
-  MemberView,
-  ProjectDetail,
-  TemplateView,
-  TerreniCapabilities,
+import {
+  isRoofTemplate,
+  type MemberRoleCode,
+  type MemberView,
+  type ProjectDetail,
+  type TemplateView,
+  type TerreniCapabilities,
 } from '@/features/terreni/shared';
 import { PhasePlanner } from '@/features/terreni/components/planner';
+import { PermitCard, RoofFieldsList } from './RoofPlanParts';
 import {
   Eyebrow,
   Tag,
@@ -38,6 +40,11 @@ const QUANTITY_FIELDS: { key: string; label: string }[] = [
   { key: 'senzore', label: 'Senzorë' },
   { key: 'stringje', label: 'Stringje' },
 ];
+
+/** panele, stringje and fusha follow from the roof's fields: not typed here. */
+const ROOF_FIXED_KEYS = ['panele', 'stringje', 'fusha'];
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const ROLE_TEXT: Record<MemberRoleCode, string> = {
   INXHINIER: 'inxhinieri · planifikon, miraton kontrollet',
@@ -225,6 +232,127 @@ const PlaniTab = ({
   if (!blueprint) return null;
   const para = detail.phases.filter((p) => p.section === 'para');
   const terren = detail.phases.filter((p) => p.section === 'terren');
+  // A roof project: no options, its own six quantities, the permit track.
+  const roof = isRoofTemplate(blueprint.templateCode);
+  const roofQuantities = (blueprint.quantityLabels ?? []).map((q) => ({
+    key: q.key,
+    label: q.unit ? `${capital(q.label)} (${q.unit})` : capital(q.label),
+  }));
+  const planner = (
+    <>
+      {/* "Afatet e fazave" (U25): the spec's own card, 24px radius, 28px
+          padding, its border and shadow; the rest of the page keeps the
+          dashboard cards. */}
+      <section
+        aria-label='Afatet e fazave'
+        className='rounded-[24px] border border-pl-hair tr-plan-card bg-surface p-5 sm:p-7'
+      >
+        <div className='flex flex-wrap items-start justify-between gap-3'>
+          <div className='min-w-0'>
+            <h3 className='text-[22px] font-bold leading-tight text-default'>
+              Afatet e fazave
+            </h3>
+            <p className='mt-1 text-[14px] text-pl-muted'>
+              Fazat mbivendosen:{' '}
+              <b className='font-bold text-pl-plan-ink'>konstruksioni</b> prin,{' '}
+              {roof ? (
+                <>
+                  <b className='font-bold text-pl-plan-ink'>kabllot DC</b> dhe{' '}
+                  <b className='font-bold text-pl-plan-ink'>panelet</b> ndjekin
+                  fushë pas fushe,{' '}
+                  <b className='font-bold text-pl-plan-ink'>inverterët</b> ecin
+                  paralel.
+                </>
+              ) : (
+                <>
+                  <b className='font-bold text-pl-plan-ink'>panelet</b> ndjekin
+                  bllok pas blloku,{' '}
+                  <b className='font-bold text-pl-plan-ink'>kanalet</b> ecin
+                  paralel.
+                </>
+              )}
+            </p>
+          </div>
+          {capabilities.manage && (
+            <Button
+              size='xs'
+              variant='default'
+              leftSection={<IconCalendar size={14} aria-hidden />}
+              onClick={() => setEditing(true)}
+              className='shrink-0 !border-pl-btn-line !bg-surface !text-default'
+            >
+              Ndrysho
+            </Button>
+          )}
+        </div>
+        <Eyebrow className='mb-2.5 mt-6 !text-[12px] !tracking-[0.08em] !text-pl-done-ink'>
+          Para terrenit · pika kontrolli
+        </Eyebrow>
+        <div
+          className={cx(
+            'grid grid-cols-2 gap-2',
+            roof
+              ? 'md:grid-cols-3 xl:grid-cols-6'
+              : 'md:grid-cols-4 xl:grid-cols-7',
+          )}
+        >
+          {para.map((phase) => {
+            const status = phase.progress.status;
+            return (
+              <button
+                key={phase.code}
+                type='button'
+                onClick={() => onPick(phase.code)}
+                className={cx(
+                  'min-w-0 rounded-tile border px-4 py-3.5 text-left xl:px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                  status === 'kryer'
+                    ? 'border-pl-cp-line bg-pl-cp-bg'
+                    : status === 'ne_pune'
+                      ? 'border-primary/40 bg-primary-soft'
+                      : 'border-line bg-surface-muted',
+                )}
+              >
+                <b className='line-clamp-3 block text-xs font-bold leading-tight text-default xl:text-[11.5px]'>
+                  {phase.nr}. {phase.shortTitle}
+                </b>
+                <span
+                  className={cx(
+                    'mt-1 flex items-center gap-1.5 text-[11.5px]',
+                    status === 'kryer'
+                      ? 'font-semibold text-pl-cp-ink'
+                      : status === 'ne_pune'
+                        ? 'text-primary-fg'
+                        : 'text-secondary',
+                  )}
+                >
+                  {status === 'kryer' ? (
+                    <>
+                      <IconCheck size={13} aria-hidden />{' '}
+                      {formatDay(phase.actualEnd)}
+                    </>
+                  ) : status === 'ne_pune' ? (
+                    <>
+                      <IconPlayerPlay size={13} aria-hidden /> në punë
+                    </>
+                  ) : (
+                    <>
+                      <IconClock size={13} aria-hidden /> pritet
+                    </>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <PhasePlanner
+          phases={terren}
+          today={detail.today}
+          fieldStart={blueprint.fieldStart}
+          fieldEnd={blueprint.plannedEnd}
+        />
+      </section>
+    </>
+  );
   const options =
     template?.options ??
     Object.keys(blueprint.options).map((key) => ({
@@ -233,6 +361,78 @@ const PlaniTab = ({
       documentNote: '',
       affects: [] as string[],
     }));
+
+  if (roof) {
+    return (
+      <div className='flex flex-col gap-4'>
+        {planner}
+
+        {detail.permit && (
+          <PermitCard
+            projectId={detail.project.id}
+            permit={detail.permit}
+            canEdit={capabilities.manage}
+          />
+        )}
+
+        <TCard as='section' aria-label='Sasitë e projektit'>
+          <TCardHeader
+            title={
+              <>
+                Sasitë e projektit <Tag kind='prop' />
+              </>
+            }
+            sub='Objektivat e progresit në terren. Dalin nga lista e materialeve (faza 5.4); i ndryshon vetëm inxhinieri.'
+          />
+          <div className='mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]'>
+            {roofQuantities.map(({ key, label }) => (
+              <QuantityInput
+                key={key}
+                label={label}
+                value={blueprint.quantities[key] ?? 0}
+                canEdit={capabilities.manage && !ROOF_FIXED_KEYS.includes(key)}
+                onSave={(next) =>
+                  setQuantities.mutate({ quantities: { [key]: next } })
+                }
+              />
+            ))}
+          </div>
+          {detail.roof && <RoofFieldsList roof={detail.roof} />}
+        </TCard>
+
+        <TCard as='section' aria-label='Ekipi i projektit'>
+          <TCardHeader
+            title='Ekipi i projektit'
+            sub={
+              <>
+                Kush raporton, kush mbikëqyr, kush vendos <Tag kind='prop' />
+              </>
+            }
+          />
+          {detail.members.length ? (
+            <div className='mt-3 grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
+              {detail.members.map((member) => (
+                <Member key={member.id} member={member} />
+              ))}
+            </div>
+          ) : (
+            <div className='mt-3 text-sm text-secondary'>
+              Ekipi caktohet nga inxhinieri te Përdoruesit (raportuesit) dhe te
+              projekti.
+            </div>
+          )}
+        </TCard>
+
+        {capabilities.manage && editing && (
+          <PlanEditModal
+            detail={detail}
+            opened={editing}
+            onClose={() => setEditing(false)}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className='flex flex-col gap-4'>
@@ -302,98 +502,7 @@ const PlaniTab = ({
         </div>
       </TCard>
 
-      {/* "Afatet e fazave" (U25): the spec's own card, 24px radius, 28px
-          padding, its border and shadow; the rest of the page keeps the
-          dashboard cards. */}
-      <section
-        aria-label='Afatet e fazave'
-        className='rounded-[24px] border border-pl-hair tr-plan-card bg-surface p-5 sm:p-7'
-      >
-        <div className='flex flex-wrap items-start justify-between gap-3'>
-          <div className='min-w-0'>
-            <h3 className='text-[22px] font-bold leading-tight text-default'>
-              Afatet e fazave
-            </h3>
-            <p className='mt-1 text-[14px] text-pl-muted'>
-              Fazat mbivendosen:{' '}
-              <b className='font-bold text-pl-plan-ink'>konstruksioni</b> prin,{' '}
-              <b className='font-bold text-pl-plan-ink'>panelet</b> ndjekin
-              bllok pas blloku,{' '}
-              <b className='font-bold text-pl-plan-ink'>kanalet</b> ecin
-              paralel.
-            </p>
-          </div>
-          {capabilities.manage && (
-            <Button
-              size='xs'
-              variant='default'
-              leftSection={<IconCalendar size={14} aria-hidden />}
-              onClick={() => setEditing(true)}
-              className='shrink-0 !border-pl-btn-line !bg-surface !text-default'
-            >
-              Ndrysho
-            </Button>
-          )}
-        </div>
-        <Eyebrow className='mb-2.5 mt-6 !text-[12px] !tracking-[0.08em] !text-pl-done-ink'>
-          Para terrenit · pika kontrolli
-        </Eyebrow>
-        <div className='grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7'>
-          {para.map((phase) => {
-            const status = phase.progress.status;
-            return (
-              <button
-                key={phase.code}
-                type='button'
-                onClick={() => onPick(phase.code)}
-                className={cx(
-                  'min-w-0 rounded-tile border px-4 py-3.5 text-left xl:px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-                  status === 'kryer'
-                    ? 'border-pl-cp-line bg-pl-cp-bg'
-                    : status === 'ne_pune'
-                      ? 'border-primary/40 bg-primary-soft'
-                      : 'border-line bg-surface-muted',
-                )}
-              >
-                <b className='line-clamp-3 block text-xs font-bold leading-tight text-default xl:text-[11.5px]'>
-                  {phase.nr}. {phase.shortTitle}
-                </b>
-                <span
-                  className={cx(
-                    'mt-1 flex items-center gap-1.5 text-[11.5px]',
-                    status === 'kryer'
-                      ? 'font-semibold text-pl-cp-ink'
-                      : status === 'ne_pune'
-                        ? 'text-primary-fg'
-                        : 'text-secondary',
-                  )}
-                >
-                  {status === 'kryer' ? (
-                    <>
-                      <IconCheck size={13} aria-hidden />{' '}
-                      {formatDay(phase.actualEnd)}
-                    </>
-                  ) : status === 'ne_pune' ? (
-                    <>
-                      <IconPlayerPlay size={13} aria-hidden /> në punë
-                    </>
-                  ) : (
-                    <>
-                      <IconClock size={13} aria-hidden /> pritet
-                    </>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <PhasePlanner
-          phases={terren}
-          today={detail.today}
-          fieldStart={blueprint.fieldStart}
-          fieldEnd={blueprint.plannedEnd}
-        />
-      </section>
+      {planner}
 
       <TCard as='section' aria-label='Ekipi i projektit'>
         <TCardHeader
