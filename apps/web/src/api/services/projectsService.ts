@@ -1,7 +1,5 @@
 import { apiClient } from '@/api/client';
 import type {
-  ChecklistItemUpdate,
-  IChecklistItem,
   IProjectDetail,
   IProjectEvent,
   IProjectFile,
@@ -11,7 +9,6 @@ import type {
   IProjectListItem,
   IProjectReport,
   IProjectsOverview,
-  IStageNote,
   IStageSummary,
   IssueStatus,
   ProjectEventPayload,
@@ -24,7 +21,7 @@ import type {
   StageChangePayload,
   UploadProgress,
 } from '@/interfaces';
-import { getFile, saveFile, toPercent } from './transfer';
+import { toPercent } from './transfer';
 
 // ---------- Projects ----------
 
@@ -90,33 +87,7 @@ export async function getProjectHistory(
   return data;
 }
 
-// ---------- Checklist ----------
-
-export async function addChecklistItem(
-  projectId: number,
-  payload: { stage: ProjectStage; label: string },
-): Promise<IChecklistItem> {
-  const { data } = await apiClient.post<IChecklistItem>(
-    `/projects/${projectId}/checklist`,
-    payload,
-  );
-  return data;
-}
-
-export async function updateChecklistItem(
-  itemId: number,
-  payload: ChecklistItemUpdate,
-): Promise<IChecklistItem> {
-  const { data } = await apiClient.patch<IChecklistItem>(
-    `/projects/checklist/${itemId}`,
-    payload,
-  );
-  return data;
-}
-
-export async function deleteChecklistItem(itemId: number): Promise<void> {
-  await apiClient.delete(`/projects/checklist/${itemId}`);
-}
+// ---------- Stage summary ----------
 
 export async function getStageSummary(
   projectId: number,
@@ -127,33 +98,6 @@ export async function getStageSummary(
     { params: { stage } },
   );
   return data;
-}
-
-/** Downloads one stage's PDF report and hands it to the browser. */
-export async function downloadStagePdf(projectId: number, stage: ProjectStage) {
-  const { blob, fileName } = await getFile(
-    `/projects/${projectId}/stage-summary/pdf`,
-    'faza.pdf',
-    { stage },
-  );
-  return saveFile(blob, fileName);
-}
-
-// ---------- Stage notes ----------
-
-export async function addStageNote(
-  projectId: number,
-  payload: { stage: ProjectStage; text: string },
-): Promise<IStageNote> {
-  const { data } = await apiClient.post<IStageNote>(
-    `/projects/${projectId}/stage-notes`,
-    payload,
-  );
-  return data;
-}
-
-export async function deleteStageNote(noteId: number): Promise<void> {
-  await apiClient.delete(`/projects/stage-notes/${noteId}`);
 }
 
 // ---------- Plan (events) ----------

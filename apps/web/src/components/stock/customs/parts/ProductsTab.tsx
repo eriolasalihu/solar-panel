@@ -25,10 +25,10 @@ interface ProductsTabProps {
 }
 
 const COLUMNS =
-  'grid grid-cols-[minmax(190px,1fr)_84px_128px_128px_168px] items-center gap-3 px-5';
+  'grid grid-cols-[minmax(190px,1fr)_84px_128px_128px_220px] items-center gap-3 px-5';
 const HEAD = 'text-sub font-medium text-secondary';
 /** Below this width (px) a product is a stacked card, not a table row. */
-const TABLE_MIN_WIDTH = 720;
+const TABLE_MIN_WIDTH = 860;
 const CELL_LABEL = 'text-caption text-secondary';
 
 /** "Projekti A · në zhdoganim" / "Projekti B · pa u dërguar" (+ how many more). */
@@ -174,7 +174,7 @@ const ProductsTab = ({
                   className={
                     stacked
                       ? 'flex gap-2 [&>*]:flex-1'
-                      : 'flex justify-end gap-2'
+                      : 'flex justify-end gap-2 [&>*]:shrink-0'
                   }
                 >
                   {canRequest && (

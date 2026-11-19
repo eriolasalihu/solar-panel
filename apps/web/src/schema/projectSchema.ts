@@ -103,12 +103,6 @@ export const stageDueSchema = z.object({
 
 export type StageDueFormValues = z.infer<typeof stageDueSchema>;
 
-export const checklistItemSchema = z.object({
-  label: requiredText('Shkruani pikën', 200),
-});
-
-export type ChecklistItemFormValues = z.infer<typeof checklistItemSchema>;
-
 export const projectEventSchema = z.object({
   projectId: z.string().min(1, 'Zgjidhni projektin'),
   date: requiredDay('Zgjidhni ditën'),

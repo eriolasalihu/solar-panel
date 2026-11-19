@@ -1,15 +1,10 @@
-import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import {
-  addChecklistItem,
-  addStageNote,
   changeProjectStage,
   createProject,
   createProjectEvent,
   createProjectIssue,
   createProjectReport,
-  deleteChecklistItem,
-  deleteStageNote,
-  downloadStagePdf,
   getStageSummary,
   deleteProject,
   deleteProjectEvent,
@@ -22,7 +17,6 @@ import {
   getProjectReports,
   getProjects,
   getProjectsOverview,
-  updateChecklistItem,
   updateProject,
   updateProjectEvent,
   updateProjectIssue,
@@ -31,8 +25,6 @@ import {
 import { STAGE_BY_KEY } from '@/config';
 import {
   IssueStatus,
-  type ChecklistItemUpdate,
-  type IProjectDetail,
   type ProjectEventPayload,
   type ProjectFilePayload,
   type ProjectFilters,
@@ -170,104 +162,6 @@ export const useDeleteProject = () =>
     mutationFn: deleteProject,
     invalidate: 'operations',
     successMessage: 'Projekti u fshi',
-  });
-
-export const useAddChecklistItem = () =>
-  useApiMutation({
-    mutationFn: ({
-      projectId,
-      stage,
-      label,
-    }: {
-      projectId: number;
-      stage: ProjectStage;
-      label: string;
-    }) => addChecklistItem(projectId, { stage, label }),
-    invalidate: PROJECTS,
-    successMessage: (item) => `U shtua në listë: ${item.label}`,
-  });
-
-/**
- * Ticks, half-ticks or renames a checklist item. The row changes at once
- * and rolls back if the server says no, so tapping never feels slow.
- */
-export function useUpdateChecklistItem(projectId: number) {
-  const queryClient = useQueryClient();
-  const key = detailKey(projectId);
-  return useApiMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: number;
-      payload: ChecklistItemUpdate;
-    }) => updateChecklistItem(id, payload),
-    onMutate: async ({ id, payload }) => {
-      await queryClient.cancelQueries({ queryKey: key });
-      const previous = queryClient.getQueryData<IProjectDetail>(key);
-      queryClient.setQueryData<IProjectDetail>(key, (project) =>
-        project
-          ? {
-              ...project,
-              checklist: Object.fromEntries(
-                Object.entries(project.checklist).map(([stage, items]) => [
-                  stage,
-                  items.map((item) =>
-                    item.id === id ? { ...item, ...payload } : item,
-                  ),
-                ]),
-              ) as IProjectDetail['checklist'],
-            }
-          : project,
-      );
-      return { previous };
-    },
-    onError: (_error, _vars, context) =>
-      queryClient.setQueryData(key, context?.previous),
-    invalidate: PROJECTS,
-  });
-}
-
-export const useDeleteChecklistItem = () =>
-  useApiMutation({
-    mutationFn: deleteChecklistItem,
-    invalidate: PROJECTS,
-    successMessage: 'Pika u hoq nga lista',
-  });
-
-/** "Shkarko PDF": one stage's report as a file. */
-export const useDownloadStagePdf = () =>
-  useApiMutation({
-    mutationFn: ({
-      projectId,
-      stage,
-    }: {
-      projectId: number;
-      stage: ProjectStage;
-    }) => downloadStagePdf(projectId, stage),
-    successMessage: (fileName) => `U ruajt ${fileName}`,
-  });
-
-export const useAddStageNote = () =>
-  useApiMutation({
-    mutationFn: ({
-      projectId,
-      stage,
-      text,
-    }: {
-      projectId: number;
-      stage: ProjectStage;
-      text: string;
-    }) => addStageNote(projectId, { stage, text }),
-    invalidate: PROJECTS,
-    successMessage: 'Shënimi u ruajt',
-  });
-
-export const useDeleteStageNote = () =>
-  useApiMutation({
-    mutationFn: deleteStageNote,
-    invalidate: PROJECTS,
-    successMessage: 'Shënimi u fshi',
   });
 
 export const useSaveProjectEvent = () =>

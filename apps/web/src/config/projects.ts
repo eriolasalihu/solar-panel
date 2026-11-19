@@ -11,7 +11,6 @@ import {
   IconHistory,
   IconInfoCircle,
   IconLayoutKanban,
-  IconListCheck,
   IconLock,
   IconMapPin,
   IconPackage,
@@ -448,7 +447,6 @@ export const PROJECT_ACTIONS = {
   uploadDocument: 'Ngarko dokument',
   addIssue: 'Shëno problem',
   resolveIssue: 'Zgjidhe',
-  addItem: 'Shto pikë',
   addWait: 'Shto pritje',
   back: 'Projektet',
   markLost: 'Shëno si të humbur',
@@ -480,23 +478,29 @@ export const PROJECTS_TABS: {
 ];
 
 /**
- * The tabs of a project's profile, in the order they are used: the day's
- * work first (checklist and plan), the history last. `fromStage`: shown
- * only from that stage on (Terreni, Materiali and Historiku belong to
- * Materiali, Instalimi and Kyçja & dorëzimi; stages 1–2 keep it to Puna,
- * Dokumentet, Paratë and Problemet).
+ * The tabs of a project's profile, the history last. `fromStage`: shown
+ * only from that stage on (Terreni, Materiali and Historiku; stages 1–2
+ * keep it to Dokumentet,
+ * Paratë and Problemet). `skipStages`: hidden in those stages (Materiali
+ * not in 4 Instalimi and 5 Kyçja & dorëzimi, Paratë not in 5).
  */
 export const PROJECT_PROFILE_TABS: {
   value: ProjectProfileTab;
   label: string;
   icon: Icon;
   fromStage?: number;
+  skipStages?: number[];
 }[] = [
-  { value: 'work', label: 'Puna', icon: IconListCheck },
   { value: 'field', label: 'Terreni', icon: IconMapPin, fromStage: 3 },
-  { value: 'material', label: 'Materiali', icon: IconPackage, fromStage: 3 },
+  {
+    value: 'material',
+    label: 'Materiali',
+    icon: IconPackage,
+    fromStage: 3,
+    skipStages: [4, 5],
+  },
   { value: 'documents', label: 'Dokumentet', icon: IconFileText },
-  { value: 'money', label: 'Paratë', icon: IconCash },
+  { value: 'money', label: 'Paratë', icon: IconCash, skipStages: [5] },
   { value: 'issues', label: 'Problemet', icon: IconTool },
   { value: 'history', label: 'Historiku', icon: IconHistory, fromStage: 3 },
 ];

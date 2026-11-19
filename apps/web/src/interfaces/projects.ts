@@ -421,12 +421,6 @@ export interface StageChangePayload {
   reason?: string;
 }
 
-export interface ChecklistItemUpdate {
-  state?: ChecklistState;
-  note?: string | null;
-  label?: string;
-}
-
 export interface ProjectEventPayload {
   date: string;
   time?: string | null;
@@ -462,7 +456,7 @@ export type ProjectsTab = 'board' | 'issues' | 'how';
 
 /** The tabs of a project's profile, kept in `?tab=` like the page's. */
 export type ProjectProfileTab =
-  'work' | 'field' | 'material' | 'documents' | 'money' | 'issues' | 'history';
+  'field' | 'material' | 'documents' | 'money' | 'issues' | 'history';
 
 /**
  * Every dialog of a project's profile. One is open at a time; some carry

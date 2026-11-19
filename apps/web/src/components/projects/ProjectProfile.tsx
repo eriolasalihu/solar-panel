@@ -17,7 +17,6 @@ import {
 import { terreniProjectPath } from '@/features/terreni/routes';
 import {
   AlertList,
-  ChecklistSection,
   NextStepCard,
   ProfileActionBar,
   ProjectDetailsSection,
@@ -30,13 +29,11 @@ import {
   ProjectMaterialSection,
   ProjectOffersSection,
   ProjectPaymentsSection,
-  ProjectPlanSection,
   ProjectReportsSection,
   ProjectSiteShipmentsSection,
   ProjectWaitsSection,
   StageFieldReports,
   StageStepper,
-  StageSummarySection,
 } from '@/components/projects';
 
 /**
@@ -85,13 +82,6 @@ const DocumentsTab = () => {
 };
 
 const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
-  work: () => (
-    <>
-      <ChecklistSection />
-      <StageSummarySection />
-      <ProjectPlanSection />
-    </>
-  ),
   field: FieldTab,
   material: () => (
     <>
@@ -113,11 +103,12 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
 /**
  * A project's profile. A band on top: "← Projektet", the title with
  * its status and "…", the code/client/place line, five number tiles, the
- * 5 stages (picking one shows only that stage in every tab) and the tabs
- * (Puna, Dokumentet, Paratë, Problemet; from stage 3 also Terreni,
- * Materiali and Historiku; the open one in `?tab=`). Terreni opens the
- * project's own field page (Inxhinieri > Terreni). Under it the open tab
- * on the left and a sticky side column on the right: the next step, the
+ * 5 stages (picking one shows only that stage everywhere). Under it, on
+ * the left, the tabs (Dokumentet, Paratë,
+ * Problemet; from stage 3 also Terreni, Materiali – not in 4–5 – and
+ * Historiku; the open one in `?tab=`) and the open tab. Terreni opens the
+ * project's own field page (Inxhinieri > Terreni). On the right a sticky
+ * side column: the next step, the
  * warnings and the project's details. On a phone it is one column with
  * the side column first, so the next step is in view, and the two most
  * used actions stay at the bottom.
@@ -158,30 +149,6 @@ const ProjectProfile = () => {
               onSelect={stageView.setStage}
             />
           </Box>
-          <Tabs.List mt='sm'>
-            {tabs.map(({ value, label, icon: TabIcon }) => (
-              <Tabs.Tab
-                key={value}
-                value={value}
-                leftSection={<TabIcon size={16} aria-hidden />}
-                rightSection={
-                  value === 'issues' && openIssues > 0 ? (
-                    <Badge
-                      size='sm'
-                      variant='light'
-                      color='danger'
-                      circle
-                      aria-label={`${openIssues} të hapura`}
-                    >
-                      {openIssues}
-                    </Badge>
-                  ) : undefined
-                }
-              >
-                {label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
         </Box>
 
         <Box className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'>
@@ -204,10 +171,34 @@ const ProjectProfile = () => {
           </Box>
 
           <Box className='min-w-0 lg:col-start-1 lg:row-start-1'>
-            {stageFilter.active && tab !== 'work' && (
+            <Tabs.List>
+              {tabs.map(({ value, label, icon: TabIcon }) => (
+                <Tabs.Tab
+                  key={value}
+                  value={value}
+                  leftSection={<TabIcon size={16} aria-hidden />}
+                  rightSection={
+                    value === 'issues' && openIssues > 0 ? (
+                      <Badge
+                        size='sm'
+                        variant='light'
+                        color='danger'
+                        circle
+                        aria-label={`${openIssues} të hapura`}
+                      >
+                        {openIssues}
+                      </Badge>
+                    ) : undefined
+                  }
+                >
+                  {label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+            {stageFilter.active && (
               <Callout
                 tone='info'
-                className='mb-4'
+                className='my-4'
                 title={`Po shihni vetëm fazën «${stageFilter.label}»`}
                 action={
                   <Button
@@ -229,7 +220,7 @@ const ProjectProfile = () => {
             {tabs.map(({ value }) => {
               const Content = TAB_CONTENT[value];
               return (
-                <Tabs.Panel key={value} value={value}>
+                <Tabs.Panel key={value} value={value} className='mt-4'>
                   <Box className='flex flex-col gap-4'>
                     <Content />
                   </Box>

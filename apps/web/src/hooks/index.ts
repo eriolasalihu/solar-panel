@@ -39,7 +39,6 @@ export { useProjectMaterial } from './useProjectMaterial';
 export { useProjectPayments } from './useProjectPayments';
 export { useProjectActions, ProjectActionsContext } from './useProjectActions';
 export { useProjectForm } from './useProjectForm';
-export { useProjectChecklist } from './useProjectChecklist';
 export { useCalcParams } from './useCalcParams';
 export { useEngineerCalc } from './useEngineerCalc';
 export { useOfferPdf } from './useOfferPdf';
