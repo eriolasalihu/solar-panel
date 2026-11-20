@@ -4,6 +4,7 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { ServerWaking } from '@/components/common';
 import { cssVariablesResolver, theme } from '@/config';
 import 'dayjs/locale/sq';
 
@@ -35,6 +36,7 @@ const AppProviders = ({ children }: AppProvidersProps) => {
       >
         <DatesProvider settings={{ locale: 'sq', firstDayOfWeek: 1 }}>
           <Notifications />
+          <ServerWaking />
           {children}
         </DatesProvider>
       </MantineProvider>

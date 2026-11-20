@@ -58,6 +58,7 @@ export { default as VoicePlayer } from './VoicePlayer';
 
 // App chrome
 export { default as ApiStatus } from './ApiStatus';
+export { default as ServerWaking } from './ServerWaking';
 export { default as UserMenu } from './UserMenu';
 export { default as BrandLogo } from './BrandLogo';
 export { default as PageLoader } from './PageLoader';
