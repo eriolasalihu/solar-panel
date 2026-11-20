@@ -56,6 +56,7 @@ const CODE_PREFIX = 'TERRENI-KULM-DEMO-';
 const LOGIN_DOMAIN = 'demo-kulm.acesolar.local';
 const PIN = '1234';
 const CONTRACTOR = 'Nënkontraktori A';
+const LIVE_CONTRACTOR = 'Nënkontraktori A (demo)';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const at = (iso: string, time: string) => new Date(`${iso}T${time}:00+01:00`);
@@ -627,9 +628,15 @@ const uploadsRoot = resolve(process.env.UPLOADS_DIR || './uploads');
 
 export async function createKulmDemo(
   prisma: PrismaClient,
-  options: { photos?: boolean; projects?: DemoProject[] } = {},
+  options: { photos?: boolean; projects?: DemoProject[]; live?: boolean } = {},
 ) {
-  const withPhotos = options.photos !== false;
+  // live: the same demo in a shared (production) database. The reporters
+  // get no PIN and "(demo)" in their names, no report is filed under a
+  // real staff login, and reports carry no photos: files written from here
+  // would not exist on the server.
+  const live = options.live === true;
+  const withPhotos = !live && options.photos !== false;
+  const contractorName = live ? LIVE_CONTRACTOR : CONTRACTOR;
   const json = readKulmBlueprint();
   const { templateId } = await seedTerreniKulm(prisma, json);
   const templatePhases = await prisma.terreniTemplatePhase.findMany({
@@ -642,17 +649,17 @@ export async function createKulmDemo(
   });
 
   const contractor =
-    (await prisma.contractor.findFirst({ where: { name: CONTRACTOR } })) ??
+    (await prisma.contractor.findFirst({ where: { name: contractorName } })) ??
     (await prisma.contractor.create({
-      data: { name: CONTRACTOR, city: 'Ferizaj' },
+      data: { name: contractorName, city: 'Ferizaj' },
     }));
-  const pinHash = await bcrypt.hash(PIN, 10);
+  const pinHash = live ? null : await bcrypt.hash(PIN, 10);
   const reporters: Record<string, number> = {};
   for (const [key, r] of Object.entries(REPORTERS)) {
     const user = await prisma.user.upsert({
       where: { email: r.email },
       create: {
-        fullName: r.fullName,
+        fullName: live ? `${r.fullName} (demo)` : r.fullName,
         email: r.email,
         passwordHash: 'not-used',
         kind: UserKind.FIELD_WORKER,
@@ -672,10 +679,12 @@ export async function createKulmDemo(
   }
   // The inspection report of the reference is the engineer's own: an
   // office login named Agoni when there is one, else the first reporter.
-  const engineer = await prisma.user.findFirst({
-    where: { kind: UserKind.STAFF, active: true, fullName: 'Agoni' },
-    select: { id: true },
-  });
+  const engineer = live
+    ? null
+    : await prisma.user.findFirst({
+        where: { kind: UserKind.STAFF, active: true, fullName: 'Agoni' },
+        select: { id: true },
+      });
   reporters.engineer = engineer?.id ?? reporters.fatos;
 
   const ids: Record<string, number> = {};
@@ -896,7 +905,7 @@ export async function createKulmDemo(
       const png = withPhotos ? placeholderPng() : null;
       const dir = join(uploadsRoot, 'terreni', String(projectId), id);
       if (png) mkdirSync(dir, { recursive: true });
-      const photos = Array.from({ length: r.photos }, (_, i) => {
+      const photos = Array.from({ length: live ? 0 : r.photos }, (_, i) => {
         const name = `${randomUUID()}.png`;
         if (png) writeFileSync(join(dir, name), png);
         return {
@@ -960,6 +969,16 @@ export async function removeKulmDemo(prisma: PrismaClient) {
   await prisma.user.deleteMany({
     where: { email: { endsWith: `@${LOGIN_DOMAIN}` } },
   });
+  // The live demo's own contractor, once nothing points at it.
+  await prisma.contractor
+    .deleteMany({
+      where: {
+        name: LIVE_CONTRACTOR,
+        projects: { none: {} },
+        workers: { none: {} },
+      },
+    })
+    .catch(() => undefined);
   for (const partnerId of new Set(projects.map((p) => p.partnerId))) {
     if (partnerId === null) continue;
     const used = await prisma.project.count({ where: { partnerId } });
@@ -981,20 +1000,30 @@ if (require.main === module) {
     ? removeKulmDemo(prisma).then((n) =>
         console.log(`Terreni roof demo removed (${n} projects).`),
       )
-    : createKulmDemo(prisma).then(() => {
-        console.log(
-          'Terreni roof demo ready (today on the reference screens is 19 Nov 2026):',
-        );
-        console.log(
-          `  ${PROJECTS.map((p) => `${p.title} [${p.code}]`).join('\n  ')}`,
-        );
-        for (const r of Object.values(REPORTERS)) {
+    : createKulmDemo(prisma, { live: process.argv.includes('--live') }).then(
+        () => {
           console.log(
-            `  Reporter ${r.fullName} (${r.role}): phone ${r.phone}, PIN ${PIN}`,
+            'Terreni roof demo ready (today on the reference screens is 19 Nov 2026):',
           );
-        }
-        console.log('  Set TERRENI_KULM_V1=true in apps/api/.env to see them.');
-      });
+          console.log(
+            `  ${PROJECTS.map((p) => `${p.title} [${p.code}]`).join('\n  ')}`,
+          );
+          if (process.argv.includes('--live')) {
+            console.log(
+              '  Live mode: reporters have no PIN, reports have no photos.',
+            );
+            return;
+          }
+          for (const r of Object.values(REPORTERS)) {
+            console.log(
+              `  Reporter ${r.fullName} (${r.role}): phone ${r.phone}, PIN ${PIN}`,
+            );
+          }
+          console.log(
+            '  Set TERRENI_KULM_V1=true in apps/api/.env to see them.',
+          );
+        },
+      );
   run
     .catch((error) => {
       console.error(error);
