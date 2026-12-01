@@ -1,0 +1,1250 @@
+{
+ "note": "Demo data. Every name and amount is invented. Money is integer cents. Use for engine tests and demo seeding only.",
+ "today": "2026-11-24",
+ "bank_data_until": "2026-11-20",
+ "settings": {
+  "vat_bp": 1800,
+  "tolerance_bp": 200,
+  "tolerance_min_cents": 5000,
+  "safety_cents": 3000000,
+  "salary_pay_day": 10,
+  "tax_pay_day": 15,
+  "monthly_salaries_cents": 735600,
+  "monthly_taxes_cents": 940000,
+  "monthly_fees_cents": 18000
+ },
+ "bank_accounts": [
+  {
+   "name": "RBKO (Raiffeisen)",
+   "balance_cents": 6191235,
+   "is_overdraft_account": true
+  },
+  {
+   "name": "NLB",
+   "balance_cents": 1850000,
+   "is_overdraft_account": false
+  },
+  {
+   "name": "PCB (ProCredit)",
+   "balance_cents": 1250000,
+   "is_overdraft_account": false
+  },
+  {
+   "name": "Paysera",
+   "balance_cents": 600000,
+   "is_overdraft_account": false
+  }
+ ],
+ "overdraft": {
+  "limit_cents": 10000000,
+  "used_cents": 0,
+  "ends_on": "2027-06-30"
+ },
+ "projects": [
+  {
+   "id": "P1",
+   "name": "Parku Solar Drenas",
+   "client": "Alfa Invest",
+   "contract_net_cents": 64000000,
+   "contract_gross_cents": 75520000,
+   "budget_cents": 50500000,
+   "material_issued_cents": 31840000,
+   "bills_tagged_net_cents": 9630000,
+   "terreni_pct": 78,
+   "finished": false,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 11328000,
+     "signal": "signing",
+     "expected_on": null,
+     "invoiced_gross_cents": 11328000,
+     "received_cents": 11328000,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 2,
+     "share_bp": 4500,
+     "amount_gross_cents": 33984000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 33984000,
+     "received_cents": 20000000,
+     "expected_status": "pjeserisht"
+    },
+    {
+     "no": 3,
+     "share_bp": 4000,
+     "amount_gross_cents": 30208000,
+     "signal": "phase",
+     "expected_on": "2027-03-31",
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 45312000,
+    "collected_gross_cents": 31328000,
+    "left_gross_cents": 44192000,
+    "cost_so_far_cents": 41470000,
+    "collected_net_cents": 26549153,
+    "invoiced_net_cents": 38400000,
+    "margin_so_far_cents": -3070000,
+    "expected_margin_cents": 13500000,
+    "financed_by_ace_cents": 14920847
+   }
+  },
+  {
+   "id": "P2",
+   "name": "Kulmi Fabrika Ferizaj",
+   "client": "Beta Plast",
+   "contract_net_cents": 18000000,
+   "contract_gross_cents": 21240000,
+   "budget_cents": 14100000,
+   "material_issued_cents": 7820000,
+   "bills_tagged_net_cents": 2150000,
+   "terreni_pct": 55,
+   "finished": false,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 3186000,
+     "signal": "signing",
+     "expected_on": null,
+     "invoiced_gross_cents": 3186000,
+     "received_cents": 3186000,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 2,
+     "share_bp": 5000,
+     "amount_gross_cents": 10620000,
+     "signal": "phase",
+     "expected_on": "2026-12-20",
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "gati"
+    },
+    {
+     "no": 3,
+     "share_bp": 3500,
+     "amount_gross_cents": 7434000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 3186000,
+    "collected_gross_cents": 3186000,
+    "left_gross_cents": 18054000,
+    "cost_so_far_cents": 9970000,
+    "collected_net_cents": 2700000,
+    "invoiced_net_cents": 2700000,
+    "margin_so_far_cents": -7270000,
+    "expected_margin_cents": 3900000,
+    "financed_by_ace_cents": 7270000
+   }
+  },
+  {
+   "id": "P3",
+   "name": "Depo Logjistike Lipjan",
+   "client": "Gama Logistik",
+   "contract_net_cents": 9600000,
+   "contract_gross_cents": 11328000,
+   "budget_cents": 7550000,
+   "material_issued_cents": 5290000,
+   "bills_tagged_net_cents": 2380000,
+   "terreni_pct": 100,
+   "finished": true,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 1699200,
+     "signal": "signing",
+     "expected_on": null,
+     "invoiced_gross_cents": 1699200,
+     "received_cents": 1699200,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 2,
+     "share_bp": 4500,
+     "amount_gross_cents": 5097600,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 5097600,
+     "received_cents": 5097600,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 3,
+     "share_bp": 4000,
+     "amount_gross_cents": 4531200,
+     "signal": "phase",
+     "expected_on": "2026-12-10",
+     "invoiced_gross_cents": 4531200,
+     "received_cents": 0,
+     "expected_status": "faturuar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 11328000,
+    "collected_gross_cents": 6796800,
+    "left_gross_cents": 4531200,
+    "cost_so_far_cents": 7670000,
+    "collected_net_cents": 5760000,
+    "invoiced_net_cents": 9600000,
+    "margin_so_far_cents": 1930000,
+    "expected_margin_cents": 1930000,
+    "financed_by_ace_cents": 1910000
+   }
+  },
+  {
+   "id": "P4",
+   "name": "Kulmi QT Gjilan",
+   "client": "Delta Center",
+   "contract_net_cents": 24000000,
+   "contract_gross_cents": 28320000,
+   "budget_cents": 19000000,
+   "material_issued_cents": 4160000,
+   "bills_tagged_net_cents": 620000,
+   "terreni_pct": 22,
+   "finished": false,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 4248000,
+     "signal": "signing",
+     "expected_on": null,
+     "invoiced_gross_cents": 4248000,
+     "received_cents": 4248000,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 2,
+     "share_bp": 3500,
+     "amount_gross_cents": 9912000,
+     "signal": "phase",
+     "expected_on": "2027-01-15",
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "per_faturim"
+    },
+    {
+     "no": 3,
+     "share_bp": 3500,
+     "amount_gross_cents": 9912000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    },
+    {
+     "no": 4,
+     "share_bp": 1500,
+     "amount_gross_cents": 4248000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 4248000,
+    "collected_gross_cents": 4248000,
+    "left_gross_cents": 24072000,
+    "cost_so_far_cents": 4780000,
+    "collected_net_cents": 3600000,
+    "invoiced_net_cents": 3600000,
+    "margin_so_far_cents": -1180000,
+    "expected_margin_cents": 5000000,
+    "financed_by_ace_cents": 1180000
+   }
+  },
+  {
+   "id": "P5",
+   "name": "Kulmi Depo Frigoriferike Pejë",
+   "client": "Epsilon Frigo",
+   "contract_net_cents": 12000000,
+   "contract_gross_cents": 14160000,
+   "budget_cents": 9500000,
+   "material_issued_cents": 0,
+   "bills_tagged_net_cents": 0,
+   "terreni_pct": 0,
+   "finished": false,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 2124000,
+     "signal": "signing",
+     "expected_on": "2026-12-05",
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "gati"
+    },
+    {
+     "no": 2,
+     "share_bp": 4500,
+     "amount_gross_cents": 6372000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    },
+    {
+     "no": 3,
+     "share_bp": 4000,
+     "amount_gross_cents": 5664000,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 0,
+     "received_cents": 0,
+     "expected_status": "planifikuar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 0,
+    "collected_gross_cents": 0,
+    "left_gross_cents": 14160000,
+    "cost_so_far_cents": 0,
+    "collected_net_cents": 0,
+    "invoiced_net_cents": 0,
+    "margin_so_far_cents": 0,
+    "expected_margin_cents": 2500000,
+    "financed_by_ace_cents": 0
+   }
+  },
+  {
+   "id": "P6",
+   "name": "Kulmi Hotel Prizren",
+   "client": "Zeta Hotels",
+   "contract_net_cents": 7200000,
+   "contract_gross_cents": 8496000,
+   "budget_cents": 5600000,
+   "material_issued_cents": 3870000,
+   "bills_tagged_net_cents": 1690000,
+   "terreni_pct": 100,
+   "finished": true,
+   "installments": [
+    {
+     "no": 1,
+     "share_bp": 1500,
+     "amount_gross_cents": 1274400,
+     "signal": "signing",
+     "expected_on": null,
+     "invoiced_gross_cents": 1274400,
+     "received_cents": 1274400,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 2,
+     "share_bp": 4500,
+     "amount_gross_cents": 3823200,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 3823200,
+     "received_cents": 3823200,
+     "expected_status": "paguar"
+    },
+    {
+     "no": 3,
+     "share_bp": 4000,
+     "amount_gross_cents": 3398400,
+     "signal": "phase",
+     "expected_on": null,
+     "invoiced_gross_cents": 3398400,
+     "received_cents": 3398400,
+     "expected_status": "paguar"
+    }
+   ],
+   "expected": {
+    "invoiced_gross_cents": 8496000,
+    "collected_gross_cents": 8496000,
+    "left_gross_cents": 0,
+    "cost_so_far_cents": 5560000,
+    "collected_net_cents": 7200000,
+    "invoiced_net_cents": 7200000,
+    "margin_so_far_cents": 1640000,
+    "expected_margin_cents": 1640000,
+    "financed_by_ace_cents": -1640000
+   }
+  }
+ ],
+ "invoices_without_installment": [
+  {
+   "prodata_no": "FSH-2026/0143",
+   "client": "Eta Elektro",
+   "net_cents": 400000,
+   "gross_cents": 472000,
+   "received_cents": 0
+  },
+  {
+   "prodata_no": "FSH-2026/0118",
+   "client": "Theta Agro",
+   "net_cents": 100000,
+   "gross_cents": 118000,
+   "received_cents": 118000
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Omega PV Co.",
+   "type": "Prodhues jashtë vendit",
+   "bills_gross_cents": 41260000,
+   "credit_notes_cents": 0,
+   "payments_cents": 38000000,
+   "contested_cents": 0,
+   "expected_balance_cents": 3260000,
+   "expected_state": "borxh"
+  },
+  {
+   "name": "Montimi Kappa SH.P.K.",
+   "type": "Nënkontraktor",
+   "bills_gross_cents": 12140000,
+   "credit_notes_cents": 0,
+   "payments_cents": 9200000,
+   "contested_cents": 0,
+   "expected_balance_cents": 2940000,
+   "expected_state": "borxh"
+  },
+  {
+   "name": "Lambda Kabllo",
+   "type": "Furnitor vendor",
+   "bills_gross_cents": 4685000,
+   "credit_notes_cents": 0,
+   "payments_cents": 2800000,
+   "contested_cents": 637200,
+   "expected_balance_cents": 1885000,
+   "expected_state": "borxh"
+  },
+  {
+   "name": "Ro Konstruksione",
+   "type": "Furnitor vendor",
+   "bills_gross_cents": 5870000,
+   "credit_notes_cents": 190000,
+   "payments_cents": 4000000,
+   "contested_cents": 0,
+   "expected_balance_cents": 1680000,
+   "expected_state": "borxh"
+  },
+  {
+   "name": "Fi Projektim",
+   "type": "Shërbime",
+   "bills_gross_cents": 944000,
+   "credit_notes_cents": 0,
+   "payments_cents": 472000,
+   "contested_cents": 0,
+   "expected_balance_cents": 472000,
+   "expected_state": "borxh"
+  },
+  {
+   "name": "Tau Transport",
+   "type": "Transport & shpedicion",
+   "bills_gross_cents": 1840000,
+   "credit_notes_cents": 0,
+   "payments_cents": 1840000,
+   "contested_cents": 0,
+   "expected_balance_cents": 0,
+   "expected_state": "barazuar"
+  },
+  {
+   "name": "Dogana e Kosovës",
+   "type": "Institucion",
+   "bills_gross_cents": 7125000,
+   "credit_notes_cents": 0,
+   "payments_cents": 7125000,
+   "contested_cents": 0,
+   "expected_balance_cents": 0,
+   "expected_state": "barazuar"
+  },
+  {
+   "name": "Pi Telekom",
+   "type": "Shërbime",
+   "bills_gross_cents": 114000,
+   "credit_notes_cents": 0,
+   "payments_cents": 114000,
+   "contested_cents": 0,
+   "expected_balance_cents": 0,
+   "expected_state": "barazuar"
+  },
+  {
+   "name": "Sigma Inverter Ltd.",
+   "type": "Prodhues jashtë vendit",
+   "bills_gross_cents": 14830000,
+   "credit_notes_cents": 0,
+   "payments_cents": 17230000,
+   "contested_cents": 0,
+   "expected_balance_cents": -2400000,
+   "expected_state": "avans_i_dhene"
+  }
+ ],
+ "expected": {
+  "forecast": {
+   "start_on": "2026-11-20",
+   "start_balance_cents": 9891235,
+   "weeks": [
+    {
+     "week": 1,
+     "ends_on": "2026-11-27",
+     "balance_cents": 9891235,
+     "result": "mjafton"
+    },
+    {
+     "week": 2,
+     "ends_on": "2026-12-04",
+     "balance_cents": 9873235,
+     "result": "mjafton"
+    },
+    {
+     "week": 3,
+     "ends_on": "2026-12-11",
+     "balance_cents": 15792835,
+     "result": "mjafton"
+    },
+    {
+     "week": 4,
+     "ends_on": "2026-12-18",
+     "balance_cents": 14260213,
+     "result": "mjafton"
+    },
+    {
+     "week": 5,
+     "ends_on": "2026-12-25",
+     "balance_cents": 24880213,
+     "result": "mjafton"
+    },
+    {
+     "week": 6,
+     "ends_on": "2027-01-01",
+     "balance_cents": 18512213,
+     "result": "mjafton"
+    },
+    {
+     "week": 7,
+     "ends_on": "2027-01-08",
+     "balance_cents": 18512213,
+     "result": "mjafton"
+    },
+    {
+     "week": 8,
+     "ends_on": "2027-01-15",
+     "balance_cents": 26155991,
+     "result": "mjafton"
+    },
+    {
+     "week": 9,
+     "ends_on": "2027-01-22",
+     "balance_cents": 26155991,
+     "result": "mjafton"
+    },
+    {
+     "week": 10,
+     "ends_on": "2027-01-29",
+     "balance_cents": 26155991,
+     "result": "mjafton"
+    },
+    {
+     "week": 11,
+     "ends_on": "2027-02-05",
+     "balance_cents": 2537991,
+     "result": "ngushte"
+    },
+    {
+     "week": 12,
+     "ends_on": "2027-02-12",
+     "balance_cents": 1802391,
+     "result": "ngushte"
+    },
+    {
+     "week": 13,
+     "ends_on": "2027-02-19",
+     "balance_cents": 269769,
+     "result": "ngushte"
+    }
+   ],
+   "on_dates": {
+    "2026-12-31": {
+     "balance_cents": 18512213,
+     "result": "mjafton"
+    },
+    "2027-01-31": {
+     "balance_cents": 2537991,
+     "result": "ngushte"
+    },
+    "2027-02-19": {
+     "balance_cents": 269769,
+     "result": "ngushte"
+    }
+   },
+   "lowest": {
+    "on": "2027-02-15",
+    "balance_cents": 269769,
+    "result": "ngushte"
+   },
+   "supplier_debt_not_subtracted_cents": 10237000,
+   "planned_to_suppliers_with_debt_cents": 2500000,
+   "invoiced_without_expected_date_cents": 13984000
+  },
+  "totals": {
+   "bank_cents": 9891235,
+   "invoiced_gross_cents": 73160000,
+   "collected_gross_cents": 54172800,
+   "to_collect_cents": 18987200,
+   "ready_to_invoice_cents": 12744000,
+   "invoice_requested_cents": 9912000,
+   "not_invoiced_cents": 86494000,
+   "supplier_debt_cents": 10237000,
+   "contested_cents": 637200,
+   "advance_given_cents": 2400000,
+   "financed_by_ace_cents": 25280847
+  }
+ },
+ "contested_bill": {
+  "supplier": "Lambda Kabllo",
+  "supplier_no": "2026-1187",
+  "lines": [
+   {
+    "item": "Kabllo solare 6 mm²",
+    "unit": "m",
+    "billed_qty": 10000,
+    "received_qty": 10000,
+    "unit_price_cents": 45,
+    "last_price_cents": 42
+   },
+   {
+    "item": "Konektorë MC4 (palë)",
+    "unit": "copë",
+    "billed_qty": 1000,
+    "received_qty": 900,
+    "unit_price_cents": 90,
+    "last_price_cents": 90
+   }
+  ],
+  "expected": {
+   "net_cents": 540000,
+   "vat_cents": 97200,
+   "gross_cents": 637200,
+   "difference_net_cents": 39000,
+   "difference_gross_cents": 46020,
+   "status": "kontestuar",
+   "line_results": [
+    "over_tolerance (price +7.1%, €300)",
+    "over_tolerance (quantity 100 short, €90)"
+   ]
+  }
+ },
+ "supplier_ledger_example": {
+  "supplier": "Montimi Kappa SH.P.K.",
+  "rows": [
+   {
+    "date": "2026-03-12",
+    "kind": "bill",
+    "amount_cents": 1860000,
+    "expected_balance_after_cents": 1860000,
+    "expected_covered": "full"
+   },
+   {
+    "date": "2026-03-28",
+    "kind": "payment",
+    "amount_cents": 1860000,
+    "expected_balance_after_cents": 0,
+    "expected_covered": null
+   },
+   {
+    "date": "2026-04-30",
+    "kind": "bill",
+    "amount_cents": 2480000,
+    "expected_balance_after_cents": 2480000,
+    "expected_covered": "full"
+   },
+   {
+    "date": "2026-05-31",
+    "kind": "bill",
+    "amount_cents": 2120000,
+    "expected_balance_after_cents": 4600000,
+    "expected_covered": "full"
+   },
+   {
+    "date": "2026-06-10",
+    "kind": "payment",
+    "amount_cents": 4000000,
+    "expected_balance_after_cents": 600000,
+    "expected_covered": null
+   },
+   {
+    "date": "2026-07-31",
+    "kind": "bill",
+    "amount_cents": 1940000,
+    "expected_balance_after_cents": 2540000,
+    "expected_covered": "full"
+   },
+   {
+    "date": "2026-09-30",
+    "kind": "bill",
+    "amount_cents": 2200000,
+    "expected_balance_after_cents": 4740000,
+    "expected_covered": "part:8000"
+   },
+   {
+    "date": "2026-10-15",
+    "kind": "payment",
+    "amount_cents": 3340000,
+    "expected_balance_after_cents": 1400000,
+    "expected_covered": null
+   },
+   {
+    "date": "2026-10-31",
+    "kind": "bill",
+    "amount_cents": 1540000,
+    "expected_balance_after_cents": 2940000,
+    "expected_covered": "none"
+   }
+  ],
+  "covered_legend": "full | part:<euros covered> | none ; oldest bills first, contested skipped, display only"
+ },
+ "loan": {
+  "principal_cents": 30000000,
+  "rate_bp": 690,
+  "months": 60,
+  "first_payment_on": "2026-02-15",
+  "paid_lines": 10,
+  "schedule": [
+   {
+    "no": 1,
+    "due_on": "2026-02-15",
+    "payment_cents": 592622,
+    "interest_cents": 172500,
+    "principal_cents": 420122,
+    "balance_cents": 29579878
+   },
+   {
+    "no": 2,
+    "due_on": "2026-03-15",
+    "payment_cents": 592622,
+    "interest_cents": 170084,
+    "principal_cents": 422538,
+    "balance_cents": 29157340
+   },
+   {
+    "no": 3,
+    "due_on": "2026-04-15",
+    "payment_cents": 592622,
+    "interest_cents": 167655,
+    "principal_cents": 424967,
+    "balance_cents": 28732373
+   },
+   {
+    "no": 4,
+    "due_on": "2026-05-15",
+    "payment_cents": 592622,
+    "interest_cents": 165211,
+    "principal_cents": 427411,
+    "balance_cents": 28304962
+   },
+   {
+    "no": 5,
+    "due_on": "2026-06-15",
+    "payment_cents": 592622,
+    "interest_cents": 162754,
+    "principal_cents": 429868,
+    "balance_cents": 27875094
+   },
+   {
+    "no": 6,
+    "due_on": "2026-07-15",
+    "payment_cents": 592622,
+    "interest_cents": 160282,
+    "principal_cents": 432340,
+    "balance_cents": 27442754
+   },
+   {
+    "no": 7,
+    "due_on": "2026-08-15",
+    "payment_cents": 592622,
+    "interest_cents": 157796,
+    "principal_cents": 434826,
+    "balance_cents": 27007928
+   },
+   {
+    "no": 8,
+    "due_on": "2026-09-15",
+    "payment_cents": 592622,
+    "interest_cents": 155296,
+    "principal_cents": 437326,
+    "balance_cents": 26570602
+   },
+   {
+    "no": 9,
+    "due_on": "2026-10-15",
+    "payment_cents": 592622,
+    "interest_cents": 152781,
+    "principal_cents": 439841,
+    "balance_cents": 26130761
+   },
+   {
+    "no": 10,
+    "due_on": "2026-11-15",
+    "payment_cents": 592622,
+    "interest_cents": 150252,
+    "principal_cents": 442370,
+    "balance_cents": 25688391
+   },
+   {
+    "no": 11,
+    "due_on": "2026-12-15",
+    "payment_cents": 592622,
+    "interest_cents": 147708,
+    "principal_cents": 444914,
+    "balance_cents": 25243477
+   },
+   {
+    "no": 12,
+    "due_on": "2027-01-15",
+    "payment_cents": 592622,
+    "interest_cents": 145150,
+    "principal_cents": 447472,
+    "balance_cents": 24796005
+   },
+   {
+    "no": 13,
+    "due_on": "2027-02-15",
+    "payment_cents": 592622,
+    "interest_cents": 142577,
+    "principal_cents": 450045,
+    "balance_cents": 24345960
+   },
+   {
+    "no": 14,
+    "due_on": "2027-03-15",
+    "payment_cents": 592622,
+    "interest_cents": 139989,
+    "principal_cents": 452633,
+    "balance_cents": 23893327
+   },
+   {
+    "no": 15,
+    "due_on": "2027-04-15",
+    "payment_cents": 592622,
+    "interest_cents": 137387,
+    "principal_cents": 455235,
+    "balance_cents": 23438092
+   },
+   {
+    "no": 16,
+    "due_on": "2027-05-15",
+    "payment_cents": 592622,
+    "interest_cents": 134769,
+    "principal_cents": 457853,
+    "balance_cents": 22980239
+   },
+   {
+    "no": 17,
+    "due_on": "2027-06-15",
+    "payment_cents": 592622,
+    "interest_cents": 132136,
+    "principal_cents": 460486,
+    "balance_cents": 22519753
+   },
+   {
+    "no": 18,
+    "due_on": "2027-07-15",
+    "payment_cents": 592622,
+    "interest_cents": 129489,
+    "principal_cents": 463133,
+    "balance_cents": 22056620
+   },
+   {
+    "no": 19,
+    "due_on": "2027-08-15",
+    "payment_cents": 592622,
+    "interest_cents": 126826,
+    "principal_cents": 465796,
+    "balance_cents": 21590824
+   },
+   {
+    "no": 20,
+    "due_on": "2027-09-15",
+    "payment_cents": 592622,
+    "interest_cents": 124147,
+    "principal_cents": 468475,
+    "balance_cents": 21122349
+   },
+   {
+    "no": 21,
+    "due_on": "2027-10-15",
+    "payment_cents": 592622,
+    "interest_cents": 121454,
+    "principal_cents": 471168,
+    "balance_cents": 20651181
+   },
+   {
+    "no": 22,
+    "due_on": "2027-11-15",
+    "payment_cents": 592622,
+    "interest_cents": 118744,
+    "principal_cents": 473878,
+    "balance_cents": 20177303
+   },
+   {
+    "no": 23,
+    "due_on": "2027-12-15",
+    "payment_cents": 592622,
+    "interest_cents": 116019,
+    "principal_cents": 476603,
+    "balance_cents": 19700700
+   },
+   {
+    "no": 24,
+    "due_on": "2028-01-15",
+    "payment_cents": 592622,
+    "interest_cents": 113279,
+    "principal_cents": 479343,
+    "balance_cents": 19221357
+   },
+   {
+    "no": 25,
+    "due_on": "2028-02-15",
+    "payment_cents": 592622,
+    "interest_cents": 110523,
+    "principal_cents": 482099,
+    "balance_cents": 18739258
+   },
+   {
+    "no": 26,
+    "due_on": "2028-03-15",
+    "payment_cents": 592622,
+    "interest_cents": 107751,
+    "principal_cents": 484871,
+    "balance_cents": 18254387
+   },
+   {
+    "no": 27,
+    "due_on": "2028-04-15",
+    "payment_cents": 592622,
+    "interest_cents": 104963,
+    "principal_cents": 487659,
+    "balance_cents": 17766728
+   },
+   {
+    "no": 28,
+    "due_on": "2028-05-15",
+    "payment_cents": 592622,
+    "interest_cents": 102159,
+    "principal_cents": 490463,
+    "balance_cents": 17276265
+   },
+   {
+    "no": 29,
+    "due_on": "2028-06-15",
+    "payment_cents": 592622,
+    "interest_cents": 99339,
+    "principal_cents": 493283,
+    "balance_cents": 16782982
+   },
+   {
+    "no": 30,
+    "due_on": "2028-07-15",
+    "payment_cents": 592622,
+    "interest_cents": 96502,
+    "principal_cents": 496120,
+    "balance_cents": 16286862
+   },
+   {
+    "no": 31,
+    "due_on": "2028-08-15",
+    "payment_cents": 592622,
+    "interest_cents": 93649,
+    "principal_cents": 498973,
+    "balance_cents": 15787889
+   },
+   {
+    "no": 32,
+    "due_on": "2028-09-15",
+    "payment_cents": 592622,
+    "interest_cents": 90780,
+    "principal_cents": 501842,
+    "balance_cents": 15286047
+   },
+   {
+    "no": 33,
+    "due_on": "2028-10-15",
+    "payment_cents": 592622,
+    "interest_cents": 87895,
+    "principal_cents": 504727,
+    "balance_cents": 14781320
+   },
+   {
+    "no": 34,
+    "due_on": "2028-11-15",
+    "payment_cents": 592622,
+    "interest_cents": 84993,
+    "principal_cents": 507629,
+    "balance_cents": 14273691
+   },
+   {
+    "no": 35,
+    "due_on": "2028-12-15",
+    "payment_cents": 592622,
+    "interest_cents": 82074,
+    "principal_cents": 510548,
+    "balance_cents": 13763143
+   },
+   {
+    "no": 36,
+    "due_on": "2029-01-15",
+    "payment_cents": 592622,
+    "interest_cents": 79138,
+    "principal_cents": 513484,
+    "balance_cents": 13249659
+   },
+   {
+    "no": 37,
+    "due_on": "2029-02-15",
+    "payment_cents": 592622,
+    "interest_cents": 76186,
+    "principal_cents": 516436,
+    "balance_cents": 12733223
+   },
+   {
+    "no": 38,
+    "due_on": "2029-03-15",
+    "payment_cents": 592622,
+    "interest_cents": 73216,
+    "principal_cents": 519406,
+    "balance_cents": 12213817
+   },
+   {
+    "no": 39,
+    "due_on": "2029-04-15",
+    "payment_cents": 592622,
+    "interest_cents": 70229,
+    "principal_cents": 522393,
+    "balance_cents": 11691424
+   },
+   {
+    "no": 40,
+    "due_on": "2029-05-15",
+    "payment_cents": 592622,
+    "interest_cents": 67226,
+    "principal_cents": 525396,
+    "balance_cents": 11166028
+   },
+   {
+    "no": 41,
+    "due_on": "2029-06-15",
+    "payment_cents": 592622,
+    "interest_cents": 64205,
+    "principal_cents": 528417,
+    "balance_cents": 10637611
+   },
+   {
+    "no": 42,
+    "due_on": "2029-07-15",
+    "payment_cents": 592622,
+    "interest_cents": 61166,
+    "principal_cents": 531456,
+    "balance_cents": 10106155
+   },
+   {
+    "no": 43,
+    "due_on": "2029-08-15",
+    "payment_cents": 592622,
+    "interest_cents": 58110,
+    "principal_cents": 534512,
+    "balance_cents": 9571643
+   },
+   {
+    "no": 44,
+    "due_on": "2029-09-15",
+    "payment_cents": 592622,
+    "interest_cents": 55037,
+    "principal_cents": 537585,
+    "balance_cents": 9034058
+   },
+   {
+    "no": 45,
+    "due_on": "2029-10-15",
+    "payment_cents": 592622,
+    "interest_cents": 51946,
+    "principal_cents": 540676,
+    "balance_cents": 8493382
+   },
+   {
+    "no": 46,
+    "due_on": "2029-11-15",
+    "payment_cents": 592622,
+    "interest_cents": 48837,
+    "principal_cents": 543785,
+    "balance_cents": 7949597
+   },
+   {
+    "no": 47,
+    "due_on": "2029-12-15",
+    "payment_cents": 592622,
+    "interest_cents": 45710,
+    "principal_cents": 546912,
+    "balance_cents": 7402685
+   },
+   {
+    "no": 48,
+    "due_on": "2030-01-15",
+    "payment_cents": 592622,
+    "interest_cents": 42565,
+    "principal_cents": 550057,
+    "balance_cents": 6852628
+   },
+   {
+    "no": 49,
+    "due_on": "2030-02-15",
+    "payment_cents": 592622,
+    "interest_cents": 39403,
+    "principal_cents": 553219,
+    "balance_cents": 6299409
+   },
+   {
+    "no": 50,
+    "due_on": "2030-03-15",
+    "payment_cents": 592622,
+    "interest_cents": 36222,
+    "principal_cents": 556400,
+    "balance_cents": 5743009
+   },
+   {
+    "no": 51,
+    "due_on": "2030-04-15",
+    "payment_cents": 592622,
+    "interest_cents": 33022,
+    "principal_cents": 559600,
+    "balance_cents": 5183409
+   },
+   {
+    "no": 52,
+    "due_on": "2030-05-15",
+    "payment_cents": 592622,
+    "interest_cents": 29805,
+    "principal_cents": 562817,
+    "balance_cents": 4620592
+   },
+   {
+    "no": 53,
+    "due_on": "2030-06-15",
+    "payment_cents": 592622,
+    "interest_cents": 26568,
+    "principal_cents": 566054,
+    "balance_cents": 4054538
+   },
+   {
+    "no": 54,
+    "due_on": "2030-07-15",
+    "payment_cents": 592622,
+    "interest_cents": 23314,
+    "principal_cents": 569308,
+    "balance_cents": 3485230
+   },
+   {
+    "no": 55,
+    "due_on": "2030-08-15",
+    "payment_cents": 592622,
+    "interest_cents": 20040,
+    "principal_cents": 572582,
+    "balance_cents": 2912648
+   },
+   {
+    "no": 56,
+    "due_on": "2030-09-15",
+    "payment_cents": 592622,
+    "interest_cents": 16748,
+    "principal_cents": 575874,
+    "balance_cents": 2336774
+   },
+   {
+    "no": 57,
+    "due_on": "2030-10-15",
+    "payment_cents": 592622,
+    "interest_cents": 13436,
+    "principal_cents": 579186,
+    "balance_cents": 1757588
+   },
+   {
+    "no": 58,
+    "due_on": "2030-11-15",
+    "payment_cents": 592622,
+    "interest_cents": 10106,
+    "principal_cents": 582516,
+    "balance_cents": 1175072
+   },
+   {
+    "no": 59,
+    "due_on": "2030-12-15",
+    "payment_cents": 592622,
+    "interest_cents": 6757,
+    "principal_cents": 585865,
+    "balance_cents": 589207
+   },
+   {
+    "no": 60,
+    "due_on": "2031-01-15",
+    "payment_cents": 592595,
+    "interest_cents": 3388,
+    "principal_cents": 589207,
+    "balance_cents": 0
+   }
+  ],
+  "expected": {
+   "monthly_payment_cents": 592622,
+   "left_to_pay_cents": 25688391,
+   "interest_paid_cents": 1614611,
+   "next_no": 11,
+   "next_due_on": "2026-12-15"
+  }
+ },
+ "planned_payments": [
+  {
+   "planned_on": "2026-12-31",
+   "month_only": true,
+   "amount_cents": 3850000,
+   "what_for": "Doganë · dërgesa DRG-07",
+   "supplier": null
+  },
+  {
+   "planned_on": "2026-12-31",
+   "month_only": true,
+   "amount_cents": 2500000,
+   "what_for": "Montimi Kappa · pagesë",
+   "supplier": "Montimi Kappa SH.P.K."
+  },
+  {
+   "planned_on": "2027-01-31",
+   "month_only": true,
+   "amount_cents": 5600000,
+   "what_for": "Sigma Inverter · balanca e porosisë",
+   "supplier": null
+  },
+  {
+   "planned_on": "2027-01-31",
+   "month_only": true,
+   "amount_cents": 18000000,
+   "what_for": "Omega PV · avans për porosinë e re",
+   "supplier": null
+  },
+  {
+   "planned_on": "2027-02-28",
+   "month_only": true,
+   "amount_cents": 4400000,
+   "what_for": "Doganë · dërgesa DRG-08",
+   "supplier": null
+  }
+ ]
+}
