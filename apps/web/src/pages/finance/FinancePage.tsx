@@ -8,10 +8,12 @@ import {
 } from '@tabler/icons-react';
 import type { ComponentType } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { DpPageHeader } from '@/components/common';
+import { DpPageHeader, PageLoader } from '@/components/common';
 import { ClientInvoicesTab, CostsTab, SalariesTab } from '@/components/finance';
 import { FINANCE_TABS, type FinanceTab } from '@/config';
 import { FinanceCostKind } from '@/interfaces';
+import { useFinanceStatus } from '@/features/finance/queries';
+import FinanceV2Page from '@/features/finance/pages/FinanceV2Page';
 
 const TAB_ICONS: Record<FinanceTab, Icon> = {
   klientet: IconFileInvoice,
@@ -36,7 +38,7 @@ const isTab = (value: string | null): value is FinanceTab =>
  * received, the expenses and the salaries. The open tab is in the address
  * (?tab=), so a link lands on it.
  */
-const FinancePage = () => {
+const LiveFinancePage = () => {
   const [params, setParams] = useSearchParams();
   const asked = params.get('tab');
   const tab: FinanceTab = isTab(asked) ? asked : 'klientet';
@@ -82,6 +84,16 @@ const FinancePage = () => {
       })}
     </Tabs>
   );
+};
+
+/**
+ * The server says which Financa this is: FINANCA_V2 on → the new page
+ * (docs/financa); off, or an API without /finance/v2 → the live one.
+ */
+const FinancePage = () => {
+  const { data, isLoading } = useFinanceStatus();
+  if (isLoading) return <PageLoader />;
+  return data?.enabled ? <FinanceV2Page /> : <LiveFinancePage />;
 };
 
 export default FinancePage;

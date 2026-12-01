@@ -21,6 +21,7 @@ import {
 } from '@/components/projects';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
 import { LogisticsToday } from '@/components/logistics';
+import FinanceSotCard from '@/features/finance/components/FinanceSotCard';
 import { useIsLogistics, useTaskAccess } from '@/hooks';
 import { formatWeekdayDate, pluralize } from '@/utils';
 
@@ -103,6 +104,8 @@ const TodayPage = () => {
       />
       <TodayKpis counts={counts} />
       <WaitingOnMe />
+      {/* Financa v2: invoices to issue and contracts to add (flag on only). */}
+      <FinanceSotCard />
       {/* What we wait for from others (KEDS, a client…), as banners. */}
       <WaitBanners waits={otherWaits} />
       {/* The team's tasks from Edon/Vigan, on their own Sot. They load

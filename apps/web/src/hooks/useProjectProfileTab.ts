@@ -10,8 +10,9 @@ import { ProjectStage, type ProjectProfileTab } from '@/interfaces';
  * The open tab of a project's profile, kept in `?tab=` so a link (or a
  * reload) lands on it. Only the tabs of the stage on view (the stepper's)
  * are offered: Dokumentet, Paratë and Problemet in stages 1–2, all of
- * them from 4 Instalimi on (but Materiali not in 4–5, Paratë not in 5), and in 3 Materiali
- * only Dokumentet (with the project's material) and Historiku. A tab that
+ * them from 4 Instalimi on (but Materiali not in 4–5), and in 3 Materiali
+ * only Dokumentet (with the project's material), Paratë and Historiku.
+ * Paratë is in every stage, so the margin table's links always land on it. A tab that
  * isn't offered (or unknown) falls back to the first one other than
  * Terreni (that tab opens another page). The stage picked on the stepper
  * (`?faza=`) stays when the tab changes.

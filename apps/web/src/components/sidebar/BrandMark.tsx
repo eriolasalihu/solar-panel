@@ -6,11 +6,18 @@ type BrandMarkProps = {
   on: 'sidebar' | 'canvas';
   /** Admins carry the "Admin" tag; everyone else just sees the name. */
   admin?: boolean;
+  /** Only the icon tile (the collapsed sidebar). */
+  iconOnly?: boolean;
   className?: string;
 };
 
 /** The brand in the shell: icon tile, "ACE Solar" on two lines, the tag. */
-const BrandMark = ({ on, admin = false, className }: BrandMarkProps) => {
+const BrandMark = ({
+  on,
+  admin = false,
+  iconOnly = false,
+  className,
+}: BrandMarkProps) => {
   const sidebar = on === 'sidebar';
   return (
     <span className={cx('flex min-w-0 items-center gap-2.5', className)}>
@@ -25,17 +32,19 @@ const BrandMark = ({ on, admin = false, className }: BrandMarkProps) => {
       >
         <IconSolarPanel size={sidebar ? 20 : 22} stroke={1.8} />
       </span>
-      <span
-        className={cx(
-          'text-base font-bold leading-[1.1]',
-          sidebar ? 'text-on-primary' : 'text-navy-fg',
-        )}
-      >
-        ACE
-        <br />
-        Solar
-      </span>
-      {admin && (
+      {!iconOnly && (
+        <span
+          className={cx(
+            'text-base font-bold leading-[1.1]',
+            sidebar ? 'text-on-primary' : 'text-navy-fg',
+          )}
+        >
+          ACE
+          <br />
+          Solar
+        </span>
+      )}
+      {admin && !iconOnly && (
         <span
           className={cx(
             'rounded-full px-2 py-1 text-[10.5px] font-bold uppercase leading-none tracking-[0.06em]',

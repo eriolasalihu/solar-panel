@@ -482,7 +482,8 @@ export const PROJECTS_TABS: {
  * only from that stage on (Terreni, Materiali and Historiku; stages 1–2
  * keep it to Dokumentet,
  * Paratë and Problemet). `skipStages`: hidden in those stages (Materiali
- * not in 4 Instalimi and 5 Kyçja & dorëzimi, Paratë not in 5).
+ * not in 4 Instalimi and 5 Kyçja & dorëzimi). Paratë stays in every stage:
+ * at handover the last këst is still open.
  */
 export const PROJECT_PROFILE_TABS: {
   value: ProjectProfileTab;
@@ -500,7 +501,7 @@ export const PROJECT_PROFILE_TABS: {
     skipStages: [4, 5],
   },
   { value: 'documents', label: 'Dokumentet', icon: IconFileText },
-  { value: 'money', label: 'Paratë', icon: IconCash, skipStages: [5] },
+  { value: 'money', label: 'Paratë', icon: IconCash },
   { value: 'issues', label: 'Problemet', icon: IconTool },
   { value: 'history', label: 'Historiku', icon: IconHistory, fromStage: 3 },
 ];
@@ -508,6 +509,7 @@ export const PROJECT_PROFILE_TABS: {
 /** In stage 3 Materiali only these: the material is written down there. */
 export const MATERIAL_STAGE_TABS: ProjectProfileTab[] = [
   'documents',
+  'money',
   'history',
 ];
 

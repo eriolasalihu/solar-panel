@@ -13,6 +13,7 @@ import {
   MoreMenu,
 } from '@/components/sidebar';
 import { useAppBar, useRoles } from '@/hooks';
+import { useSidebarStore } from '@/stores';
 import { ROUTE_PATHS } from '@/routes/paths';
 
 // The app's frame. From the `sm` breakpoint (768px): the navy sidebar
@@ -28,6 +29,8 @@ const AdminLayout = () => {
   const { pathname } = useLocation();
   const { isAdmin } = useRoles();
   const headerRef = useAppBar<HTMLElement>('top');
+  // The sidebar can be folded to its icons (the button on its edge).
+  const collapsed = useSidebarStore((s) => s.collapsed);
   // Picking a page on mobile should dismiss the menu.
   useEffect(() => {
     close();
@@ -43,8 +46,13 @@ const AdminLayout = () => {
           sm: 'calc(86px + env(safe-area-inset-top))',
         },
       }}
-      // 16px around the 252px sidebar; phones use the bottom bar instead.
-      navbar={{ width: 268, breakpoint: 'sm', collapsed: { mobile: true } }}
+      // 16px around the 252px sidebar (76px folded); phones use the bottom
+      // bar instead.
+      navbar={{
+        width: collapsed ? 92 : 268,
+        breakpoint: 'sm',
+        collapsed: { mobile: true },
+      }}
       padding={0}
       // The bottom bar's height, for whatever has to sit above it.
       className='[--tab-bar:0px] max-md:[--tab-bar:calc(68px+env(safe-area-inset-bottom))]'

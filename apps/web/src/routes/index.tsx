@@ -214,6 +214,39 @@ export const router = createBrowserRouter([
             index: true,
             lazy: page(() => import('@/pages/finance/FinancePage')),
           },
+          {
+            // Financa v2 detail pages: the Financa title and tab bars stay
+            // on top (FinanceDetailLayout).
+            lazy: page(
+              () => import('@/features/finance/pages/FinanceDetailLayout'),
+            ),
+            children: [
+              {
+                // Financa v2: one contract (sends back to /finance while the
+                // flag is off).
+                path: 'kontratat/:id',
+                lazy: page(
+                  () => import('@/features/finance/pages/ContractDetailPage'),
+                ),
+              },
+              {
+                path: 'faturat-e-marra/:id',
+                lazy: page(
+                  () => import('@/features/finance/pages/BillDetailPage'),
+                ),
+              },
+              {
+                path: 'kredia/:id',
+                lazy: page(() => import('@/features/finance/pages/LoanPage')),
+              },
+              {
+                path: 'furnitoret/:id',
+                lazy: page(
+                  () => import('@/features/finance/pages/SupplierCardPage'),
+                ),
+              },
+            ],
+          },
         ],
       },
       {

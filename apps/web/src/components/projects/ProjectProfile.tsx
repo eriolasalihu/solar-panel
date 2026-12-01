@@ -14,6 +14,8 @@ import {
   ProjectStage,
   type ProjectProfileTab,
 } from '@/interfaces';
+import ProjectMoneyV2 from '@/features/finance/components/ProjectMoneyV2';
+import { useFinanceStatus } from '@/features/finance/queries';
 import { terreniProjectPath } from '@/features/terreni/routes';
 import {
   AlertList,
@@ -81,6 +83,25 @@ const DocumentsTab = () => {
   );
 };
 
+/**
+ * Paratë. With Financa v2 on, and for a login that may see this project's
+ * money (owners, Erza, its engineers), the project's cost and margin
+ * (spec 8.12); otherwise the invoices list as before.
+ */
+const MoneyTab = () => {
+  const { project } = useProjectActions();
+  const { data: status } = useFinanceStatus();
+  if (status?.enabled && status.can.viewProjectMoney) {
+    return (
+      <ProjectMoneyV2
+        projectId={project.id}
+        fallback={<ProjectPaymentsSection />}
+      />
+    );
+  }
+  return <ProjectPaymentsSection />;
+};
+
 const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
   field: FieldTab,
   material: () => (
@@ -90,7 +111,7 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
     </>
   ),
   documents: DocumentsTab,
-  money: () => <ProjectPaymentsSection />,
+  money: () => <MoneyTab />,
   issues: () => (
     <>
       <ProjectIssuesSection />
