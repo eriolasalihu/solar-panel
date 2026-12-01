@@ -2,19 +2,29 @@
 
 /// A customer ACSOLAR has a partnership with.
 model Partner {
-  id          Int         @id @default(autoincrement())
-  name        String
-  type        PartnerType
-  contactName String?
-  email       String?
-  phone       String?
-  city        String?
-  notes       String?
-  projects    Project[]
-  contacts    Contact[]
-  leads       Lead[] // the lead(s) this partner was converted from
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id               Int                 @id @default(autoincrement())
+  name             String
+  type             PartnerType
+  contactName      String?
+  email            String?
+  phone            String?
+  city             String?
+  notes            String?
+  // Financa v2: fiscal data and the name as Pro-Data writes it in the bank
+  // Excel ("Subjekti"), which is how bank lines are linked.
+  nui              String?
+  vatNo            String?
+  address          String?
+  prodataName      String?
+  financeContracts FinanceContract[]
+  creditNotes      FinanceCreditNote[]
+  invoices         Invoice[]
+  receipts         Payment[]
+  projects         Project[]
+  contacts         Contact[]
+  leads            Lead[] // the lead(s) this partner was converted from
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 }
 
 /// External company hired to do the physical installation work.

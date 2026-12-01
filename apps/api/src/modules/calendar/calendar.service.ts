@@ -15,6 +15,7 @@ import {
 import { addDays, differenceInCalendarDays, format } from 'date-fns';
 import { STAGE_BY_KEY } from '../../common/phases';
 import { trimToNull } from '../../common/normalize';
+import { financaV2Enabled } from '../finance/v2/finance-v2.access';
 import { PrismaService } from '../../database/prisma.service';
 import { DAY, day, today, toDay } from '../stock/stock.utils';
 import { CalendarItem } from './calendar.types';
@@ -263,7 +264,7 @@ export const fromInvoice = (i: InvoiceRow, clock: Clock) => {
     title: `Pagesa: ${i.number}`,
     date,
     // What is still to be paid; the whole amount once it is paid.
-    detail: line(eur(remaining || amount), i.project.title),
+    detail: line(eur(remaining || amount), i.project?.title),
     project: i.project,
     link: '/finance',
     done: remaining === 0,
@@ -407,10 +408,13 @@ export class CalendarService {
         where: { outcome: DealOutcome.OPEN, stageDueAt: days },
         select: stageSelect,
       }),
-      this.prisma.invoice.findMany({
-        where: { cancelledAt: null, dueDate: days },
-        include: invoiceInclude,
-      }),
+      // Financa v2 has no due dates (spec 8.0): no invoice days then.
+      financaV2Enabled()
+        ? Promise.resolve([])
+        : this.prisma.invoice.findMany({
+            where: { cancelledAt: null, dueDate: days },
+            include: invoiceInclude,
+          }),
       // Received: on the day it came (or the expected day if not recorded).
       this.prisma.shipment.findMany({
         where: {

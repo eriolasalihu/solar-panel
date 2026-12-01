@@ -1,0 +1,30 @@
+// ---------- Financa v2: bank guarantees (spec 8.7, decision D-8) ----------
+// A guarantee a bank issued for one of our contracts (work done, advance
+// back, …). Kontratat shows the block only when one is recorded, and one
+// alarm `contract_reminder_days` before it expires. Documents attach through
+// FinanceDocumentLink (recordType "FinanceGuarantee"). Same conventions as
+// finance-v2.prisma: euros in Decimal(12,2), soft cancel, audit.
+
+model FinanceGuarantee {
+  id            Int             @id @default(autoincrement())
+  contractId    Int
+  contract      FinanceContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  /// The bank that issued it, as written on the guarantee.
+  bankName      String
+  /// What it is for: "Kryerja e punëve", "Kthimi i avansit", …
+  kind          String
+  amountEur     Decimal         @db.Decimal(12, 2)
+  issuedOn      DateTime?       @db.Date
+  expiresOn     DateTime?       @db.Date
+  note          String?
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([contractId])
+  @@index([expiresOn])
+}

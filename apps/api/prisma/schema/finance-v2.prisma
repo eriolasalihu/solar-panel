@@ -1,0 +1,243 @@
+// ---------- Financa v2 (docs/financa/FINANCA-SPEC.md), behind FINANCA_V2 ----------
+// Phase 1: client contracts, their këste, documents, settings and the audit.
+// The live tables it builds on are in finance.prisma (Invoice, Payment).
+//
+// Conventions here:
+// - Money is Decimal(12,2) like the rest of the app; the engine
+//   (src/modules/finance/v2/engine) works in integer cents. Rates are basis
+//   points (1800 = 18%).
+// - Nothing is deleted: a wrong row is cancelled (cancelledAt, cancelledById,
+//   cancelNote) and every change is written to FinanceAudit.
+// - Who-columns (createdById, …) are plain ids without a foreign key, like
+//   TerreniAudit, so the rows outlive a removed login and User stays small.
+
+enum FinanceContractType {
+  CLIENT
+  SUPPLIER
+  SUBCONTRACTOR
+  SERVICE
+  BANK
+  INSURANCE
+}
+
+enum FinanceContractStatus {
+  DRAFT
+  ACTIVE
+  FINISHED
+}
+
+/// The stored part of a këst's status. FATURUAR / PJESERISHT / PAGUAR are
+/// worked out from its invoices and receipts, never stored.
+enum FinanceInstallmentWorkflow {
+  PLANIFIKUAR
+  GATI
+  PER_FATURIM
+}
+
+enum FinanceInstallmentSignal {
+  SIGNING // the contract's signedOn is set
+  PHASE // a phase of the project is done (Projektet or Terreni)
+  MANUAL // an owner marks it ready
+}
+
+/// A contract: with a client (has këste), or with a supplier, a
+/// subcontractor, a service, a bank or an insurer.
+model FinanceContract {
+  id            Int                    @id @default(autoincrement())
+  type          FinanceContractType
+  number        String                 @unique // "KT-2026-004"
+  // The other party: a client (Partner) or a supplier (Supplier).
+  partnerId     Int?
+  partner       Partner?               @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  supplierId    Int?
+  supplier      Supplier?              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  // A client contract belongs to one project (checked in the service).
+  projectId     Int?
+  project       Project?               @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  netEur        Decimal                @db.Decimal(12, 2)
+  vatBp         Int                    @default(1800)
+  grossEur      Decimal                @db.Decimal(12, 2)
+  signedOn      DateTime?              @db.Date
+  endsOn        DateTime?              @db.Date
+  status        FinanceContractStatus  @default(DRAFT)
+  /// Free text for "Kushtet kryesore": penalty, warranty, notes.
+  terms         String?
+  annexes       FinanceContractAnnex[]
+  installments  FinanceInstallment[]
+  loans         FinanceLoan[]
+  overdrafts    FinanceOverdraft[]
+  guarantees    FinanceGuarantee[]
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([type, status])
+  @@index([partnerId])
+  @@index([supplierId])
+  @@index([projectId])
+}
+
+/// An annex changes the contract's value (and may add a këst).
+model FinanceContractAnnex {
+  id            Int             @id @default(autoincrement())
+  contractId    Int
+  contract      FinanceContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  no            Int // Aneks 1, 2, …
+  signedOn      DateTime?       @db.Date
+  netChangeEur  Decimal         @db.Decimal(12, 2) // may be negative
+  note          String?
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([contractId, no])
+}
+
+/// A këst of a client contract. Its shares add up to 100% and its amounts
+/// to the contract gross plus annexes (checked on save, engine checkPlan).
+model FinanceInstallment {
+  id                   Int                        @id @default(autoincrement())
+  contractId           Int
+  contract             FinanceContract            @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  no                   Int
+  label                String // "Kësti 1 · avans", "Aneks 1"
+  shareBp              Int? // null for a këst added by an annex
+  amountGrossEur       Decimal                    @db.Decimal(12, 2)
+  signal               FinanceInstallmentSignal
+  /// For PHASE: the phase that makes it ready, e.g. "terreni:F7" or
+  /// "checklist:5.3" (the service knows both sources).
+  phaseRef             String?
+  /// Optional "data e pritur". Never a due date; only the forecast uses it.
+  expectedOn           DateTime?                  @db.Date
+  workflow             FinanceInstallmentWorkflow @default(PLANIFIKUAR)
+  readyAt              DateTime?
+  /// What made it ready: "signing", "terreni:F7", "manual", …
+  readySource          String?
+  invoiceRequestedById Int? // the owner who pressed "Faturo"
+  invoiceRequestedAt   DateTime?
+  invoices             Invoice[]
+  createdById          Int?
+  updatedById          Int?
+  cancelledAt          DateTime?
+  cancelledById        Int?
+  cancelNote           String?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  @@unique([contractId, no])
+  @@index([workflow])
+  @@index([phaseRef])
+}
+
+/// A line of a client invoice, as Pro-Data prints it.
+model FinanceInvoiceLine {
+  id           Int     @id @default(autoincrement())
+  invoiceId    Int
+  invoice      Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  no           Int
+  description  String
+  qty          Decimal @db.Decimal(14, 3)
+  unit         String?
+  unitPriceEur Decimal @db.Decimal(12, 4) // without TVSH
+  discountBp   Int     @default(0)
+  netEur       Decimal @db.Decimal(12, 2)
+
+  @@unique([invoiceId, no])
+}
+
+// ---------- Documents: every finance file, stored once ----------
+
+enum FinanceDocumentType {
+  CLIENT_INVOICE
+  BILL
+  CREDIT_NOTE
+  CONTRACT
+  ANNEX
+  BANK_STATEMENT
+  KARTELA
+  LOAN_PLAN
+  DUD
+  PAYMENT_PROOF
+  OTHER
+}
+
+/// One row per file. The file itself is in storage (R2 in production) under
+/// finance/documents/{id}/; it is served only through signed, expiring links.
+model FinanceDocument {
+  id            Int                   @id @default(autoincrement())
+  type          FinanceDocumentType
+  storagePath   String // a file column for undo/Koshi, like FinanceCost
+  fileName      String
+  fileMime      String
+  fileSize      Int
+  docDate       DateTime?             @db.Date
+  partnerId     Int?
+  supplierId    Int?
+  projectId     Int?
+  amountEur     Decimal?              @db.Decimal(12, 2)
+  /// What the assistant read, as returned (fields with read / not_found).
+  extraction    Json?
+  links         FinanceDocumentLink[]
+  bankImports   FinanceBankImport[]
+  uploadedById  Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime              @default(now())
+
+  @@index([type, createdAt])
+  @@index([projectId])
+}
+
+/// A file can belong to several records (an invoice and its këst, …).
+model FinanceDocumentLink {
+  id         Int             @id @default(autoincrement())
+  documentId Int
+  document   FinanceDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// "Invoice", "FinanceContract", "FinanceContractAnnex", …
+  recordType String
+  recordId   Int
+  createdAt  DateTime        @default(now())
+
+  @@unique([documentId, recordType, recordId])
+  @@index([recordType, recordId])
+}
+
+// ---------- Settings and audit ----------
+
+/// Spec section 11: tolerances, pay days, safety balance, header names, …
+/// Missing keys fall back to the defaults in code.
+model FinanceSetting {
+  key         String   @id
+  value       Json
+  updatedById Int?
+  updatedAt   DateTime @updatedAt
+}
+
+/// Append-only: every create, change, decision and import in Financa v2.
+/// Never updated (a trigger refuses). No foreign keys, so it outlives the
+/// rows it describes.
+model FinanceAudit {
+  id        Int      @id @default(autoincrement())
+  tableName String // "FinanceInstallment"
+  rowId     String
+  action    String // "installment.faturo", "invoice.created", …
+  actorId   Int?
+  projectId Int?
+  before    Json?
+  after     Json?
+  note      String?
+  at        DateTime @default(now())
+
+  @@index([tableName, rowId])
+  @@index([projectId, at])
+  @@index([actorId])
+}

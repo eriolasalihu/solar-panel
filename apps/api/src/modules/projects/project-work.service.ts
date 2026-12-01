@@ -41,6 +41,7 @@ import {
   ProjectFilesStorage,
   StoredFile,
 } from '../../integrations/storage/project-files.storage';
+import { FinanceContractsService } from '../finance/v2/finance-contracts.service';
 import {
   checklistInclude,
   dmy,
@@ -130,6 +131,7 @@ export class ProjectWorkService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: ProjectFilesStorage,
+    private readonly financeContracts: FinanceContractsService,
   ) {}
 
   // ---------- Checklist ----------
@@ -205,6 +207,15 @@ export class ProjectWorkService {
           existing.projectId,
           userId,
           `U shënua: ${[updated.code, updated.label].filter(Boolean).join(' ')}`,
+        );
+      }
+      // A këst waiting on this step becomes "gati" (Financa v2 signal).
+      if (becameDone && existing.code) {
+        await this.financeContracts.onPhaseDone(
+          tx,
+          existing.projectId,
+          `checklist:${existing.code}`,
+          userId,
         );
       }
       // 5.3 Dorëzimi ticked (or unticked): the deal is won (or reopened).

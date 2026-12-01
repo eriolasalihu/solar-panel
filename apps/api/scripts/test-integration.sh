@@ -51,9 +51,22 @@ fi
 echo "Migrations match the schema."
 
 # TERRENI_KULM_V1 is pinned off so a developer's own .env cannot change what
-# the ground tests see; the roof tests switch it on for themselves.
-NODE_ENV=test \
-TERRENI_KULM_V1=false \
-DATABASE_URL="$url" \
-JWT_SECRET="integration-test-secret-integration-test-secret" \
-  npx jest --config test/jest-integration.json --runInBand "$@"
+# the ground tests see; the roof tests switch it on for themselves. The
+# same for FINANCA_V2 (finance-v2.int-spec turns it on).
+run_jest() {
+  NODE_ENV=test \
+  TERRENI_KULM_V1=false \
+  FINANCA_V2=false \
+  DATABASE_URL="$url" \
+  JWT_SECRET="integration-test-secret-integration-test-secret" \
+    npx jest --config test/jest-integration.json --runInBand "$@"
+}
+
+if [[ $# -gt 0 ]]; then
+  run_jest "$@"
+else
+  # The Financa fixtures dataset checks whole-company totals, so it runs
+  # first, on the still-empty database; then everything else.
+  run_jest finance-v2-fixtures
+  run_jest --testPathIgnorePatterns finance-v2-fixtures
+fi

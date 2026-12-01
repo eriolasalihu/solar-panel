@@ -1,0 +1,511 @@
+// ---------- Financa v2 · phases 2 and 3 (docs/financa/FINANCA-SPEC.md) ----------
+// Phase 2: suppliers' fiscal data and bank accounts, bills with lines and
+// checks, credit notes, supplier payments, cost categories.
+// Phase 3: bank accounts, Pro-Data bank imports and their lines, learned
+// links, the loan and its plan, the overdraft, planned payments, the tax
+// calendar.
+// Same conventions as finance-v2.prisma: Decimal money (cents in the
+// engine), basis points, who-ids without a foreign key, soft cancel, every
+// change in FinanceAudit. Suppliers stay in Supplier (supply.prisma), which
+// Stoku already uses; clients stay in Partner.
+
+enum FinanceSupplierType {
+  PRODHUES_JASHTE // prodhues jashtë vendit
+  FURNITOR_VENDOR
+  NENKONTRAKTOR
+  TRANSPORT // transport & shpedicion
+  DOGANE // doganë & agjent doganor
+  SHERBIME
+  BANKE // bankë & sigurim
+  INSTITUCION
+}
+
+enum FinanceSupplierStatus {
+  ACTIVE
+  BLOCKED
+}
+
+/// A supplier's bank account. "Pa verifikuar" until someone records the
+/// phone call that confirmed it (no owner approval, spec 8.8).
+model FinanceSupplierBankAccount {
+  id            Int       @id @default(autoincrement())
+  supplierId    Int
+  supplier      Supplier  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  iban          String
+  bank          String?
+  verifiedById  Int?
+  verifiedAt    DateTime?
+  /// Who was called and on which number.
+  verifyNote    String?
+  active        Boolean   @default(true)
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([supplierId])
+  @@index([iban])
+}
+
+enum FinanceCategoryKind {
+  PROJECT_COST
+  OVERHEAD
+}
+
+/// "Ku shkon" for a bill: Panele, Inverterë, Transport, Qira…
+model FinanceCategory {
+  id          Int                 @id @default(autoincrement())
+  name        String              @unique
+  kind        FinanceCategoryKind
+  /// The matching Kalkulo budget category, for the margin (phase 4).
+  kalkuloKey  String?
+  active      Boolean             @default(true)
+  position    Int                 @default(0)
+  bills       FinanceBill[]
+  createdById Int?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+enum FinanceBillTag {
+  PROJECT // straight into that project's cost
+  STOCK // reaches a project only through stock issues
+  COMPANY // general costs
+}
+
+/// Bill statuses of spec 6.2, keys as in the engine (BillStatus).
+enum FinanceBillStatus {
+  E_RE
+  NE_KONTROLL
+  NE_RREGULL
+  KONTESTUAR
+  PRANUAR_ME_DIFERENCE
+  PRITET_NOTE
+  MBYLLUR_ME_NOTE
+}
+
+enum FinanceBillDecision {
+  ACCEPT_DIFFERENCE // "Prano diferencën"
+  REQUEST_CREDIT_NOTE // "Kërko notë kreditore"
+}
+
+/// "Faturë e marrë": a bill from a supplier. Payments are per supplier, not
+/// per bill (rule A-5), so a bill has no paid state and no due date.
+model FinanceBill {
+  id            Int                  @id @default(autoincrement())
+  /// Null only on a bill copied from the live Financa whose free-text
+  /// party matched no supplier (legacyParty keeps the text).
+  supplierId    Int?
+  supplier      Supplier?            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  supplierNo    String // the supplier's own number
+  issuedOn      DateTime             @db.Date
+  receivedOn    DateTime?            @db.Date
+  netEur        Decimal              @db.Decimal(12, 2)
+  vatEur        Decimal              @db.Decimal(12, 2)
+  grossEur      Decimal              @db.Decimal(12, 2)
+  currency      String               @default("EUR")
+  tag           FinanceBillTag
+  /// Required when tag = PROJECT (a check constraint in the migration).
+  projectId     Int?
+  project       Project?             @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  shipmentId    Int?
+  shipment      Shipment?            @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  categoryId    Int?
+  category      FinanceCategory?     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  description   String?
+  status        FinanceBillStatus    @default(E_RE)
+  /// "Shënimi i Erzës" on a contested bill; saving it notifies the owners.
+  note          String?
+  noteById      Int?
+  noteAt        DateTime?
+  decision      FinanceBillDecision?
+  decidedById   Int?
+  decidedAt     DateTime?
+  /// The IBAN printed on the bill, when the assistant read one.
+  ibanOnBill    String?
+  /// What the assistant read, per field (value and read / not_found).
+  extraction    Json?
+  /// The live FinanceCost row it was copied from (idempotent migration).
+  legacyCostId  Int?                 @unique
+  legacyParty   String?
+  lines         FinanceBillLine[]
+  checks        FinanceBillCheck[]
+  creditNotes   FinanceCreditNote[]
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([supplierId, supplierNo])
+  @@index([status])
+  @@index([tag, projectId])
+  @@index([issuedOn])
+}
+
+model FinanceBillLine {
+  id           Int                @id @default(autoincrement())
+  billId       Int
+  bill         FinanceBill        @relation(fields: [billId], references: [id], onDelete: Restrict)
+  position     Int                @default(0)
+  description  String
+  productId    Int?
+  product      Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  qty          Decimal            @db.Decimal(12, 3)
+  unit         String?
+  unitPriceEur Decimal            @db.Decimal(14, 4)
+  netEur       Decimal            @db.Decimal(12, 2)
+  checks       FinanceBillCheck[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([billId])
+  @@index([productId])
+}
+
+enum FinanceComparedWith {
+  PROFORMA
+  CONTRACT
+  STOCK_RECEIPT
+  LAST_PRICE
+  NONE
+}
+
+enum FinanceCheckResult {
+  OK
+  OVER_TOLERANCE
+}
+
+/// One comparison made for a bill (or one of its lines), spec 6.2 step 3.
+model FinanceBillCheck {
+  id            Int                 @id @default(autoincrement())
+  billId        Int
+  bill          FinanceBill         @relation(fields: [billId], references: [id], onDelete: Restrict)
+  billLineId    Int?
+  billLine      FinanceBillLine?    @relation(fields: [billLineId], references: [id], onDelete: Restrict)
+  comparedWith  FinanceComparedWith
+  /// What it was compared with: "KT-2026-007", "Pranimi 14 Nën", "FM-2026-0012".
+  ref           String?
+  /// "qty" or "unit_price" or "rate".
+  measure       String?
+  expected      Decimal?            @db.Decimal(14, 4)
+  found         Decimal?            @db.Decimal(14, 4)
+  differenceEur Decimal?            @db.Decimal(12, 2)
+  differenceBp  Int?
+  result        FinanceCheckResult
+  createdById   Int?
+  createdAt     DateTime            @default(now())
+
+  @@index([billId])
+}
+
+enum FinanceCreditDirection {
+  TO_CLIENT // issued in Pro-Data against a client invoice
+  FROM_SUPPLIER // received from a supplier against a bill
+}
+
+model FinanceCreditNote {
+  id            Int                    @id @default(autoincrement())
+  direction     FinanceCreditDirection
+  /// The Pro-Data number (to a client) or the supplier's number.
+  number        String
+  invoiceId     Int?
+  invoice       Invoice?               @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  billId        Int?
+  bill          FinanceBill?           @relation(fields: [billId], references: [id], onDelete: Restrict)
+  partnerId     Int?
+  partner       Partner?               @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  supplierId    Int?
+  supplier      Supplier?              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  issuedOn      DateTime               @db.Date
+  netEur        Decimal?               @db.Decimal(12, 2)
+  vatEur        Decimal?               @db.Decimal(12, 2)
+  grossEur      Decimal                @db.Decimal(12, 2)
+  currency      String                 @default("EUR")
+  note          String?
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([invoiceId])
+  @@index([billId])
+  @@index([supplierId])
+  @@index([partnerId])
+}
+
+/// Money paid to a supplier. No bill id (rule A-5): it lowers the
+/// supplier's balance; "Mbuluar" per bill is calculated, never stored.
+model FinanceSupplierPayment {
+  id            Int                  @id @default(autoincrement())
+  supplierId    Int
+  supplier      Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  paidOn        DateTime             @db.Date
+  amountEur     Decimal              @db.Decimal(12, 2)
+  currency      String               @default("EUR")
+  source        FinanceReceiptSource @default(MANUAL)
+  bankLineId    Int?                 @unique
+  bankLine      FinanceBankLine?     @relation(fields: [bankLineId], references: [id], onDelete: Restrict)
+  /// An opening balance row dated the start date (decision D-12).
+  isOpening     Boolean              @default(false)
+  note          String?
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([supplierId, paidOn])
+}
+
+// ---------- Phase 3: the bank, the loan, planning, taxes ----------
+
+enum FinanceBankCode {
+  RBKO
+  NLB
+  PCB
+  PAYSERA
+  OTHER
+}
+
+model FinanceBankAccount {
+  id                 Int                 @id @default(autoincrement())
+  name               String              @unique // "RBKO", "NLB"…
+  bank               FinanceBankCode
+  iban               String?
+  currency           String              @default("EUR")
+  openingBalanceEur  Decimal             @default(0) @db.Decimal(12, 2)
+  openingOn          DateTime?           @db.Date
+  isOverdraftAccount Boolean             @default(false)
+  active             Boolean             @default(true)
+  position           Int                 @default(0)
+  imports            FinanceBankImport[]
+  lines              FinanceBankLine[]
+  overdrafts         FinanceOverdraft[]
+  createdById        Int?
+  updatedById        Int?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+enum FinanceImportStatus {
+  PROPOSED
+  CONFIRMED
+  CANCELLED
+}
+
+/// One uploaded bank Excel from Pro-Data. Only "Konfirmo" writes lines.
+model FinanceBankImport {
+  id            Int                 @id @default(autoincrement())
+  bankAccountId Int
+  bankAccount   FinanceBankAccount  @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  documentId    Int
+  document      FinanceDocument     @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  fromOn        DateTime?           @db.Date
+  toOn          DateTime?           @db.Date
+  linesTotal    Int                 @default(0)
+  linesSkipped  Int                 @default(0) // already imported
+  linesLinked   Int                 @default(0)
+  linesUnlinked Int                 @default(0)
+  status        FinanceImportStatus @default(PROPOSED)
+  /// The parsed lines and their proposed links, until confirmed.
+  proposal      Json?
+  uploadedById  Int?
+  confirmedById Int?
+  confirmedAt   DateTime?
+  lines         FinanceBankLine[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([bankAccountId, createdAt])
+}
+
+enum FinanceBankLinkKind {
+  RECEIPT // money in from a client
+  SUPPLIER_PAYMENT // money out to a supplier
+  LOAN // a loan payment
+  PLAIN // ATK, customs, salaries, fees, expenses: kept with its account
+}
+
+enum FinanceBankLinkState {
+  AUTO
+  CONFIRMED
+  UNLINKED
+}
+
+/// A line of Pro-Data's "Regjistrimi i ekstraktit" (spec 7.2).
+model FinanceBankLine {
+  id              Int                     @id @default(autoincrement())
+  bankAccountId   Int
+  bankAccount     FinanceBankAccount      @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  importId        Int?
+  import          FinanceBankImport?      @relation(fields: [importId], references: [id], onDelete: Restrict)
+  prodataId       String // "ID": the key against a double import
+  valueOn         DateTime                @db.Date // "Data_Val"
+  txnType         String? // "Lloji i transaksionit"
+  accountCode     String? // "Kontoja"
+  accountName     String? // "Emertimi Kontoja"
+  subject         String? // "Subjekti"
+  employee        String? // "Punetori"
+  description     String? // "Pershkrimi"
+  reference       String? // "Referenca"
+  inEur           Decimal                 @default(0) @db.Decimal(12, 2) // "Hyrje"
+  outEur          Decimal                 @default(0) @db.Decimal(12, 2) // "Dalje"
+  location        String? // "Lokacioni"
+  linkKind        FinanceBankLinkKind?
+  linkState       FinanceBankLinkState    @default(UNLINKED)
+  /// For RECEIPT / SUPPLIER_PAYMENT the client or supplier it went to.
+  partnerId       Int?
+  supplierId      Int?
+  linkedById      Int?
+  linkedAt        DateTime?
+  supplierPayment FinanceSupplierPayment?
+  receipts        Payment[]
+  loanLines       FinanceLoanLine[]
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  @@unique([bankAccountId, prodataId])
+  @@index([bankAccountId, valueOn])
+  @@index([linkState])
+  @@index([subject])
+}
+
+/// "Linking, learned" (7.2): Erza linked a line by hand once; the same
+/// Kontoja + Subjekti is linked the same way on the next import.
+model FinanceLinkRule {
+  id          Int                 @id @default(autoincrement())
+  accountCode String              @default("")
+  subject     String
+  linkKind    FinanceBankLinkKind
+  partnerId   Int?
+  supplierId  Int?
+  loanId      Int?
+  createdById Int?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@unique([accountCode, subject])
+}
+
+model FinanceLoan {
+  id             Int               @id @default(autoincrement())
+  bank           String
+  contractId     Int?
+  contract       FinanceContract?  @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  principalEur   Decimal           @db.Decimal(12, 2)
+  rateBp         Int
+  months         Int
+  firstPaymentOn DateTime          @db.Date
+  /// A new plan from the bank adds a new version; old lines are kept.
+  planVersion    Int               @default(1)
+  /// How the loan appears in the bank Excel (Subjekti or account name).
+  bankSubject    String?
+  active         Boolean           @default(true)
+  lines          FinanceLoanLine[]
+  createdById    Int?
+  updatedById    Int?
+  cancelledAt    DateTime?
+  cancelledById  Int?
+  cancelNote     String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model FinanceLoanLine {
+  id           Int              @id @default(autoincrement())
+  loanId       Int
+  loan         FinanceLoan      @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  planVersion  Int
+  no           Int
+  dueOn        DateTime         @db.Date
+  paymentEur   Decimal          @db.Decimal(12, 2)
+  interestEur  Decimal          @db.Decimal(12, 2)
+  principalEur Decimal          @db.Decimal(12, 2)
+  balanceEur   Decimal          @db.Decimal(12, 2)
+  paidOn       DateTime?        @db.Date
+  bankLineId   Int?
+  bankLine     FinanceBankLine? @relation(fields: [bankLineId], references: [id], onDelete: Restrict)
+  paidById     Int? // marked paid by hand
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([loanId, planVersion, no])
+  @@index([dueOn])
+}
+
+model FinanceOverdraft {
+  id            Int                @id @default(autoincrement())
+  bankAccountId Int
+  bankAccount   FinanceBankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  limitEur      Decimal            @db.Decimal(12, 2)
+  rateBp        Int
+  endsOn        DateTime?          @db.Date
+  contractId    Int?
+  contract      FinanceContract?   @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+/// "Pagesat e planifikuara": planning only, never an approval, no due date
+/// toward the supplier (spec 8.6).
+model FinancePlannedPayment {
+  id            Int       @id @default(autoincrement())
+  /// A month-only entry is the last day of that month with monthOnly.
+  plannedOn     DateTime  @db.Date
+  monthOnly     Boolean   @default(false)
+  amountEur     Decimal   @db.Decimal(12, 2)
+  whatFor       String
+  supplierId    Int?
+  supplier      Supplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  shipmentId    Int?
+  shipment      Shipment? @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  doneAt        DateTime?
+  doneById      Int?
+  createdById   Int?
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([plannedOn])
+}
+
+enum FinanceTaxStatus {
+  OPEN
+  DONE
+}
+
+/// The tax calendar (spec 8.9): seeded each month from the settings,
+/// editable rows (the accountant confirms the dates).
+model FinanceTaxDeadline {
+  id        Int              @id @default(autoincrement())
+  kind      String // "payroll", "vat", "cit_advance", "annual_return"
+  dueOn     DateTime         @db.Date
+  label     String
+  status    FinanceTaxStatus @default(OPEN)
+  doneAt    DateTime?
+  doneById  Int?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([kind, dueOn])
+  @@index([dueOn])
+}

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FinanceModule } from '../finance/finance.module';
 import { ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
 import { randomUUID } from 'crypto';
@@ -17,6 +18,8 @@ import { ProjectsService } from './projects.service';
 
 @Module({
   imports: [
+    // Financa v2: a phase or step done can make a këst ready.
+    FinanceModule,
     NotificationsModule,
     UploadsModule,
     // Uploads go to UPLOADS_DIR/tmp under a random name first; the service

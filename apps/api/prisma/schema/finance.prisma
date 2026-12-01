@@ -11,41 +11,80 @@ enum PaymentMethod {
 /// Its status (open / partial / paid / overdue / cancelled) is worked out in
 /// code from the payments, the due date and cancelledAt; it isn't stored.
 model Invoice {
-  id          Int       @id @default(autoincrement())
-  number      String    @unique // e.g. "2026-0001", numbered per year
-  issuedAt    DateTime  @db.Date
-  dueDate     DateTime  @db.Date
-  amountEur   Decimal   @db.Decimal(12, 2)
-  description String?
-  cancelledAt DateTime? // null = active
+  id            Int                  @id @default(autoincrement())
+  number        String               @unique // e.g. "2026-0001", numbered per year; internal, not shown in Financa v2
+  issuedAt      DateTime             @db.Date
+  dueDate       DateTime             @db.Date // live Financa only; v2 stores it and never uses it
+  amountEur     Decimal              @db.Decimal(12, 2) // gross (with TVSH)
+  description   String?
+  cancelledAt   DateTime? // null = active
   // Restrict: a deal with invoices can't be deleted, so no money record is
-  // ever lost silently.
-  projectId   Int
-  project     Project   @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  createdById Int?
-  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  payments    Payment[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  // ever lost silently. Null (v2 only): an invoice without a project.
+  projectId     Int?
+  project       Project?             @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdById   Int?
+  createdBy     User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  payments      Payment[]
+  // ---- Financa v2 (all null on invoices made by the live Financa) ----
+  /// The official number from Pro-Data. Null = "mungon numri i Pro-Data".
+  prodataNo     String?              @unique
+  installmentId Int?
+  installment   FinanceInstallment?  @relation(fields: [installmentId], references: [id], onDelete: Restrict)
+  /// The client; for live rows it is the project's partner.
+  partnerId     Int?
+  partner       Partner?             @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  netEur        Decimal?             @db.Decimal(12, 2)
+  vatEur        Decimal?             @db.Decimal(12, 2)
+  vatBp         Int?
+  /// "Data e pritur (opsionale)": only for the forecast, never a due date.
+  expectedOn    DateTime?            @db.Date
+  lines         FinanceInvoiceLine[]
+  creditNotes   FinanceCreditNote[]
+  updatedById   Int?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
 
   @@index([projectId])
   @@index([createdById])
   @@index([dueDate])
+  @@index([installmentId])
+  @@index([partnerId])
 }
 
 /// Money received against an invoice (one instalment or part of one).
 model Payment {
-  id        Int           @id @default(autoincrement())
-  amountEur Decimal       @db.Decimal(12, 2)
-  paidAt    DateTime      @db.Date
-  method    PaymentMethod @default(BANK_TRANSFER)
-  note      String?
-  invoiceId Int
-  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  createdAt DateTime      @default(now())
+  id            Int                  @id @default(autoincrement())
+  amountEur     Decimal              @db.Decimal(12, 2)
+  paidAt        DateTime             @db.Date
+  method        PaymentMethod        @default(BANK_TRANSFER)
+  note          String?
+  /// Null (v2 only): money received with no invoice, "arkëtim pa faturë".
+  invoiceId     Int?
+  invoice       Invoice?             @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  // ---- Financa v2 ----
+  partnerId     Int?
+  partner       Partner?             @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  source        FinanceReceiptSource @default(MANUAL)
+  /// The bank line it came from (source BANK_IMPORT); one line can pay several invoices.
+  bankLineId    Int?
+  bankLine      FinanceBankLine?     @relation(fields: [bankLineId], references: [id], onDelete: Restrict)
+  createdById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime             @default(now())
 
   @@index([invoiceId])
   @@index([paidAt])
+  @@index([partnerId])
+  @@index([bankLineId])
+}
+
+enum FinanceReceiptSource {
+  MANUAL // "Shëno të paguar"
+  BANK_IMPORT // a line of the bank Excel from Pro-Data
 }
 
 // ---------- Finance office: costs and salaries ("Financa", for Erza) ----------

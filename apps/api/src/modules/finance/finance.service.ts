@@ -76,6 +76,8 @@ export class FinanceService {
     // Invoiced per WON deal (cancelled invoices don't count).
     const invoicedByProject = new Map<number, number>();
     for (const i of active) {
+      // Live invoices always have a project; v2 may add some without one.
+      if (i.projectId == null) continue;
       invoicedByProject.set(
         i.projectId,
         (invoicedByProject.get(i.projectId) ?? 0) + cents(i.amountEur),
@@ -342,7 +344,10 @@ export class FinanceService {
   /** Deletes a payment; returns the updated invoice. */
   async removePayment(id: number) {
     const payment = await this.prisma.payment.findUnique({ where: { id } });
-    if (!payment) throw new NotFoundException('Pagesa nuk u gjet');
+    // Live payments always have an invoice; v2 receipts without one are
+    // cancelled, never deleted, so this route does not see them.
+    if (!payment || payment.invoiceId == null)
+      throw new NotFoundException('Pagesa nuk u gjet');
     await this.prisma.payment.delete({ where: { id } });
     return this.findInvoice(payment.invoiceId);
   }

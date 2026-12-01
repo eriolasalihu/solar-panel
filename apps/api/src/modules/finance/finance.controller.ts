@@ -9,15 +9,19 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUserId } from '../../middlewares/auth/current-user.decorator';
 import { parseEnum, parseWholeNumber } from '../../common/query';
 import { CreateInvoiceDto, UpdateInvoiceDto } from './dto/invoice.dto';
 import { CreatePaymentDto } from './dto/payment.dto';
+import { FinanceAccessGuard } from './finance-access.guard';
 import { FinanceService, InvoiceStatus } from './finance.service';
 
-// Invoices and payments: everything starts with /finance.
+// Invoices and payments: everything starts with /finance. Financa and the
+// admins only (decision 7), except a project's own payments, which the
+// project page shows.
 @ApiTags('Finance')
 @Controller('finance')
 export class FinanceController {
@@ -28,6 +32,7 @@ export class FinanceController {
    *
    * Totals for the finance dashboard.
    */
+  @UseGuards(FinanceAccessGuard)
   @Get('summary')
   summary() {
     return this.finance.summary();
@@ -38,6 +43,7 @@ export class FinanceController {
    *
    * Optional filters: /finance/invoices?status=OVERDUE&projectId=5
    */
+  @UseGuards(FinanceAccessGuard)
   @Get('invoices')
   findInvoices(
     @Query('status') status?: string,
@@ -50,12 +56,14 @@ export class FinanceController {
   }
 
   /** Get an invoice */
+  @UseGuards(FinanceAccessGuard)
   @Get('invoices/:id')
   findInvoice(@Param('id', ParseIntPipe) id: number) {
     return this.finance.findInvoice(id);
   }
 
   /** Create an invoice */
+  @UseGuards(FinanceAccessGuard)
   @Post('invoices')
   createInvoice(
     @Body() dto: CreateInvoiceDto,
@@ -65,6 +73,7 @@ export class FinanceController {
   }
 
   /** Update an invoice */
+  @UseGuards(FinanceAccessGuard)
   @Patch('invoices/:id')
   updateInvoice(
     @Param('id', ParseIntPipe) id: number,
@@ -74,12 +83,14 @@ export class FinanceController {
   }
 
   /** Delete an invoice */
+  @UseGuards(FinanceAccessGuard)
   @Delete('invoices/:id')
   removeInvoice(@Param('id', ParseIntPipe) id: number) {
     return this.finance.removeInvoice(id);
   }
 
   /** Cancel an invoice */
+  @UseGuards(FinanceAccessGuard)
   @Post('invoices/:id/cancel')
   @HttpCode(200)
   cancelInvoice(@Param('id', ParseIntPipe) id: number) {
@@ -87,6 +98,7 @@ export class FinanceController {
   }
 
   /** Reopen a cancelled invoice */
+  @UseGuards(FinanceAccessGuard)
   @Post('invoices/:id/reopen')
   @HttpCode(200)
   reopenInvoice(@Param('id', ParseIntPipe) id: number) {
@@ -98,6 +110,7 @@ export class FinanceController {
    *
    * Returns the updated invoice.
    */
+  @UseGuards(FinanceAccessGuard)
   @Post('invoices/:id/payments')
   addPayment(
     @Param('id', ParseIntPipe) id: number,
@@ -111,6 +124,7 @@ export class FinanceController {
    *
    * Returns the updated invoice.
    */
+  @UseGuards(FinanceAccessGuard)
   @Delete('payments/:id')
   removePayment(@Param('id', ParseIntPipe) id: number) {
     return this.finance.removePayment(id);

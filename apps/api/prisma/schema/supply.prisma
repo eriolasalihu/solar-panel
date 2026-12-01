@@ -2,9 +2,9 @@
 
 /// Manufacturer or exporter that ACSOLAR buys products from (mostly China).
 model Supplier {
-  id               Int               @id @default(autoincrement())
+  id               Int                          @id @default(autoincrement())
   name             String
-  country          String            @default("China")
+  country          String                       @default("China")
   contactName      String?
   email            String?
   phone            String?
@@ -15,8 +15,22 @@ model Supplier {
   productLinks     ProductSupplier[]
   shipments        Shipment[]
   customsShipments CustomsShipment[]
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  financeContracts FinanceContract[]
+  // Financa v2: fiscal data, the name as Pro-Data writes it ("Subjekti"),
+  // the supplier type, and the money-out records.
+  nui              String?
+  vatNo            String?
+  address          String?
+  prodataName      String?
+  supplierType     FinanceSupplierType?
+  status           FinanceSupplierStatus        @default(ACTIVE)
+  bankAccounts     FinanceSupplierBankAccount[]
+  bills            FinanceBill[]
+  creditNotes      FinanceCreditNote[]
+  supplierPayments FinanceSupplierPayment[]
+  plannedPayments  FinancePlannedPayment[]
+  createdAt        DateTime                     @default(now())
+  updatedAt        DateTime                     @updatedAt
 }
 
 /// Something ACSOLAR sells: a panel model, an inverter, a battery...
@@ -59,6 +73,7 @@ model Product {
   shipmentLines       ShipmentLine[]
   damageReports       DamageReport[]
   customsShipments    CustomsShipment[]
+  financeBillLines    FinanceBillLine[]
   customsReservations CustomsReservation[]
   customsReleases     CustomsRelease[]
   customsSettings     CustomsProductSettings?

@@ -131,6 +131,7 @@ import {
   TerreniTemplateService,
 } from './terreni-template.service';
 import type { TerreniContext } from './terreni.guard';
+import { FinanceContractsService } from '../finance/v2/finance-contracts.service';
 
 export { todayIso };
 
@@ -186,6 +187,7 @@ export class TerreniProjectsService {
     private readonly projectsService: ProjectsService,
     private readonly notifications: NotificationsService,
     private readonly events: TerreniEventsService,
+    private readonly financeContracts: FinanceContractsService,
   ) {}
 
   /** GET /terreni/me */
@@ -1102,6 +1104,13 @@ export class TerreniProjectsService {
           `Faza ${t.nr} ${t.shortTitle} u shënua e kryer në Terreni${override ? ` (me arsye: ${reason})` : ''}`,
         );
         await this.applyStageLinks(tx, projectId, enginePhase, actor.user.id);
+        // A këst waiting on this phase becomes "gati" (Financa v2 signal).
+        await this.financeContracts.onPhaseDone(
+          tx,
+          projectId,
+          `terreni:${code}`,
+          actor.user.id,
+        );
         return;
       }
 
@@ -1182,6 +1191,15 @@ export class TerreniProjectsService {
           text: `U shënua nga Terreni: ${i.code} ${i.label}`,
         })),
       });
+      for (const i of items) {
+        if (i.code)
+          await this.financeContracts.onPhaseDone(
+            tx,
+            projectId,
+            `checklist:${i.code}`,
+            actorId,
+          );
+      }
     }
     const project = await tx.project.findUniqueOrThrow({
       where: { id: projectId },

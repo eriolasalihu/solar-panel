@@ -20,7 +20,9 @@ export async function startTestApp() {
     bufferLogs: true,
   });
   configureApp(app);
-  await app.init();
+  // One listening port for the whole file: without it supertest opens and
+  // closes a port per request, which now and then ends in "socket hang up".
+  await app.listen(0, '127.0.0.1');
 
   const prisma = app.get(PrismaService);
   const jwt = app.get(JwtService);
