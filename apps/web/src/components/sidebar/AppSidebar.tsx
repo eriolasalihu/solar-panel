@@ -70,7 +70,7 @@ const SidebarItem = ({
  * (each with its name on hover, the sections apart by a thin line) and
  * back; the choice is remembered.
  *
- * Financa (the new one, FINANCA_V2): for a Financa-only login (Erza), whose
+ * Financa: for a Financa-only login (Erza), whose
  * daily work it is, its pages are a section of their own, "Financa", at
  * the top. For everyone else "Financa" opens its pages under it.
  */

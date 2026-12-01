@@ -54,7 +54,6 @@ import {
   ReportTone,
   ReportWait,
 } from './company-report.types';
-import { financaV2Enabled } from '../finance/v2/finance-v2.access';
 import { count, IDLE_DAYS, weekLabel } from './reports.service';
 
 // ---------- Formatting ----------
@@ -107,7 +106,6 @@ const BLOCKING_DAYS = 7;
 const UNANSWERED_DAYS = 2;
 /** How many past weeks the conversion average looks at. */
 const AVERAGE_WEEKS = 4;
-const MAX_TO_FOLLOW = 10;
 /** 2.2 Kontrata: signed, the advance paid. */
 const CONTRACT_STEP = '2.2';
 
@@ -575,20 +573,7 @@ export class CompanyReportService {
   // ---------- Money ----------
 
   private async money(ctx: Ctx) {
-    const [invoices, issued, payments] = await Promise.all([
-      // Every active invoice with what was paid on it, to find the unpaid ones.
-      this.prisma.invoice.findMany({
-        where: { cancelledAt: null },
-        orderBy: [{ dueDate: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          number: true,
-          amountEur: true,
-          dueDate: true,
-          project: { select: { id: true, title: true } },
-          payments: { select: { amountEur: true } },
-        },
-      }),
+    const [issued, payments] = await Promise.all([
       this.prisma.invoice.aggregate({
         where: { cancelledAt: null, issuedAt: ctx.week.days },
         _sum: { amountEur: true },
@@ -601,28 +586,8 @@ export class CompanyReportService {
       }),
     ]);
 
-    // Rounded to the cent: payments in several parts must add up to "paid".
-    const unpaid = invoices
-      .map((i) => {
-        const amount = dec(i.amountEur);
-        const paid = i.payments.reduce((sum, p) => sum + dec(p.amountEur), 0);
-        return {
-          ...i,
-          amount,
-          open: Math.round((amount - paid) * 100) / 100,
-          due: day(i.dueDate),
-        };
-      })
-      .filter((i) => i.open > 0);
-    // Financa v2 has no due dates and no "late" (spec 8.0): with the flag on
-    // nothing here is counted from a due date. Without it, a bill due today
-    // is not late yet.
-    const noDueDates = financaV2Enabled();
-    const overdue = noDueDates
-      ? []
-      : unpaid.filter((i) => i.dueDate < ctx.todayDay);
-    const sumOpen = (list: typeof unpaid) =>
-      list.reduce((sum, i) => sum + i.open, 0);
+    // Financa has no due dates and no "late" (spec 8.0): nothing is
+    // overdue, to follow by date or expected.
     const collectedEur = dec(payments._sum.amountEur);
 
     return {
@@ -631,41 +596,14 @@ export class CompanyReportService {
         invoicedCount: issued._count._all,
         collectedEur,
         paymentsCount: payments._count._all,
-        overdueEur: sumOpen(overdue),
-        overdueCount: overdue.length,
-        // Oldest due date first, so the overdue ones come first.
-        toFollow: (noDueDates ? [] : unpaid)
-          .slice(0, MAX_TO_FOLLOW)
-          .map((i) => ({
-            id: i.id,
-            number: i.number,
-            project: i.project?.title ?? '',
-            amountEur: i.amount,
-            openEur: i.open,
-            dueDate: i.due,
-            daysOverdue: Math.max(0, daysBetween(i.due, ctx.today)),
-          })),
-        expectedNextWeekEur: sumOpen(
-          (noDueDates ? [] : unpaid).filter(
-            (i) =>
-              i.dueDate >= ctx.next.days.gte && i.dueDate < ctx.next.days.lt,
-          ),
-        ),
+        overdueEur: 0,
+        overdueCount: 0,
+        toFollow: [],
+        expectedNextWeekEur: 0,
       },
-      // What this week could bring in: what came in, plus what is still open
-      // on bills due by the end of the week (late ones included).
-      expectedThisWeekEur:
-        collectedEur +
-        (noDueDates
-          ? 0
-          : sumOpen(unpaid.filter((i) => i.dueDate < ctx.week.days.lt))),
-      overdueWaits: overdue.map((i): ReportWait => ({
-        title: `Pagesa e faturës ${i.number}`,
-        detail: `${i.project?.title ?? ''} · ${eur(i.open)}`,
-        badge: count(daysBetween(i.due, ctx.today), 'ditë', 'ditë') + ' vonesë',
-        tone: 'bad',
-        link: '/finance',
-      })),
+      // What this week brought in (no due dates to add what is expected).
+      expectedThisWeekEur: collectedEur,
+      overdueWaits: [] as ReportWait[],
     };
   }
 
@@ -926,7 +864,6 @@ export class CompanyReportService {
   ): ReportKpi[] {
     const leadDiff = sales.newLeads - sales.newLeadsPrevious;
     const attention = stock.section.attention.length;
-    const expected = money.expectedThisWeekEur;
     return [
       {
         key: 'leads',
@@ -969,21 +906,9 @@ export class CompanyReportService {
         key: 'collected',
         label: 'Të arkëtuara',
         value: eur(money.section.collectedEur),
-        note: financaV2Enabled()
-          ? count(money.section.paymentsCount, 'pagesë', 'pagesa') +
-            ' këtë javë'
-          : expected
-            ? `nga ${eur(expected)} të pritura`
-            : 'Asnjë pagesë e pritur',
-        tone: financaV2Enabled()
-          ? money.section.collectedEur > 0
-            ? 'ok'
-            : 'mute'
-          : money.section.overdueEur > 0
-            ? 'bad'
-            : expected
-              ? 'ok'
-              : 'mute',
+        note:
+          count(money.section.paymentsCount, 'pagesë', 'pagesa') + ' këtë javë',
+        tone: money.section.collectedEur > 0 ? 'ok' : 'mute',
       },
       {
         key: 'stock',

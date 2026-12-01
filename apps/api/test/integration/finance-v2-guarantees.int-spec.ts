@@ -29,7 +29,6 @@ describe('Financa v2 · bank guarantees and contract alarms (real database)', ()
   let owner: number;
   let erza: number;
   let besi: number;
-  const flagBefore = process.env.FINANCA_V2;
   const F = '/finance/v2';
 
   const day = (offset: number) =>
@@ -61,11 +60,9 @@ describe('Financa v2 · bank guarantees and contract alarms (real database)', ()
       })
     ).id;
     besi = (await t.fixtures.user(StockRole.MANAGER)).id;
-    process.env.FINANCA_V2 = 'true';
   });
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 

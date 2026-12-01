@@ -92,8 +92,8 @@ export const FinanceCrumb = ({ trail }: { trail: string[] }) => (
 );
 
 /**
- * Financa v2 (FINANCA_V2): the ten sections of the spec. The open section
- * is in the address (?tab=), as on the live page, so old links still land.
+ * Financa: the ten sections of the spec. The open section is in the
+ * address (?tab=), so old links still land.
  */
 const FinanceV2Page = () => {
   const [params, setParams] = useSearchParams();

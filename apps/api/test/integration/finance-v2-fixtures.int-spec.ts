@@ -21,7 +21,6 @@ describe('Financa v2 · the fixtures dataset (real database)', () => {
   let t: TestApp;
   let owner: number;
   let ids: LoadedFixtures;
-  const flagBefore = process.env.FINANCA_V2;
   const F = '/finance/v2';
 
   const body = async (req: PromiseLike<{ status: number; body: any }>) => {
@@ -34,7 +33,6 @@ describe('Financa v2 · the fixtures dataset (real database)', () => {
 
   beforeAll(async () => {
     t = await startTestApp();
-    process.env.FINANCA_V2 = 'true';
     owner = (await t.fixtures.user(StockRole.ADMIN)).id;
     const as = () => t.as(owner);
     ids = await loadFinanceFixtures(
@@ -50,7 +48,6 @@ describe('Financa v2 · the fixtures dataset (real database)', () => {
   }, 120_000);
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 

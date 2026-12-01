@@ -61,8 +61,7 @@ export interface ContractAlarm {
   detail: string | null;
 }
 
-// Financa v2 routes (all under /finance/v2). Every route but /status
-// answers 404 while the server's FINANCA_V2 is off.
+// Financa routes (all under /finance/v2).
 
 const get = async <T>(url: string, params?: object) =>
   (await apiClient.get<T>(`/finance/v2${url}`, { params })).data;

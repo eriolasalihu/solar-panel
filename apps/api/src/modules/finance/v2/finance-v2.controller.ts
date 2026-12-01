@@ -55,7 +55,6 @@ import {
   FinanceSettingsService,
 } from './finance-settings.service';
 import {
-  financaV2Enabled,
   financePermissionsOf,
   financeRolesOf,
   FinanceUser,
@@ -89,8 +88,7 @@ const optionalInt = (name: string, value: unknown) => {
 };
 
 /**
- * Always reachable (no flag check): the web asks it which Financa to show.
- * While FINANCA_V2 is off it answers {enabled:false} and nothing else.
+ * What the logged-in user may do in Financa (`can`).
  */
 @ApiTags('Finance v2')
 @Controller('finance/v2/status')
@@ -99,7 +97,6 @@ export class FinanceV2StatusController {
 
   @Get()
   async status(@CurrentUserId() userId: number) {
-    if (!financaV2Enabled()) return { enabled: false as const };
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: financeUserSelect,

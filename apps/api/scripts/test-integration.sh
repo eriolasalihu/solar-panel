@@ -51,12 +51,10 @@ fi
 echo "Migrations match the schema."
 
 # TERRENI_KULM_V1 is pinned off so a developer's own .env cannot change what
-# the ground tests see; the roof tests switch it on for themselves. The
-# same for FINANCA_V2 (finance-v2.int-spec turns it on).
+# the ground tests see; the roof tests switch it on for themselves.
 run_jest() {
   NODE_ENV=test \
   TERRENI_KULM_V1=false \
-  FINANCA_V2=false \
   DATABASE_URL="$url" \
   JWT_SECRET="integration-test-secret-integration-test-secret" \
     npx jest --config test/jest-integration.json --runInBand "$@"

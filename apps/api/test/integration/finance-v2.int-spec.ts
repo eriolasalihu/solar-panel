@@ -36,10 +36,6 @@ describe('Financa v2 (real database)', () => {
   let erza: number;
   let besi: number;
   let engineer: number;
-  const flagBefore = process.env.FINANCA_V2;
-  const flag = (on: boolean) => {
-    process.env.FINANCA_V2 = on ? 'true' : 'false';
-  };
 
   beforeAll(async () => {
     t = await startTestApp();
@@ -53,11 +49,9 @@ describe('Financa v2 (real database)', () => {
     ).id;
     besi = (await t.fixtures.user(StockRole.MANAGER)).id;
     engineer = (await t.fixtures.user(StockRole.REQUESTER)).id;
-    flag(true);
   });
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 
@@ -99,20 +93,6 @@ describe('Financa v2 (real database)', () => {
       .expect(201);
     return { project, contract: res.body as Contract };
   };
-
-  it('answers 404 on every route while FINANCA_V2 is off, and says so on /status', async () => {
-    flag(false);
-    try {
-      await t.as(owner).get('/finance/v2/overview').expect(404);
-      await t.as(erza).get('/finance/v2/contracts').expect(404);
-      const s = await t.as(owner).get('/finance/v2/status').expect(200);
-      expect(s.body).toEqual({ enabled: false });
-      // The live Financa is untouched.
-      await t.as(owner).get('/finance/summary').expect(200);
-    } finally {
-      flag(true);
-    }
-  });
 
   it('gives each role the rights of section 9', async () => {
     const status = async (u: number) =>

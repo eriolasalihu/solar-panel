@@ -20,7 +20,6 @@ describe('Financa v2 · money out (real database)', () => {
   let owner: number;
   let erza: number;
   let besi: number;
-  const flagBefore = process.env.FINANCA_V2;
 
   beforeAll(async () => {
     t = await startTestApp();
@@ -33,11 +32,9 @@ describe('Financa v2 · money out (real database)', () => {
       })
     ).id;
     besi = (await t.fixtures.user(StockRole.MANAGER)).id;
-    process.env.FINANCA_V2 = 'true';
   });
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 

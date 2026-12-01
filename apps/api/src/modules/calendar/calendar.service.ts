@@ -15,7 +15,6 @@ import {
 import { addDays, differenceInCalendarDays, format } from 'date-fns';
 import { STAGE_BY_KEY } from '../../common/phases';
 import { trimToNull } from '../../common/normalize';
-import { financaV2Enabled } from '../finance/v2/finance-v2.access';
 import { PrismaService } from '../../database/prisma.service';
 import { DAY, day, today, toDay } from '../stock/stock.utils';
 import { CalendarItem } from './calendar.types';
@@ -26,7 +25,7 @@ import {
 
 // The company calendar ("Takimet"): one list of dated things from across the
 // app. Only CalendarEntry rows are stored here; meetings, project events,
-// tasks, stage deadlines, invoices, shipments and Terreni phases are read
+// tasks, stage deadlines, shipments and Terreni phases are read
 // live from their own tables, so a change there shows here at once.
 
 /** The longest range one GET may ask for (a month view with its edges). */
@@ -58,10 +57,6 @@ const stageSelect = {
   stageDueAt: true,
   nextStep: true,
 } satisfies Prisma.ProjectSelect;
-const invoiceInclude = {
-  project: projectRef,
-  payments: { select: { amountEur: true } },
-} satisfies Prisma.InvoiceInclude;
 const shipmentInclude = {
   supplier: { select: { name: true } },
   project: projectRef, // set: straight to this site
@@ -82,9 +77,6 @@ export type EventRow = Prisma.ProjectEventGetPayload<{
 }>;
 export type TaskRow = Prisma.TaskGetPayload<{ include: typeof taskInclude }>;
 export type StageRow = Prisma.ProjectGetPayload<{ select: typeof stageSelect }>;
-export type InvoiceRow = Prisma.InvoiceGetPayload<{
-  include: typeof invoiceInclude;
-}>;
 export type ShipmentRow = Prisma.ShipmentGetPayload<{
   include: typeof shipmentInclude;
 }>;
@@ -127,12 +119,6 @@ const short = (text: string | null, max = 60) => {
 
 const line = (...parts: (string | null | undefined)[]) =>
   parts.filter(Boolean).join(' · ') || null;
-
-// Money is added up in whole cents, as in FinanceService.
-const cents = (d: Prisma.Decimal) => Math.round(d.toNumber() * 100);
-/** 620000 -> "€6.200", 620050 -> "€6.200,50". */
-const eur = (c: number) =>
-  `€${(c / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })}`;
 
 /** Fills the fields most sources leave empty. */
 const item = (
@@ -252,26 +238,6 @@ export const fromStageDue = (
   });
 };
 
-export const fromInvoice = (i: InvoiceRow, clock: Clock) => {
-  const date = day(i.dueDate);
-  const amount = cents(i.amountEur);
-  const paid = i.payments.reduce((t, p) => t + cents(p.amountEur), 0);
-  const remaining = Math.max(0, amount - paid);
-  return item({
-    key: `invoice-${i.id}`,
-    source: 'INVOICE',
-    category: CalendarCategory.MONEY,
-    title: `Pagesa: ${i.number}`,
-    date,
-    // What is still to be paid; the whole amount once it is paid.
-    detail: line(eur(remaining || amount), i.project?.title),
-    project: i.project,
-    link: '/finance',
-    done: remaining === 0,
-    late: remaining > 0 && date < clock.today,
-  });
-};
-
 export const fromShipment = (s: ShipmentRow, clock: Clock) => {
   const received = s.status === ShipmentStatus.RECEIVED;
   const date = day(received && s.receivedAt ? s.receivedAt : s.expectedAt);
@@ -378,68 +344,53 @@ export class CalendarService {
       ),
     };
 
-    const [
-      entries,
-      meetings,
-      events,
-      tasks,
-      stages,
-      invoices,
-      shipments,
-      phases,
-    ] = await Promise.all([
-      this.prisma.calendarEntry.findMany({
-        where: { date: days },
-        include: entryInclude,
-      }),
-      this.prisma.meeting.findMany({
-        where: { heldAt: stamps },
-        include: meetingInclude,
-      }),
-      this.prisma.projectEvent.findMany({
-        where: { date: days },
-        include: eventInclude,
-      }),
-      this.prisma.task.findMany({
-        where: { dueDate: stamps },
-        include: taskInclude,
-      }),
-      this.prisma.project.findMany({
-        where: { outcome: DealOutcome.OPEN, stageDueAt: days },
-        select: stageSelect,
-      }),
-      // Financa v2 has no due dates (spec 8.0): no invoice days then.
-      financaV2Enabled()
-        ? Promise.resolve([])
-        : this.prisma.invoice.findMany({
-            where: { cancelledAt: null, dueDate: days },
-            include: invoiceInclude,
-          }),
-      // Received: on the day it came (or the expected day if not recorded).
-      this.prisma.shipment.findMany({
-        where: {
-          OR: [
-            { status: ShipmentStatus.IN_TRANSIT, expectedAt: days },
-            { status: ShipmentStatus.RECEIVED, receivedAt: days },
-            {
-              status: ShipmentStatus.RECEIVED,
-              receivedAt: null,
-              expectedAt: days,
-            },
-          ],
-        },
-        include: shipmentInclude,
-      }),
-      // Starts by the last day and is still running on the first.
-      this.prisma.terreniPhase.findMany({
-        where: {
-          planStart: { lte: last },
-          status: { not: TerreniPhaseStatus.NUK_APLIKOHET },
-          OR: [{ planStart: { gte: first } }, { planEnd: { gte: first } }],
-        },
-        include: fieldInclude,
-      }),
-    ]);
+    const [entries, meetings, events, tasks, stages, shipments, phases] =
+      await Promise.all([
+        this.prisma.calendarEntry.findMany({
+          where: { date: days },
+          include: entryInclude,
+        }),
+        this.prisma.meeting.findMany({
+          where: { heldAt: stamps },
+          include: meetingInclude,
+        }),
+        this.prisma.projectEvent.findMany({
+          where: { date: days },
+          include: eventInclude,
+        }),
+        this.prisma.task.findMany({
+          where: { dueDate: stamps },
+          include: taskInclude,
+        }),
+        this.prisma.project.findMany({
+          where: { outcome: DealOutcome.OPEN, stageDueAt: days },
+          select: stageSelect,
+        }),
+        // Received: on the day it came (or the expected day if not recorded).
+        this.prisma.shipment.findMany({
+          where: {
+            OR: [
+              { status: ShipmentStatus.IN_TRANSIT, expectedAt: days },
+              { status: ShipmentStatus.RECEIVED, receivedAt: days },
+              {
+                status: ShipmentStatus.RECEIVED,
+                receivedAt: null,
+                expectedAt: days,
+              },
+            ],
+          },
+          include: shipmentInclude,
+        }),
+        // Starts by the last day and is still running on the first.
+        this.prisma.terreniPhase.findMany({
+          where: {
+            planStart: { lte: last },
+            status: { not: TerreniPhaseStatus.NUK_APLIKOHET },
+            OR: [{ planStart: { gte: first } }, { planEnd: { gte: first } }],
+          },
+          include: fieldInclude,
+        }),
+      ]);
 
     const inRange = (i: CalendarItem) =>
       i.date <= to && (i.endDate ?? i.date) >= from;
@@ -452,7 +403,6 @@ export class CalendarService {
       ...stages.map((p) =>
         fromStageDue({ ...p, stageDueAt: p.stageDueAt! }, clock),
       ),
-      ...invoices.map((i) => fromInvoice(i, clock)),
       ...shipments.map((s) => fromShipment(s, clock)),
       ...phases.map((f) =>
         fromFieldPhase({ ...f, planStart: f.planStart! }, clock),

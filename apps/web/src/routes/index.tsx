@@ -212,7 +212,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            lazy: page(() => import('@/pages/finance/FinancePage')),
+            lazy: page(() => import('@/features/finance/pages/FinanceV2Page')),
           },
           {
             // Financa v2 detail pages: the Financa title and tab bars stay

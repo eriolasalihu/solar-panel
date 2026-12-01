@@ -17,7 +17,6 @@ describe('Financa v2 · project money (real database)', () => {
   let projectId: number;
   let contractId: number;
   let workSupplier: { id: number; name: string };
-  const flagBefore = process.env.FINANCA_V2;
   const run = Date.now().toString().slice(-6);
 
   const bill = (
@@ -48,7 +47,6 @@ describe('Financa v2 · project money (real database)', () => {
 
   beforeAll(async () => {
     t = await startTestApp();
-    process.env.FINANCA_V2 = 'true';
     owner = (await t.fixtures.user(StockRole.ADMIN)).id;
     erza = (
       await t.prisma.user.update({
@@ -209,7 +207,6 @@ describe('Financa v2 · project money (real database)', () => {
   });
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 

@@ -14,7 +14,6 @@ import {
 import {
   StockRequestStatus,
   type ICustomsStockRow,
-  type IInvoice,
   type IPartner,
   type IProjectListItem,
   type ILead,
@@ -28,13 +27,11 @@ import {
 import {
   formatDate,
   formatDayLabel,
-  formatEur,
   formatKw,
   formatMinimum,
   formatQuantity,
   projectSubtitle,
 } from '@/utils';
-import { INVOICE_STATUS_LOOKS } from './finance';
 import { LEAD_SOURCE_LABELS, LEAD_STATUS_BY_STATUS } from './leads';
 import { PARTNER_TYPE_ICONS, PARTNER_TYPE_LABELS } from './partners';
 import { PRODUCT_CATEGORY_LABELS } from './products';
@@ -186,70 +183,6 @@ export const supplierHeaders: TableHeader<ISupplier>[] = [
   { key: 'contactName', label: 'Kontakti' },
   { key: 'email', label: 'Email-i' },
   { key: 'phone', label: 'Telefoni' },
-];
-
-export const invoiceHeaders: TableHeader<IInvoice>[] = [
-  {
-    key: 'number',
-    label: 'Fatura',
-    render: (inv) => (
-      <Box className='min-w-0'>
-        <Text className='font-mono text-sm font-semibold text-default'>
-          {inv.number}
-        </Text>
-        <Text className='text-xs text-secondary'>
-          {formatDate(inv.issuedAt, 'd MMM yyyy')}
-        </Text>
-      </Box>
-    ),
-  },
-  {
-    key: 'project',
-    label: 'Projekti',
-    render: (inv) => (
-      <Box className='min-w-0'>
-        <Text className='truncate text-sm font-semibold'>
-          {inv.project.title}
-        </Text>
-        <Text className='truncate text-xs text-secondary'>
-          {inv.project.partner.name}
-        </Text>
-      </Box>
-    ),
-  },
-  {
-    key: 'amountEur',
-    label: 'Shuma',
-    render: (inv) => formatEur(inv.amountEur),
-  },
-  {
-    key: 'balanceEur',
-    label: 'Mbetet',
-    render: (inv) =>
-      inv.cancelledAt ? (
-        '–'
-      ) : (
-        <span className={inv.balanceEur > 0 ? 'font-semibold' : undefined}>
-          {formatEur(inv.balanceEur)}
-        </span>
-      ),
-  },
-  {
-    key: 'dueDate',
-    label: 'Afati',
-    render: (inv) => (
-      <span className={inv.daysOverdue > 0 ? 'text-danger-fg' : undefined}>
-        {formatDate(inv.dueDate, 'd MMM yyyy')}
-      </span>
-    ),
-  },
-  {
-    key: 'status',
-    label: 'Statusi',
-    render: (inv) => (
-      <StatusPill look={INVOICE_STATUS_LOOKS[inv.status]} size='sm' />
-    ),
-  },
 ];
 
 /** The answer to a request in words: who, when, and the reason if no. */

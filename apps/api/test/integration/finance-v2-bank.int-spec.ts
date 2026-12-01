@@ -34,7 +34,6 @@ describe('Financa v2 · bank, loan, forecast (real database)', () => {
   let t: TestApp;
   let erza: number;
   let besi: number;
-  const flagBefore = process.env.FINANCA_V2;
   const run = `${Date.now()}`.slice(-6);
 
   let accountId: number;
@@ -92,7 +91,6 @@ describe('Financa v2 · bank, loan, forecast (real database)', () => {
       })
     ).id;
     besi = (await t.fixtures.user(StockRole.MANAGER)).id;
-    process.env.FINANCA_V2 = 'true';
 
     accountId = (
       await t.prisma.financeBankAccount.create({
@@ -159,7 +157,6 @@ describe('Financa v2 · bank, loan, forecast (real database)', () => {
   });
 
   afterAll(async () => {
-    process.env.FINANCA_V2 = flagBefore;
     await t.app.close();
   });
 

@@ -1,18 +1,9 @@
 import { StockRole } from '@prisma/client';
 
-// Financa v2: the flag, and who may do what (spec section 9). The ONE place
+// Financa: who may do what (spec section 9). The ONE place
 // for it: the API checks and the flags the page gets (`can`) both read this.
 // Roles come from what the app already has: User.stockRole, plus
 // User.customsFinance for Financa (Erza).
-
-/**
- * FINANCA_V2. Off (the default): the live Financa works exactly as before
- * and every v2 route answers 404. Read on every call (tests, no restart).
- */
-export const financaV2Enabled = () =>
-  ['1', 'true', 'on', 'yes'].includes(
-    (process.env.FINANCA_V2 ?? '').trim().toLowerCase(),
-  );
 
 export const FinanceRole = {
   ADMIN: 'ADMIN', // Edon, Vigan

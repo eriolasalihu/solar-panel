@@ -31,7 +31,7 @@ import {
   toCents,
 } from './engine';
 import { financeAudit } from './finance-audit';
-import { financaV2Enabled, FinanceUser } from './finance-v2.access';
+import { FinanceUser } from './finance-v2.access';
 import {
   dayDate,
   installmentView,
@@ -882,8 +882,6 @@ export class FinanceContractsService {
     phaseRef: string,
     actorId: number | null,
   ) {
-    // Nothing is written to the finance tables while FINANCA_V2 is off.
-    if (!financaV2Enabled()) return;
     return this.applySignal(
       tx,
       { projectId },

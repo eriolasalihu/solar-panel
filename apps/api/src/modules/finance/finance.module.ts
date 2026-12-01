@@ -57,7 +57,6 @@ import { FinanceV2Guard } from './v2/finance-v2.guard';
   controllers: [
     FinanceController,
     FinanceOfficeController,
-    // Financa v2 (FINANCA_V2): 404 while the flag is off, but the status.
     FinanceV2StatusController,
     FinanceV2FilesController,
     FinanceV2Controller,

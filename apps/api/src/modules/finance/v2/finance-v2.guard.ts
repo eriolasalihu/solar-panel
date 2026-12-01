@@ -13,7 +13,6 @@ import { PrismaService } from '../../../database/prisma.service';
 import { JwtPayload } from '../../../types/auth.types';
 import {
   FinanceAction,
-  financaV2Enabled,
   financeCan,
   FinanceUser,
   financeUserSelect,
@@ -26,14 +25,12 @@ export const FinanceCan = (action: FinanceAction) =>
   SetMetadata(ACTION_KEY, action);
 
 export const NO_FINANCE_V2 = 'Financa nuk është e hapur për këtë llogari';
-export const FINANCE_V2_OFF = 'Nuk u gjet';
 
 type FinanceRequest = Request & { user: JwtPayload; financeUser?: FinanceUser };
 
 /**
- * Every v2 route: 404 while FINANCA_V2 is off; else the login (read fresh
- * from the database, so a role change applies at once) must be allowed the
- * route's action.
+ * Every Financa route: the login (read fresh from the database, so a role
+ * change applies at once) must be allowed the route's action.
  */
 @Injectable()
 export class FinanceV2Guard implements CanActivate {
@@ -43,7 +40,6 @@ export class FinanceV2Guard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (!financaV2Enabled()) throw new NotFoundException(FINANCE_V2_OFF);
     const request = context.switchToHttp().getRequest<FinanceRequest>();
     const user = await this.prisma.user.findUnique({
       where: { id: request.user.sub },
