@@ -7,11 +7,13 @@ const TAB_COUNT = 4;
 // The pages that may sit in the bottom bar, most used first. The bar takes
 // the first four the signed-in person's menu has, so it never shows a page
 // their role does not have (useNavSections decides that, not this list).
+// Financa sits next to Stoku, so a Financa login (Erza) has it one tap away.
 const TAB_ORDER: string[] = [
   ROUTE_PATHS.DASHBOARD,
   ROUTE_PATHS.TODAY,
   ROUTE_PATHS.PROJECTS,
   ROUTE_PATHS.STOCK,
+  ROUTE_PATHS.FINANCE,
   ROUTE_PATHS.TERRENI,
 ];
 

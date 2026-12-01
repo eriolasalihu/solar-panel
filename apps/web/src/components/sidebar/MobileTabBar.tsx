@@ -1,7 +1,10 @@
 import { IconDots } from '@tabler/icons-react';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { cx } from '@/components/common';
-import { isActivePath, useMobileNav } from '@/components/sidebar';
+import { ROUTE_PATHS } from '@/routes/paths';
+import { isActivePath, useMobileNav } from './mobileTabs';
+import MobileFinanceTab from './MobileFinanceTab';
+import { useFinanceV2Menu } from './useFinanceV2Menu';
 
 type MobileTabBarProps = {
   /** The "Më shumë" screen is showing. */
@@ -17,7 +20,7 @@ const TAB_ON_CLASS = '!font-bold !text-on-primary';
 
 /**
  * The phone's bottom bar: the most used pages one tap away, and "Më
- * shumë" for the rest of the menu. Hidden from the width where the
+ * shumë" for the rest of the menu. Financa opens its pages above the bar. Hidden from the width where the
  * sidebar shows.
  */
 const MobileTabBar = ({
@@ -27,6 +30,7 @@ const MobileTabBar = ({
 }: MobileTabBarProps) => {
   const { pathname } = useLocation();
   const { tabs } = useMobileNav();
+  const financeMenu = useFinanceV2Menu();
 
   return (
     <nav
@@ -35,6 +39,20 @@ const MobileTabBar = ({
     >
       <ul className='m-0 flex h-[68px] list-none items-stretch px-2'>
         {tabs.map(({ label, path, icon: Icon }) => {
+          if (path === ROUTE_PATHS.FINANCE && financeMenu) {
+            return (
+              <li key={path} className='min-w-0 flex-1'>
+                <MobileFinanceTab
+                  label={label}
+                  icon={Icon}
+                  moreOpen={moreOpen}
+                  onNavigate={onNavigate}
+                  className={TAB_CLASS}
+                  onClassName={TAB_ON_CLASS}
+                />
+              </li>
+            );
+          }
           const on = !moreOpen && isActivePath(pathname, path);
           return (
             <li key={path} className='min-w-0 flex-1'>
