@@ -154,6 +154,7 @@ export const router = createBrowserRouter([
       // (with the phase, the report sheet over it). SPEC §7.1 URLs.
       { path: TERRENI_PATHS.LIST, lazy: terreniList },
       { path: TERRENI_PATHS.REVIEW, lazy: terreniList },
+      { path: TERRENI_PATHS.ARCHIVE_REPORT, lazy: terreniList },
       { path: TERRENI_PATHS.PROJECT, lazy: terreniProject },
       { path: TERRENI_PATHS.PHASE, lazy: terreniProject },
       { path: TERRENI_PATHS.REPORT, lazy: terreniProject },

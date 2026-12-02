@@ -25,6 +25,7 @@ import {
   RaportetTab,
   reportablePhasesOf,
   ReportForm,
+  ReportFormV2,
   ReviewPanel,
   RoofStartModal,
   StepDetailModal,
@@ -35,6 +36,7 @@ import { createTerreniApi } from '@/features/terreni/api';
 import {
   useHarta,
   useInstantiate,
+  useFormUnits,
   useTerreniEvents,
   useTerreniMe,
   useTerreniProject,
@@ -108,6 +110,8 @@ const TerreniProjectPage = () => {
   const [paraOpen, setParaOpen] = useState<boolean | null>(null);
   const [step, setStep] = useState<StepView | null>(null);
   const [openReport, setOpenReport] = useState<ReportView | null>(null);
+  // The phase picked in the report form v2: the sheet's title (canvas p. 5).
+  const [formPhase, setFormPhase] = useState<string | null>(null);
   const linkedId = search.get('report');
   const linked = useTerreniReport(openReport ? null : linkedId);
   const harta = useHarta(
@@ -119,6 +123,12 @@ const TerreniProjectPage = () => {
 
   const data = detail.data;
   const phase = data?.phases.find((p) => p.code === view.phaseCode) ?? null;
+  // Raporti v2: the new form on ground projects (roofs keep theirs).
+  const formV2 = Boolean(me.data?.raportiV2) && Boolean(data) && !isRoof;
+  const formUnits = useFormUnits(
+    data?.project.id ?? null,
+    formV2 && view.reporting !== null,
+  );
   const notFound =
     detail.isError &&
     isAxiosError(detail.error) &&
@@ -281,6 +291,13 @@ const TerreniProjectPage = () => {
   const reporterLabel = me.data ? `${me.data.user.fullName} · ACE` : '';
   const shownReport = openReport ?? (linkedId ? (linked.data ?? null) : null);
 
+  const pickedPhase = data.phases.find(
+    (p) => p.code === (formPhase ?? reporting),
+  );
+  const formPhaseTitle = pickedPhase
+    ? `${pickedPhase.nr} ${pickedPhase.shortTitle}`
+    : 'Raport nga terreni';
+
   return (
     <SketchTemplateContext.Provider value={templateCode ?? undefined}>
       <Box className='flex flex-col gap-[18px]'>
@@ -411,15 +428,38 @@ const TerreniProjectPage = () => {
         <Sheet
           opened={reporting !== null}
           onClose={view.closeReport}
+          eyebrow={formV2 ? `Raport nga terreni · ${data.project.title}` : null}
           title={
-            reporting
-              ? `Raporto për fazën ${data.phases.find((p) => p.code === reporting)?.nr ?? ''} — ${data.phases.find((p) => p.code === reporting)?.shortTitle ?? ''}`
-              : 'Raport nga terreni'
+            formV2
+              ? formPhaseTitle
+              : reporting
+                ? `Raporto për fazën ${data.phases.find((p) => p.code === reporting)?.nr ?? ''} — ${data.phases.find((p) => p.code === reporting)?.shortTitle ?? ''}`
+                : 'Raport nga terreni'
           }
-          size='lg'
+          size={formV2 ? '780px' : 'lg'}
         >
           {reporting !== null &&
-            (reportPhases.length ? (
+            (reportPhases.length && formV2 ? (
+              formUnits.isLoading ? (
+                <Skeleton height={420} radius={18} />
+              ) : (
+                <ReportFormV2
+                  key={reporting}
+                  scope={{ kind: 'project', projectId: data.project.id }}
+                  projectTitle={data.project.title}
+                  phases={reportPhases}
+                  units={formUnits.data}
+                  initialPhase={reporting}
+                  onPhase={setFormPhase}
+                  today={data.today}
+                  check={(input) =>
+                    createTerreniApi().checkReport(data.project.id, input)
+                  }
+                  onDone={view.closeReport}
+                  onCancel={view.closeReport}
+                />
+              )
+            ) : reportPhases.length ? (
               <ReportForm
                 key={reporting}
                 scope={{ kind: 'project', projectId: data.project.id }}

@@ -1,5 +1,6 @@
 import { Box, Text, UnstyledButton } from '@mantine/core';
 import {
+  IconChevronLeft,
   IconCloudUpload,
   IconLogout,
   IconWifi,
@@ -24,6 +25,7 @@ import {
   useTerreniEvents,
 } from '@/features/terreni/queries';
 import { TERRENI_PATHS } from '../routes';
+import type { ReporterHead } from '@/features/terreni/components';
 import { REPORT_STATUS_LABELS } from '@/features/terreni/shared';
 import '../terreni.css';
 
@@ -94,6 +96,7 @@ const ReporterLayout = () => {
   const online = useOnline();
   const headerRef = useAppBar<HTMLElement>('top');
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [head, setHead] = useState<ReporterHead | null>(null);
   const context = useReporterContext();
   const queue = useOfflineQueue();
 
@@ -139,29 +142,90 @@ const ReporterLayout = () => {
       <Box
         ref={headerRef}
         component='header'
-        className='keep-colors sticky top-0 z-[90] bg-navy pt-[env(safe-area-inset-top)] text-on-navy shadow-md'
+        className={cx(
+          'keep-colors sticky top-0 z-[90] bg-navy pt-[env(safe-area-inset-top)] text-on-navy shadow-md',
+          head && 'rounded-b-[20px]',
+        )}
       >
-        <Box className='mx-auto flex max-w-[640px] items-center gap-3 px-4 py-3'>
-          <BrandLogo on='dark' height={26} className='shrink-0' />
-          <Box className='min-w-0 flex-1'>
-            <Text className='truncate text-lg font-bold leading-tight text-on-navy'>
-              {context.data?.project?.title ?? 'Terreni'}
+        {head ? (
+          <Box className='mx-auto max-w-[640px] px-4 pb-4 pt-3'>
+            <div className='flex min-h-10 items-center gap-2'>
+              {head.back ? (
+                <UnstyledButton
+                  onClick={head.back.onClick}
+                  aria-label={head.back.label}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-on-navy hover:bg-navy-hover ${FOCUS}`}
+                >
+                  <IconChevronLeft size={22} aria-hidden />
+                </UnstyledButton>
+              ) : (
+                <span className='text-[11px] font-bold uppercase tracking-[0.08em] text-navy-muted'>
+                  ACE Terreni
+                </span>
+              )}
+              <span className='min-w-0 flex-1 truncate text-center text-[15px] font-semibold text-on-navy'>
+                {head.center ?? ''}
+              </span>
+              {(!online || queue.pending > 0 || !head.back) && (
+                <SyncBadge
+                  online={online}
+                  live={live}
+                  pending={queue.pending}
+                />
+              )}
+              {!head.back && (
+                <UnstyledButton
+                  onClick={() => setConfirmLogout(true)}
+                  aria-label='Dil nga llogaria'
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-on-navy hover:bg-navy-hover ${FOCUS}`}
+                >
+                  <IconLogout size={20} aria-hidden />
+                </UnstyledButton>
+              )}
+              {head.back && online && !queue.pending && (
+                <span className='w-10 shrink-0' aria-hidden />
+              )}
+            </div>
+            {head.over && (
+              <Text className='mt-1 truncate text-[13px] text-navy-muted'>
+                {head.over}
+              </Text>
+            )}
+            <Text
+              component='h1'
+              className='truncate text-[24px] font-extrabold leading-tight text-on-navy'
+            >
+              {head.title}
             </Text>
-            <Text className='truncate text-sm text-navy-muted'>
-              {user?.fullName ?? ''}
-            </Text>
+            {head.under && (
+              <Text className='mt-0.5 text-[13px] text-navy-muted'>
+                {head.under}
+              </Text>
+            )}
           </Box>
-          <SyncBadge online={online} live={live} pending={queue.pending} />
-          <UnstyledButton
-            onClick={() => setConfirmLogout(true)}
-            aria-label='Dil nga llogaria'
-            className={`flex h-12 min-w-12 flex-col items-center justify-center rounded-xl px-2 text-on-navy hover:bg-navy-hover ${FOCUS}`}
-          >
-            <IconLogout size={24} aria-hidden />
-            <span className='text-xs font-semibold'>Dil</span>
-          </UnstyledButton>
-        </Box>
-        {!online && (
+        ) : (
+          <Box className='mx-auto flex max-w-[640px] items-center gap-3 px-4 py-3'>
+            <BrandLogo on='dark' height={26} className='shrink-0' />
+            <Box className='min-w-0 flex-1'>
+              <Text className='truncate text-lg font-bold leading-tight text-on-navy'>
+                {context.data?.project?.title ?? 'Terreni'}
+              </Text>
+              <Text className='truncate text-sm text-navy-muted'>
+                {user?.fullName ?? ''}
+              </Text>
+            </Box>
+            <SyncBadge online={online} live={live} pending={queue.pending} />
+            <UnstyledButton
+              onClick={() => setConfirmLogout(true)}
+              aria-label='Dil nga llogaria'
+              className={`flex h-12 min-w-12 flex-col items-center justify-center rounded-xl px-2 text-on-navy hover:bg-navy-hover ${FOCUS}`}
+            >
+              <IconLogout size={24} aria-hidden />
+              <span className='text-xs font-semibold'>Dil</span>
+            </UnstyledButton>
+          </Box>
+        )}
+        {!online && !head && (
           <Box className='bg-warning-soft py-1 text-center text-xs font-semibold text-warning-fg'>
             Pa internet · të dhëna të ruajtura · raportet dërgohen vetë kur të
             ketë sinjal
@@ -173,7 +237,7 @@ const ReporterLayout = () => {
         component='main'
         className='mx-auto w-full max-w-[640px] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4'
       >
-        <Outlet />
+        <Outlet context={{ setHead }} />
       </Box>
 
       <ConfirmModal

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   avatarLetters,
+  formatDayTime,
+  formatWaited,
+  formatWorkDay,
+  isoWeek,
   dayOfInstant,
   formatDay,
   formatDayYear,
@@ -93,5 +97,28 @@ describe('small labels', () => {
   it('picks the avatar letters', () => {
     expect(avatarLetters('Vigan')).toBe('VI');
     expect(avatarLetters('Rroni Berisha')).toBe('RB');
+  });
+});
+
+describe('report sheet labels', () => {
+  it('writes the work day with its weekday', () => {
+    expect(formatWorkDay('2026-11-24')).toBe('e martë, 24 nën');
+    expect(formatWorkDay('2026-11-29')).toBe('e diel, 29 nën');
+  });
+  it('counts ISO weeks', () => {
+    expect(isoWeek('2026-11-24')).toBe(48);
+    expect(isoWeek('2026-01-01')).toBe(1);
+    expect(isoWeek('2027-01-01')).toBe(53);
+  });
+  it('writes the photo time in site time', () => {
+    expect(formatDayTime('2026-11-24T13:05:00.000Z')).toBe('24 nën, 14:05');
+  });
+  it('writes how long a report waited', () => {
+    const now = new Date('2026-11-24T16:00:00.000Z');
+    expect(formatWaited('2026-11-24T15:48:00.000Z', now)).toBe('12 min');
+    expect(formatWaited('2026-11-24T14:40:00.000Z', now)).toBe('1 orë 20 min');
+    expect(formatWaited('2026-11-24T14:00:00.000Z', now)).toBe('2 orë');
+    expect(formatWaited('2026-11-22T15:00:00.000Z', now)).toBe('2 ditë');
+    expect(formatWaited('2026-11-24T17:00:00.000Z', now)).toBe('0 min');
   });
 });

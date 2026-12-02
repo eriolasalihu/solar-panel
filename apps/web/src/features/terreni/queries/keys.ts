@@ -14,6 +14,13 @@ export const TERRENI_KEYS = {
   reports: (projectId: number, query: ReportsQuery = {}) =>
     ['terreni', 'reports', projectId, query] as const,
   report: (reportId: string) => ['terreni', 'report', reportId] as const,
+  sheet: (reportId: string) => ['terreni', 'sheet', reportId] as const,
+  archiveDay: (date: string) => ['terreni', 'archive', 'day', date] as const,
+  archiveMonth: (month: string) =>
+    ['terreni', 'archive', 'month', month] as const,
+  archiveSearch: (q: string) => ['terreni', 'archive', 'search', q] as const,
+  formUnits: (projectId: number) =>
+    ['terreni', 'projects', projectId, 'form-units'] as const,
   myContext: ['terreni', 'my', 'context'] as const,
   myReports: ['terreni', 'my', 'reports'] as const,
 };

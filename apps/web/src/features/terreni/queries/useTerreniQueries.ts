@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { createTerreniApi } from '@/features/terreni/api';
 import type {
@@ -18,6 +18,7 @@ const NO_ACCESS: TerreniCapabilities = {
   review: false,
   manage: false,
   audit: false,
+  archive: false,
 };
 
 /** The API refuses a login without a Terreni role with 403. */
@@ -112,6 +113,49 @@ export const useTerreniReport = (reportId: string | null) =>
     queryKey: TERRENI_KEYS.report(reportId ?? ''),
     queryFn: () => createTerreniApi().report(reportId as string),
     enabled: reportId !== null,
+  });
+
+/** The report sheet (Raporti v2): the report with its before / after and checks. */
+export const useReportSheet = (reportId: string | null, enabled = true) =>
+  useQuery({
+    queryKey: TERRENI_KEYS.sheet(reportId ?? ''),
+    queryFn: () => createTerreniApi().reportSheet(reportId as string),
+    enabled: reportId !== null && enabled,
+  });
+
+/** "Arkivi i raporteve": one work day (Raporti v2). */
+export const useArchiveDay = (date: string, enabled = true) =>
+  useQuery({
+    queryKey: TERRENI_KEYS.archiveDay(date),
+    queryFn: () => createTerreniApi().archiveDay(date),
+    enabled: enabled && Boolean(date),
+    placeholderData: keepPreviousData,
+  });
+
+/** The archive's month calendar. */
+export const useArchiveMonth = (month: string, enabled = true) =>
+  useQuery({
+    queryKey: TERRENI_KEYS.archiveMonth(month),
+    queryFn: () => createTerreniApi().archiveMonth(month),
+    enabled: enabled && Boolean(month),
+    placeholderData: keepPreviousData,
+  });
+
+/** Reports by number or by words of the note, across every day. */
+export const useArchiveSearch = (q: string, enabled = true) =>
+  useQuery({
+    queryKey: TERRENI_KEYS.archiveSearch(q),
+    queryFn: () => createTerreniApi().archiveSearch(q),
+    enabled: enabled && q.trim().length > 0,
+    placeholderData: keepPreviousData,
+  });
+
+/** Raporti v2 office form: the unit grids of the project's phases. */
+export const useFormUnits = (projectId: number | null, enabled = true) =>
+  useQuery({
+    queryKey: TERRENI_KEYS.formUnits(projectId ?? 0),
+    queryFn: () => createTerreniApi().formUnits(projectId!),
+    enabled: enabled && projectId !== null,
   });
 
 /** The reporter's home: his project, the phases in progress, his last reports. */

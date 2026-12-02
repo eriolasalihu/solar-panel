@@ -1,6 +1,11 @@
 import { apiClient } from '@/api/client';
+import { getFile, saveFile } from '@/api/services/transfer';
 import { ENV_VARIABLES } from '@/config';
 import type {
+  ArchiveDay,
+  ArchiveMonth,
+  ArchiveSearch,
+  FormUnits,
   AuditPage,
   CheckInput,
   CheckReportResult,
@@ -25,6 +30,7 @@ import type {
   ReporterContext,
   ReportPage,
   ReportsQuery,
+  ReportSheet,
   ReportView,
   ResolveProblemInput,
   ReviewInput,
@@ -130,6 +136,30 @@ export const terreniHttp: TerreniApi = {
   reports: (projectId, query?: ReportsQuery) =>
     get<ReportPage>(`${project(projectId)}/reports`, { ...query }),
   report: (reportId) => get<ReportView>(`/terreni/reports/${reportId}`),
+  reportSheet: (reportId) =>
+    get<ReportSheet>(`/terreni/reports/${reportId}/sheet`),
+  openReport: (reportId) =>
+    post<{ ok: boolean }>(`/terreni/reports/${reportId}/open`, {}),
+  archiveDay: (date) => get<ArchiveDay>('/terreni/archive/day', { date }),
+  archiveMonth: (month) =>
+    get<ArchiveMonth>('/terreni/archive/month', { month }),
+  archiveSearch: (q) => get<ArchiveSearch>('/terreni/archive/search', { q }),
+  downloadReportPdf: async (reportId) => {
+    const { blob, fileName } = await getFile(
+      `/terreni/reports/${reportId}/pdf`,
+      'raporti.pdf',
+    );
+    return saveFile(blob, fileName);
+  },
+  downloadArchiveDayPdf: async (date) => {
+    const { blob, fileName } = await getFile(
+      '/terreni/archive/day/pdf',
+      `raportet-${date}.pdf`,
+      { date },
+    );
+    return saveFile(blob, fileName);
+  },
+  formUnits: (projectId) => get<FormUnits>(`${project(projectId)}/form-units`),
   submitReport: (projectId, input: SubmitReportInput) =>
     post<SubmitReportResult>(`${project(projectId)}/reports`, input),
   checkReport: (projectId, input: SubmitReportInput) =>

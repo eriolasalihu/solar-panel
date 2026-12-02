@@ -103,3 +103,55 @@ export const avatarLetters = (fullName: string) => {
   }
   return (words[0] ?? '').slice(0, 2).toUpperCase();
 };
+
+const WEEKDAYS_SQ = [
+  'e diel',
+  'e hënë',
+  'e martë',
+  'e mërkurë',
+  'e enjte',
+  'e premte',
+  'e shtunë',
+];
+
+/** "2026-11-24" -> "e martë, 24 nën" (the report sheet's work day). */
+export const formatWorkDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const weekday = new Date(
+    Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1),
+  ).getUTCDay();
+  return `${WEEKDAYS_SQ[weekday]}, ${formatDay(iso)}`;
+};
+
+/** The ISO 8601 week of a calendar day: "2026-11-24" -> 48. */
+export const isoWeek = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1));
+  const weekday = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - weekday);
+  const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
+  return Math.ceil(((date.getTime() - yearStart) / 86_400_000 + 1) / 7);
+};
+
+/** An instant as "24 nën, 14:05" in the site's time (photo captions). */
+export const formatDayTime = (instant: string) =>
+  `${formatDay(dayOfInstant(instant))}, ${formatTime(instant)}`;
+
+/**
+ * How long something has waited: "12 min", "1 orë 20 min", "23 orë",
+ * "2 ditë". Never negative.
+ */
+export const formatWaited = (from: string, now: Date = new Date()) => {
+  const minutes = Math.max(
+    0,
+    Math.floor((now.getTime() - new Date(from).getTime()) / 60_000),
+  );
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    const rest = minutes % 60;
+    return rest ? `${hours} orë ${rest} min` : `${hours} orë`;
+  }
+  const days = Math.floor(hours / 24);
+  return days === 1 ? '1 ditë' : `${days} ditë`;
+};
