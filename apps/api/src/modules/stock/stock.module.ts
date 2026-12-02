@@ -77,6 +77,8 @@ import { WarehousesService } from './warehouses.service';
   // numbers and the request flow by the engineer workspace (/engineer);
   // the product photo links by both.
   exports: [
+    // Ofertat keeps a panel's or inverter's datasheet as a product document.
+    ProductDocumentsService,
     ProductImagesService,
     StockLedgerService,
     StockRolesGuard,

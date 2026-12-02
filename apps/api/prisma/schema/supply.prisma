@@ -77,6 +77,9 @@ model Product {
   customsReservations CustomsReservation[]
   customsReleases     CustomsRelease[]
   customsSettings     CustomsProductSettings?
+  // Ofertat: datasheet values and dated unit costs.
+  offerSpec           ProductSpec?
+  costPrices          ProductCostPrice[]
   // Archived: no longer sold or stocked, kept for its history. Hidden from
   // the lists and pickers; it can be brought back.
   archivedAt          DateTime?

@@ -130,6 +130,12 @@ export class ProductDocumentsService {
     };
   }
 
+  /** A signed link to one document (Ofertat shows a product's datasheet). */
+  signedUrl(docId: number) {
+    const exp = this.signer.expiry(URL_TTL_SECONDS);
+    return `/stock/documents/${docId}/content?${this.signer.query(URL_PURPOSE, docId, exp)}`;
+  }
+
   private view(d: {
     id: number;
     productId: number;
@@ -140,8 +146,7 @@ export class ProductDocumentsService {
     uploadedBy: { id: number; fullName: string } | null;
     movement: { id: number; quantity: number; occurredAt: Date } | null;
   }) {
-    const exp = this.signer.expiry(URL_TTL_SECONDS);
-    const url = `/stock/documents/${d.id}/content?${this.signer.query(URL_PURPOSE, d.id, exp)}`;
+    const url = this.signedUrl(d.id);
     return {
       id: d.id,
       productId: d.productId,

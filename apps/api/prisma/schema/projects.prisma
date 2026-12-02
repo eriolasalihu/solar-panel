@@ -69,6 +69,14 @@ model Project {
   calendarEntries       CalendarEntry[]
   // Terreni (ground parks): the project's blueprint and field data.
   terreniBlueprint      TerreniBlueprint?
+  // ---- Ofertat (offers.prisma), filled at the visit; all optional ----
+  // The roof as a key of guard_settings.roof_types ("panel_sandwich").
+  roofKind              String?
+  // The panel count of the visit sketch.
+  visitPanelCount       Int?
+  // The grid connection consent (pëlqimi për kyçje), in kW.
+  gridConsentKw         Decimal?               @db.Decimal(10, 2)
+  offers                Offer[]
   terreniPhases         TerreniPhase[]
   terreniTables         TerreniTable[]
   terreniTrenchSegments TerreniTrenchSegment[]

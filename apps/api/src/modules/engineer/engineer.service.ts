@@ -45,6 +45,8 @@ import {
   phaseTasks,
 } from './engineer-phases';
 import { decimalText, firstName } from './engineer.format';
+import { ofertatEnabled } from '../ofertat/ofertat-flag';
+import { OfertatWorkflowService } from '../ofertat/ofertat-workflow.service';
 
 /** Finished projects stay in the workspace this long after their last change. */
 const FINISHED_VISIBLE_DAYS = 30;
@@ -168,6 +170,7 @@ export class EngineerService {
     private readonly projects: ProjectsService,
     private readonly work: ProjectWorkService,
     private readonly storage: ProjectFilesStorage,
+    private readonly ofertat: OfertatWorkflowService,
   ) {}
 
   // ---------- Projects ----------
@@ -275,15 +278,33 @@ export class EngineerService {
         decidedBy: { select: { fullName: true } },
       },
     });
-    return requests.map((r) => ({
+    const pickups = requests.map((r) => ({
       id: r.id,
       from: r.decidedBy ? firstName(r.decidedBy.fullName) : 'Stoku',
       title: `konfirmo shkarkimin e ${r.product.name.toLowerCase()}`,
       detail: `${r.project!.title} · ${qty(r.quantity, r.product.unit)}`,
       action: WaitingAction.CONFIRM_PICKUP as WaitingAction,
-      projectId: r.projectId!,
+      projectId: r.projectId as number | null,
       requestId: r.id as number | null,
+      offerId: null as number | null,
+      late: false,
     }));
+    // Ofertat (spec section 10): an offer waiting for this owner's decision.
+    // Late requests come first (7.4).
+    const offers = ofertatEnabled()
+      ? (await this.ofertat.waitingFor(userId)).map((o) => ({
+          id: o.approvalId,
+          from: o.from,
+          title: `vendos për ofertën ${o.number}`,
+          detail: `${o.title} · v${o.versionNo} · ${o.waitingText}`,
+          action: WaitingAction.DECIDE_OFFER as WaitingAction,
+          projectId: o.projectId,
+          requestId: null as number | null,
+          offerId: o.offerId as number | null,
+          late: o.late,
+        }))
+      : [];
+    return [...offers, ...pickups];
   }
 
   // ---------- Checklist ----------
@@ -515,6 +536,8 @@ export class EngineerService {
 /** Only material pickups wait here now (tasks have their own list). */
 export const WaitingAction = {
   CONFIRM_PICKUP: 'CONFIRM_PICKUP',
+  /** An offer waits for an owner's decision (Ofertat, 7.3). */
+  DECIDE_OFFER: 'DECIDE_OFFER',
 } as const;
 export type WaitingAction = (typeof WaitingAction)[keyof typeof WaitingAction];
 

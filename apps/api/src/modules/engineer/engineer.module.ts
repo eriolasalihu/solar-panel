@@ -8,6 +8,7 @@ import {
   MAX_FILE_BYTES,
   MAX_REPORT_PHOTOS,
 } from '../../integrations/storage/project-files.storage';
+import { OfertatModule } from '../ofertat/ofertat.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { StockModule } from '../stock/stock.module';
 import { CalculationsService } from './calculations.service';
@@ -19,6 +20,8 @@ import { EngineerService } from './engineer.service';
 @Module({
   imports: [
     ProjectsModule,
+    // "Pret nga ti" lists the offers waiting for an owner's decision.
+    OfertatModule,
     StockModule,
     // Same uploads folder and limits as the Projects workspace, plus one
     // voice message per report.
