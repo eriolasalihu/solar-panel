@@ -1151,8 +1151,8 @@ describe('Terreni raporti v2 · archive (real database)', () => {
   const flagBefore = process.env.TERRENI_RAPORTI_V2;
   const DAY = '2026-03-10';
   const NEXT = '2026-03-11';
-  let ids: Record<string, string> = {};
-  let numbers: Record<string, number> = {};
+  const ids: Record<string, string> = {};
+  const numbers: Record<string, number> = {};
 
   const groundProject = async () => {
     const id = (await t.fixtures.project()).id;
