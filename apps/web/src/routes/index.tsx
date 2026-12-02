@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { PageLoader } from '@/components/common';
 import { COMING_SOON_PATHS } from '@/config';
+import { OFERTAT_PATHS } from '@/features/ofertat/routes';
 import { TERRENI_PATHS } from '@/features/terreni/routes';
 import AdminLayout from '@/layouts/AdminLayout';
 import AuthLayout from '@/layouts/AuthLayout';
@@ -33,6 +34,23 @@ const released = (
   load: () => Promise<{ default: ComponentType }>,
 ) => ({ path, lazy: COMING_SOON_PATHS.has(path) ? comingSoon : page(load) });
 
+const ofertatList = page(
+  () => import('@/features/ofertat/pages/OfertatListPage'),
+);
+const ofertatLimits = page(
+  () => import('@/features/ofertat/pages/KufijtePage'),
+);
+const ofertatNew = page(() => import('@/features/ofertat/pages/NewOfferPage'));
+const ofertatOffer = page(() => import('@/features/ofertat/pages/OfferPage'));
+const ofertatChecks = page(
+  () => import('@/features/ofertat/pages/OfferChecksPage'),
+);
+const ofertatDecision = page(
+  () => import('@/features/ofertat/pages/DecisionPage'),
+);
+const ofertatReport = page(
+  () => import('@/features/ofertat/pages/OfertatReportPage'),
+);
 const terreniList = page(
   () => import('@/features/terreni/pages/TerreniListPage'),
 );
@@ -158,6 +176,21 @@ export const router = createBrowserRouter([
       { path: TERRENI_PATHS.PROJECT, lazy: terreniProject },
       { path: TERRENI_PATHS.PHASE, lazy: terreniProject },
       { path: TERRENI_PATHS.REPORT, lazy: terreniProject },
+      // Ofertat (behind OFERTAT_V1; off, every page goes back to Kalkulo).
+      { path: OFERTAT_PATHS.LIST, lazy: ofertatList },
+      { path: OFERTAT_PATHS.LIMITS, lazy: ofertatLimits },
+      { path: OFERTAT_PATHS.LIMITS_TECHNICAL, lazy: ofertatLimits },
+      { path: OFERTAT_PATHS.RECIPES, lazy: ofertatLimits },
+      { path: OFERTAT_PATHS.CATALOG, lazy: ofertatLimits },
+      { path: OFERTAT_PATHS.REPORT, lazy: ofertatReport },
+      { path: OFERTAT_PATHS.NEW, lazy: ofertatNew },
+      { path: OFERTAT_PATHS.OFFER, lazy: ofertatOffer },
+      { path: OFERTAT_PATHS.CHECKS, lazy: ofertatChecks },
+      { path: OFERTAT_PATHS.DECISION, lazy: ofertatDecision },
+      {
+        path: OFERTAT_PATHS.KALKULO,
+        element: <Navigate to={ROUTE_PATHS.ENGINEER_CALC} replace />,
+      },
       {
         // Kalkulo and Shënime, the engineer's own tools, keep their
         // addresses. Inxhinieri's copies of Today, Projects and Stock are
@@ -176,8 +209,9 @@ export const router = createBrowserRouter([
           },
           { path: ROUTE_PATHS.ENGINEER_PROJECT, element: <ToProject /> },
           {
+            // Kalkulo; Ofertat instead while OFERTAT_V1 is on.
             path: ROUTE_PATHS.ENGINEER_CALC,
-            lazy: page(() => import('@/pages/engineer/EngineerCalcPage')),
+            lazy: page(() => import('@/features/ofertat/pages/KalkuloGate')),
           },
           {
             path: ROUTE_PATHS.ENGINEER_STOCK,

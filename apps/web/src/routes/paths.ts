@@ -24,6 +24,8 @@ export const ROUTE_PATHS = {
   ENGINEER_PROJECTS: '/engineer/projects',
   ENGINEER_PROJECT: '/engineer/projects/:id',
   ENGINEER_CALC: '/engineer/calc',
+  /** Ofertat, behind OFERTAT_V1 (the rest: src/features/ofertat/routes.ts). */
+  OFERTAT: '/ofertat',
   ENGINEER_STOCK: '/engineer/stock',
   ENGINEER_NOTES: '/engineer/notes',
   /** Terreni, the ground projects' phases (the rest: src/features/terreni/routes.ts). */

@@ -144,6 +144,8 @@ export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.STOCK,
   // Read-only in Terreni (the "logjistika" level of the access matrix).
   ROUTE_PATHS.TERRENI,
+  // Ofertat: the list without values (OFERTAT-SPEC section 9), once on.
+  ROUTE_PATHS.OFERTAT,
   ROUTE_PATHS.PROFILE,
 ]);
 
@@ -167,6 +169,8 @@ export const isLogisticsPath = (pathname: string) =>
  */
 export const FINANCE_PATHS: ReadonlySet<string> = new Set([
   ROUTE_PATHS.FINANCE,
+  // Ofertat: Financa reads offers and limits (OFERTAT-SPEC section 9).
+  ROUTE_PATHS.OFERTAT,
   ROUTE_PATHS.STOCK,
   ROUTE_PATHS.PROFILE,
 ]);

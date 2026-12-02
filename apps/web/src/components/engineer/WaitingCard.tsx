@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { WAITING_ACTION_LABELS } from '@/config';
 import { WaitingAction, type IWaitingItem } from '@/interfaces';
+import { decisionPath } from '@/features/ofertat/routes';
 import { engineerCalcPath, projectPath } from '@/routes/paths';
 
 type WaitingCardProps = {
@@ -21,12 +22,16 @@ const BUTTON = {
 } as const;
 
 /** Where a card's button leads; null for the pickup (it opens a sheet). */
-const linkOf = ({ action, projectId }: IWaitingItem) =>
-  action === WaitingAction.OPEN_OFFER
-    ? engineerCalcPath(projectId)
-    : action === WaitingAction.OPEN_PROJECT
-      ? projectPath(projectId)
-      : null;
+const linkOf = ({ action, projectId, offerId }: IWaitingItem) =>
+  action === WaitingAction.DECIDE_OFFER && offerId
+    ? decisionPath(offerId)
+    : projectId === null
+      ? null
+      : action === WaitingAction.OPEN_OFFER
+        ? engineerCalcPath(projectId)
+        : action === WaitingAction.OPEN_PROJECT
+          ? projectPath(projectId)
+          : null;
 
 /**
  * One step of the stock rule on the banner: a green tick when it is
@@ -85,6 +90,11 @@ const WaitingCard = ({ item, onConfirm }: WaitingCardProps) => {
       <Box className='min-w-0 flex-1'>
         <Text className='text-label uppercase tracking-label text-secondary sm:text-sub sm:font-normal sm:normal-case sm:tracking-normal'>
           Pret nga ti · {item.from} pret
+          {item.late && (
+            <span className='ml-2 font-semibold text-danger-fg'>
+              · ka kaluar afati
+            </span>
+          )}
         </Text>
         <Text className='mt-1 break-words text-title tracking-tightest text-default first-letter:uppercase sm:text-[24px] sm:font-extrabold sm:leading-tight'>
           {item.title}
@@ -112,16 +122,17 @@ const WaitingCard = ({ item, onConfirm }: WaitingCardProps) => {
       </Box>
       <Box className='flex gap-2.5 xl:shrink-0'>
         {/* The project behind it, unless the main button already opens it. */}
-        {item.action !== WaitingAction.OPEN_PROJECT && (
-          <Button
-            component={Link}
-            to={projectPath(item.projectId)}
-            variant='default'
-            {...BUTTON}
-          >
-            Shiko projektin
-          </Button>
-        )}
+        {item.action !== WaitingAction.OPEN_PROJECT &&
+          item.projectId !== null && (
+            <Button
+              component={Link}
+              to={projectPath(item.projectId)}
+              variant='default'
+              {...BUTTON}
+            >
+              Shiko projektin
+            </Button>
+          )}
         {to ? (
           <Button component={Link} to={to} aria-label={name} {...BUTTON}>
             {label}
