@@ -1,0 +1,1802 @@
+{
+ "about": "Demo data for the Ofertat calculation engine. Every number is a placeholder, not an ACE figure. Use for unit tests and a demo environment only, never for production.",
+ "rounding": "money in cents; standard price and passing price rounded UP to 100 EUR; floor price rounded DOWN to 1 EUR; percentages shown to 1 decimal; checks are evaluated on unrounded values",
+ "rules": {
+  "kulm": {
+   "wp_min": 0.5,
+   "wp_max": 0.75,
+   "margin_min_pct": 20,
+   "margin_floor_pct": 12,
+   "discount_max_pct": 8,
+   "advance_min_pct": 15,
+   "validity_max_days": 30,
+   "reserve_min_pct": 3,
+   "cost_age_max_days": 45,
+   "dcac_min": 1.1,
+   "dcac_max": 1.3,
+   "dcac_target": 1.2,
+   "tmin_c": -15,
+   "tcell_max_c": 70,
+   "isc_safety": 1.25,
+   "bifacial_gain_pct": 0,
+   "pvgis_tolerance_pct": 3,
+   "qty_tolerance_pct": 5
+  },
+  "approval": {
+   "level1_above_eur": 500000,
+   "level2_above_eur": 2000000,
+   "standard_margin_pct": 23,
+   "answer_working_days": 1
+  }
+ },
+ "panel": {
+  "code": "PNL-580N",
+  "pmax_w": 580,
+  "voc_v": 52.0,
+  "vmp_v": 43.5,
+  "isc_a": 14.2,
+  "beta_voc_pct_c": -0.25,
+  "gamma_pmax_pct_c": -0.29,
+  "bifacial": true
+ },
+ "inverter": {
+  "code": "INV-100K",
+  "pac_kw": 100,
+  "vdc_max_v": 1100,
+  "mppt_min_v": 200,
+  "mppt_max_v": 1000,
+  "mppt_count": 10,
+  "inputs_per_mppt": 2,
+  "imax_per_mppt_a": 40
+ },
+ "recipe": {
+  "name": "Kulm · panel sandwich",
+  "demo": true,
+  "lines": [
+   {
+    "key": "panels",
+    "group": "panele",
+    "basis": "per_panel",
+    "factor": 1,
+    "unit_cost": 69.6
+   },
+   {
+    "key": "inverters",
+    "group": "invertore",
+    "basis": "per_inverter",
+    "factor": 1,
+    "unit_cost": 4480.0
+   },
+   {
+    "key": "structure",
+    "group": "konstruksion",
+    "basis": "per_kwp",
+    "factor": 1,
+    "unit_cost": 55.0
+   },
+   {
+    "key": "dc_cable",
+    "group": "kabllo_dc",
+    "basis": "per_panel",
+    "factor": 11,
+    "unit_cost": 0.68
+   },
+   {
+    "key": "ac_cable",
+    "group": "kabllo_ac",
+    "basis": "per_kwp",
+    "factor": 1,
+    "unit_cost": 28.0
+   },
+   {
+    "key": "protection",
+    "group": "mbrojtje_tokezim",
+    "basis": "per_kwp",
+    "factor": 1,
+    "unit_cost": 35.5
+   },
+   {
+    "key": "monitoring",
+    "group": "monitorim",
+    "basis": "fixed",
+    "factor": 1,
+    "unit_cost": 3400.0
+   },
+   {
+    "key": "installation",
+    "group": "montim",
+    "basis": "per_kwp",
+    "factor": 1,
+    "unit_cost": 78.0
+   },
+   {
+    "key": "transport",
+    "group": "transport_dogane",
+    "basis": "per_kwp",
+    "factor": 1,
+    "unit_cost": 23.0,
+    "cost_source": "estimate"
+   },
+   {
+    "key": "design",
+    "group": "projektim_leje",
+    "basis": "fixed",
+    "factor": 1,
+    "unit_cost": 12500.0,
+    "cost_source": "estimate"
+   }
+  ],
+  "reserve_pct": 3
+ },
+ "scenarios": [
+  {
+   "name": "032_base",
+   "note": "OF-2026-032 Fabrika Kaçanik as on the reference screen: 19 of 20 pass, statics report missing, one owner",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 442200,
+     "price_per_wp": 0.55,
+     "margin_pct": 23.0,
+     "profit": 101739.12,
+     "discount_pct": 0,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      66330.0,
+      243210.0,
+      132660.0
+     ],
+     "vat_18": 79596.0,
+     "total_with_vat": 521796.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 19,
+     "fail": 0,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_statics_loaded",
+   "note": "all 20 pass; PDF unlocks",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": true,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 442200,
+     "price_per_wp": 0.55,
+     "margin_pct": 23.0,
+     "profit": 101739.12,
+     "discount_pct": 0,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      66330.0,
+      243210.0,
+      132660.0
+     ],
+     "vat_18": 79596.0,
+     "total_with_vat": 521796.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "kalon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_0",
+     "pass": 20,
+     "fail": 0,
+     "missing": 0,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": true
+    }
+   }
+  },
+  {
+   "name": "032_margin_19",
+   "note": "margin fails; fix button offers the passing price",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 19,
+    "typed_price": null,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 420400,
+     "price_per_wp": 0.523,
+     "margin_pct": 19.0,
+     "profit": 79939.12,
+     "discount_pct": 4.9,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      63060.0,
+      231220.0,
+      126120.0
+     ],
+     "vat_18": 75672.0,
+     "total_with_vat": 496072.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "deshton",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 18,
+     "fail": 1,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_20_per_string",
+   "note": "string voltage 1,144 V: blocked",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 20,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1540,
+     "kwp": 893.2,
+     "ac_kw": 700,
+     "dcac": 1.28,
+     "voc_string_cold_v": 1144.0,
+     "vmp_hot_v": 756.5,
+     "vmp_cold_v": 970.9,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1161.2
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1540,
+      "unit_cost": 69.6,
+      "cost": 107184.0
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 893.2,
+      "unit_cost": 55.0,
+      "cost": 49126.0
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 16940,
+      "unit_cost": 0.68,
+      "cost": 11519.2
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 893.2,
+      "unit_cost": 28.0,
+      "cost": 25009.6
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 893.2,
+      "unit_cost": 35.5,
+      "cost": 31708.6
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 893.2,
+      "unit_cost": 78.0,
+      "cost": 69669.6
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 893.2,
+      "unit_cost": 23.0,
+      "cost": 20543.6
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 362020.6,
+     "reserve": 10860.62,
+     "cost": 372881.22,
+     "cost_per_wp": 0.417,
+     "standard_price": 484300,
+     "price": 484300,
+     "price_per_wp": 0.542,
+     "margin_pct": 23.0,
+     "profit": 111418.78,
+     "discount_pct": 0,
+     "price_that_passes": 466200,
+     "floor_price": 423728,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      72645.0,
+      266365.0,
+      145290.0
+     ],
+     "vat_18": 87174.0,
+     "total_with_vat": 571474.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "bllokon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "bllokuar",
+     "pass": 18,
+     "fail": 0,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 1,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_8_inverters",
+   "note": "DC/AC 1.00 and 800 kW above the 700 kW consent",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 8,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 800,
+     "dcac": 1.0,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 10,
+     "current_per_mppt_a": 17.75,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 8,
+      "unit_cost": 4480.0,
+      "cost": 35840.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 335024.54,
+     "reserve": 10050.74,
+     "cost": 345075.28,
+     "cost_per_wp": 0.429,
+     "standard_price": 448200,
+     "price": 448200,
+     "price_per_wp": 0.558,
+     "margin_pct": 23.0,
+     "profit": 103124.72,
+     "discount_pct": 0,
+     "price_that_passes": 431400,
+     "floor_price": 392131,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      67230.0,
+      246510.0,
+      134460.0
+     ],
+     "vat_18": 80676.0,
+     "total_with_vat": 528876.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "deshton",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "deshton",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 17,
+     "fail": 2,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_plus_12_strings",
+   "note": "value above 500,000 and DC/AC 1.33",
+   "input": {
+    "strings": 89,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1602,
+     "kwp": 929.16,
+     "ac_kw": 700,
+     "dcac": 1.33,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 13,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 8,
+     "yield_mwh": 1207.9
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1602,
+      "unit_cost": 69.6,
+      "cost": 111499.2
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 929.16,
+      "unit_cost": 55.0,
+      "cost": 51103.8
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 17622,
+      "unit_cost": 0.68,
+      "cost": 11982.96
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 929.16,
+      "unit_cost": 28.0,
+      "cost": 26016.48
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 929.16,
+      "unit_cost": 35.5,
+      "cost": 32985.18
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 929.16,
+      "unit_cost": 78.0,
+      "cost": 72474.48
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 929.16,
+      "unit_cost": 23.0,
+      "cost": 21370.68
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 374692.78,
+     "reserve": 11240.78,
+     "cost": 385933.56,
+     "cost_per_wp": 0.415,
+     "standard_price": 501300,
+     "price": 501300,
+     "price_per_wp": 0.54,
+     "margin_pct": 23.0,
+     "profit": 115366.44,
+     "discount_pct": 0,
+     "price_that_passes": 482500,
+     "floor_price": 438560,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      75195.0,
+      275715.0,
+      150390.0
+     ],
+     "vat_18": 90234.0,
+     "total_with_vat": 591534.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "mbi_kufi",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "deshton",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 17,
+     "fail": 1,
+     "missing": 1,
+     "warning": 0,
+     "over_value": true,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_typo_price",
+   "note": "a zero is missing: price per Wp far under the band, margin under the floor",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": 44220,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 44220,
+     "price_per_wp": 0.055,
+     "margin_pct": -669.9,
+     "profit": -296240.88,
+     "discount_pct": 90.0,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      6633.0,
+      24321.0,
+      13266.0
+     ],
+     "vat_18": 7959.6,
+     "total_with_vat": 52179.6
+    },
+    "results": {
+     "A1_price_per_wp": "deshton",
+     "A2_margin": "deshton",
+     "A3_discount": "deshton",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_2",
+     "pass": 16,
+     "fail": 3,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_under_floor",
+   "note": "margin under 12%: both owners",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": 380000,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 700,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 380000,
+     "price_per_wp": 0.473,
+     "margin_pct": 10.4,
+     "profit": 39539.12,
+     "discount_pct": 14.1,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      57000.0,
+      209000.0,
+      114000.0
+     ],
+     "vat_18": 68400.0,
+     "total_with_vat": 448400.0
+    },
+    "results": {
+     "A1_price_per_wp": "deshton",
+     "A2_margin": "deshton",
+     "A3_discount": "deshton",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_2",
+     "pass": 16,
+     "fail": 3,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "032_no_grid_consent",
+   "note": "C6 cannot run: Mungon",
+   "input": {
+    "strings": 77,
+    "panels_per_string": 18,
+    "inverters": 7,
+    "target_margin_pct": 23,
+    "typed_price": null,
+    "statics_report_loaded": true,
+    "grid_consent_kw": null,
+    "pvgis_kwh_kwp": 1300,
+    "promised_kwh_kwp": 1300,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "mount_type": "kapese_panel_sandwich",
+    "roof_type": "panel_sandwich"
+   },
+   "expected": {
+    "system": {
+     "modules": 1386,
+     "kwp": 803.88,
+     "ac_kw": 700,
+     "dcac": 1.15,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 11,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 7,
+     "yield_mwh": 1045.0
+    },
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1386,
+      "unit_cost": 69.6,
+      "cost": 96465.6
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 7,
+      "unit_cost": 4480.0,
+      "cost": 31360.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 803.88,
+      "unit_cost": 55.0,
+      "cost": 44213.4
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 15246,
+      "unit_cost": 0.68,
+      "cost": 10367.28
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 803.88,
+      "unit_cost": 28.0,
+      "cost": 22508.64
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 803.88,
+      "unit_cost": 35.5,
+      "cost": 28537.74
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 803.88,
+      "unit_cost": 78.0,
+      "cost": 62702.64
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 803.88,
+      "unit_cost": 23.0,
+      "cost": 18489.24
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 12500.0,
+      "cost": 12500.0
+     }
+    ],
+    "money": {
+     "cost_before_reserve": 330544.54,
+     "reserve": 9916.34,
+     "cost": 340460.88,
+     "cost_per_wp": 0.424,
+     "standard_price": 442200,
+     "price": 442200,
+     "price_per_wp": 0.55,
+     "margin_pct": 23.0,
+     "profit": 101739.12,
+     "discount_pct": 0,
+     "price_that_passes": 425600,
+     "floor_price": 386887,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      66330.0,
+      243210.0,
+      132660.0
+     ],
+     "vat_18": 79596.0,
+     "total_with_vat": 521796.0
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "kalon",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "kalon",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "kalon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "mungon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 19,
+     "fail": 0,
+     "missing": 1,
+     "warning": 0,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  },
+  {
+   "name": "031_depo_lipjan",
+   "note": "OF-2026-031 with hand-entered lines. Standard price by the rounding rule is 335,800; the reference screens show 336,000 and a passing price of 323,137.99 (see spec 6.4)",
+   "input": {
+    "strings": 58,
+    "panels_per_string": 18,
+    "inverters": 5,
+    "typed_price": 318000,
+    "statics_report_loaded": false,
+    "grid_consent_kw": 500,
+    "pvgis_kwh_kwp": 1285,
+    "promised_kwh_kwp": 1290,
+    "panel_cost_age_days": 73,
+    "payment_plan": [
+     15,
+     55,
+     30
+    ],
+    "validity_days": 30,
+    "lines": [
+     {
+      "key": "panels",
+      "group": "panele",
+      "qty": 1044,
+      "unit_cost": 69.6,
+      "cost": 72662.4
+     },
+     {
+      "key": "inverters",
+      "group": "invertore",
+      "qty": 5,
+      "unit_cost": 4480.0,
+      "cost": 22400.0
+     },
+     {
+      "key": "structure",
+      "group": "konstruksion",
+      "qty": 1,
+      "unit_cost": 33300.0,
+      "cost": 33300.0
+     },
+     {
+      "key": "dc_cable",
+      "group": "kabllo_dc",
+      "qty": 11600,
+      "unit_cost": 0.68,
+      "cost": 7888.0
+     },
+     {
+      "key": "ac_cable",
+      "group": "kabllo_ac",
+      "qty": 1,
+      "unit_cost": 16900.0,
+      "cost": 16900.0
+     },
+     {
+      "key": "protection",
+      "group": "mbrojtje_tokezim",
+      "qty": 1,
+      "unit_cost": 21500.0,
+      "cost": 21500.0
+     },
+     {
+      "key": "monitoring",
+      "group": "monitorim",
+      "qty": 1,
+      "unit_cost": 3400.0,
+      "cost": 3400.0
+     },
+     {
+      "key": "installation",
+      "group": "montim",
+      "qty": 605.52,
+      "unit_cost": 78.0,
+      "cost": 47230.56
+     },
+     {
+      "key": "transport",
+      "group": "transport_dogane",
+      "qty": 1,
+      "unit_cost": 13900.0,
+      "cost": 13900.0
+     },
+     {
+      "key": "design",
+      "group": "projektim_leje",
+      "qty": 1,
+      "unit_cost": 11800.0,
+      "cost": 11800.0
+     }
+    ],
+    "reserve_pct": 3,
+    "mount_type": "shina_trapezoidale",
+    "roof_type": "llamarine_trapezoidale"
+   },
+   "expected": {
+    "system": {
+     "modules": 1044,
+     "kwp": 605.52,
+     "ac_kw": 500,
+     "dcac": 1.21,
+     "voc_string_cold_v": 1029.6,
+     "vmp_hot_v": 680.8,
+     "vmp_cold_v": 873.8,
+     "max_panels_per_string": 19,
+     "strings_per_inverter": 12,
+     "current_per_mppt_a": 35.5,
+     "suggested_inverters": 5,
+     "yield_mwh": 781.1
+    },
+    "money": {
+     "cost_before_reserve": 250980.96,
+     "reserve": 7529.43,
+     "cost": 258510.39,
+     "cost_per_wp": 0.427,
+     "standard_price": 335800,
+     "price": 318000,
+     "price_per_wp": 0.525,
+     "margin_pct": 18.7,
+     "profit": 59489.61,
+     "discount_pct": 5.3,
+     "price_that_passes": 323200,
+     "floor_price": 293761,
+     "reserve_pct_of_cost_before_reserve": 3.0,
+     "instalments": [
+      47700.0,
+      174900.0,
+      95400.0
+     ],
+     "vat_18": 57240.0,
+     "total_with_vat": 375240.0,
+     "standard_price_on_reference_screen": 336000
+    },
+    "results": {
+     "A1_price_per_wp": "kalon",
+     "A2_margin": "deshton",
+     "A3_discount": "kalon",
+     "A4_value": "kalon",
+     "A5_full_cost": "kalon",
+     "A6_cost_age": "verejtje",
+     "A7_advance": "kalon",
+     "A8_validity": "kalon",
+     "A9_reserve": "kalon",
+     "B1_cost_groups": "kalon",
+     "B2_quantities": "kalon",
+     "B3_documents": "mungon",
+     "C1_dcac": "kalon",
+     "C2_voc_cold": "kalon",
+     "C3_mppt": "kalon",
+     "C4_current": "kalon",
+     "C5_inputs": "kalon",
+     "C6_grid": "kalon",
+     "C7_yield": "kalon",
+     "C8_mount": "kalon"
+    },
+    "decision": {
+     "route": "shkalla_1",
+     "pass": 17,
+     "fail": 1,
+     "missing": 1,
+     "warning": 1,
+     "over_value": false,
+     "blocked": 0,
+     "pdf_unlocked": false
+    }
+   }
+  }
+ ],
+ "mount_roof_matrix": [
+  {
+   "mount_type": "kapese_panel_sandwich",
+   "roof_type": "panel_sandwich",
+   "allowed": true
+  },
+  {
+   "mount_type": "shina_trapezoidale",
+   "roof_type": "llamarine_trapezoidale",
+   "allowed": true
+  },
+  {
+   "mount_type": "kapese_panel_sandwich",
+   "roof_type": "llamarine_trapezoidale",
+   "allowed": false
+  }
+ ]
+}

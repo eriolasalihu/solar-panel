@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<title>Ofertë e re në telefon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#13386C}a:hover{color:#0C2140}
+</style>
+</helmet>
+<div style="width: 390px; height: 1580px; box-sizing: border-box; background: #EDF2F6; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45; color: #0B1B33; display: flex; flex-direction: column"><div style="flex: 1; min-height: 0; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: center; gap: 10px"><a href="Main.dc.html" aria-label="Kthehu te ofertat" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #FFFFFF; color: #0B1B33; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a><h1 style="margin: 0; flex: 1; font-size: 20px; line-height: 26px; font-weight: 800">Ofertë e re</h1><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFEFD1; color: #8A5A00; font-size: 12px; font-weight: 700; white-space: nowrap">Të dhëna demo</span></div><section style="background: #0C2140; color: #FFFFFF; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px"><div><div style="font-size: 12.5px; font-weight: 700; color: #C9D8F0">Fabrika Kaçanik · Kulm · panel sandwich</div><div style="font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ priceBig }}</div><div style="font-size: 13px; color: #C9D8F0">pa TVSH · {{ wpText }}</div></div><div style="display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid #2A4470"><div style="flex: 1 1 0; min-width: 0"><div style="font-size: 11.5px; color: #C9D8F0">Marzha</div><div style="font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums">{{ marginText }}</div></div><div style="flex: 1 1 0; min-width: 0"><div style="font-size: 11.5px; color: #C9D8F0">Fitimi</div><div style="font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums">{{ profit0 }}</div></div><div style="flex: 1 1 0; min-width: 0"><div style="font-size: 11.5px; color: #C9D8F0">Fuqia</div><div style="font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums">{{ kwpText }}</div></div></div></section><section style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: center; gap: 10px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: #13386C; color: #FFFFFF; font-size: 14px; font-weight: 800; flex: none">2</span><h2 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 800">Sistemi</h2></div><div style="display: flex; flex-wrap: wrap; gap: 12px"><div style="flex: 1 1 240px; min-width: 0; padding: 14px 16px; background: #F4F7FA; border-radius: 14px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 700">Panele</div><div style="display: flex; align-items: center; gap: 10px"><button type="button" aria-label="Një varg panelesh më pak" onClick="{{ sMinus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14"></path></svg></button><div style="flex: 1; text-align: center; font-size: 24px; line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums">{{ modulesText }}</div><button type="button" aria-label="Një varg panelesh më shumë" onClick="{{ sPlus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M12 5v14M5 12h14"></path></svg></button></div><div style="font-size: 12px; color: #5B6B82">{{ strings }} vargje nga {{ n }} panele</div></div><div style="flex: 1 1 240px; min-width: 0; padding: 14px 16px; background: #F4F7FA; border-radius: 14px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 700">Invertorë</div><div style="display: flex; align-items: center; gap: 10px"><button type="button" aria-label="Një invertor më pak" onClick="{{ invMinus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14"></path></svg></button><div style="flex: 1; text-align: center; font-size: 24px; line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums">{{ inv }}</div><button type="button" aria-label="Një invertor më shumë" onClick="{{ invPlus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M12 5v14M5 12h14"></path></svg></button></div><div style="font-size: 12px; color: #5B6B82">sugjeruar: {{ invSug }} · DC/AC tani {{ dcacText }}</div></div></div></section><section style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: center; gap: 10px"><span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: #13386C; color: #FFFFFF; font-size: 14px; font-weight: 800; flex: none">4</span><h2 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 800">Çmimi</h2></div><div style="display: flex"><div style="flex: 1 1 240px; min-width: 0; padding: 14px 16px; background: #F4F7FA; border-radius: 14px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 700">Marzha e synuar</div><div style="display: flex; align-items: center; gap: 10px"><button type="button" aria-label="Ul marzhën për gjysmë pike" onClick="{{ tMinus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12h14"></path></svg></button><div style="flex: 1; text-align: center; font-size: 24px; line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums">{{ targetText }}</div><button type="button" aria-label="Ngri marzhën për gjysmë pike" onClick="{{ tPlus }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; cursor: pointer; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M12 5v14M5 12h14"></path></svg></button></div><div style="font-size: 12px; color: #5B6B82">kostoja {{ cost0 }} · {{ costWpText }}</div></div></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" onClick="{{ roundK }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none">Rrumbullakos në €1,000</button><button type="button" onClick="{{ setStd }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none">Marzha standarde</button></div></section><section style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><h2 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 800">Roja e ofertës</h2><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #EEF1F5; color: #48566B; font-size: 12px; font-weight: 700; white-space: nowrap">{{ nPass }} nga 20</span></div><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #D9F1E3; color: #12563C; font-size: 13.5px; line-height: 20px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M20 6 9 17l-5-5"></path></svg><div style="flex: 1 1 240px; min-width: 0"><b>Gati për dërgim.</b></div></div></sc-if><sc-if value="{{ ask1 }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #FFEFD1; color: #6B4500; font-size: 13.5px; line-height: 20px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"></path></svg><div style="flex: 1 1 240px; min-width: 0"><b>Kërkon miratim.</b> Vendos Vigani.</div></div></sc-if><sc-if value="{{ ask2 }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #FFE6E4; color: #8A1F26; font-size: 13.5px; line-height: 20px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"></path></svg><div style="flex: 1 1 240px; min-width: 0"><b>Kërkon të dy pronarët.</b></div></div></sc-if><sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #FFE6E4; color: #8A1F26; font-size: 13.5px; line-height: 20px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><div style="flex: 1 1 240px; min-width: 0"><b>E bllokuar.</b> Rregullo projektin teknik.</div></div></sc-if><div><sc-if value="{{ bad.inputs }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #A3262E; color: #FFFFFF; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Bllokon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">{{ perInv }} vargje për invertor, më shumë se 20 hyrje.</div></div><button type="button" onClick="{{ setInvSug }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none">Vendos {{ invSug }} invertorë</button></div></sc-if><sc-if value="{{ bad.margin }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFE6E4; color: #A3262E; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6l12 12M18 6 6 18"></path></svg>Dështon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Marzha {{ marginText }} nën 20%.</div></div><button type="button" onClick="{{ setMin }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none">Vendos çmimin {{ minPriceText }}</button></div></sc-if><sc-if value="{{ bad.wp }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFE6E4; color: #A3262E; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6l12 12M18 6 6 18"></path></svg>Dështon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Çmimi {{ wpText }} jashtë brezit.<sc-if value="{{ typo }}" hint-placeholder-val="{{ false }}"><span> Duket si gabim shtypi.</span></sc-if></div></div></div></sc-if><sc-if value="{{ bad.disc }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFE6E4; color: #A3262E; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6l12 12M18 6 6 18"></path></svg>Dështon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Zbritja {{ discText }} kalon 8%.</div></div></div></sc-if><sc-if value="{{ bad.dcac }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFE6E4; color: #A3262E; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6l12 12M18 6 6 18"></path></svg>Dështon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">DC/AC {{ dcacText }} jashtë 1.10–1.30.</div></div><button type="button" onClick="{{ setInvSug }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none">Vendos {{ invSug }} invertorë</button></div></sc-if><sc-if value="{{ bad.grid }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFE6E4; color: #A3262E; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6l12 12M18 6 6 18"></path></svg>Dështon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Fuqia AC {{ acText }} kW kalon pëlqimin 700 kW.</div></div></div></sc-if><sc-if value="{{ bad.value }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFEFD1; color: #8A5A00; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Mbi kufi</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Vlera kalon €500,000.</div></div></div></sc-if><sc-if value="{{ bad.docs }}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px solid #E3E9F0; padding: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="display: flex; align-items: flex-start; gap: 8px"><div style="flex: none"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFEFD1; color: #8A5A00; font-size: 12px; font-weight: 700; white-space: nowrap"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Mungon</span></div><div style="font-size: 13px; line-height: 19px; padding-top: 3px">Raporti statik i kulmit mungon.</div></div><button type="button" onClick="{{ toggleStatics }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: #EEF2F6; color: #0B1B33; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Ngarko raportin statik</button></div></sc-if></div></section><div style="display: flex; gap: 10px; margin-top: auto"><a href="Miratuar.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 18px; border-radius: 12px; background: #FFFFFF; color: #0B1B33; border: 1px solid #CBD6E2; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>PDF</a><sc-if value="{{ canPdf }}" hint-placeholder-val="{{ false }}"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 18px; border-radius: 12px; background: #17694A; color: #FFFFFF; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none; flex: 1 1 auto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>Krijo ofertën PDF</button></sc-if><sc-if value="{{ needApproval }}" hint-placeholder-val="{{ true }}"><a href="DergoMiratim.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 18px; border-radius: 12px; background: #13386C; color: #FFFFFF; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: pointer; text-decoration: none; flex: 1 1 auto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"></path></svg>Dërgo për miratim</a></sc-if><sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><button type="button" disabled style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 18px; border-radius: 12px; background: #E6EBF1; color: #48566B; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-sizing: border-box; cursor: not-allowed; text-decoration: none; flex: 1 1 auto"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>E bllokuar</button></sc-if></div></div><nav aria-label="Menyja poshtë" style="display: flex; padding: 8px 8px 10px; background: #0C2140; border-radius: 26px 26px 0 0"><button type="button" style="flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: #B9C8E0; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Pasqyra</button><button type="button" style="flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: #B9C8E0; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Sot</button><button type="button" style="flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: #B9C8E0; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Projektet</button><button type="button" style="flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: #B9C8E0; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M12 3l4 2.3v4.6L12 12.2 8 9.9V5.3zM7 12.5l4 2.3v4.6L7 21.7 3 19.4v-4.6zM17 12.5l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"></path></svg>Stoku</button><button type="button" style="flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 0; color: #FFFFFF; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>Më shumë</button></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 1580}}'>
+class Component extends DCLogic {
+renderVals() {
+const K = {"strings": 77, "n": 18, "inv": 7, "target": 23, "stdMargin": 23, "pmax": 580, "pac": 100, "voc": 52.0, "vmp": 43.5, "bvoc": -0.25, "gp": -0.29, "tmin": -15, "tcell": 70, "vmax": 1100, "mpptMin": 200, "mpptMax": 1000, "inputs": 20, "grid": 700, "dcacMin": 1.1, "dcacMax": 1.3, "dcacTarget": 1.2, "wpMin": 0.5, "wpMax": 0.75, "marginMin": 20, "marginFloor": 12, "discMax": 8, "lvl1": 500000, "lvl2": 2000000, "cPanel": 69.6, "cInv": 4480, "cStruct": 55, "dcPerPanel": 11, "cDc": 0.68, "cAc": 28, "cProt": 35.5, "cMon": 3400, "cLab": 78, "cTr": 23, "cDes": 12500, "reserve": 3, "stockPanels": 1240, "shipPanels": 2000, "stockInv": 4, "shipInv": 6, "pvgis": 1300};
+const st = this.state || {};
+const set = (o) => this.setState(Object.assign({}, st, o));
+const pick = (v, d) => (typeof v === 'number' ? v : d);
+const strings = pick(st.strings, K.strings);
+const n = pick(st.n, K.n);
+const inv = pick(st.inv, K.inv);
+const target = pick(st.target, K.target);
+const plan = pick(st.plan, 0);
+const statics = !!st.statics;
+const open = !!st.open;
+const openT = !!st.openT;
+const f = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sign = (x) => (x < 0 ? '−' : '');
+const money = (x) => sign(x) + '€' + f(Math.abs(x), 2);
+const money0 = (x) => sign(x) + '€' + f(Math.abs(Math.round(x)), 0);
+const p1 = (x) => sign(x) + (Math.round(Math.abs(x) * 10) / 10).toFixed(1) + '%';
+const r2 = (x) => Math.round(x * 100) / 100;
+const up100 = (x) => Math.ceil(x / 100 - 1e-9) * 100;
+const modules = strings * n;
+const wp = modules * K.pmax;
+const kwp = wp / 1000;
+const ac = inv * K.pac;
+const dcac = kwp / ac;
+const vocMod = K.voc * (1 + K.bvoc / 100 * (K.tmin - 25));
+const vocStr = vocMod * n;
+const vmpHot = K.vmp * (1 + K.gp / 100 * (K.tcell - 25)) * n;
+const vmpCold = K.vmp * (1 + K.gp / 100 * (K.tmin - 25)) * n;
+const nMax = Math.floor(K.vmax / vocMod);
+const perInv = Math.ceil(strings / inv);
+const invSug = Math.max(1, Math.round(kwp / K.dcacTarget / K.pac));
+const dcM = modules * K.dcPerPanel;
+const c = {
+panels: r2(modules * K.cPanel), inv: r2(inv * K.cInv), struct: r2(kwp * K.cStruct), dc: r2(dcM * K.cDc), ac: r2(kwp * K.cAc),
+prot: r2(kwp * K.cProt), mon: K.cMon, lab: r2(kwp * K.cLab), tr: r2(kwp * K.cTr), des: K.cDes
+};
+const sub = c.panels + c.inv + c.struct + c.dc + c.ac + c.prot + c.mon + c.lab + c.tr + c.des;
+const res = r2(sub * K.reserve / 100);
+const cost = r2(sub + res);
+const gMain = c.panels + c.inv;
+const gBos = c.struct + c.dc + c.ac + c.prot + c.mon;
+const gWork = c.lab + c.tr + c.des;
+const list = up100(cost / (1 - K.stdMargin / 100));
+const typed = typeof st.priceText === 'string';
+const parsed = typed ? parseFloat(st.priceText.replace(/[^0-9.]/g, '')) : NaN;
+const price = typed ? (isFinite(parsed) ? parsed : 0) : up100(cost / (1 - target / 100));
+const margin = price > 0 ? (price - cost) / price * 100 : 0;
+const perWp = price / wp;
+const disc = Math.max(0, (list - price) / list * 100);
+const minPrice = up100(cost / (1 - K.marginMin / 100));
+const floorPrice = cost / (1 - K.marginFloor / 100);
+const bad = {
+wp: !(price > 0 && perWp >= K.wpMin && perWp <= K.wpMax),
+margin: !(price > 0 && margin >= K.marginMin),
+disc: disc > K.discMax,
+value: price > K.lvl1,
+docs: !statics,
+dcac: !(dcac >= K.dcacMin && dcac <= K.dcacMax),
+grid: ac > K.grid,
+voc: vocStr > K.vmax,
+mppt: !(vmpHot >= K.mpptMin && vmpCold <= K.mpptMax),
+inputs: perInv > K.inputs
+};
+const nBad = Object.keys(bad).filter((k) => bad[k]).length;
+const blocked = bad.voc || bad.mppt || bad.inputs;
+const under = price > 0 && margin < K.marginFloor;
+const level = (under || price > K.lvl2) ? 2 : (nBad > 0 ? 1 : 0);
+const lo = cost;
+const hi = list * 1.15;
+const pos = (x) => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100));
+const pc = (x) => x.toFixed(2) + '%';
+const lab = (x) => pc(Math.max(11, Math.min(89, pos(x))));
+const need = (total, stock, ship) => ({ s: Math.min(total, stock), h: Math.min(Math.max(0, total - stock), ship), o: Math.max(0, total - stock - ship) });
+const avail = (a) => ({
+stock: a.h === 0 && a.o === 0, ship: a.h > 0 && a.o === 0, order: a.o > 0,
+shipText: f(a.s, 0) + ' në stok · ' + f(a.h, 0) + ' nga dërgesa 12 Dhj', orderText: 'mungojnë ' + f(a.o, 0) + ' · porosi e re'
+});
+const aP = avail(need(modules, K.stockPanels, K.shipPanels));
+const aI = avail(need(inv, K.stockInv, K.shipInv));
+const plans = [[15, 55, 30], [20, 50, 30], [30, 40, 30]];
+const cur = plans[plan];
+const share = (x) => x / cost * 100;
+const stepT = (d) => () => {
+const base = typed ? Math.round(margin * 2) / 2 : target;
+set({ target: Math.max(5, Math.min(40, base + d)), priceText: null });
+};
+return {
+strings: strings,
+n: n,
+inv: inv,
+sPlus: () => set({ strings: Math.min(400, strings + 1) }),
+sMinus: () => set({ strings: Math.max(1, strings - 1) }),
+nPlus: () => set({ n: Math.min(24, n + 1) }),
+nMinus: () => set({ n: Math.max(12, n - 1) }),
+invPlus: () => set({ inv: Math.min(40, inv + 1) }),
+invMinus: () => set({ inv: Math.max(1, inv - 1) }),
+tPlus: stepT(0.5),
+tMinus: stepT(-0.5),
+onPrice: (e) => set({ priceText: e.target.value }),
+roundK: () => set({ priceText: String(Math.round(price / 1000) * 1000) }),
+setStd: () => set({ target: K.stdMargin, priceText: null }),
+setMin: () => set({ priceText: String(minPrice) }),
+setInvSug: () => set({ inv: invSug }),
+setNMax: () => set({ n: nMax }),
+toggleStatics: () => set({ statics: !statics }),
+toggleOpen: () => set({ open: !open }),
+toggleTerms: () => set({ openT: !openT }),
+pick0: () => set({ plan: 0 }),
+pick1: () => set({ plan: 1 }),
+pick2: () => set({ plan: 2 }),
+modulesText: f(modules, 0),
+kwpText: f(kwp, 2),
+acText: f(ac, 0),
+dcacText: dcac.toFixed(2),
+mwhText: f(kwp * K.pvgis / 1000, 1),
+nMax: nMax,
+invSug: invSug,
+vocStrText: f(vocStr, 1),
+perInv: perInv,
+aP: aP,
+aI: aI,
+gA: { stock: aP.stock && aI.stock, ship: !(aP.order || aI.order) && (aP.ship || aI.ship), order: aP.order || aI.order },
+gMain: money(gMain),
+gBos: money(gBos),
+gWork: money(gWork),
+gRes: money(res),
+gMainS: p1(share(gMain)),
+gBosS: p1(share(gBos)),
+gWorkS: p1(share(gWork)),
+gResS: p1(share(res)),
+gMainW: pc(share(gMain)),
+gBosW: pc(share(gBos)),
+gWorkW: pc(share(gWork)),
+gResW: pc(share(res)),
+costText: money(cost),
+cost0: money0(cost),
+costWpText: '€' + (cost / wp).toFixed(3) + '/Wp',
+d: {
+panelsQ: f(modules, 0) + ' copë', panelsC: money(c.panels), invQ: inv + ' copë', invC: money(c.inv),
+structQ: f(kwp, 2) + ' kWp', structC: money(c.struct), dcQ: f(dcM, 0) + ' m', dcC: money(c.dc), acQ: f(kwp, 2) + ' kWp', acC: money(c.ac),
+protQ: f(kwp, 2) + ' kWp', protC: money(c.prot), monC: money(c.mon), labQ: f(kwp, 2) + ' kWp', labC: money(c.lab),
+trQ: f(kwp, 2) + ' kWp', trC: money(c.tr), desC: money(c.des), resC: money(res)
+},
+targetText: p1(typed ? margin : target),
+priceText: typed ? st.priceText : String(price),
+priceBig: money0(price),
+wpText: '€' + perWp.toFixed(3) + '/Wp',
+marginText: p1(margin),
+profit0: money0(price - cost),
+discText: p1(disc),
+costShare: pc(price > 0 ? Math.max(0, Math.min(100, cost / price * 100)) : 100),
+listText: money0(list),
+minPriceText: money0(minPrice),
+floorText: money0(floorPrice),
+zFloor: pc(pos(floorPrice)),
+zMin: pc(pos(minPrice) - pos(floorPrice)),
+pPrice: pc(pos(price)),
+pList: pc(pos(list)),
+lPrice: lab(price),
+lList: lab(list),
+typed: typed,
+notTyped: !typed,
+pl0: plan === 0, pl1: plan === 1, pl2: plan === 2,
+pl0n: plan !== 0, pl1n: plan !== 1, pl2n: plan !== 2,
+planText: cur.join(' · '),
+k1p: cur[0] + '%', k2p: cur[1] + '%', k3p: cur[2] + '%',
+k1a: money(price * cur[0] / 100), k2a: money(price * cur[1] / 100), k3a: money(price * cur[2] / 100),
+nPass: 20 - nBad,
+ok: level === 0 && !blocked,
+ask1: level === 1 && !blocked,
+ask2: level === 2 && !blocked,
+blocked: blocked,
+canPdf: level === 0 && !blocked,
+needApproval: level > 0 && !blocked,
+bad: bad,
+typo: price > 0 && perWp < K.wpMin / 2,
+tDcacOk: !bad.dcac, tVocOk: !bad.voc, tMpptOk: !bad.mppt, tInOk: !bad.inputs, tGridOk: !bad.grid,
+tDcacBad: bad.dcac, tVocBad: bad.voc, tMpptBad: bad.mppt, tInBad: bad.inputs, tGridBad: bad.grid,
+open: open, closed: !open, openT: openT, closedT: !openT,
+staticsOn: statics, staticsOff: !statics
+};
+}
+}
+</script>
+</body>
+</html>

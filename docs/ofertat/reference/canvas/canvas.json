@@ -1,0 +1,249 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-24T10:16:24Z"
+ },
+ "title": "ACE Solar · Roja e ofertës — logjika dhe UI",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "roja",
+   "name": "Roja e ofertës"
+  },
+  {
+   "id": "oferte-re",
+   "name": "Ofertë e re"
+  }
+ ],
+ "boards": {
+  "L1-Pamja.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1024,
+   "title": "Logic 1 · Roja in one picture"
+  },
+  "L2-Kontrollet.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1076,
+   "title": "Logic 2 · The checks"
+  },
+  "L3-Vendimi.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 1160,
+   "title": "Logic 3 · From result to decision"
+  },
+  "L4-Rastet.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1600,
+   "h": 856,
+   "title": "Logic 4 · Use cases"
+  },
+  "L5-TeDhenat.dc.html": {
+   "x": 6720,
+   "y": 0,
+   "w": 1600,
+   "h": 920,
+   "title": "Logic 5 · Data and links"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 1440,
+   "h": 1480,
+   "title": "Kalkulo · Ofertat",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Oferta.dc.html": {
+   "x": 1520,
+   "y": 1560,
+   "w": 1440,
+   "h": 2800,
+   "title": "Oferta · artikujt, çmimi dhe roja",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Teknike.dc.html": {
+   "x": 3040,
+   "y": 1560,
+   "w": 1440,
+   "h": 1960,
+   "title": "Oferta · kontrollet teknike",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DergoMiratim.dc.html": {
+   "x": 4560,
+   "y": 1560,
+   "w": 1000,
+   "h": 1220,
+   "title": "Dërgo për miratim · dialog",
+   "is_interactive": true
+  },
+  "Vendimi.dc.html": {
+   "x": 0,
+   "y": 4760,
+   "w": 1440,
+   "h": 2060,
+   "title": "Vendimi i pronarit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VendimiTelefon.dc.html": {
+   "x": 1520,
+   "y": 4760,
+   "w": 390,
+   "h": 1500,
+   "title": "Vendimi në telefon",
+   "is_interactive": true
+  },
+  "Miratuar.dc.html": {
+   "x": 1990,
+   "y": 4760,
+   "w": 1440,
+   "h": 2300,
+   "title": "Oferta e miratuar · PDF dhe dërgimi",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Kufijte.dc.html": {
+   "x": 0,
+   "y": 7460,
+   "w": 1440,
+   "h": 1940,
+   "title": "Kufijtë e rojës · çmimi, fitimi dhe miratimi",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Katalogu.dc.html": {
+   "x": 1520,
+   "y": 7460,
+   "w": 1440,
+   "h": 1980,
+   "title": "Kufijtë e rojës · plotësia dhe teknika",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Raporti.dc.html": {
+   "x": 3040,
+   "y": 7460,
+   "w": 1440,
+   "h": 1720,
+   "title": "Raporti i rojës",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OferteReFillimi.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1460,
+   "title": "Ofertë e re · si hapet",
+   "page": "oferte-re",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OferteRe.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2420,
+   "title": "Ofertë e re · faqja e punës",
+   "page": "oferte-re",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OferteReTelefon.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 1580,
+   "title": "Ofertë e re në telefon",
+   "page": "oferte-re",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "L1-Pamja.dc.html",
+  "L2-Kontrollet.dc.html",
+  "L3-Vendimi.dc.html",
+  "L4-Rastet.dc.html",
+  "L5-TeDhenat.dc.html",
+  "Oferta.dc.html",
+  "Teknike.dc.html",
+  "DergoMiratim.dc.html",
+  "Vendimi.dc.html",
+  "VendimiTelefon.dc.html",
+  "Miratuar.dc.html",
+  "Kufijte.dc.html",
+  "Katalogu.dc.html",
+  "Raporti.dc.html",
+  "OferteReFillimi.dc.html",
+  "OferteRe.dc.html",
+  "OferteReTelefon.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "1 · Logic: how Roja e ofertës works",
+   "kind": "title1",
+   "maxW": 8320
+  },
+  "t2": {
+   "x": 0,
+   "y": 1300,
+   "text": "2 · Screens: making an offer",
+   "kind": "title1",
+   "maxW": 5560
+  },
+  "t3": {
+   "x": 0,
+   "y": 4500,
+   "text": "3 · Screens: the owner's decision and sending",
+   "kind": "title1",
+   "maxW": 3430
+  },
+  "t4": {
+   "x": 0,
+   "y": 7200,
+   "text": "4 · Screens: limits, catalogue and report",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "demo": {
+   "x": -660,
+   "y": 0,
+   "w": 540,
+   "fill": "blue",
+   "text": "All names, prices, costs and limits on these screens are DEMO values, not ACE figures. Every number comes from one demo offer (OF-2026-031, a 605.52 kWp roof), so the screens agree with each other.\n\nThe real limits are set by the owners (commercial) and the lead engineer (technical).\n\nPress Play on a screen: on the offer you can change the price, and on the technical checks the modules per string, the inverters and the lowest temperature. The guard recalculates at once.\n\nFull blueprint: project doc ace-roja-e-ofertes-blueprint-v1.md"
+  },
+  "t5": {
+   "x": 0,
+   "y": -260,
+   "text": "Ofertë e re · the everyday page of the owner-engineer",
+   "kind": "title1",
+   "maxW": 3430,
+   "page": "oferte-re"
+  },
+  "demo2": {
+   "x": -660,
+   "y": 0,
+   "w": 540,
+   "fill": "blue",
+   "page": "oferte-re",
+   "text": "A new offer in five parts on one page. He gives one number, the panels. The system, the quantities, the costs and the price follow.\n\nPress Play on the working page: change the strings, the modules per string, the inverters, the margin or the price, open the 11 items, load the statics report. The guard on the right answers at once. The phone screen runs the same calculation.\n\nAll figures are DEMO values (OF-2026-032, Fabrika Kaçanik, 803.88 kWp). The recipe, the stock numbers and the 23% standard margin are placeholders.\n\nNotes: project doc ace-oferte-e-re-page-v1.md"
+  }
+ },
+ "designSystems": []
+}
