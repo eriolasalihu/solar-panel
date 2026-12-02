@@ -5,7 +5,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, TerreniReportStatus, UserKind } from '@prisma/client';
+import {
+  Prisma,
+  TerreniNoWorkReason,
+  TerreniProblemLevel,
+  TerreniReportStatus,
+  UserKind,
+} from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { ProjectFilesStorage } from '../../integrations/storage/project-files.storage';
 import { UrlSigner } from '../../integrations/storage/url-signer';
@@ -14,12 +20,15 @@ import { logActivity } from '../projects/projects.service';
 import { formatDay } from './shared/terreni-blueprint';
 import {
   applyLines,
+  fmtQty,
   hardViolations,
   hartaTotals,
   minPhotosFor,
+  round2,
   syncSegments,
   syncTables,
   warnings as softViolations,
+  reportWorkPhrases,
   type ExplicitHartaLine,
   type LineInput,
   type Violation,
@@ -31,18 +40,28 @@ import {
   type RoofState,
 } from './shared/terreni-kulm';
 import type {
+  AutoCheck,
   CheckReportResult,
+  NoWorkReasonCode,
   PhotoUploadResult,
+  ProblemLevelCode,
   ReportPage,
   ReportsQuery,
   ReportView,
   ReviewInput,
+  QueueGroup,
   ReviewQueue,
+  ReviewQueueItem,
   ReviewResult,
   SubmitReportInput,
   SubmitReportResult,
 } from './shared/terreni-types';
-import { REVIEWER_WHERE } from './terreni-access';
+import { lineUnits } from './shared/terreni-units';
+import { BLOCKING_WHERE, REVIEWER_WHERE } from './terreni-access';
+import { QUEUE_GROUP_ORDER, queueGroup } from './terreni-checks';
+import { TerreniChecksService } from './terreni-checks.service';
+import { raportiV2Enabled } from './terreni-raporti-flag';
+import { NOT_OWN_REPORT } from './terreni-sheet.service';
 import { TerreniEventsService } from './terreni-events.service';
 import { TerreniProjectsService } from './terreni-projects.service';
 import {
@@ -83,7 +102,31 @@ const PHOTOS_ONLY_SENT =
 const PHOTO_NOT_OWN = 'Mund të ngarkoni foto vetëm në raportet tuaja.';
 const PHOTO_NOT_UPLOADED = 'Fotoja nuk është ngarkuar ende.';
 const NOTE_REQUIRED = 'Shkruani shënimin për raportuesin.';
+const CORRECTIONS_OFF = 'Korrigjimi i sasive nuk është i hapur ende.';
+const CORRECTIONS_APPROVE_ONLY =
+  'Sasitë korrigjohen vetëm kur raporti miratohet.';
+const OVERRIDE_ENGINEER_ONLY =
+  'Vetëm inxhinieri ose administratori mund ta lejojë një rregull që bllokon miratimin.';
+const SUPERSEDE_RETURNED_ONLY =
+  'Zëvendësohet vetëm një raport i kthyer për korrigjim.';
+const NO_WORK_NOTHING = 'Një ditë pa punë dërgohet pa sasi dhe pa foto.';
+const NO_WORK_REASON = 'Zgjidhni pse nuk u punua sot.';
+const BLOCKING_TEXT = 'Shkruani çfarë e ndalon punën.';
+const BLOCKING_PHOTO = 'Shtoni një foto të problemit që ndalon punën.';
 const TX = { timeout: 30_000, maxWait: 10_000 };
+
+const LEVEL: Record<ProblemLevelCode, TerreniProblemLevel> = {
+  none: TerreniProblemLevel.NONE,
+  note: TerreniProblemLevel.NOTE,
+  blocking: TerreniProblemLevel.BLOCKING,
+};
+const NO_WORK_REASON_DB: Record<NoWorkReasonCode, TerreniNoWorkReason> = {
+  shi: TerreniNoWorkReason.SHI,
+  material: TerreniNoWorkReason.MATERIAL,
+  ekipi: TerreniNoWorkReason.EKIPI,
+  vendim: TerreniNoWorkReason.VENDIM,
+  tjeter: TerreniNoWorkReason.TJETER,
+};
 
 /** The rules of the data (409) vs bad input (400) among the engine's codes. */
 const STATE_CODES = new Set(['GATE_CLOSED', 'NOT_APPLICABLE', 'PHASE_DONE']);
@@ -104,6 +147,13 @@ interface Prepared {
   hard: Violation[];
   soft: Violation[];
   photosRequired: number;
+  /** Raporti v2: what the form says of the day (null with the flag off). */
+  v2: {
+    level: ProblemLevelCode;
+    noWork: boolean;
+    noWorkReason: NoWorkReasonCode | null;
+    crewCount: number | null;
+  } | null;
 }
 
 // Field reports: the idempotent submit (client UUID + clientId), the
@@ -120,6 +170,7 @@ export class TerreniReportsService {
     private readonly projects: TerreniProjectsService,
     private readonly notifications: NotificationsService,
     private readonly events: TerreniEventsService,
+    private readonly checks: TerreniChecksService,
   ) {}
 
   // ---------- Submit ----------
@@ -149,11 +200,54 @@ export class TerreniReportsService {
     if (dto.supersedesReportId) {
       const previous = await db.terreniReport.findFirst({
         where: { id: dto.supersedesReportId, projectId, deletedAt: null },
-        select: { id: true },
+        select: { id: true, status: true, reporterId: true },
       });
       if (!previous) throw new BadRequestException(SUPERSEDED_MISSING);
+      // Raporti v2: a correction replaces a returned report, once; a
+      // reporter corrects only his own (SPEC §7).
+      if (raportiV2Enabled()) {
+        if (
+          actor.access === 'RAPORTUES' &&
+          previous.reporterId !== actor.user.id
+        ) {
+          throw new ForbiddenException(NOT_OWN_REPORT);
+        }
+        if (previous.status !== TerreniReportStatus.REJECTED) {
+          throw new BadRequestException(SUPERSEDE_RETURNED_ONLY);
+        }
+        const already = await db.terreniReport.findFirst({
+          where: {
+            supersedesReportId: previous.id,
+            deletedAt: null,
+            NOT: { id: dto.id },
+          },
+          select: { reportNo: true },
+        });
+        if (already) {
+          throw new ConflictException(
+            `Ky raport është korrigjuar tashmë me raportin nr. ${already.reportNo}.`,
+          );
+        }
+      }
     }
-    if (!dto.lines.length) throw new BadRequestException(NO_LINES);
+    const v2 = raportiV2Enabled();
+    const noWork = v2 && dto.isNoWork === true;
+    if (noWork) {
+      if (dto.lines.length || dto.photos.length) {
+        throw new BadRequestException(NO_WORK_NOTHING);
+      }
+      if (!dto.noWorkReason) throw new BadRequestException(NO_WORK_REASON);
+    } else if (!dto.lines.length) {
+      throw new BadRequestException(NO_LINES);
+    }
+    const level: ProblemLevelCode = v2
+      ? (dto.problemLevel ?? (dto.hasProblem ? 'note' : 'none'))
+      : 'none';
+    if (level === 'blocking') {
+      if (!dto.problemText?.trim())
+        throw new BadRequestException(BLOCKING_TEXT);
+      if (!dto.photos.length) throw new BadRequestException(BLOCKING_PHOTO);
+    }
     const [tables, segments] = await Promise.all([
       db.terreniTable.findMany({
         where: { projectId },
@@ -186,19 +280,65 @@ export class TerreniReportsService {
         overrideReason: actor.capabilities.review
           ? l.overrideReason?.trim() || null
           : null,
+        unitLabels: [...new Set(l.unitLabels ?? [])],
       };
     });
-    const result = applyLines(
-      loaded.template,
-      loaded.state,
-      dto.phaseCode,
-      lines,
-      dto.reportDate,
-    );
+    const stepCodes = new Set(phase.steps.map((s) => s.code));
+    for (const p of dto.photos) {
+      if (p.stepCode && !stepCodes.has(p.stepCode)) {
+        throw new BadRequestException(
+          `Fotoja i përket nënfazës ${p.stepCode}, që nuk është në këtë fazë.`,
+        );
+      }
+    }
+    // Raporti v2: tapped units must be the phase's; where the grid counts
+    // the sub-phase, the quantity is the taps.
+    if (v2 && lines.some((l) => l.unitLabels?.length)) {
+      const grids = (await this.state.formUnits(db, loaded))[phase.code] ?? {};
+      const engine = loaded.template.phases.find((p) => p.code === phase.code);
+      for (const l of lines) {
+        if (!l.unitLabels?.length) continue;
+        const key = l.stepCode ?? '';
+        const nr = l.stepCode
+          ? (phase.steps.find((s) => s.code === l.stepCode)?.templateStep.nr ??
+            l.stepCode)
+          : phase.templatePhase.nr;
+        const grid = grids[key];
+        if (!grid) {
+          throw new BadRequestException(`${nr} nuk numërohet me njësi.`);
+        }
+        const unknown = l.unitLabels.filter((u) => !grid.labels.includes(u));
+        if (unknown.length) {
+          throw new BadRequestException(
+            `${unknown.join(', ')} nuk ekziston te ${nr}.`,
+          );
+        }
+        // An accepted unit named again is not refused: a phone offline may
+        // hold an older grid. Check "vendi" flags it for the engineer, and
+        // the form does not let it be tapped (SPEC §6.4, test 5).
+        const unitCode = l.stepCode
+          ? engine?.steps.find((s) => s.code === l.stepCode)?.unitCode
+          : engine?.unitCode;
+        if (grid.noun === unitCode && l.qtyDelta !== l.unitLabels.length) {
+          throw new BadRequestException(
+            `Sasia te ${nr} numërohet nga njësitë e prekura (${l.unitLabels.length}).`,
+          );
+        }
+      }
+    }
+    const result = noWork
+      ? null
+      : applyLines(
+          loaded.template,
+          loaded.state,
+          dto.phaseCode,
+          lines,
+          dto.reportDate,
+        );
     // Roof projects: the fields and strings named must exist, and the
     // roof's own order rules warn like the caps do.
     let roofSoft: Violation[] = [];
-    if (loaded.roof) {
+    if (loaded.roof && result) {
       const unknown = unknownRoofPlaces(loaded.roof, lines);
       if (unknown.length) throw new BadRequestException(unknown.join(' '));
       if (!hardViolations(result).length) {
@@ -213,9 +353,19 @@ export class TerreniReportsService {
       projectTitle: loaded.project.title,
       lines,
       stepIdByCode: new Map(phase.steps.map((s) => [s.code, s.id])),
-      hard: hardViolations(result),
-      soft: [...softViolations(result), ...roofSoft],
-      photosRequired: minPhotosFor(phase.code, loaded.templateCode),
+      hard: result ? hardViolations(result) : [],
+      soft: result ? [...softViolations(result), ...roofSoft] : [],
+      photosRequired: noWork
+        ? 0
+        : minPhotosFor(phase.code, loaded.templateCode),
+      v2: v2
+        ? {
+            level,
+            noWork,
+            noWorkReason: noWork ? (dto.noWorkReason ?? null) : null,
+            crewCount: dto.crewCount ?? null,
+          }
+        : null,
     };
   }
 
@@ -256,10 +406,31 @@ export class TerreniReportsService {
             reporterId: actor.user.id,
             reportDate: toDbDay(dto.reportDate),
             note: dto.note?.trim() || null,
-            hasProblem: dto.hasProblem === true,
-            problemText: dto.hasProblem
-              ? dto.problemText?.trim() || null
-              : null,
+            ...(prepared.v2
+              ? {
+                  // Raporti v2: the three levels; hasProblem follows them.
+                  hasProblem: prepared.v2.level !== 'none',
+                  problemLevel: LEVEL[prepared.v2.level],
+                  problemText:
+                    prepared.v2.level !== 'none'
+                      ? dto.problemText?.trim() || null
+                      : null,
+                  crewCount: prepared.v2.crewCount,
+                  isNoWork: prepared.v2.noWork,
+                  noWorkReason: prepared.v2.noWorkReason
+                    ? NO_WORK_REASON_DB[prepared.v2.noWorkReason]
+                    : null,
+                }
+              : {
+                  hasProblem: dto.hasProblem === true,
+                  // Raporti v2 reads the level; kept in step with hasProblem.
+                  problemLevel: dto.hasProblem
+                    ? TerreniProblemLevel.NOTE
+                    : TerreniProblemLevel.NONE,
+                  problemText: dto.hasProblem
+                    ? dto.problemText?.trim() || null
+                    : null,
+                }),
             supersedesReportId: dto.supersedesReportId ?? null,
             device: asJson(dto.device ?? null),
             lines: {
@@ -275,6 +446,7 @@ export class TerreniReportsService {
                 stringLabels: l.stringLabels ?? [],
                 vocLabels: l.vocLabels ?? [],
                 overrideReason: l.overrideReason ?? null,
+                unitLabels: l.unitLabels ?? [],
               })),
             },
             photos: {
@@ -282,6 +454,10 @@ export class TerreniReportsService {
                 clientPhotoId: p.clientPhotoId,
                 takenAt: p.takenAt ? new Date(p.takenAt) : null,
                 caption: p.caption?.trim() || null,
+                projectStepId: p.stepCode
+                  ? (prepared.stepIdByCode.get(p.stepCode) ?? null)
+                  : null,
+                unitLabel: p.unitLabel ?? null,
               })),
             },
           },
@@ -303,6 +479,10 @@ export class TerreniReportsService {
         }
         throw error;
       }
+      // Raporti v2: the six checks travel with the report (SPEC §5.1).
+      if (raportiV2Enabled()) {
+        await this.checks.refresh(tx, row.id, { always: true });
+      }
       const reviewers = await tx.user.findMany({
         where: { ...REVIEWER_WHERE, NOT: { id: actor.user.id } },
         select: { id: true },
@@ -317,11 +497,31 @@ export class TerreniReportsService {
           link: `/terreni/shqyrtim/${row.id}`,
         },
       );
+      // SPEC §5.6: a problem that stops work reaches the engineers and
+      // the admins at once, not at the review.
+      if (prepared.v2?.level === 'blocking') {
+        const leads = await tx.user.findMany({
+          where: { ...BLOCKING_WHERE, NOT: { id: actor.user.id } },
+          select: { id: true },
+        });
+        await this.notifications.notify(
+          tx,
+          leads.map((u) => u.id),
+          {
+            type: 'TERRENI_PROBLEM_BLOCKING',
+            title: `Ndalon punën: ${prepared.projectTitle}`,
+            body: `${actor.user.fullName} · faza ${prepared.phaseNr} · ${(dto.problemText ?? '').trim().split('\n')[0]!.slice(0, 160)}`,
+            link: `/terreni/shqyrtim/${row.id}`,
+          },
+        );
+      }
       await logActivity(
         tx,
         projectId,
         actor.user.id,
-        `Raport nga terreni (faza ${prepared.phaseNr}, ${formatDay(dto.reportDate, true)}) u dërgua për shqyrtim`,
+        prepared.v2?.noWork
+          ? `Ditë pa punë në terren (${formatDay(dto.reportDate, true)}) u shënua`
+          : `Raport nga terreni (faza ${prepared.phaseNr}, ${formatDay(dto.reportDate, true)}) u dërgua për shqyrtim`,
       );
       return { row, created: true };
     });
@@ -460,6 +660,7 @@ export class TerreniReportsService {
     const [photo, photos] = await Promise.all([
       this.prisma.terreniReportPhoto.findUniqueOrThrow({
         where: { id: photoId },
+        include: { projectStep: { select: { code: true } } },
       }),
       this.prisma.terreniReportPhoto.findMany({
         where: { reportId },
@@ -483,6 +684,14 @@ export class TerreniReportsService {
     });
     if (!row || row.deletedAt) throw new NotFoundException(REPORT_NOT_FOUND);
     await this.state.assertOwnProject(row.projectId, actor);
+    // Raporti v2 (SPEC §7): a reporter opens only his own reports.
+    if (
+      raportiV2Enabled() &&
+      actor.access === 'RAPORTUES' &&
+      row.reporterId !== actor.user.id
+    ) {
+      throw new ForbiddenException(NOT_OWN_REPORT);
+    }
     const [view] = await this.state.reportViews(this.prisma, [row]);
     return view!;
   }
@@ -547,14 +756,34 @@ export class TerreniReportsService {
       include: reportInclude,
     });
     const views = await this.state.reportViews(this.prisma, rows);
-    return {
-      today: todayIso(),
-      items: views.map((report, i) => ({
-        report,
-        reporterLabel: this.state.reporterLabel(rows[i]!.reporter),
-        lineLabels: report.lines.map((l) => l.label),
-      })),
-    };
+    const items: ReviewQueueItem[] = views.map((report, i) => ({
+      report,
+      reporterLabel: this.state.reporterLabel(rows[i]!.reporter),
+      lineLabels: raportiV2Enabled()
+        ? reportWorkPhrases(report.lines)
+        : report.lines.map((l) => l.label),
+    }));
+    if (!raportiV2Enabled()) return { today: todayIso(), items };
+    // Raporti v2 (SPEC §5.3): a problem that stops work, then anything a
+    // check flags, then the rest; the oldest first inside each heading.
+    const sent = new Map(rows.map((r) => [r.id, r]));
+    const grouped = items.map((item) => {
+      const row = sent.get(item.report.id)!;
+      const { group, reason, tone } = queueGroup({
+        problemLevel: item.report.problemLevel ?? 'none',
+        isNoWork: row.isNoWork,
+        checks: row.autoChecks as AutoCheck[] | null,
+      });
+      return { ...item, group, reason, reasonTone: tone };
+    });
+    const rank = (g: QueueGroup) => QUEUE_GROUP_ORDER.indexOf(g);
+    grouped.sort(
+      (a, b) =>
+        rank(a.group) - rank(b.group) ||
+        a.report.submittedAt.localeCompare(b.report.submittedAt) ||
+        a.report.id.localeCompare(b.report.id),
+    );
+    return { today: todayIso(), items: grouped };
   }
 
   // ---------- Review ----------
@@ -576,6 +805,18 @@ export class TerreniReportsService {
     if (!head || head.deletedAt) throw new NotFoundException(REPORT_NOT_FOUND);
     const { projectId } = head;
     const phaseCode = head.projectPhase.code;
+    const v2 = raportiV2Enabled();
+    if (dto.corrections?.length) {
+      if (!v2) throw new BadRequestException(CORRECTIONS_OFF);
+      if (dto.decision !== 'APPROVED') {
+        throw new BadRequestException(CORRECTIONS_APPROVE_ONLY);
+      }
+    }
+    // Raporti v2: a rule that blocks approval is let pass by an engineer
+    // or an admin, not by the assistant (SPEC §7).
+    if (v2 && dto.overrides?.length && !actor.capabilities.manage) {
+      throw new ForbiddenException(OVERRIDE_ENGINEER_ONLY);
+    }
 
     const outcome = await this.prisma.$transaction(async (tx) => {
       // The phase row is the lock: one approval at a time per phase.
@@ -585,6 +826,9 @@ export class TerreniReportsService {
         include: reportInclude,
       });
       if (row.status !== TerreniReportStatus.SENT) {
+        // Raporti v2: deciding twice changes nothing and gives back the
+        // first decision (SPEC §5.2).
+        if (v2) return { problemOpened: false, already: true };
         const when = formatDay(isoDay(row.reviewedAt ?? row.updatedAt), true);
         throw new ConflictException(
           `Raporti është shqyrtuar tashmë (${row.status === TerreniReportStatus.APPROVED ? 'miratuar' : 'refuzuar'} më ${when}).`,
@@ -595,6 +839,9 @@ export class TerreniReportsService {
         ? `/terreni/${projectId}?tab=raportet`
         : '/raportuesi';
       const reportLabel = `Raporti nga terreni (faza ${row.projectPhase.templatePhase.nr}, ${formatDay(isoDay(row.reportDate), true)})`;
+      // The checks as they stand at the decision: the record of what the
+      // engineer saw (reports from before v2 keep none).
+      if (v2) await this.checks.refresh(tx, reportId);
 
       if (dto.decision === 'REJECTED') {
         const note = dto.note?.trim();
@@ -611,7 +858,9 @@ export class TerreniReportsService {
         if (row.reporterId !== actor.user.id) {
           await this.notifications.notify(tx, [row.reporterId], {
             type: 'TERRENI_REPORT_REJECTED',
-            title: `Raporti u refuzua: ${row.project.title}`,
+            title: v2
+              ? `Raporti u kthye për korrigjim: ${row.project.title}`
+              : `Raporti u refuzua: ${row.project.title}`,
             body: note,
             link: reporterLink,
           });
@@ -629,15 +878,18 @@ export class TerreniReportsService {
           tx,
           projectId,
           actor.user.id,
-          `${reportLabel} u refuzua: ${note}`,
+          `${reportLabel} ${v2 ? 'u kthye për korrigjim' : 'u refuzua'}: ${note}`,
         );
-        return { problemOpened: false };
+        return { problemOpened: false, already: false };
       }
 
       // APPROVED: the lines are applied to the phase, once.
       const loaded = await this.state.loadWithBlueprint(tx, projectId);
       const phase = this.state.phaseOf(loaded, phaseCode);
-      const required = minPhotosFor(phaseCode, loaded.templateCode);
+      // A day without work has no photos (SPEC §5.5).
+      const required = row.isNoWork
+        ? 0
+        : minPhotosFor(phaseCode, loaded.templateCode);
       const uploaded = row.photos.filter((p) => p.storagePath).length;
       if (uploaded < required) {
         throw new ConflictException(
@@ -654,17 +906,13 @@ export class TerreniReportsService {
           );
         }
       }
-      const lines: LineInput[] = row.lines.map((l) => ({
-        stepCode: l.projectStep?.code ?? null,
-        qtyDelta: Number(l.qtyDelta),
-        checkDone: l.checkDone,
-        tableLabel: l.tableLabel,
-        segmentIndex: l.segmentIndex,
-        fieldLabel: l.fieldLabel,
-        stringLabels: l.stringLabels,
-        vocLabels: l.vocLabels,
-        overrideReason: overrides.get(l.id) ?? l.overrideReason,
-      }));
+      const corrections = this.corrections(row, dto);
+      // What enters the phase: the accepted quantity and units (SPEC §5.4).
+      const lines: LineInput[] = this.state.acceptedLineInputs(
+        row,
+        corrections,
+        overrides,
+      );
       const reportDate = isoDay(row.reportDate)!;
       const result = applyLines(
         loaded.template,
@@ -700,6 +948,34 @@ export class TerreniReportsService {
             qtyDelta: Number(line.qtyDelta),
           },
           after: { reason },
+        });
+      }
+      // The record then shows each rule let pass, with its reason.
+      if (v2 && overrides.size) await this.checks.refresh(tx, reportId);
+      for (const [lineId, c] of corrections) {
+        const line = row.lines.find((l) => l.id === lineId)!;
+        await tx.terreniReportLine.update({
+          where: { id: lineId },
+          data: {
+            qtyAccepted: new Prisma.Decimal(c.qty),
+            correctionReason: c.reason,
+            acceptedUnitLabels: c.units,
+          },
+        });
+        // Both numbers kept (SPEC §5.2).
+        await audit(tx, {
+          projectId,
+          tableName: 'TerreniReportLine',
+          rowId: lineId,
+          action: 'report.corrected',
+          actorId: actor.user.id,
+          before: {
+            reportId,
+            stepCode: line.projectStep?.code ?? null,
+            qtyDelta: Number(line.qtyDelta),
+            units: lineUnits(line),
+          },
+          after: { qtyAccepted: c.qty, units: c.units, reason: c.reason },
         });
       }
 
@@ -824,7 +1100,9 @@ export class TerreniReportsService {
       if (row.reporterId !== actor.user.id) {
         await this.notifications.notify(tx, [row.reporterId], {
           type: 'TERRENI_REPORT_APPROVED',
-          title: `Raporti u miratua: ${row.project.title}`,
+          title: corrections.size
+            ? `Raporti u miratua me korrigjim: ${row.project.title}`
+            : `Raporti u miratua: ${row.project.title}`,
           body: `${reportLabel}${dto.note?.trim() ? ` · ${dto.note.trim()}` : ''}`,
           link: reporterLink,
         });
@@ -848,19 +1126,21 @@ export class TerreniReportsService {
         tx,
         projectId,
         actor.user.id,
-        `${reportLabel} u miratua`,
+        `${reportLabel} u miratua${corrections.size ? ' me korrigjim' : ''}`,
       );
-      return { problemOpened };
+      return { problemOpened, already: false };
     }, TX);
 
-    this.events.emit({
-      type: 'report.reviewed',
-      projectId,
-      reportId,
-      phaseCode,
-    });
-    if (dto.decision === 'APPROVED') {
-      this.events.emit({ type: 'phase.updated', projectId, phaseCode });
+    if (!outcome.already) {
+      this.events.emit({
+        type: 'report.reviewed',
+        projectId,
+        reportId,
+        phaseCode,
+      });
+      if (dto.decision === 'APPROVED') {
+        this.events.emit({ type: 'phase.updated', projectId, phaseCode });
+      }
     }
     if (outcome.problemOpened) {
       this.events.emit({ type: 'problem.updated', projectId, phaseCode });
@@ -875,6 +1155,68 @@ export class TerreniReportsService {
       phase: detail.phases.find((p) => p.code === phaseCode) ?? null,
       progress: detail.progress,
     };
+  }
+
+  /**
+   * "Mirato me korrigjim" (SPEC §5.2): what the engineer accepts of each
+   * named line — between 0 and what was reported, a reason, the units kept
+   * (all of them unless named). A correction equal to the report is no
+   * correction.
+   */
+  private corrections(
+    row: ReportRow,
+    dto: ReviewInput,
+  ): Map<number, { qty: number; units: string[]; reason: string }> {
+    const result = new Map<
+      number,
+      { qty: number; units: string[]; reason: string }
+    >();
+    const seen = new Set<number>();
+    for (const c of dto.corrections ?? []) {
+      const line = row.lines.find((l) => l.id === c.lineId);
+      if (!line) {
+        throw new BadRequestException(
+          `Rreshti ${c.lineId} nuk i përket këtij raporti.`,
+        );
+      }
+      if (seen.has(c.lineId)) {
+        throw new BadRequestException('Një rresht korrigjohet vetëm një herë.');
+      }
+      seen.add(c.lineId);
+      const reported = Number(line.qtyDelta);
+      if (reported <= 0) {
+        throw new BadRequestException(
+          'Një hap kontrolli nuk korrigjohet me sasi.',
+        );
+      }
+      const qty = round2(Number(c.qtyAccepted));
+      if (!Number.isFinite(qty) || qty < 0) {
+        throw new BadRequestException(
+          'Sasia e pranuar nuk mund të jetë nën zero.',
+        );
+      }
+      if (qty > reported) {
+        throw new BadRequestException(
+          `Sasia e pranuar (${fmtQty(qty)}) nuk mund të jetë më e madhe se e raportuara (${fmtQty(reported)}).`,
+        );
+      }
+      const reason = c.reason?.trim();
+      if (!reason) {
+        throw new BadRequestException('Shkruani arsyen e korrigjimit.');
+      }
+      const named = lineUnits(line);
+      const asked = c.units ?? named;
+      const unknown = asked.filter((u) => !named.includes(u));
+      if (unknown.length) {
+        throw new BadRequestException(
+          `${unknown.join(', ')} nuk është në këtë rresht.`,
+        );
+      }
+      const units = named.filter((u) => asked.includes(u));
+      if (qty === reported && units.length === named.length) continue;
+      result.set(c.lineId, { qty, units, reason });
+    }
+    return result;
   }
 
   /** The fields and strings of a roof project after an approval. */

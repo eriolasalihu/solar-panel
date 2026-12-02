@@ -4,6 +4,7 @@ import {
   TerreniPermitStatus,
   TerreniPhaseStatus,
   TerreniProposalStatus,
+  TerreniReportStatus,
 } from '@prisma/client';
 import { MOUNT_TYPE_LABELS } from './shared/terreni-blueprint';
 import {
@@ -33,6 +34,7 @@ import type {
   PhaseView,
   ProblemView,
   ProjectHeader,
+  ReportStatusLabel,
   RoofView,
   StepView,
   TemplatePhaseView,
@@ -72,6 +74,7 @@ export const blueprintSelect = {
   blocks: true,
   roofConfig: true,
   timezone: true,
+  reportDeadline: true,
   workdays: true,
   fieldStart: true,
   plannedEnd: true,
@@ -659,4 +662,26 @@ export const permitView = (
     current: permitCurrentStep(steps),
     steps,
   };
+};
+
+/**
+ * The status as people read it (SPEC §4.3): a report another replaces is
+ * "zëvendësuar"; an approval that accepted less on a line is "miratuar me
+ * korrigjim".
+ */
+export const reportStatusLabel = (
+  row: {
+    status: TerreniReportStatus;
+    lines: { qtyDelta: unknown; qtyAccepted: unknown }[];
+  },
+  superseded: boolean,
+): ReportStatusLabel => {
+  if (superseded) return 'zevendesuar';
+  if (row.status === TerreniReportStatus.SENT) return 'per_shqyrtim';
+  if (row.status === TerreniReportStatus.REJECTED) return 'kthyer';
+  const corrected = row.lines.some(
+    (l) =>
+      l.qtyAccepted !== null && Number(l.qtyAccepted) !== Number(l.qtyDelta),
+  );
+  return corrected ? 'miratuar_me_korrigjim' : 'miratuar';
 };

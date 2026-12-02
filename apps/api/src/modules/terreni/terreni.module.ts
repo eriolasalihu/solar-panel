@@ -14,6 +14,10 @@ import { TerreniProjectsService } from './terreni-projects.service';
 import { TerreniRemindersService } from './terreni-reminders.service';
 import { TerreniReportersService } from './terreni-reporters.service';
 import { TerreniReportsService } from './terreni-reports.service';
+import { TerreniArchiveService } from './terreni-archive.service';
+import { TerreniChecksService } from './terreni-checks.service';
+import { TerreniPdfService } from './terreni-pdf.service';
+import { TerreniSheetService } from './terreni-sheet.service';
 import { TerreniStateService } from './terreni-state.service';
 import { TerreniStreamService } from './terreni-stream.service';
 import { TerreniTemplateService } from './terreni-template.service';
@@ -55,6 +59,10 @@ import { TerreniGuard } from './terreni.guard';
     TerreniStateService,
     TerreniProjectsService,
     TerreniReportsService,
+    TerreniChecksService,
+    TerreniSheetService,
+    TerreniArchiveService,
+    TerreniPdfService,
     TerreniReportersService,
     TerreniRemindersService,
     TerreniEventsService,

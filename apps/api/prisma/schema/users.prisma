@@ -82,6 +82,7 @@ model User {
   terreniPhaseChecksDone   TerreniPhaseCheck[]      @relation("TerreniCheckDoneBy")
   terreniReports           TerreniReport[]          @relation("TerreniReportReporter")
   terreniReviews           TerreniReport[]          @relation("TerreniReportReviewedBy")
+  terreniReportsOpened     TerreniReport[]          @relation("TerreniReportOpenedBy")
   terreniProblemsOpened    TerreniProblem[]         @relation("TerreniProblemOpenedBy")
   terreniProblemsResolved  TerreniProblem[]         @relation("TerreniProblemResolvedBy")
   terreniMemberships       TerreniMember[]

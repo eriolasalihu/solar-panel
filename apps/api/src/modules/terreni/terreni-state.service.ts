@@ -6,6 +6,8 @@ import {
 import {
   Prisma,
   TerreniMemberRole,
+  TerreniNoWorkReason,
+  TerreniProblemLevel,
   TerreniProblemStatus,
   TerreniReportStatus,
   UserKind,
@@ -40,12 +42,21 @@ import {
   type RoofState,
 } from './shared/terreni-kulm';
 import type {
+  FormUnitSet,
   HartaView,
+  NoWorkReasonCode,
   PhotoView,
+  ProblemLevelCode,
   ProjectDetail,
   ReportLineView,
   ReportView,
 } from './shared/terreni-types';
+import {
+  acceptedUnits,
+  lineUnits,
+  unitSetFor,
+  type UnitContext,
+} from './shared/terreni-units';
 import { TERRENI_NOT_MEMBER, TERRENI_OTHER_PROJECT } from './terreni-access';
 import {
   blocksOf,
@@ -173,8 +184,30 @@ export const reportInclude = {
       },
     },
   },
-  photos: { orderBy: { id: 'asc' } },
+  photos: {
+    orderBy: { id: 'asc' },
+    include: { projectStep: { select: { code: true } } },
+  },
+  openedBy: person,
 } satisfies Prisma.TerreniReportInclude;
+
+export const PROBLEM_LEVEL_CODE: Record<TerreniProblemLevel, ProblemLevelCode> =
+  {
+    NONE: 'none',
+    NOTE: 'note',
+    BLOCKING: 'blocking',
+  };
+
+export const NO_WORK_REASON_CODE: Record<
+  TerreniNoWorkReason,
+  NoWorkReasonCode
+> = {
+  SHI: 'shi',
+  MATERIAL: 'material',
+  EKIPI: 'ekipi',
+  VENDIM: 'vendim',
+  TJETER: 'tjeter',
+};
 
 export type ReportRow = Prisma.TerreniReportGetPayload<{
   include: typeof reportInclude;
@@ -342,6 +375,7 @@ export class TerreniStateService {
       },
       select: {
         qtyDelta: true,
+        qtyAccepted: true,
         projectStep: { select: { code: true } },
         report: { select: { reportDate: true, projectPhaseId: true } },
       },
@@ -360,9 +394,12 @@ export class TerreniStateService {
         ? line.projectStep?.code === unitStep.code
         : line.projectStep === null;
       if (!counts) continue;
+      // What the engineer accepted (Raporti v2), else what was reported.
+      const qty = num(line.qtyAccepted ?? line.qtyDelta);
+      if (qty <= 0) continue;
       (result[phase.code] ??= []).push({
         date: isoDay(line.report.reportDate)!,
-        qty: num(line.qtyDelta),
+        qty,
       });
     }
     return result;
@@ -566,6 +603,8 @@ export class TerreniStateService {
       caption: p.caption,
       width: p.width,
       height: p.height,
+      stepCode: p.projectStep?.code ?? null,
+      unitLabel: p.unitLabel,
     };
   }
 
@@ -629,6 +668,146 @@ export class TerreniStateService {
     }));
   }
 
+  /**
+   * The lines as they enter the phase (SPEC §5.4): what the engineer
+   * accepted — qtyAccepted, and only the units he kept — else what was
+   * reported. `corrections` are the ones being decided now. A line
+   * accepted at 0 drops out; the place columns follow the kept units.
+   */
+  acceptedLineInputs(
+    row: ReportRow,
+    corrections?: Map<number, { qty: number; units: string[] }>,
+    overrides?: Map<number, string>,
+  ): LineInput[] {
+    const inputs = this.lineInputs(row);
+    const result: LineInput[] = [];
+    row.lines.forEach((l, i) => {
+      const input = {
+        ...inputs[i]!,
+        overrideReason: overrides?.get(l.id) ?? inputs[i]!.overrideReason,
+      };
+      const c =
+        corrections?.get(l.id) ??
+        (l.qtyAccepted !== null
+          ? { qty: num(l.qtyAccepted), units: l.acceptedUnitLabels }
+          : null);
+      if (!c) {
+        result.push(input);
+        return;
+      }
+      if (c.qty <= 0 && !l.checkDone) return;
+      const named = lineUnits(l);
+      const keep = (u: string) => c.units.includes(u) || !named.includes(u);
+      result.push({
+        ...input,
+        qtyDelta: c.qty,
+        tableLabel: l.tableLabel && keep(l.tableLabel) ? l.tableLabel : null,
+        segmentIndex:
+          l.segmentIndex !== null && keep(String(l.segmentIndex))
+            ? l.segmentIndex
+            : null,
+        fieldLabel: l.fieldLabel && keep(l.fieldLabel) ? l.fieldLabel : null,
+        stringLabels: l.stringLabels.filter(keep),
+      });
+    });
+    return result;
+  }
+
+  /** What the units of a project are (inverters, tables, segments, fields, strings). */
+  async unitContext(db: Db, loaded: Loaded): Promise<UnitContext> {
+    const projectId = loaded.project.id;
+    const [tables, segments] = loaded.roof
+      ? [[], 0]
+      : await Promise.all([
+          db.terreniTable.findMany({
+            where: { projectId },
+            orderBy: [{ block: 'asc' }, { nr: 'asc' }],
+            select: { label: true },
+          }),
+          db.terreniTrenchSegment.count({ where: { projectId } }),
+        ]);
+    return {
+      templateCode: loaded.templateCode,
+      quantities: loaded.state?.quantities ?? {},
+      tables: tables.map((t) => t.label),
+      segments,
+      fields: loaded.roof?.fields.map((f) => f.label) ?? [],
+      strings: loaded.roof?.strings.map((s) => s.name) ?? [],
+    };
+  }
+
+  /**
+   * Raporti v2 form: per phase, the unit grid of every quantity sub-phase
+   * ('' = the phase itself) with the units approved reports already
+   * accepted — those are shown done and cannot be tapped again.
+   */
+  async formUnits(
+    db: Db,
+    loaded: Loaded,
+  ): Promise<Record<string, Record<string, FormUnitSet>>> {
+    const ctx = await this.unitContext(db, loaded);
+    const approved = await db.terreniReport.findMany({
+      where: {
+        projectId: loaded.project.id,
+        status: TerreniReportStatus.APPROVED,
+        deletedAt: null,
+      },
+      select: {
+        projectPhase: { select: { code: true } },
+        lines: {
+          select: {
+            qtyAccepted: true,
+            unitLabels: true,
+            acceptedUnitLabels: true,
+            tableLabel: true,
+            segmentIndex: true,
+            fieldLabel: true,
+            stringLabels: true,
+            projectStep: { select: { code: true } },
+          },
+        },
+      },
+    });
+    const done = new Map<string, Set<string>>();
+    for (const r of approved) {
+      for (const l of r.lines) {
+        const key = `${r.projectPhase.code}|${l.projectStep?.code ?? ''}`;
+        const set = done.get(key) ?? new Set<string>();
+        for (const u of acceptedUnits(l)) set.add(u);
+        done.set(key, set);
+      }
+    }
+    const out: Record<string, Record<string, FormUnitSet>> = {};
+    for (const phase of loaded.template.phases) {
+      if (phase.section !== 'terren') continue;
+      const grids: Record<string, FormUnitSet> = {};
+      const add = (
+        stepCode: string | null,
+        kind: 'unit' | 'check',
+        key: string | null,
+      ) => {
+        const set = unitSetFor(ctx, {
+          phaseCode: phase.code,
+          stepCode,
+          kind,
+          unitQuantityKey: key,
+        });
+        if (!set) return;
+        const accepted = done.get(`${phase.code}|${stepCode ?? ''}`);
+        grids[stepCode ?? ''] = {
+          ...set,
+          accepted: set.labels.filter((u) => accepted?.has(u)),
+        };
+      };
+      if (phase.unitQuantityKey) add(null, 'unit', phase.unitQuantityKey);
+      for (const step of phase.steps) {
+        if (step.kind === 'unit') add(step.code, 'unit', step.unitQuantityKey);
+      }
+      if (Object.keys(grids).length) out[phase.code] = grids;
+    }
+    return out;
+  }
+
   /** The cap/order warnings of a SENT report against the state as it is now. */
   warningsOf(row: ReportRow, loaded: Loaded | null): Violation[] {
     if (row.status !== TerreniReportStatus.SENT || !loaded?.state) return [];
@@ -673,6 +852,10 @@ export class TerreniStateService {
       vocLabels: l.vocLabels,
       overrideReason: l.overrideReason,
       label: this.lineLabel(l, phaseUnit),
+      qtyAccepted: l.qtyAccepted === null ? null : num(l.qtyAccepted),
+      correctionReason: l.correctionReason,
+      unitLabels: l.unitLabels,
+      acceptedUnitLabels: l.acceptedUnitLabels,
     }));
     const photos = row.photos.map((p) => this.photoView(p));
     return {
@@ -700,8 +883,19 @@ export class TerreniStateService {
       photos,
       photosExpected: photos.length,
       photosUploaded: photos.filter((p) => p.uploaded).length,
-      photosRequired: minPhotosFor(phase.code, phase.template.code),
+      photosRequired: row.isNoWork
+        ? 0
+        : minPhotosFor(phase.code, phase.template.code),
       warnings: this.warningsOf(row, loaded),
+      reportNo: row.reportNo,
+      problemLevel: PROBLEM_LEVEL_CODE[row.problemLevel],
+      crewCount: row.crewCount,
+      isNoWork: row.isNoWork,
+      noWorkReason: row.noWorkReason
+        ? NO_WORK_REASON_CODE[row.noWorkReason]
+        : null,
+      submittedLate: row.submittedLate,
+      openedAt: iso(row.openedAt),
     };
   }
 

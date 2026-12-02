@@ -58,6 +58,8 @@ const DAY_MESSAGE = 'Data duhet të jetë në formatin yyyy-MM-dd';
 const PHASE_CODE = /^[PF]\d{1,2}$/;
 /** "F3.1"; "F1.H3" is a proposed step of a roof checklist guide. */
 const STEP_CODE = /^[PF]\d{1,2}\.H?\d{1,2}$/;
+/** A unit as the form names it: "INV-07", "A3", "INV1-S03", "3". */
+const UNIT_LABEL = /^[A-Za-z0-9][A-Za-z0-9-]{0,23}$/;
 /** Roof projects: a field ("A") and a string ("INV1-S03"). */
 const FIELD_LABEL = /^[A-Z]{1,3}$/;
 const STRING_NAME = /^INV\d{1,3}-S\d{2,3}$/;
@@ -392,6 +394,12 @@ export class ReportLineDto {
   @IsString()
   @MaxLength(1000)
   overrideReason?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @Matches(UNIT_LABEL, { each: true, message: 'Njësia nuk është e vlefshme' })
+  unitLabels?: string[] | null;
 }
 
 export class ReportPhotoDto {
@@ -409,6 +417,14 @@ export class ReportPhotoDto {
   @IsString()
   @MaxLength(300)
   caption?: string | null;
+
+  @IsOptional()
+  @Matches(STEP_CODE, { message: 'Kodi i nënfazës nuk është i vlefshëm' })
+  stepCode?: string | null;
+
+  @IsOptional()
+  @Matches(UNIT_LABEL, { message: 'Njësia nuk është e vlefshme' })
+  unitLabel?: string | null;
 }
 
 export class ReportDeviceDto {
@@ -481,6 +497,29 @@ export class SubmitReportDto implements SubmitReportInput {
   @ValidateNested({ each: true })
   @Type(() => ReportPhotoDto)
   photos: ReportPhotoDto[];
+
+  // Raporti v2 (read only with the flag on).
+  @IsOptional()
+  @IsInt({ message: 'Numri i punëtorëve duhet të jetë numër i plotë' })
+  @Min(0)
+  @Max(200)
+  crewCount?: number | null;
+
+  @IsOptional()
+  @IsIn(['none', 'note', 'blocking'], {
+    message: 'Niveli i problemit nuk është i vlefshëm',
+  })
+  problemLevel?: 'none' | 'note' | 'blocking';
+
+  @IsOptional()
+  @IsBoolean()
+  isNoWork?: boolean;
+
+  @IsOptional()
+  @IsIn(['shi', 'material', 'ekipi', 'vendim', 'tjeter'], {
+    message: 'Arsyeja e ditës pa punë nuk është e vlefshme',
+  })
+  noWorkReason?: 'shi' | 'material' | 'ekipi' | 'vendim' | 'tjeter' | null;
 }
 
 /** Multipart text fields next to the "photo" file. */
@@ -507,6 +546,30 @@ export class OverrideDto {
   reason: string;
 }
 
+export class LineCorrectionDto {
+  @IsInt()
+  lineId: number;
+
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'Sasia e pranuar duhet të jetë numër.' },
+  )
+  @Min(0, { message: 'Sasia e pranuar nuk mund të jetë nën zero.' })
+  qtyAccepted: number;
+
+  @trim()
+  @IsString({ message: 'Shkruani arsyen e korrigjimit.' })
+  @IsNotEmpty({ message: 'Shkruani arsyen e korrigjimit.' })
+  @MaxLength(1000)
+  reason: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @IsString({ each: true })
+  units?: string[];
+}
+
 export class ReviewDto implements ReviewInput {
   @IsIn(['APPROVED', 'REJECTED'], {
     message: 'Vendimi duhet të jetë APPROVED ose REJECTED',
@@ -525,4 +588,11 @@ export class ReviewDto implements ReviewInput {
   @ValidateNested({ each: true })
   @Type(() => OverrideDto)
   overrides?: OverrideDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => LineCorrectionDto)
+  corrections?: LineCorrectionDto[];
 }

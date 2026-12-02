@@ -6,6 +6,7 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
+  NotFoundException,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -54,6 +55,7 @@ import {
   StepTitleDto,
   SubmitReportDto,
 } from './dto/terreni.dto';
+import { TerreniArchiveService } from './terreni-archive.service';
 import { TerreniEventsService } from './terreni-events.service';
 import { TerreniProjectsService } from './terreni-projects.service';
 import { TerreniReportersService } from './terreni-reporters.service';
@@ -61,6 +63,9 @@ import {
   MAX_PHOTO_BYTES,
   TerreniReportsService,
 } from './terreni-reports.service';
+import { TerreniPdfService } from './terreni-pdf.service';
+import { raportiV2Enabled } from './terreni-raporti-flag';
+import { TerreniSheetService } from './terreni-sheet.service';
 import { TerreniStreamService } from './terreni-stream.service';
 import { TerreniTemplateService } from './terreni-template.service';
 import { CurrentTerreni, TerreniAccess, TerreniContext } from './terreni.guard';
@@ -95,6 +100,17 @@ export const formPipe = new ValidationPipe({
   transform: true,
 });
 
+/** A built PDF as a download. */
+const sendPdf = (res: Response, pdf: { buffer: Buffer; filename: string }) => {
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="${pdf.filename}"`,
+    'Content-Length': String(pdf.buffer.length),
+    'Cache-Control': 'private, no-store',
+  });
+  res.end(pdf.buffer);
+};
+
 /** The "photo" part of a photo upload (content checked by the storage). */
 export const PhotoUploadInterceptor = () =>
   applyDecorators(
@@ -122,6 +138,9 @@ export class TerreniController {
     private readonly reporters: TerreniReportersService,
     private readonly events: TerreniEventsService,
     private readonly stream: TerreniStreamService,
+    private readonly sheets: TerreniSheetService,
+    private readonly archive: TerreniArchiveService,
+    private readonly pdfs: TerreniPdfService,
   ) {}
 
   // ---------- Me, template ----------
@@ -171,6 +190,51 @@ export class TerreniController {
     return this.projects.list(ctx);
   }
 
+  // ---------- Arkivi i raporteve (Raporti v2) ----------
+
+  /**
+   * One work day of the archive
+   *
+   * The day's reports grouped by project, the counters, and the projects
+   * without a work report (a day without work, or a field phase in work
+   * and nothing sent). Admins, engineers and logistics (read only). 404
+   * while TERRENI_RAPORTI_V2 is off.
+   */
+  @TerreniAccess('archive')
+  @Get('archive/day')
+  archiveDay(@Query('date') date: string) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.archive.day(date ?? '');
+  }
+
+  /** The archive day as a PDF: the day, then every report's sheet with its photos (Raporti v2; reviewers only, SPEC §7) */
+  @TerreniAccess('review')
+  @Get('archive/day/pdf')
+  async archiveDayPdf(
+    @Query('date') date: string,
+    @CurrentTerreni() ctx: TerreniContext,
+    @Res() res: Response,
+  ) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    sendPdf(res, await this.pdfs.day(date ?? '', ctx));
+  }
+
+  /** The archive's month calendar: reports per work day, and the days with a returned report or a problem */
+  @TerreniAccess('archive')
+  @Get('archive/month')
+  archiveMonth(@Query('month') month: string) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.archive.month(month ?? '');
+  }
+
+  /** Find reports by number ("26", "nr. 26") or by words of the note */
+  @TerreniAccess('archive')
+  @Get('archive/search')
+  archiveSearch(@Query('q') q: string) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.archive.search(q ?? '');
+  }
+
   /** List the field reports waiting for review */
   @TerreniAccess('review')
   @Get('review-queue')
@@ -188,6 +252,17 @@ export class TerreniController {
     @CurrentTerreni() ctx: TerreniContext,
   ) {
     return this.projects.detail(projectId, ctx);
+  }
+
+  /** Raporti v2: the unit grids of the report form, with the units already accepted. */
+  @TerreniAccess('report')
+  @Get('projects/:projectId/form-units')
+  formUnits(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @CurrentTerreni() ctx: TerreniContext,
+  ) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.projects.formUnits(projectId, ctx);
   }
 
   /** Get the Harta (tables and trench segments) */
@@ -542,6 +617,56 @@ export class TerreniController {
     @CurrentTerreni() ctx: TerreniContext,
   ) {
     return this.reports.findOne(reportId, ctx);
+  }
+
+  /**
+   * The report sheet (Raporti v2)
+   *
+   * Everything the report sheet shows: number, status as read ("miratuar
+   * me korrigjim"), the four cards, the checks, the work per sub-phase
+   * before → after, "Ku u punua", photos, the report's flow. 404 while
+   * TERRENI_RAPORTI_V2 is off.
+   */
+  @TerreniAccess('read')
+  @Get('reports/:reportId/sheet')
+  reportSheet(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @CurrentTerreni() ctx: TerreniContext,
+  ) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.sheets.sheet(reportId, ctx);
+  }
+
+  /**
+   * One report as a PDF: the sheet without its buttons, photos included
+   * (Raporti v2). Reviewers only (SPEC §7: logistics reads, does not export).
+   */
+  @TerreniAccess('review')
+  @Get('reports/:reportId/pdf')
+  async reportPdf(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @CurrentTerreni() ctx: TerreniContext,
+    @Res() res: Response,
+  ) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    sendPdf(res, await this.pdfs.report(reportId, ctx));
+  }
+
+  /**
+   * Mark a waiting report as opened (Raporti v2)
+   *
+   * The first reviewer to open it is written down for "Rrjedha e
+   * raportit"; later opens change nothing. 404 while the flag is off.
+   */
+  @TerreniAccess('review')
+  @Post('reports/:reportId/open')
+  @HttpCode(200)
+  openReport(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @CurrentTerreni() ctx: TerreniContext,
+  ) {
+    if (!raportiV2Enabled()) throw new NotFoundException();
+    return this.sheets.markOpened(reportId, ctx);
   }
 
   /**
