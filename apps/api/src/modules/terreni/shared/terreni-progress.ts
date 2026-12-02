@@ -211,6 +211,11 @@ export interface LineInput {
   vocLabels?: string[] | null;
   /** An engineer lets this line pass a cap/order rule: why (audited). */
   overrideReason?: string | null;
+  /**
+   * Raporti v2: the units tapped ("INV-07", "A3"). Stored with the line
+   * and read by the checks; the engine itself does not use them.
+   */
+  unitLabels?: string[] | null;
 }
 
 export type ViolationCode =
@@ -1186,3 +1191,111 @@ export function hartaTotals(
  */
 export const minPhotosFor = (phaseCode: string, templateCode?: string) =>
   phaseCode === 'F7' && (!templateCode || templateCode === 'toke-v1') ? 3 : 1;
+
+/* ---------- Raporti v2: the work in a few words ---------- */
+
+/** One counted line, as the short summaries read it. */
+export interface WorkLine {
+  qty: number;
+  /** The unit word: "inverterë", "pila", "m". */
+  unit: string | null;
+  /** The sub-phase title ("Lidhjet e kabllove AC në inverterë"). */
+  title: string | null;
+  /** The sub-phase nr ("8.10.1"), used only when two lines would read alike. */
+  nr: string | null;
+  /** Said as it is (a ✓ step, a roof line with its field or strings). */
+  fixed?: string | null;
+}
+
+/**
+ * The short word that tells sibling sub-phases apart: "AC" in "Lidhjet e
+ * kabllove AC në inverterë", "DC" in "Shtrirja e kabllove DC me gypa".
+ * Only an all-capitals word of 2–4 letters counts.
+ */
+export function stepTag(title: string | null | undefined): string | null {
+  if (!title) return null;
+  const word = title.split(/[\s,()/]+/).find((w) => /^[A-ZÇË]{2,4}$/.test(w));
+  return word ?? null;
+}
+
+/**
+ * The work of a report in short phrases (canvas p. 1, 4, 7):
+ * "+3 AC · +3 DC inverterë", "+28 pila", "+4 tabela". Lines in a row on the
+ * same unit share it; two lines that would read alike keep their nr.
+ */
+export function workPhrases(lines: WorkLine[]): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const first = lines[i]!;
+    if (first.fixed) {
+      out.push(first.fixed);
+      i += 1;
+      continue;
+    }
+    let j = i + 1;
+    while (
+      j < lines.length &&
+      !lines[j]!.fixed &&
+      lines[j]!.unit === first.unit
+    ) {
+      j += 1;
+    }
+    const group = lines.slice(i, j);
+    const unit = first.unit ? ` ${first.unit}` : '';
+    const tags = group.map((l) => stepTag(l.title));
+    const tagged = tags.every(Boolean) && new Set(tags).size === tags.length;
+    if (tagged && first.unit === 'm') {
+      // metres read before the word: "+37,5 m AC · +20 m DC"
+      out.push(
+        group.map((l, k) => `+${fmtQty(l.qty)} m ${tags[k]}`).join(' · '),
+      );
+    } else if (tagged) {
+      out.push(
+        group.map((l, k) => `+${fmtQty(l.qty)} ${tags[k]}`).join(' · ') + unit,
+      );
+    } else if (group.length === 1) {
+      out.push(`+${fmtQty(first.qty)}${unit}`);
+    } else {
+      for (const l of group) {
+        out.push(`+${fmtQty(l.qty)}${unit}${l.nr ? ` (${l.nr})` : ''}`);
+      }
+    }
+    i = j;
+  }
+  return out;
+}
+
+/** The parts of a report line the short summary needs (ReportLineView). */
+export interface WorkLineSource {
+  label: string;
+  stepTitle: string | null;
+  unitCode: string | null;
+  qtyDelta: number;
+  tableLabel?: string | null;
+  segmentIndex?: number | null;
+  fieldLabel?: string | null;
+  stringLabels?: string[];
+  vocLabels?: string[];
+}
+
+/** A report's lines in short phrases: "+3 AC · +3 DC inverterë". */
+export function reportWorkPhrases(lines: WorkLineSource[]): string[] {
+  return workPhrases(
+    lines.map((l) => {
+      const placed =
+        !!l.tableLabel ||
+        (l.segmentIndex !== null && l.segmentIndex !== undefined) ||
+        !!l.fieldLabel ||
+        !!l.stringLabels?.length ||
+        !!l.vocLabels?.length;
+      return {
+        qty: l.qtyDelta,
+        unit: l.unitCode,
+        title: l.stepTitle,
+        nr: /· (\d+(?:\.\d+)+)/.exec(l.label)?.[1] ?? null,
+        fixed: placed || !l.label.startsWith('+') ? l.label : null,
+      };
+    }),
+  );
+}

@@ -15,6 +15,8 @@ export const TERRENI_PATHS = {
   REPORT: '/terreni/:projectId/raporto/:phaseCode',
   /** Review one report (side panel on a desktop, full page on a phone). */
   REVIEW: '/terreni/shqyrtim/:reportId',
+  /** One report from the archive (v2), opened over the archive's day. */
+  ARCHIVE_REPORT: '/terreni/raportet/:reportId',
   /** The field reporter's home: own project, today, big "Raporto". */
   REPORTER: '/raportuesi',
   REPORTER_REPORT: '/raportuesi/raporto/:phaseCode',
@@ -42,8 +44,26 @@ export const terreniReportPath = (projectId: number, phaseCode: string) =>
 export const terreniReviewPath = (reportId: string) =>
   `/terreni/shqyrtim/${reportId}`;
 
-export const reporterReportPath = (phaseCode: string) =>
-  `/raportuesi/raporto/${phaseCode}`;
+export const reporterReportPath = (
+  phaseCode: string,
+  opts: { noWork?: boolean; correct?: string } = {},
+) => {
+  const q = new URLSearchParams();
+  if (opts.noWork) q.set('pa-pune', '1');
+  if (opts.correct) q.set('korrigjo', opts.correct);
+  const query = q.toString();
+  return `/raportuesi/raporto/${phaseCode}${query ? `?${query}` : ''}`;
+};
+
+/** The archive on a day: '/terreni?tab=arkivi&dita=2026-11-23'. */
+export const terreniArchivePath = (day?: string | null) =>
+  `/terreni?tab=arkivi${day ? `&dita=${day}` : ''}`;
+
+/** One archived report, the archive's day kept: '/terreni/raportet/:id?dita='. */
+export const terreniArchiveReportPath = (
+  reportId: string,
+  day?: string | null,
+) => `/terreni/raportet/${reportId}${day ? `?dita=${day}` : ''}`;
 
 /** The list on the review tab: '/terreni?tab=shqyrtim'. */
 export const terreniReviewQueuePath = () => '/terreni?tab=shqyrtim';

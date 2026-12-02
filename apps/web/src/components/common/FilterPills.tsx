@@ -6,6 +6,8 @@ type FilterPillsProps<T extends string> = {
   onChange: (value: T) => void;
   /** 'lg': taller, for phone-first screens. */
   size?: 'md' | 'lg';
+  /** Wrap onto a second line instead of scrolling (a narrow column). */
+  wrap?: boolean;
 };
 
 // Each option is its own white pill; the picked one is filled with the
@@ -23,6 +25,19 @@ const PILL_LG_CLASSES = {
   label: `${PILL_CLASSES.label} max-md:!h-11 max-md:!text-[15px]`,
 };
 
+const pillData = <T extends string>(options: FilterPillsProps<T>['options']) =>
+  options.map((option) => ({
+    value: option.value,
+    label: (
+      <span className='whitespace-nowrap'>
+        {option.label}{' '}
+        <span className='font-medium tabular-nums opacity-70'>
+          {option.count}
+        </span>
+      </span>
+    ),
+  }));
+
 /**
  * The filter row above a list ("Të gjitha 9 / Panel 2 / …"): one pill per
  * option with its count, the picked one filled. Scrolls sideways on
@@ -33,25 +48,28 @@ function FilterPills<T extends string>({
   value,
   onChange,
   size = 'md',
+  wrap = false,
 }: FilterPillsProps<T>) {
+  const classes = size === 'lg' ? PILL_LG_CLASSES : PILL_CLASSES;
+  if (wrap) {
+    return (
+      <SegmentedControl
+        size={size === 'lg' ? 'md' : undefined}
+        classNames={{ ...classes, root: `${classes.root} !flex-wrap !gap-y-2` }}
+        value={value}
+        onChange={(next) => onChange(next as T)}
+        data={pillData(options)}
+      />
+    );
+  }
   return (
     <Box className='-mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:max-w-full lg:px-0 [&::-webkit-scrollbar]:hidden'>
       <SegmentedControl
         size={size === 'lg' ? 'md' : undefined}
-        classNames={size === 'lg' ? PILL_LG_CLASSES : PILL_CLASSES}
+        classNames={classes}
         value={value}
         onChange={(next) => onChange(next as T)}
-        data={options.map((option) => ({
-          value: option.value,
-          label: (
-            <span className='whitespace-nowrap'>
-              {option.label}{' '}
-              <span className='font-medium tabular-nums opacity-70'>
-                {option.count}
-              </span>
-            </span>
-          ),
-        }))}
+        data={pillData(options)}
       />
     </Box>
   );

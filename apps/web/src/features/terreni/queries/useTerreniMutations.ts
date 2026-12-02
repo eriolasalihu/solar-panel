@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApiMutation } from '@/api/queries/useApiMutation';
 import { createTerreniApi } from '@/features/terreni/api';
 import type {
@@ -17,6 +17,7 @@ import type {
   SetQuantitiesInput,
   StepDoneInput,
   StepTitleInput,
+  TerreniMe,
 } from '@/features/terreni/shared';
 import { TERRENI_KEYS } from './keys';
 
@@ -270,7 +271,28 @@ export function useReviewReport() {
     successMessage: (_result, { decision }) =>
       decision === 'APPROVED'
         ? 'Raporti u miratua: sasitë e fazës u përditësuan.'
-        : 'Raporti u refuzua; raportuesi u njoftua.',
+        : queryClient.getQueryData<TerreniMe>(TERRENI_KEYS.me)?.raportiV2
+          ? 'Raporti u kthye për korrigjim; raportuesi u njoftua.'
+          : 'Raporti u refuzua; raportuesi u njoftua.',
+  });
+}
+
+/**
+ * "Hapur për shqyrtim": the first reviewer to open a waiting report is
+ * written on it. Quiet: no toast, and a failure changes nothing on screen.
+ */
+export function useOpenReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reportId: string) => createTerreniApi().openReport(reportId),
+    onSuccess: (_result, reportId) => {
+      void queryClient.invalidateQueries({
+        queryKey: TERRENI_KEYS.sheet(reportId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: TERRENI_KEYS.reviewQueue,
+      });
+    },
   });
 }
 
@@ -291,4 +313,22 @@ export const useOpenProblem = (projectId: number) =>
       createTerreniApi().openProblem(projectId, input),
     invalidate: ALL,
     successMessage: 'Problemi u hap.',
+  });
+
+/** Raporti v2: "PDF" on the report sheet. */
+export const useDownloadReportPdf = () =>
+  useApiMutation({
+    mutationFn: (reportId: string) =>
+      createTerreniApi().downloadReportPdf(reportId),
+    successMessage: (filename) => `U ruajt ${filename}`,
+    offerUndo: false,
+  });
+
+/** Raporti v2: "Shkarko ditën (PDF)" in the archive. */
+export const useDownloadArchiveDayPdf = () =>
+  useApiMutation({
+    mutationFn: (date: string) =>
+      createTerreniApi().downloadArchiveDayPdf(date),
+    successMessage: (filename) => `U ruajt ${filename}`,
+    offerUndo: false,
   });

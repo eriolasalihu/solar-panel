@@ -36,9 +36,11 @@ import {
   Bar,
   Chip,
   Eyebrow,
+  ReporterHomeV2,
   SketchBox,
   TCard,
   TEmpty,
+  useReporterHead,
 } from '@/features/terreni/components';
 
 const QueuedRow = ({
@@ -224,17 +226,46 @@ const ReporterHomePage = () => {
   const context = useReporterContext();
   const queue = useOfflineQueue();
   const data = context.data;
+  // Raporti v2: "Raport i ri" opens on the first phase in work (the form
+  // can change it).
+  const firstPhase = data?.gateOpen
+    ? (data.phasesInProgress[0]?.phase.code ??
+      data.reportablePhases[0]?.phase.code ??
+      null)
+    : null;
+
+  // Raporti v2 (canvas p. 7): the navy header carries the project, the
+  // day and the deadline; no greeting.
+  const today = formatLongDate(new Date());
+  useReporterHead(
+    data?.raportiV2
+      ? {
+          title: data.project?.title ?? 'Terreni',
+          under: (
+            <span className='first-letter:uppercase'>
+              {today} · afati i raportit {REPORT_DEADLINE}
+            </span>
+          ),
+        }
+      : null,
+    `${data?.raportiV2}|${data?.project?.title}|${today}`,
+  );
 
   return (
     <div className='flex flex-col gap-4'>
-      <div>
-        <Title order={1} className='text-3xl font-bold text-navy-fg'>
-          Mirëdita{user ? `, ${firstName(user.fullName)}` : ''}
-        </Title>
-        <Text className='text-lg text-secondary first-letter:uppercase'>
-          {formatLongDate(new Date())} · raporti deri në ora {REPORT_DEADLINE}
-        </Text>
-      </div>
+      {!data?.raportiV2 && (
+        <div>
+          <Title order={1} className='text-3xl font-bold text-navy-fg'>
+            Mirëdita{user ? `, ${firstName(user.fullName)}` : ''}
+          </Title>
+          <Text className='text-lg text-secondary first-letter:uppercase'>
+            {formatLongDate(new Date())} ·{' '}
+            {data?.raportiV2
+              ? `afati i raportit ${REPORT_DEADLINE}`
+              : `raporti deri në ora ${REPORT_DEADLINE}`}
+          </Text>
+        </div>
+      )}
 
       {queue.items.length > 0 && (
         <TCard as='section' padding={false} aria-label='Në pritje për dërgim'>
@@ -279,6 +310,38 @@ const ReporterHomePage = () => {
         <Callout tone='danger' role='alert'>
           {getApiErrorMessage(context.error)}
         </Callout>
+      ) : data?.raportiV2 ? (
+        <>
+          {!data.gateOpen && (
+            <Callout
+              tone='info'
+              icon={IconLock}
+              title='Porta e terrenit e mbyllur'
+            >
+              Puna në terren fillon pas porosisë (6) dhe piketimit (7).
+              Inxhinieri e hap portën nga zyra.
+            </Callout>
+          )}
+          <ReporterHomeV2
+            data={data}
+            onNew={
+              firstPhase
+                ? () => void navigate(reporterReportPath(firstPhase))
+                : null
+            }
+            onNoWork={
+              firstPhase
+                ? () =>
+                    void navigate(
+                      reporterReportPath(firstPhase, { noWork: true }),
+                    )
+                : null
+            }
+            onCorrect={(r) =>
+              void navigate(reporterReportPath(r.phase.code, { correct: r.id }))
+            }
+          />
+        </>
       ) : data ? (
         <>
           <div className='flex flex-wrap items-center gap-2'>

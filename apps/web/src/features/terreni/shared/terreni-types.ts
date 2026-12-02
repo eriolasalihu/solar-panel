@@ -24,6 +24,7 @@ import type {
   Violation,
 } from './terreni-progress';
 import type { MountTypeCode, ReportStatusCode } from './terreni-blueprint';
+import type { UnitKind } from './terreni-units';
 import type {
   KulmGate,
   KulmGuideJson,
@@ -72,6 +73,8 @@ export interface TerreniCapabilities {
   manage: boolean;
   /** Read the audit. */
   audit: boolean;
+  /** Raporti v2: open "Arkivi i raporteve" (logistics read only). */
+  archive: boolean;
 }
 
 /** GET /terreni/me */
@@ -82,6 +85,8 @@ export interface TerreniMe {
   /** A reporter's one project; null for staff. */
   projectId: number | null;
   today: string;
+  /** TERRENI_RAPORTI_V2: the new report screens (sheet, queue, archive, form). */
+  raportiV2?: boolean;
 }
 
 // ---------- Template ----------
@@ -506,6 +511,13 @@ export interface ReportLineView {
   overrideReason: string | null;
   /** "+14 pila", "+2 tabela beams (B7)", "✓ 8.6.1" */
   label: string;
+  /** Raporti v2: what the engineer accepted (null = as reported) and why. */
+  qtyAccepted?: number | null;
+  correctionReason?: string | null;
+  /** The units tapped (new reports); old ones: see lineUnits(). */
+  unitLabels?: string[];
+  /** The units kept when the line was corrected (read only with qtyAccepted). */
+  acceptedUnitLabels?: string[];
 }
 
 export interface PhotoView {
@@ -518,6 +530,9 @@ export interface PhotoView {
   caption: string | null;
   width: number | null;
   height: number | null;
+  /** Raporti v2: the sub-phase and unit it shows (null on old photos). */
+  stepCode?: string | null;
+  unitLabel?: string | null;
 }
 
 export interface ReportView {
@@ -544,6 +559,140 @@ export interface ReportView {
   photosRequired: number;
   /** Cap/order warnings as the report stands now (SENT reports only). */
   warnings: Violation[];
+  /** Raporti v2 (empty / null on reports from before it). */
+  reportNo?: number;
+  problemLevel?: ProblemLevelCode;
+  crewCount?: number | null;
+  isNoWork?: boolean;
+  noWorkReason?: NoWorkReasonCode | null;
+  submittedLate?: boolean;
+  openedAt?: string | null;
+}
+
+// ---------- Raporti nga terreni v2 (docs/terreni-raporti/SPEC.md) ----------
+
+export type ProblemLevelCode = 'none' | 'note' | 'blocking';
+export type NoWorkReasonCode =
+  'shi' | 'material' | 'ekipi' | 'vendim' | 'tjeter';
+
+/**
+ * The status as people read it: SENT is "për shqyrtim"; APPROVED with a
+ * line accepted below what was reported is "miratuar me korrigjim"; a
+ * report another one replaces is "zëvendësuar".
+ */
+export type ReportStatusLabel =
+  | 'per_shqyrtim'
+  | 'miratuar'
+  | 'miratuar_me_korrigjim'
+  | 'kthyer'
+  | 'zevendesuar';
+
+export type AutoCheckCode =
+  'sasia' | 'radha' | 'vendi' | 'fotot' | 'ritmi' | 'koha';
+export type AutoCheckLevel = 'ok' | 'warn' | 'block';
+
+/** One of the six automatic checks (SPEC §5.1), as stored on the report. */
+export interface AutoCheck {
+  code: AutoCheckCode;
+  level: AutoCheckLevel;
+  /** Albanian sentence: "INV-07 (DC) është pranuar më parë te raporti nr. 27." */
+  message: string;
+  /** vendi: { units: ["INV-07"], stepCode, reportNo, proposedQty }, … */
+  detail?: Record<string, unknown> | null;
+}
+
+/** One sub-phase in "Puna e raportuar". */
+export interface ReportSheetStep {
+  /** null = a line on the phase itself (8.8 senzorë, 8.2 rrethoja). */
+  code: string | null;
+  nr: string | null;
+  title: string;
+  kind: StepKind;
+  /** "inverterë", "tabela", "m". */
+  unitWord: string | null;
+  /** Lines of this report on it (false: "nuk u raportua sot"). */
+  inReport: boolean;
+  reported: number;
+  /** null = as reported. */
+  accepted: number | null;
+  correctionReason: string | null;
+  checkDone: boolean;
+  unitKind: UnitKind | null;
+  /** The units of this report's lines. */
+  units: string[];
+  /** The units check "vendi" found accepted before. */
+  repeatedUnits: string[];
+  /** The reports that accepted them ("te raporti nr. 27"). */
+  repeatedIn: number[];
+  /** The report's lines on this sub-phase (what a correction names). */
+  lines: { id: number; qty: number; units: string[] }[];
+  /** "Prano 2": the correction check "vendi" proposes (null = none). */
+  proposal: { accepted: number; corrections: LineCorrectionInput[] } | null;
+  /** Done before this report, after it (accepted), out of target. Null when unknown. */
+  before: number | null;
+  after: number | null;
+  target: number | null;
+}
+
+export type SheetUnitState = 'full' | 'partial' | 'this' | 'none';
+
+export interface SheetUnitCell {
+  label: string;
+  /** "07", "A3", "4". */
+  short: string;
+  /** full: every counted sub-phase done before; partial: some; this: in this report. */
+  state: SheetUnitState;
+  /** Check "vendi" found it done before. */
+  flagged: boolean;
+}
+
+/** "Ku u punua": the phase's units, coloured like the Harta. */
+export interface SheetUnitGrid {
+  kind: UnitKind;
+  /** "inverterë" */
+  noun: string;
+  cells: SheetUnitCell[];
+  /** Done before, but by reports that did not name the unit. */
+  unplacedBefore: number;
+}
+
+export interface SheetFlowStep {
+  key: 'sent' | 'opened' | 'decided';
+  at: string | null;
+  by: string | null;
+}
+
+/** GET /terreni/reports/:reportId/sheet — everything the report sheet shows. */
+export interface ReportSheet {
+  report: ReportView;
+  reportNo: number;
+  statusLabel: ReportStatusLabel;
+  supersedes: { id: string; reportNo: number } | null;
+  supersededBy: { id: string; reportNo: number } | null;
+  /** "17:00", the project's daily deadline. */
+  deadline: string;
+  /** "15:42", project time. */
+  submittedTime: string;
+  /** Sent the same work day, by the deadline. */
+  onTime: boolean;
+  problemLevel: ProblemLevelCode;
+  crewCount: number | null;
+  isNoWork: boolean;
+  noWorkReason: NoWorkReasonCode | null;
+  /** The phase before → after this report (accepted). Null when unknown. */
+  phaseProgress: {
+    pctBefore: number;
+    pctAfter: number;
+    doneAfter: number;
+    target: number | null;
+    /** "inverterë të lidhur" */
+    unitLabel: string | null;
+  } | null;
+  steps: ReportSheetStep[];
+  grid: SheetUnitGrid | null;
+  /** The stored checks; null on reports from before Raporti v2. */
+  checks: AutoCheck[] | null;
+  flow: SheetFlowStep[];
 }
 
 /** GET /terreni/projects/:projectId/reports */
@@ -560,12 +709,24 @@ export interface ReportsQuery {
   limit?: number;
 }
 
+/**
+ * Raporti v2: the queue's three headings (SPEC §5.3) — a problem that
+ * stops work, something to look at, ready to approve.
+ */
+export type QueueGroup = 'ndalon' | 'shiko' | 'gati';
+/** The colour of the row's reason: green only when the checks passed. */
+export type QueueTone = 'bad' | 'warn' | 'good' | 'none';
+
 /** GET /terreni/review-queue */
 export interface ReviewQueueItem {
   report: ReportView;
   /** "Fatos · nënkontraktori" */
   reporterLabel: string;
   lineLabels: string[];
+  /** Raporti v2 only: its heading and why it is there ("1 pikë për t'u parë"). */
+  group?: QueueGroup;
+  reason?: string;
+  reasonTone?: QueueTone;
 }
 
 export interface ReviewQueue {
@@ -577,6 +738,9 @@ export interface PhotoDeclaration {
   clientPhotoId: string;
   takenAt?: string | null;
   caption?: string | null;
+  /** Raporti v2: the sub-phase and the unit the photo shows. */
+  stepCode?: string | null;
+  unitLabel?: string | null;
 }
 
 /** POST /terreni/projects/:projectId/reports and /terreni/my/reports */
@@ -594,7 +758,28 @@ export interface SubmitReportInput {
   device?: { deviceId?: string; app?: string; platform?: string } | null;
   lines: LineInput[];
   photos: PhotoDeclaration[];
+  /** Raporti v2 (read only with the flag on): the form's header and section 3. */
+  crewCount?: number | null;
+  problemLevel?: ProblemLevelCode;
+  /** A day without work: no lines, no photos, a reason. */
+  isNoWork?: boolean;
+  noWorkReason?: NoWorkReasonCode | null;
 }
+
+/**
+ * Raporti v2 form: the units a sub-phase is counted on and those already
+ * accepted (shown done, cannot be tapped). Keyed by step code; '' is the
+ * phase itself.
+ */
+export interface FormUnitSet {
+  kind: UnitKind;
+  labels: string[];
+  noun: string;
+  accepted: string[];
+}
+
+/** GET /terreni/projects/:projectId/form-units: by phase, then step ('' = the phase). */
+export type FormUnits = Record<string, Record<string, FormUnitSet>>;
 
 export interface SubmitReportResult {
   reportId: string;
@@ -624,12 +809,26 @@ export interface PhotoUploadResult {
 
 export type ReviewDecision = 'APPROVED' | 'REJECTED';
 
+/**
+ * "Mirato me korrigjim" (Raporti v2): what the engineer accepts of a line,
+ * between 0 and what was reported, and why. `units` = the units kept
+ * (default: all of the line's units).
+ */
+export interface LineCorrectionInput {
+  lineId: number;
+  qtyAccepted: number;
+  reason: string;
+  units?: string[];
+}
+
 /** POST /terreni/reports/:reportId/review */
 export interface ReviewInput {
   decision: ReviewDecision;
   note?: string | null;
   /** Let named lines pass a cap/order rule, with the reason (audited). */
   overrides?: { lineId: number; reason: string }[];
+  /** Raporti v2: accept less than reported on named lines (APPROVED only). */
+  corrections?: LineCorrectionInput[];
 }
 
 export interface ReviewResult {
@@ -750,6 +949,8 @@ export interface ReporterPhaseCard {
   roof?: RoofView | null;
   /** "kulm-v1" on roof projects (missing: ground). */
   templateCode?: string;
+  /** Raporti v2: the unit grids of the form, by step code ('' = the phase). */
+  units?: Record<string, FormUnitSet>;
 }
 
 /** GET /terreni/my/context */
@@ -764,6 +965,10 @@ export interface ReporterContext {
   /** Every applicable field phase a report may go to (the phase select). */
   reportablePhases: ReporterPhaseCard[];
   recentReports: ReportView[];
+  /** Raporti v2 is on (the home of canvas p. 7). */
+  raportiV2?: boolean;
+  /** Raporti v2: "Duhet korrigjuar", my returned reports not replaced yet. */
+  toCorrect?: ReportView[];
 }
 
 // ---------- Reporters (phone + PIN logins) and staff ----------
@@ -858,4 +1063,92 @@ export interface ApiError {
   statusCode: number;
   message: string | string[];
   error?: string;
+}
+
+// ---------- Arkivi i raporteve (SPEC §6.3) ----------
+
+/** One report in the archive: a row of its project, or a search result. */
+export interface ArchiveRow {
+  id: string;
+  reportNo: number | null;
+  projectId: number;
+  projectTitle: string;
+  reportDate: string;
+  submittedAt: string;
+  phase: PhaseRef;
+  /** "+3 inverterë · 8.10.1" per line. */
+  lineLabels: string[];
+  photos: number;
+  statusLabel: ReportStatusLabel;
+  problemLevel: ProblemLevelCode;
+  hasProblem: boolean;
+  /** Sent after the day's deadline (check "koha"). */
+  late: boolean;
+  isNoWork: boolean;
+  noWorkReason: NoWorkReasonCode | null;
+  note: string | null;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  reviewNote: string | null;
+  /** "pranoi 2 nga 3 inverterë" when a line was corrected. */
+  correction: string | null;
+}
+
+export interface ArchiveProject {
+  id: number;
+  title: string;
+  capacityLabel: string | null;
+  mountTypeLabel: string;
+  reports: ArchiveRow[];
+}
+
+/**
+ * "Pa raport pune këtë ditë": a day without work the reporter marked, or
+ * a project with a field phase in work that sent nothing.
+ */
+export interface ArchiveMissing {
+  projectId: number;
+  title: string;
+  kind: 'pa_pune' | 'pa_raport';
+  /** pa_pune: the report that says so. */
+  report: ArchiveRow | null;
+  /** pa_raport: the field phases in work ("7.2"); may be empty on old days. */
+  phases: string[];
+  /** pa_raport today: the deadline has not passed yet. */
+  beforeDeadline: boolean;
+}
+
+/** GET /terreni/archive/day?date=2026-11-23 */
+export interface ArchiveDay {
+  date: string;
+  today: string;
+  deadline: string;
+  counters: {
+    /** Reports of work (a day without work is under "missing"). */
+    reports: number;
+    projects: number;
+    approved: number;
+    returned: number;
+    waiting: number;
+    /** Projects without a work report that day. */
+    missing: number;
+  };
+  projects: ArchiveProject[];
+  missing: ArchiveMissing[];
+}
+
+/** GET /terreni/archive/month?month=2026-11 */
+export interface ArchiveMonth {
+  month: string;
+  today: string;
+  /** Only the days with reports. */
+  days: { date: string; reports: number; flagged: boolean }[];
+}
+
+/** GET /terreni/archive/search?q=26 */
+export interface ArchiveSearch {
+  q: string;
+  rows: ArchiveRow[];
+  /** More than the 50 shown. */
+  truncated: boolean;
 }

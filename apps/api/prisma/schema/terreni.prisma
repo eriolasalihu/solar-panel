@@ -65,6 +65,23 @@ enum TerreniReportStatus {
   REJECTED
 }
 
+/// How serious the problem in a report is (Raporti v2). NOTE: the work
+/// goes on; BLOCKING: the work is stopped, notified on submit.
+enum TerreniProblemLevel {
+  NONE
+  NOTE
+  BLOCKING
+}
+
+/// Why nobody worked on a no-work day: shi, material, ekipi, vendim, tjetër.
+enum TerreniNoWorkReason {
+  SHI
+  MATERIAL
+  EKIPI
+  VENDIM
+  TJETER
+}
+
 enum TerreniProblemStatus {
   HAPUR
   ZGJIDHUR
@@ -252,6 +269,12 @@ model TerreniBlueprint {
   /// TerreniRoofField and TerreniString rows. Null on ground projects.
   roofConfig     Json?
   timezone       String          @default("Europe/Belgrade")
+  /// The daily report deadline, 'HH:mm' in `timezone` (Raporti v2).
+  reportDeadline String          @default("17:00")
+  /// The last report number given on this project. A trigger
+  /// (terreni_report_number) takes the next one on every new report, so
+  /// numbers are permanent and never reused.
+  reportSeq      Int             @default(0)
   /// ISO weekdays the forecast counts (Mon–Sat by default).
   workdays       Int[]           @default([1, 2, 3, 4, 5, 6])
   fieldStart     DateTime?       @db.Date
@@ -305,21 +328,22 @@ model TerreniPhase {
 
 /// One sub-step of one project phase.
 model TerreniStep {
-  id             Int                 @id @default(autoincrement())
+  id             Int                  @id @default(autoincrement())
   projectPhaseId Int
-  projectPhase   TerreniPhase        @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  projectPhase   TerreniPhase         @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
   templateStepId Int
-  templateStep   TerreniTemplateStep @relation(fields: [templateStepId], references: [id])
+  templateStep   TerreniTemplateStep  @relation(fields: [templateStepId], references: [id])
   code           String // copy of templateStep.code
   titleOverride  String? // only for editable slots ("Etj.")
-  doneQty        Decimal             @default(0) @db.Decimal(12, 2)
-  isDone         Boolean             @default(false)
+  doneQty        Decimal              @default(0) @db.Decimal(12, 2)
+  isDone         Boolean              @default(false)
   doneAt         DateTime?
   doneById       Int?
-  doneBy         User?               @relation("TerreniStepDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  doneBy         User?                @relation("TerreniStepDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
   lines          TerreniReportLine[]
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
+  photos         TerreniReportPhoto[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
 
   @@unique([projectPhaseId, templateStepId])
   @@unique([projectPhaseId, code])
@@ -472,12 +496,32 @@ model TerreniReport {
   projectPhase       TerreniPhase         @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
   reporterId         Int
   reporter           User                 @relation("TerreniReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  /// Permanent number per project ("raporti nr. 28"), set by the trigger
+  /// terreni_report_number from TerreniBlueprint.reportSeq; never reused.
+  reportNo           Int                  @default(0)
   reportDate         DateTime             @db.Date // the day of work, project timezone
   submittedAt        DateTime             @default(now())
   status             TerreniReportStatus  @default(SENT)
   note               String?
   hasProblem         Boolean              @default(false)
   problemText        String?
+  /// Raporti v2: NONE / NOTE / BLOCKING. Old reports: from hasProblem
+  /// (true -> NOTE), which is still written.
+  problemLevel       TerreniProblemLevel  @default(NONE)
+  /// People on site that day; null on old reports.
+  crewCount          Int?
+  /// A day nobody worked: no lines, no photos, no progress.
+  isNoWork           Boolean              @default(false)
+  noWorkReason       TerreniNoWorkReason?
+  /// The six automatic checks: [{ code, level, message, detail }]. Written
+  /// on submit and kept once decided; null on old reports.
+  autoChecks         Json?
+  /// Sent after the project's daily deadline (or for an earlier day).
+  submittedLate      Boolean              @default(false)
+  /// The first time a reviewer opened it ("Rrjedha e raportit").
+  openedById         Int?
+  openedBy           User?                @relation("TerreniReportOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
+  openedAt           DateTime?
   supersedesReportId String?              @db.Uuid
   supersedes         TerreniReport?       @relation("TerreniReportSupersedes", fields: [supersedesReportId], references: [id], onDelete: SetNull)
   supersededBy       TerreniReport[]      @relation("TerreniReportSupersedes")
@@ -494,7 +538,10 @@ model TerreniReport {
   updatedAt          DateTime             @updatedAt
 
   @@unique([reporterId, clientId])
+  @@unique([projectId, reportNo])
   @@index([projectId, status, reportDate(sort: Desc)])
+  @@index([reportDate])
+  @@index([openedById])
   @@index([projectPhaseId])
   @@index([status])
   @@index([reviewedById])
@@ -505,22 +552,32 @@ model TerreniReport {
 /// projectStepId is null), or a check ticked. tableLabel / segmentIndex
 /// point the Harta at the exact table or segment.
 model TerreniReportLine {
-  id             Int           @id @default(autoincrement())
-  reportId       String        @db.Uuid
-  report         TerreniReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  projectStepId  Int?
-  projectStep    TerreniStep?  @relation(fields: [projectStepId], references: [id], onDelete: Restrict)
-  qtyDelta       Decimal       @default(0) @db.Decimal(12, 2)
-  checkDone      Boolean       @default(false)
-  tableLabel     String?
-  segmentIndex   Int?
+  id                 Int           @id @default(autoincrement())
+  reportId           String        @db.Uuid
+  report             TerreniReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  projectStepId      Int?
+  projectStep        TerreniStep?  @relation(fields: [projectStepId], references: [id], onDelete: Restrict)
+  qtyDelta           Decimal       @default(0) @db.Decimal(12, 2)
+  checkDone          Boolean       @default(false)
+  tableLabel         String?
+  segmentIndex       Int?
   /// Roof projects: the field ("A") and the strings ("INV1-S03") the line
   /// is about, and the strings whose Voc was measured (7.4).
-  fieldLabel     String?
-  stringLabels   String[]      @default([])
-  vocLabels      String[]      @default([])
+  fieldLabel         String?
+  stringLabels       String[]      @default([])
+  vocLabels          String[]      @default([])
   /// An engineer let this line pass a cap or the order once: why (audited).
-  overrideReason String?
+  overrideReason     String?
+  /// Raporti v2: what the engineer accepted (null = as reported) and why it
+  /// differs. Progress takes qtyAccepted ?? qtyDelta.
+  qtyAccepted        Decimal?      @db.Decimal(12, 2)
+  correctionReason   String?
+  /// The units tapped: inverters "INV-07", tables "A3", strings
+  /// "INV1-S03", segments "3" (0-based). The older columns stay filled.
+  unitLabels         String[]      @default([])
+  /// Raporti v2: the units the engineer accepted when he corrected the
+  /// line (read only when qtyAccepted is set; "Prano 2" drops INV-07).
+  acceptedUnitLabels String[]      @default([])
 
   @@index([reportId])
   @@index([projectStepId])
@@ -541,10 +598,16 @@ model TerreniReportPhoto {
   height        Int?
   takenAt       DateTime? // from EXIF, read on the phone before compression
   caption       String?
+  /// Raporti v2: the sub-phase and the unit the photo shows (optional;
+  /// old photos have neither and count for the whole report).
+  projectStepId Int?
+  projectStep   TerreniStep?  @relation(fields: [projectStepId], references: [id], onDelete: SetNull)
+  unitLabel     String?
   uploadedAt    DateTime?
   createdAt     DateTime      @default(now())
 
   @@unique([reportId, clientPhotoId])
+  @@index([projectStepId])
 }
 
 /// A problem on a phase, opened by a report ("Ka problem") or by hand.

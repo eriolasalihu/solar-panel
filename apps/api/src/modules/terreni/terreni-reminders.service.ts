@@ -86,7 +86,7 @@ export class TerreniRemindersService implements OnModuleInit, OnModuleDestroy {
     const weekday = isoWeekday(today);
     const candidates = await this.projects.projectsExpectingReports(today);
     const reminded: number[] = [];
-    for (const { project, workdays } of candidates) {
+    for (const { project, workdays, phases } of candidates) {
       if (!workdays.includes(weekday)) continue;
       const reports = await this.prisma.terreniReport.count({
         where: {
@@ -119,7 +119,8 @@ export class TerreniRemindersService implements OnModuleInit, OnModuleDestroy {
           rowId,
           action: REMINDER_ACTION,
           actorId: null,
-          after: { day: today, recipients: [...recipients] },
+          // The phases in work, for "Pa raport pune këtë ditë" in the archive.
+          after: { day: today, recipients: [...recipients], phases },
         });
         await this.notifications.notify(tx, [...recipients], {
           type: 'TERRENI_NO_REPORT_TODAY',

@@ -51,6 +51,7 @@ import {
 } from './shared/terreni-progress';
 import type {
   AuditPage,
+  FormUnitSet,
   CheckInput,
   CheckView,
   HartaView,
@@ -80,6 +81,7 @@ import type {
   TerreniMe,
 } from './shared/terreni-types';
 import { REVIEWER_WHERE } from './terreni-access';
+import { raportiV2Enabled } from './terreni-raporti-flag';
 import { TerreniEventsService } from './terreni-events.service';
 import {
   stageLinksFor,
@@ -205,6 +207,7 @@ export class TerreniProjectsService {
       capabilities: actor.capabilities,
       projectId: membership?.projectId ?? null,
       today: todayIso(),
+      raportiV2: raportiV2Enabled(),
     };
   }
 
@@ -390,6 +393,16 @@ export class TerreniProjectsService {
     return this.state.harta(this.prisma, loaded);
   }
 
+  /** GET /terreni/projects/:projectId/form-units (Raporti v2 office form). */
+  async formUnits(
+    projectId: number,
+    actor: TerreniContext,
+  ): Promise<Record<string, Record<string, FormUnitSet>>> {
+    await this.state.assertOwnProject(projectId, actor);
+    const loaded = await this.state.load(this.prisma, projectId);
+    return this.state.formUnits(this.prisma, loaded);
+  }
+
   /** The reporter's one project id, or 403 TERRENI_NOT_MEMBER. */
   memberProjectId(actor: TerreniContext): Promise<number> {
     return this.state.memberProjectId(actor);
@@ -444,6 +457,27 @@ export class TerreniProjectsService {
         this.prisma.terreniTrenchSegment.count({ where: { projectId } }),
       ]);
     const recentReports = await this.state.reportViews(this.prisma, mine);
+    // Raporti v2 (canvas p. 7): "Duhet korrigjuar", my returned reports
+    // no other report has replaced yet.
+    const v2 = raportiV2Enabled();
+    const toCorrect = v2
+      ? await this.state.reportViews(
+          this.prisma,
+          await this.prisma.terreniReport.findMany({
+            where: {
+              reporterId: actor.user.id,
+              projectId,
+              deletedAt: null,
+              status: TerreniReportStatus.REJECTED,
+              supersededBy: { none: { deletedAt: null } },
+            },
+            orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+            take: 20,
+            include: reportInclude,
+          }),
+        )
+      : undefined;
+    const v2Fields = v2 ? { raportiV2: true, toCorrect } : {};
     if (!progress || !loaded.blueprint) {
       return {
         user: me,
@@ -454,8 +488,14 @@ export class TerreniProjectsService {
         phasesInProgress: [],
         reportablePhases: [],
         recentReports,
+        ...v2Fields,
       };
     }
+    // Raporti v2: the unit grids of the form travel with the cards, so the
+    // phone has them offline too.
+    const units = raportiV2Enabled()
+      ? await this.state.formUnits(this.prisma, loaded)
+      : null;
     const cards: ReporterPhaseCard[] = [];
     for (const phase of loaded.phases) {
       const p = progress.phases.find((x) => x.code === phase.code)!;
@@ -483,6 +523,7 @@ export class TerreniProjectsService {
         tableLabels: tables.map((x) => x.label),
         segmentCount: segments,
         ...(roofCard && { roof: roofCard, templateCode: loaded.templateCode }),
+        ...(units && { units: units[phase.code] ?? {} }),
       });
     }
     return {
@@ -496,6 +537,7 @@ export class TerreniProjectsService {
         : [],
       reportablePhases: progress.gateOpen ? cards : [],
       recentReports,
+      ...v2Fields,
     };
   }
 
@@ -2028,8 +2070,12 @@ export class TerreniProjectsService {
       },
       select: projectSelect,
     });
-    const result: { project: (typeof projects)[number]; workdays: number[] }[] =
-      [];
+    const result: {
+      project: (typeof projects)[number];
+      workdays: number[];
+      /** The field phases in work, by number ("8.3"). */
+      phases: string[];
+    }[] = [];
     for (const project of projects) {
       const bp = await this.prisma.terreniBlueprint.findUnique({
         where: { projectId: project.id },
@@ -2051,13 +2097,16 @@ export class TerreniProjectsService {
         projectStateOf(bp, phases),
         today,
       );
-      const terren = progress.phases.some(
-        (p) =>
-          p.status === 'ne_pune' &&
-          template.phases.find((t) => t.code === p.code)?.section === 'terren',
-      );
-      if (progress.gateOpen && terren) {
-        result.push({ project, workdays: bp.workdays });
+      const inWork = progress.phases
+        .filter((p) => p.status === 'ne_pune')
+        .map((p) => template.phases.find((t) => t.code === p.code))
+        .filter((t) => t?.section === 'terren');
+      if (progress.gateOpen && inWork.length) {
+        result.push({
+          project,
+          workdays: bp.workdays,
+          phases: inWork.map((t) => t!.nr),
+        });
       }
     }
     return result;

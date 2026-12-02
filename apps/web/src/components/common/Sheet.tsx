@@ -7,6 +7,8 @@ type SheetProps = {
   opened: boolean;
   onClose: () => void;
   title: string;
+  /** A small line over the title ("Raport nga terreni · Demo"). */
+  eyebrow?: string | null;
   size?: string;
   children: ReactNode;
 };
@@ -21,6 +23,7 @@ export const Sheet = ({
   opened,
   onClose,
   title,
+  eyebrow,
   size = 'lg',
   children,
 }: SheetProps) => {
@@ -29,7 +32,18 @@ export const Sheet = ({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={title}
+      title={
+        eyebrow ? (
+          <>
+            <span className='block text-[13px] font-medium text-secondary'>
+              {eyebrow}
+            </span>
+            {title}
+          </>
+        ) : (
+          title
+        )
+      }
       size={size}
       fullScreen={isMobile}
       // 28px around the content; a phone's full screen keeps 16px.

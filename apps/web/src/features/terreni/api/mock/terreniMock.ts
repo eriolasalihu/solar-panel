@@ -60,6 +60,11 @@ import {
   type ReportPage,
   type ReportsQuery,
   type ReportStatusCode,
+  type ReportSheet,
+  type ArchiveDay,
+  type ArchiveMonth,
+  type ArchiveSearch,
+  type FormUnits,
   type ReportView,
   type ResolveProblemInput,
   type ReviewInput,
@@ -208,6 +213,7 @@ const CAPABILITIES: Record<keyof TerreniCapabilities, TerreniAccessLevel[]> = {
   review: ['ADMIN', 'INXHINIER', 'INXHINIER_ASISTENT'],
   manage: ['ADMIN', 'INXHINIER'],
   audit: ['ADMIN'],
+  archive: ['ADMIN', 'INXHINIER', 'INXHINIER_ASISTENT', 'LEXUES'],
 };
 
 const ACCESS_OF: Record<DemoUserKey, TerreniAccessLevel> = {
@@ -934,6 +940,7 @@ export class TerreniMockApi implements TerreniApi {
         review: CAPABILITIES.review.includes(this.access),
         manage: CAPABILITIES.manage.includes(this.access),
         audit: CAPABILITIES.audit.includes(this.access),
+        archive: CAPABILITIES.archive.includes(this.access),
       },
       projectId:
         this.access === 'RAPORTUES' ? (member?.header.id ?? null) : null,
@@ -1456,6 +1463,42 @@ export class TerreniMockApi implements TerreniApi {
       nextCursor: start + limit < all.length ? String(start + limit) : null,
       total: all.length,
     });
+  }
+
+  // Raporti v2 is not in the demo data: the mock's me() leaves the flag
+  // off, so the screens never ask for these.
+  reportSheet(): Promise<ReportSheet> {
+    return Promise.reject(
+      new Error('Fleta e raportit nuk është në të dhënat demo.'),
+    );
+  }
+
+  openReport(): Promise<{ ok: boolean }> {
+    return this.wait({ ok: true });
+  }
+
+  archiveDay(): Promise<ArchiveDay> {
+    return Promise.reject(new Error('Arkivi nuk është në të dhënat demo.'));
+  }
+
+  archiveMonth(): Promise<ArchiveMonth> {
+    return Promise.reject(new Error('Arkivi nuk është në të dhënat demo.'));
+  }
+
+  archiveSearch(): Promise<ArchiveSearch> {
+    return Promise.reject(new Error('Arkivi nuk është në të dhënat demo.'));
+  }
+
+  downloadReportPdf(): Promise<string> {
+    return Promise.reject(new Error('PDF nuk është në të dhënat demo.'));
+  }
+
+  downloadArchiveDayPdf(): Promise<string> {
+    return Promise.reject(new Error('PDF nuk është në të dhënat demo.'));
+  }
+
+  formUnits(): Promise<FormUnits> {
+    return Promise.resolve({});
   }
 
   report(reportId: string): Promise<ReportView> {

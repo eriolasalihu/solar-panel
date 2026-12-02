@@ -1,4 +1,8 @@
 import type {
+  ArchiveDay,
+  ArchiveMonth,
+  ArchiveSearch,
+  FormUnits,
   AuditPage,
   CheckInput,
   CheckReportResult,
@@ -23,6 +27,7 @@ import type {
   ReporterContext,
   ReportPage,
   ReportsQuery,
+  ReportSheet,
   ReportView,
   ResolveProblemInput,
   ReviewInput,
@@ -140,6 +145,19 @@ export interface TerreniApi {
   // ---------- Reports (office) ----------
   reports(projectId: number, query?: ReportsQuery): Promise<ReportPage>;
   report(reportId: string): Promise<ReportView>;
+  /** Raporti v2: everything the report sheet shows (404 while the flag is off). */
+  reportSheet(reportId: string): Promise<ReportSheet>;
+  /** Raporti v2: the first reviewer to open a waiting report is written down. */
+  openReport(reportId: string): Promise<{ ok: boolean }>;
+  /** Raporti v2: "Arkivi i raporteve" — one work day, the month, a search. */
+  archiveDay(date: string): Promise<ArchiveDay>;
+  archiveMonth(month: string): Promise<ArchiveMonth>;
+  archiveSearch(q: string): Promise<ArchiveSearch>;
+  /** Raporti v2: one report / one archive day as a PDF, saved by the browser; returns the file name. */
+  downloadReportPdf(reportId: string): Promise<string>;
+  downloadArchiveDayPdf(date: string): Promise<string>;
+  /** Raporti v2: the form's unit grids, by phase and step ('' = the phase). */
+  formUnits(projectId: number): Promise<FormUnits>;
   submitReport(
     projectId: number,
     input: SubmitReportInput,

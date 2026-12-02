@@ -7,11 +7,14 @@ import {
   Tabs,
   Text,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import {
   IconAlertTriangle,
+  IconArchive,
   IconCheck,
   IconChevronRight,
   IconClipboardText,
+  IconPlus,
   IconHelmet,
   IconLock,
   IconUsers,
@@ -19,6 +22,7 @@ import {
 import { useState } from 'react';
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -37,11 +41,18 @@ import type { TableHeader } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
 import {
   activePhasesText,
+  ArchiveTab,
   Banner,
   Bar,
   Chip,
+  groupOf,
   LiveChip,
+  nextAfter,
+  queueLine,
   ReviewPanel,
+  ReviewQueueList,
+  type QueueFilter,
+  type ReviewPager,
   RoofNoticeModal,
   TCard,
   TCardHeader,
@@ -53,6 +64,7 @@ import {
   formatPct,
   formatPhotos,
   formatTime,
+  formatWorkDay,
 } from '@/features/terreni/format';
 import { useOfflineQueue } from '@/features/terreni/offline';
 import {
@@ -66,6 +78,7 @@ import {
 } from '@/features/terreni/queries';
 import {
   TERRENI_PATHS,
+  terreniArchivePath,
   terreniProjectPath,
   terreniReportPath,
   terreniReviewPath,
@@ -89,7 +102,9 @@ import '../terreni.css';
 const hasPhases = (row: ProjectRow) =>
   row.phasesAvailable ?? row.mountType === 'TOKE';
 
-type ListTab = 'terren' | 'shqyrtim';
+type ListTab = 'terren' | 'shqyrtim' | 'arkivi';
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 type Filter = 'te-gjitha' | 'toke' | 'kulm' | 'pa-raport' | 'probleme';
 
 const LOAD_ERROR = 'Të dhënat e terrenit nuk u ngarkuan. Provoni përsëri.';
@@ -304,7 +319,12 @@ const PickProjectModal = ({
  * renders the same page with the report's panel open.
  */
 const TerreniListPage = () => {
-  const { reportId: reviewId = null } = useParams<{ reportId: string }>();
+  const { reportId = null } = useParams<{ reportId: string }>();
+  const { pathname } = useLocation();
+  // '/terreni/raportet/:reportId' opens a report over the archive (v2).
+  const fromArchive = pathname.startsWith('/terreni/raportet/');
+  const reviewId = fromArchive ? null : reportId;
+  const archiveId = fromArchive ? reportId : null;
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const { live } = useTerreniEvents();
@@ -317,25 +337,90 @@ const TerreniListPage = () => {
   const [filter, setFilter] = useState<Filter>('te-gjitha');
   const [roof, setRoof] = useState<ProjectRow | null>(null);
   const [picking, setPicking] = useState(false);
-  const review = useTerreniReport(reviewId);
+  const review = useTerreniReport(reviewId ?? archiveId);
+  // Raporti v2 (SPEC §6.1): the queue in three headings; on a wide screen
+  // the open report sits beside it, else it opens over it.
+  const v2 = Boolean(me.data?.raportiV2);
+  const wide = useMediaQuery('(min-width: 75em)') ?? false;
+  const split = v2 && wide;
+  const canArchive = v2 && Boolean(me.capabilities.archive);
+  const [queueFilter, setQueueFilter] = useState<QueueFilter>('te-gjitha');
+  const queueItems = queue.data?.items ?? [];
+  const ordered = queueItems.filter(
+    (i) => queueFilter === 'te-gjitha' || groupOf(i) === queueFilter,
+  );
+  const at = reviewId ? ordered.findIndex((i) => i.report.id === reviewId) : -1;
+  const openReview = (id: string) => void navigate(terreniReviewPath(id));
+  const pager: ReviewPager | undefined =
+    v2 && at >= 0
+      ? {
+          index: at + 1,
+          total: ordered.length,
+          prev: at > 0 ? () => openReview(ordered[at - 1]!.report.id) : null,
+          next:
+            at < ordered.length - 1
+              ? () => openReview(ordered[at + 1]!.report.id)
+              : null,
+          hasNext: ordered.length > 1,
+        }
+      : undefined;
+  const closeReview = () =>
+    void navigate(canReview ? terreniReviewQueuePath() : TERRENI_PATHS.LIST);
+  // After a decision the next report in the queue opens by itself.
+  const afterDecision = () => {
+    const next = reviewId && at >= 0 ? nextAfter(ordered, reviewId) : null;
+    if (next) openReview(next.report.id);
+    else closeReview();
+  };
   const queued = queue.data?.items.find(
     (i) => i.report.id === reviewId,
   )?.report;
 
+  const asked = search.get('tab');
   const tab: ListTab =
-    reviewId || search.get('tab') === 'shqyrtim' ? 'shqyrtim' : 'terren';
-  const setTab = (next: string | null) =>
+    (archiveId || asked === 'arkivi') && canArchive
+      ? 'arkivi'
+      : reviewId || asked === 'shqyrtim'
+        ? 'shqyrtim'
+        : 'terren';
+  const setTab = (next: string | null) => {
+    if (archiveId) {
+      void navigate(
+        next === 'arkivi'
+          ? terreniArchivePath(search.get('dita'))
+          : next === 'shqyrtim'
+            ? terreniReviewQueuePath()
+            : TERRENI_PATHS.LIST,
+      );
+      return;
+    }
     setSearch(
       (prev) => {
         const copy = new URLSearchParams(prev);
-        if (next === 'shqyrtim') copy.set('tab', 'shqyrtim');
+        if (next === 'shqyrtim' || next === 'arkivi') copy.set('tab', next);
         else copy.delete('tab');
+        if (next !== 'arkivi') copy.delete('dita');
         return copy;
       },
       { replace: true },
     );
+  };
 
   const today = projects.data?.today ?? queue.data?.today ?? '';
+  const dita = search.get('dita');
+  const archiveDay = dita && ISO_DAY.test(dita) ? dita : today;
+  const setArchiveDay = (day: string) =>
+    setSearch(
+      (prev) => {
+        const copy = new URLSearchParams(prev);
+        copy.set('tab', 'arkivi');
+        if (day === today) copy.delete('dita');
+        else copy.set('dita', day);
+        return copy;
+      },
+      { replace: true },
+    );
+  const closeArchiveReport = () => void navigate(terreniArchivePath(dita));
   const rows = projects.data?.rows ?? [];
   const summary = projects.data?.summary;
   const missing = summary?.withoutReportToday ?? [];
@@ -434,6 +519,13 @@ const TerreniListPage = () => {
     <Box className='flex flex-col gap-[18px]'>
       <DpPageHeader
         title='Terreni'
+        description={
+          tab === 'arkivi'
+            ? 'Çdo raport nga terreni ruhet këtu. Gjeje sipas ditës, projektit, fazës ose numrit.'
+            : v2 && canReview && today && queue.data
+              ? `${formatWorkDay(today)} · ${queueLine(queueItems)}`
+              : undefined
+        }
         aside={
           <span className='flex items-center gap-2'>
             <LiveChip live={live} />
@@ -458,7 +550,7 @@ const TerreniListPage = () => {
             )}
             {me.capabilities.report && (
               <Button
-                leftSection={<IconClipboardText size={16} aria-hidden />}
+                leftSection={<IconPlus size={16} aria-hidden />}
                 onClick={() => setPicking(true)}
               >
                 Raport ditor
@@ -473,51 +565,121 @@ const TerreniListPage = () => {
           {canReview && (
             <Tabs.Tab
               value='shqyrtim'
-              leftSection={<IconClipboardText size={16} aria-hidden />}
+              leftSection={
+                <IconClipboardText
+                  size={16}
+                  aria-hidden
+                  className='max-sm:hidden'
+                />
+              }
             >
               Për shqyrtim ({queueCount})
             </Tabs.Tab>
           )}
           <Tabs.Tab
             value='terren'
-            leftSection={<IconHelmet size={16} aria-hidden />}
-          >
-            Projektet në terren ({rows.length})
-          </Tabs.Tab>
-        </Tabs.List>
-
-        <Tabs.Panel value='shqyrtim' className='mt-[18px]'>
-          <LoadState
-            loading={queue.isLoading}
-            error={queue.isError ? LOAD_ERROR : null}
-            rows={3}
-            empty={
-              queue.data && queue.data.items.length === 0 ? (
-                <TEmpty icon={IconClipboardText}>
-                  Asnjë raport për shqyrtim.
-                </TEmpty>
-              ) : null
+            leftSection={
+              <IconHelmet size={16} aria-hidden className='max-sm:hidden' />
             }
           >
-            <TCard padding={false}>
-              <div className='px-5 pt-[18px]'>
-                <TCardHeader
-                  title='Raportet për shqyrtim'
-                  sub={`Raportuesit e terrenit kanë dërguar ${queue.data?.items.length ?? 0} raporte. Inxhinieri i shqyrton dhe i miraton.`}
+            <span className='max-sm:hidden'>Projektet në terren</span>
+            <span className='sm:hidden'>Në terren</span> ({rows.length})
+          </Tabs.Tab>
+          {canArchive && (
+            <Tabs.Tab
+              value='arkivi'
+              aria-label='Arkivi i raporteve'
+              leftSection={
+                <IconArchive size={16} aria-hidden className='max-sm:hidden' />
+              }
+            >
+              <span className='max-sm:hidden'>Arkivi i raporteve</span>
+              <span className='sm:hidden'>Arkivi</span>
+            </Tabs.Tab>
+          )}
+        </Tabs.List>
+
+        {canArchive && (
+          <Tabs.Panel value='arkivi' className='mt-[18px]'>
+            {archiveDay ? (
+              <ArchiveTab
+                date={archiveDay}
+                today={today}
+                onDate={setArchiveDay}
+              />
+            ) : (
+              <Skeleton height={240} radius={18} />
+            )}
+          </Tabs.Panel>
+        )}
+
+        <Tabs.Panel value='shqyrtim' className='mt-[18px]'>
+          {v2 ? (
+            <LoadState
+              loading={queue.isLoading}
+              error={queue.isError ? LOAD_ERROR : null}
+              rows={3}
+              empty={null}
+            >
+              <div
+                className={cx(
+                  split &&
+                    'grid grid-cols-[minmax(0,440px)_minmax(0,1fr)] items-start gap-[18px]',
+                )}
+              >
+                <ReviewQueueList
+                  items={queueItems}
+                  today={today}
+                  selectedId={reviewId}
+                  filter={queueFilter}
+                  onFilter={setQueueFilter}
                 />
-              </div>
-              <div className='mt-2'>
-                {(queue.data?.items ?? []).map((item) => (
-                  <ReviewRow
-                    key={item.report.id}
-                    item={item}
-                    today={today}
-                    canReview={canReview}
+                {split && (
+                  <ReviewPanel
+                    inline
+                    report={reviewId ? (queued ?? review.data ?? null) : null}
+                    loading={Boolean(reviewId) && !queued && review.isLoading}
+                    capabilities={me.capabilities}
+                    onClose={closeReview}
+                    pager={pager}
+                    onDecided={afterDecision}
                   />
-                ))}
+                )}
               </div>
-            </TCard>
-          </LoadState>
+            </LoadState>
+          ) : (
+            <LoadState
+              loading={queue.isLoading}
+              error={queue.isError ? LOAD_ERROR : null}
+              rows={3}
+              empty={
+                queue.data && queue.data.items.length === 0 ? (
+                  <TEmpty icon={IconClipboardText}>
+                    Asnjë raport për shqyrtim.
+                  </TEmpty>
+                ) : null
+              }
+            >
+              <TCard padding={false}>
+                <div className='px-5 pt-[18px]'>
+                  <TCardHeader
+                    title='Raportet për shqyrtim'
+                    sub={`Raportuesit e terrenit kanë dërguar ${queue.data?.items.length ?? 0} raporte. Inxhinieri i shqyrton dhe i miraton.`}
+                  />
+                </div>
+                <div className='mt-2'>
+                  {(queue.data?.items ?? []).map((item) => (
+                    <ReviewRow
+                      key={item.report.id}
+                      item={item}
+                      today={today}
+                      canReview={canReview}
+                    />
+                  ))}
+                </div>
+              </TCard>
+            </LoadState>
+          )}
         </Tabs.Panel>
 
         <Tabs.Panel
@@ -633,16 +795,25 @@ const TerreniListPage = () => {
         opened={picking}
         onClose={() => setPicking(false)}
       />
-      <ReviewPanel
-        report={reviewId ? (queued ?? review.data ?? null) : null}
-        loading={Boolean(reviewId) && !queued && review.isLoading}
-        capabilities={me.capabilities}
-        onClose={() =>
-          void navigate(
-            canReview ? terreniReviewQueuePath() : TERRENI_PATHS.LIST,
-          )
-        }
-      />
+      {archiveId && (
+        <ReviewPanel
+          report={review.data ?? null}
+          loading={review.isLoading}
+          capabilities={me.capabilities}
+          onClose={closeArchiveReport}
+          onDecided={closeArchiveReport}
+        />
+      )}
+      {!split && !archiveId && (
+        <ReviewPanel
+          report={reviewId ? (queued ?? review.data ?? null) : null}
+          loading={Boolean(reviewId) && !queued && review.isLoading}
+          capabilities={me.capabilities}
+          onClose={closeReview}
+          pager={pager}
+          onDecided={v2 ? afterDecision : undefined}
+        />
+      )}
     </Box>
   );
 };

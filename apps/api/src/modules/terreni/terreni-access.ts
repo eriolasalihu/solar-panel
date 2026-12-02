@@ -3,6 +3,7 @@ import {
   isAdmin,
   isLogistics,
   isOwner,
+  OWNER_ROLE,
   RoleUser,
 } from '../../common/company-roles';
 import type {
@@ -65,6 +66,7 @@ const CAPABILITIES: Record<TerreniCapability, TerreniAccessLevel[]> = {
   review: ['ADMIN', 'INXHINIER', 'INXHINIER_ASISTENT'],
   manage: ['ADMIN', 'INXHINIER'],
   audit: ['ADMIN'],
+  archive: ['ADMIN', 'INXHINIER', 'INXHINIER_ASISTENT', 'LEXUES'],
 };
 
 export const hasCapability = (
@@ -80,6 +82,7 @@ export const capabilitiesOf = (
   review: hasCapability(access, 'review'),
   manage: hasCapability(access, 'manage'),
   audit: hasCapability(access, 'audit'),
+  archive: hasCapability(access, 'archive'),
 });
 
 /** Staff roles that may be given on "Përdoruesit" (not derived ones). */
@@ -101,6 +104,20 @@ export const REVIEWER_WHERE: Prisma.UserWhereInput = {
         in: [TerreniRole.INXHINIER, TerreniRole.INXHINIER_ASISTENT],
       },
     },
+  ],
+};
+
+/**
+ * Who hears at once of a problem that stops work (SPEC §5.6): the
+ * engineers and the admins (the owners), not the assistants.
+ */
+export const BLOCKING_WHERE: Prisma.UserWhereInput = {
+  active: true,
+  kind: UserKind.STAFF,
+  OR: [
+    { stockRole: StockRole.ADMIN },
+    { terreniRole: TerreniRole.INXHINIER },
+    { employee: { role: OWNER_ROLE } },
   ],
 };
 
