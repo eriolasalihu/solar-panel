@@ -51,13 +51,23 @@ try {
 
 const DEMO = ' (demo)';
 
+/**
+ * Spec B-7: demo data stays out of production. The one exception is an
+ * explicit, owner-approved run with OFERTAT_DEMO_IN_PRODUCTION=yes. Returns
+ * whether this run is against production.
+ */
 function refuseProduction() {
   const url = process.env.DATABASE_URL ?? '';
-  if (process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url)) {
+  const production =
+    process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url);
+  if (production && process.env.OFERTAT_DEMO_IN_PRODUCTION !== 'yes') {
     throw new Error(
       'Ofertat demo data never goes to production (spec B-7): refusing to run against this database.',
     );
   }
+  if (production)
+    console.log('PRODUCTION run (OFERTAT_DEMO_IN_PRODUCTION=yes).');
+  return production;
 }
 
 type Plan = 'DRAFT' | 'SENT' | 'RETURNED' | 'APPROVED' | 'CANCELLED';
@@ -128,7 +138,15 @@ const contextOf = (user: OfertatUser): OfertatContext => {
 // ---------- Create ----------
 
 async function create() {
-  refuseProduction();
+  const production = refuseProduction();
+  // Production: no decision under an owner's name they never made. One
+  // draft, one sent for approval (the owners decide it themselves), one
+  // cancelled.
+  const plans = production
+    ? OFFERS.filter((o) =>
+        ['Fabrika Demo', 'Market Demo', 'Shkolla Demo'].includes(o.client),
+      )
+    : OFFERS;
   process.env.OFERTAT_V1 = 'true';
   const prisma = new PrismaClient();
   let users: OfertatUser[];
@@ -176,7 +194,7 @@ async function create() {
     const offers = app.get(OfertatOffersService);
     const workflow = app.get(OfertatWorkflowService);
 
-    for (const o of OFFERS) {
+    for (const o of plans) {
       const created = (await offers.create(asAuthor, {
         start: OfferStartKind.ZERO,
         projectType: OfferProjectType.KULM,
@@ -247,7 +265,7 @@ async function create() {
         `  ${created.number} · ${o.site} · ${o.panels} panele · ${pass}/${total} · ${route} → ${status}`,
       );
     }
-    console.log(`Ofertat demo offers created (${OFFERS.length}).`);
+    console.log(`Ofertat demo offers created (${plans.length}).`);
   } finally {
     await app.close();
   }
@@ -256,7 +274,11 @@ async function create() {
 // ---------- Remove ----------
 
 async function remove() {
-  refuseProduction();
+  if (refuseProduction()) {
+    throw new Error(
+      'Offers are never deleted in production (A-14): cancel them in the app instead.',
+    );
+  }
   const prisma = new PrismaClient();
   try {
     const demo = await prisma.offer.findMany({

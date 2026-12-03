@@ -104,13 +104,23 @@ const costDay = () => {
   return d;
 };
 
+/**
+ * Spec B-7: demo data stays out of production. The one exception is an
+ * explicit, owner-approved run with OFERTAT_DEMO_IN_PRODUCTION=yes. Returns
+ * whether this run is against production.
+ */
 function refuseProduction() {
   const url = process.env.DATABASE_URL ?? '';
-  if (process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url)) {
+  const production =
+    process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url);
+  if (production && process.env.OFERTAT_DEMO_IN_PRODUCTION !== 'yes') {
     throw new Error(
       'Ofertat demo data never goes to production (spec B-7): refusing to run against this database.',
     );
   }
+  if (production)
+    console.log('PRODUCTION run (OFERTAT_DEMO_IN_PRODUCTION=yes).');
+  return production;
 }
 
 // ---------- Create ----------
