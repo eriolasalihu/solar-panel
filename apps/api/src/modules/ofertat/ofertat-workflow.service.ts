@@ -1,3 +1,4 @@
+import { OFERTAT_TX } from './ofertat-tx';
 import {
   BadRequestException,
   ConflictException,
@@ -438,7 +439,7 @@ export class OfertatWorkflowService {
         },
       );
       return { status: OfferStatus.PRET_MIRATIM };
-    });
+    }, OFERTAT_TX);
     return result;
   }
 
@@ -827,7 +828,7 @@ export class OfertatWorkflowService {
         });
       }
       return { status, decision: body.decision, repeated: false };
-    });
+    }, OFERTAT_TX);
   }
 
   // ---------- 8.9 · the PDF and sending ----------
@@ -1059,7 +1060,7 @@ export class OfertatWorkflowService {
           `krijoi ofertën PDF · v${version.versionNo}${clean ? ', pa miratim (të gjitha kontrollet kalojnë)' : ''}`,
         );
         return { documentId: doc.id, repeated: false };
-      });
+      }, OFERTAT_TX);
     } catch (err) {
       await this.files.remove(stored.storagePath).catch(() => undefined);
       if (forProject)
@@ -1109,7 +1110,7 @@ export class OfertatWorkflowService {
         `ia dërgoi klientit (${sentTo}) më ${fmtDate(sentOn)}`,
       );
       return { status: OfferStatus.E_DERGUAR };
-    });
+    }, OFERTAT_TX);
   }
 
   // ---------- 7.6 · the client's answer ----------
@@ -1241,7 +1242,7 @@ export class OfertatWorkflowService {
         },
       );
       return { status, projectId, needsProject: accepted && !projectId };
-    });
+    }, OFERTAT_TX);
   }
 
   // ---------- 7.2 · new versions and cancelling ----------
@@ -1289,7 +1290,7 @@ export class OfertatWorkflowService {
         },
       );
       return { versionId: next.id, versionNo: next.versionNo };
-    });
+    }, OFERTAT_TX);
   }
 
   /** A wrong offer is cancelled with a note, never deleted (A-14). */
@@ -1329,7 +1330,7 @@ export class OfertatWorkflowService {
         `e anuloi ofertën: ${note}`,
       );
       return { status: OfferStatus.E_ANULUAR };
-    });
+    }, OFERTAT_TX);
   }
 
   // ---------- 7.5 · expiry (daily) ----------
@@ -1379,7 +1380,7 @@ export class OfertatWorkflowService {
           link: `/ofertat/${id}`,
         });
         return 1;
-      });
+      }, OFERTAT_TX);
     }
     return n;
   }

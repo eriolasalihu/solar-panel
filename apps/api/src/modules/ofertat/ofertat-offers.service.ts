@@ -1,3 +1,4 @@
+import { OFERTAT_TX } from './ofertat-tx';
 import {
   BadRequestException,
   ConflictException,
@@ -1157,7 +1158,7 @@ export class OfertatOffersService {
       );
       await this.event(tx, offer.id, version.id, null, 'roja', runText(e));
       return offer;
-    });
+    }, OFERTAT_TX);
     return { id: created.id, number: created.number };
   }
 
@@ -1648,7 +1649,7 @@ export class OfertatOffersService {
           checks: checksFor(e.checks, ctx.can.seeCost),
         },
       };
-    });
+    }, OFERTAT_TX);
   }
 
   /**
@@ -1921,7 +1922,7 @@ export class OfertatOffersService {
           },
         });
         return created;
-      });
+      }, OFERTAT_TX);
       return {
         id: doc.id,
         kind: doc.kind,
