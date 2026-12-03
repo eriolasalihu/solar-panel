@@ -1,3 +1,4 @@
+import { OFERTAT_TX } from './ofertat-tx';
 import {
   BadRequestException,
   ForbiddenException,
@@ -466,7 +467,7 @@ export class OfertatCatalogService {
         });
       }
       return { productId, changed: diffs.length };
-    });
+    }, OFERTAT_TX);
   }
 
   /** "Konfirmo vlerat": the lead engineer vouches for the values. */
@@ -498,7 +499,7 @@ export class OfertatCatalogService {
         },
       });
       return { productId, confirmedAt: spec.confirmedAt };
-    });
+    }, OFERTAT_TX);
   }
 
   /** Keeps the datasheet PDF as a product document and points the spec at it. */
@@ -624,7 +625,7 @@ export class OfertatCatalogService {
         },
       });
       return { id: row.id };
-    });
+    }, OFERTAT_TX);
   }
 }
 

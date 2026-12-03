@@ -1,3 +1,4 @@
+import { OFERTAT_TX } from './ofertat-tx';
 import {
   BadRequestException,
   ForbiddenException,
@@ -394,7 +395,7 @@ export class OfertatLimitsService {
         },
       });
       return { changed: lines };
-    });
+    }, OFERTAT_TX);
   }
 
   /** The cost groups table ("Grupet e detyrueshme të kostos", "Shto grup"). */
@@ -507,7 +508,7 @@ export class OfertatLimitsService {
         },
       });
       return { changed: lines };
-    });
+    }, OFERTAT_TX);
   }
 
   /** The mount/roof table of check C8. */
@@ -568,7 +569,7 @@ export class OfertatLimitsService {
         },
       });
       return { changed: lines };
-    });
+    }, OFERTAT_TX);
   }
 }
 

@@ -1,3 +1,4 @@
+import { OFERTAT_TX } from './ofertat-tx';
 import {
   BadRequestException,
   ForbiddenException,
@@ -395,7 +396,7 @@ export class OfertatRecipesService {
         },
       });
       return { id: r.id };
-    });
+    }, OFERTAT_TX);
   }
 
   /**
@@ -432,7 +433,7 @@ export class OfertatRecipesService {
         },
       });
       return { id };
-    });
+    }, OFERTAT_TX);
   }
 
   /**
@@ -488,6 +489,6 @@ export class OfertatRecipesService {
         },
       });
       return { id, confirmedAt: done.confirmedAt };
-    });
+    }, OFERTAT_TX);
   }
 }
