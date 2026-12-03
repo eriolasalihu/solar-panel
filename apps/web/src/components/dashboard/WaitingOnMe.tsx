@@ -22,16 +22,19 @@ const WaitingOnMe = () => {
   const [open, setOpen] = useState(false);
   const confirming = stock?.requests.find((r) => r.id === confirmId) ?? null;
 
-  // Only the pickups to confirm: tasks are on "Detyrat e mia" above. By
+  // The pickups to confirm and the offers to decide: tasks are on
+  // "Detyrat e mia" above. By
   // the action, not by a missing requestId, so it holds whether or not
   // the API still sends task items (it is dropping them).
   const waiting = (today?.waiting ?? []).filter(
-    (w) => w.action === WaitingAction.CONFIRM_PICKUP,
+    (w) =>
+      w.action === WaitingAction.CONFIRM_PICKUP ||
+      w.action === WaitingAction.DECIDE_OFFER,
   );
   if (waiting.length === 0) return null;
 
   const banner = (item: IWaitingItem) => (
-    <li key={item.id}>
+    <li key={`${item.action}-${item.id}`}>
       <WaitingCard item={item} onConfirm={(i) => setConfirmId(i.requestId)} />
     </li>
   );

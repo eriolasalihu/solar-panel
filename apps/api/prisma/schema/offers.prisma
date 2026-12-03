@@ -1,0 +1,585 @@
+// ---------- Ofertat: Ofertë e re + Roja e ofertës ----------
+// docs/ofertat/OFERTAT-SPEC.md section 5. Replaces Kalkulo behind the flag
+// OFERTAT_V1; Kalkulo's own tables (engineer.prisma) are left as they are.
+//
+// Conventions (as Financa v2): money is integer cents in BigInt columns
+// (…Cents; an Int would stop at €21M), shares are basis points (…Bp),
+// electrical values are exact decimals. Who did what is a plain user id
+// (…ById). Nothing is deleted: a wrong offer is cancelled with a note
+// (cancelledAt / cancelledById / cancelNote). Locked versions, guard runs,
+// approvals, events and client answers are read-only in the database
+// (triggers in the migration) and kept out of "Zhbëj".
+
+enum OfferProjectType {
+  KULM
+  TOKE
+}
+
+enum OfferStatus {
+  DRAFT // being written; saves by itself
+  PRET_MIRATIM // sent to the owners; locked
+  E_KTHYER // returned with a comment; an edit makes a new version
+  E_MIRATUAR // approved as an exception or with a condition; PDF unlocked
+  E_DERGUAR // the PDF was sent to the client
+  E_PRANUAR // the client accepted
+  E_REFUZUAR // the client refused
+  E_SKADUAR // the end date passed without an answer
+  E_ANULUAR // cancelled with a note
+}
+
+enum OfferStartKind {
+  PROJECT // "Nga një projekt"
+  SIMILAR // "Nga një ofertë e ngjashme"
+  ZERO // "Nga zero"
+}
+
+enum OfferPriceSource {
+  MARGIN // from the target margin, up to €100
+  TYPED // typed by hand; the margin follows
+}
+
+enum OfferQtySource {
+  RECIPE
+  MATERIAL_LIST
+  HAND
+}
+
+enum OfferCostSource {
+  PURCHASE // blerje
+  SUPPLIER_QUOTE // ofertë furnitori
+  CONTRACT // kontratë
+  ESTIMATE // vlerësim
+}
+
+enum OfferBasis {
+  PER_PANEL
+  PER_INVERTER
+  PER_KWP
+  FIXED // shumë e plotë
+}
+
+enum OfferDocumentKind {
+  STATICS_REPORT
+  GRID_CONSENT
+  SOIL_STUDY
+  OFFER_PDF
+  OTHER
+}
+
+enum OfferClientAnswerKind {
+  ACCEPTED
+  REFUSED
+}
+
+enum OfferRefusalReason {
+  CMIMI
+  AFATI
+  KONKURRENTI
+  PROJEKTI_U_ANULUA
+  TJETER
+}
+
+enum GuardScope {
+  KULM
+  TOKE
+  ALL
+}
+
+enum GuardEffect {
+  WARN // Vërejtje
+  APPROVE // Kërkon miratim
+  BLOCK // Bllokon
+}
+
+enum GuardTrigger {
+  SAVE // a save point of a draft
+  SEND // sent for approval
+  APPROVE // an owner decided
+  PDF // the PDF was created
+  COST_CHANGE
+  RULE_CHANGE
+  RESEND // "Dërgo përsëri" after expiry
+  MANUAL
+}
+
+enum GuardRoute {
+  SHKALLA_0
+  SHKALLA_1
+  SHKALLA_2
+  BLLOKUAR
+}
+
+enum GuardResultKind {
+  KALON
+  VEREJTJE
+  DESHTON
+  MUNGON
+  BLLOKON
+  MBI_KUFI
+  PA_KUFI
+}
+
+enum OfferApprovalDecision {
+  APPROVED_EXCEPTION // Mirato si përjashtim
+  APPROVED_CONDITION // Mirato me kusht
+  RETURNED // Kthe me koment
+}
+
+enum ProductSpecKind {
+  PANEL
+  INVERTER
+}
+
+enum CostRequirement {
+  DUHET
+  SIPAS_RASTIT
+  JO
+}
+
+// ---------- 5.1 Offers ----------
+
+/// One offer to a client. Its number is permanent and never reused.
+model Offer {
+  id                Int                 @id @default(autoincrement())
+  number            String              @unique // "OF-2026-032"
+  year              Int
+  projectId         Int? // null for an offer started "Nga zero" until linked
+  project           Project?            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  clientName        String
+  siteName          String
+  municipality      String?
+  projectType       OfferProjectType
+  roofType          String? // a key from guard_settings.roof_types (kulm)
+  status            OfferStatus         @default(DRAFT)
+  /// The version shown and worked on (no FK: versions point at the offer).
+  currentVersionId  Int?
+  validUntil        DateTime?           @db.Date
+  preparedById      Int
+  startKind         OfferStartKind
+  copiedFromOfferId Int?
+  versions          OfferVersion[]
+  documents         OfferDocument[]
+  answers           OfferClientAnswer[]
+  events            OfferEvent[]
+  createdById       Int
+  updatedById       Int?
+  cancelledAt       DateTime?
+  cancelledById     Int?
+  cancelNote        String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([projectId])
+  @@index([year])
+  @@index([preparedById])
+}
+
+/// The offer numbers given per year ("OF-{YYYY}-{NNN}"), taken with
+/// UPDATE … RETURNING in the transaction that opens an offer.
+model OfferCounter {
+  year Int @id
+  last Int @default(0)
+}
+
+/// One version of an offer. Locked (lockedAt) when sent for approval or
+/// when its PDF is created; a locked version never changes.
+model OfferVersion {
+  id                       Int              @id @default(autoincrement())
+  offerId                  Int
+  offer                    Offer            @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  versionNo                Int
+  priceCents               BigInt // without VAT
+  priceSource              OfferPriceSource
+  targetMarginBp           Int
+  standardPriceCents       BigInt
+  standardMarginBp         Int
+  vatBp                    Int
+  /// [{ shareBp, label, trigger }], the first one is the advance.
+  paymentPlan              Json
+  validityDays             Int
+  deliveryWeeks            Int
+  deliveryNote             String? // "nga avansi"
+  workmanshipWarrantyYears Int
+  inclusions               String[]
+  exclusions               String[]
+  conditions               String[]
+  promisedYieldKwhKwp      Decimal?         @db.Decimal(8, 2)
+  reserveBp                Int
+  recipeId                 Int?
+  recipeSnapshot           Json?
+  lockedAt                 DateTime?
+  lockedById               Int?
+  techSheet                OfferTechSheet?
+  lines                    OfferLine[]
+  runs                     GuardRun[]
+  approvals                OfferApproval[]
+  createdById              Int
+  updatedById              Int?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  @@unique([offerId, versionNo])
+}
+
+/// The technical sheet of a version. The snapshots copy the datasheet
+/// values used, so an old run can be explained after the catalogue changes.
+model OfferTechSheet {
+  id                Int          @id @default(autoincrement())
+  versionId         Int          @unique
+  version           OfferVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  panelProductId    Int?
+  panelsPerString   Int
+  strings           Int
+  inverterProductId Int?
+  inverters         Int
+  panelSnapshot     Json?
+  inverterSnapshot  Json?
+  tminC             Decimal?     @db.Decimal(5, 1) // per-offer override
+  tcellMaxC         Decimal?     @db.Decimal(5, 1)
+  gridConsentKw     Decimal?     @db.Decimal(10, 2)
+  gridConsentSource String? // "leja" | "typed"
+  mountType         String?
+  pvgisKwhKwp       Decimal?     @db.Decimal(8, 2)
+  sketchPanelCount  Int?
+  createdById       Int
+  updatedById       Int?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+/// One cost line of a version. A quantity typed by hand stays when the
+/// panel count changes and can be reset to the recipe value.
+model OfferLine {
+  id            Int              @id @default(autoincrement())
+  versionId     Int
+  version       OfferVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  sort          Int
+  key           String // stable within the version ("panels", "line-7")
+  costGroupKey  String
+  label         String
+  productId     Int?
+  serviceKey    String?
+  /// The quantity used (the recipe's, or the one typed).
+  qty           Decimal          @db.Decimal(18, 6)
+  unit          String
+  qtySource     OfferQtySource
+  /// What the recipe gives for the version's system (null on a hand line).
+  qtyRecipe     Decimal?         @db.Decimal(18, 6)
+  basis         OfferBasis?
+  factor        Decimal?         @db.Decimal(14, 6)
+  unitCostCents BigInt?
+  costSource    OfferCostSource?
+  costDate      DateTime?        @db.Date
+  currency      String           @default("EUR")
+  leadTimeWeeks Int?
+  isReserve     Boolean          @default(false)
+  excluded      Boolean          @default(false)
+  exclusionNote String?
+  createdById   Int
+  updatedById   Int?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([versionId, key])
+  @@index([versionId, sort])
+}
+
+/// A file kept on an offer: the statics report, the grid consent, the soil
+/// study, or the offer PDF of a version (with whom and when it was sent).
+model OfferDocument {
+  id            Int               @id @default(autoincrement())
+  offerId       Int
+  offer         Offer             @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  versionId     Int?
+  kind          OfferDocumentKind
+  name          String
+  mimeType      String
+  size          Int
+  storagePath   String // relative to the uploads root (R2 or disk)
+  /// The same file on the project's Dokumentet tab, when there is a project.
+  projectFileId Int?
+  /// For an offer PDF: the bytes never change once created (13.5).
+  sha256        String?
+  sentTo        String?
+  sentAt        DateTime?
+  sentById      Int?
+  uploadedById  Int
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime          @default(now())
+
+  @@index([offerId, kind])
+  @@index([versionId])
+}
+
+/// The client's answer to a version (feeds the guard report).
+model OfferClientAnswer {
+  id            Int                   @id @default(autoincrement())
+  offerId       Int
+  offer         Offer                 @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  versionId     Int
+  answer        OfferClientAnswerKind
+  answeredOn    DateTime              @db.Date
+  refusalReason OfferRefusalReason?
+  note          String?
+  recordedById  Int
+  createdAt     DateTime              @default(now())
+
+  @@index([offerId])
+}
+
+// ---------- 5.2 Guard ----------
+
+/// One limit of the guard for a project type. A change adds a new row with
+/// a new validFrom; old rows stay (rule A-2). checkKey is a limit key from
+/// ofertat-limits.ts (a check, or a second limit of one: "A2_margin_floor").
+model GuardRule {
+  id           Int          @id @default(autoincrement())
+  checkKey     String
+  scope        GuardScope
+  limitMin     Decimal?     @db.Decimal(18, 6)
+  limitMax     Decimal?     @db.Decimal(18, 6)
+  unit         String
+  effect       GuardEffect?
+  active       Boolean      @default(true)
+  validFrom    DateTime     @default(now())
+  setById      Int?
+  changeReason String?
+  createdAt    DateTime     @default(now())
+
+  @@index([checkKey, scope, validFrom])
+}
+
+/// The trail of the limits pages ("Ndryshimi i fundit", 8.8): every saved
+/// change of a limit, a setting, the cost groups, the mount table, a
+/// recipe or a datasheet, with who, when, what and why. Append-only.
+model GuardChange {
+  id     Int      @id @default(autoincrement())
+  at     DateTime @default(now())
+  byId   Int
+  /// limits | settings | cost_groups | mount_matrix | recipes | catalog
+  area   String
+  text   String
+  reason String
+  data   Json?
+
+  @@index([at])
+}
+
+/// Settings of the module (section 11): standard margin, value limits,
+/// payment plans, default terms, roof types… The value is JSON.
+model GuardSetting {
+  key         String   @id
+  value       Json
+  updatedById Int?
+  updatedAt   DateTime @updatedAt
+}
+
+/// One stored run of the guard on a version, with what went in and the
+/// limits in force, so a decision can be explained a year later (A-9).
+model GuardRun {
+  id             Int           @id @default(autoincrement())
+  versionId      Int
+  version        OfferVersion  @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  ranAt          DateTime      @default(now())
+  ranById        Int?
+  trigger        GuardTrigger
+  rulesSnapshot  Json
+  inputsSnapshot Json
+  route          GuardRoute
+  nTotal         Int
+  nPass          Int
+  nFail          Int
+  nMissing       Int
+  nWarning       Int
+  nBlock         Int
+  overValue      Boolean
+  results        GuardResult[]
+
+  @@index([versionId, ranAt])
+}
+
+model GuardResult {
+  id        Int             @id @default(autoincrement())
+  runId     Int
+  run       GuardRun        @relation(fields: [runId], references: [id], onDelete: Restrict)
+  checkKey  String
+  value     String // "Tani: …"
+  limitText String // "Kërkohet: …"
+  result    GuardResultKind
+  message   String
+  fixKind   String?
+  fixValue  String?
+
+  @@unique([runId, checkKey])
+}
+
+/// An approval request on a version. Level 1: one row, decided by the
+/// first owner who is not the author. Level 2: one row per owner.
+model OfferApproval {
+  id              Int                    @id @default(autoincrement())
+  versionId       Int
+  version         OfferVersion           @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  level           Int // 1 or 2
+  askedById       Int
+  askedAt         DateTime               @default(now())
+  reason          String
+  clientExpectsBy DateTime?              @db.Date
+  /// Level 2: the owner this row is for. Level 1: who decided.
+  approverId      Int?
+  decision        OfferApprovalDecision?
+  decisionReason  String?
+  conditionText   String?
+  decidedAt       DateTime?
+  validUntil      DateTime?              @db.Date
+  /// Set when the request no longer waits (decided, or closed by the
+  /// other owner's decision on level 1).
+  closedAt        DateTime?
+
+  @@index([versionId])
+  @@index([closedAt, askedAt])
+}
+
+/// The offer's own trail ("Gjurmët e ofertës"). Append-only.
+model OfferEvent {
+  id        Int      @id @default(autoincrement())
+  offerId   Int
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  versionId Int?
+  at        DateTime @default(now())
+  /// null when the guard wrote it ("Roja").
+  actorId   Int?
+  kind      String
+  text      String
+  data      Json?
+
+  @@index([offerId, at])
+}
+
+// ---------- 5.3 Catalogue, recipes, cost groups ----------
+
+/// Datasheet values of a Stoku product. Pmax, Voc and Vdc max stay on
+/// Product (powerWatts, vocVolts, maxDcVolts): one place for each value.
+model ProductSpec {
+  id             Int             @id @default(autoincrement())
+  productId      Int             @unique
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  kind           ProductSpecKind
+  // Panel
+  vmpV           Decimal?        @db.Decimal(8, 3)
+  iscA           Decimal?        @db.Decimal(8, 3)
+  impA           Decimal?        @db.Decimal(8, 3)
+  betaVocPctC    Decimal?        @db.Decimal(6, 4)
+  gammaPmaxPctC  Decimal?        @db.Decimal(6, 4)
+  bifacial       Boolean?
+  // Inverter
+  pacKw          Decimal?        @db.Decimal(10, 3)
+  mpptMinV       Decimal?        @db.Decimal(8, 2)
+  mpptMaxV       Decimal?        @db.Decimal(8, 2)
+  mpptCount      Int?
+  inputsPerMppt  Int?
+  imaxPerMpptA   Decimal?        @db.Decimal(8, 3)
+  /// The datasheet PDF among the product's documents.
+  datasheetDocId Int?
+  enteredById    Int?
+  confirmedById  Int?
+  confirmedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+/// Unit costs with their date and source. A new price adds a row; the
+/// latest row is the current one, and it also updates Product.unitCost.
+model ProductCostPrice {
+  id            Int             @id @default(autoincrement())
+  productId     Int?
+  product       Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// A service without a product ("montim", "transport").
+  serviceKey    String?
+  /// The service's name, for a row without a product.
+  label         String?
+  unitCostCents BigInt
+  unit          String
+  source        OfferCostSource
+  costDate      DateTime        @db.Date
+  currency      String          @default("EUR")
+  note          String?
+  createdById   Int?
+  createdAt     DateTime        @default(now())
+
+  @@index([productId, costDate])
+  @@index([serviceKey, costDate])
+}
+
+model CostGroup {
+  id                 Int             @id @default(autoincrement())
+  key                String          @unique
+  label              String
+  requiredKulm       CostRequirement
+  requiredToke       CostRequirement
+  sort               Int
+  /// The cost card group: pajisjet / konstruksioni / punet.
+  bucket             String
+  /// Financa's budget key the group counts under (spec section 10).
+  financaCategoryKey String?
+  active             Boolean         @default(true)
+  updatedById        Int?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+/// The list of lines and factors for one project type. Used only once the
+/// lead engineer confirms it; editing a confirmed recipe makes a new one.
+model OfferRecipe {
+  id            Int               @id @default(autoincrement())
+  name          String
+  projectType   OfferProjectType
+  roofType      String?
+  mountType     String?
+  reserveBp     Int
+  active        Boolean           @default(true)
+  /// The recipe this one replaced (an edit of a confirmed recipe).
+  replacesId    Int?
+  confirmedById Int?
+  confirmedAt   DateTime?
+  isDemo        Boolean           @default(false)
+  lines         OfferRecipeLine[]
+  createdById   Int?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([projectType, roofType, active])
+}
+
+model OfferRecipeLine {
+  id            Int         @id @default(autoincrement())
+  recipeId      Int
+  recipe        OfferRecipe @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  sort          Int
+  key           String
+  costGroupKey  String
+  label         String
+  productId     Int?
+  serviceKey    String?
+  basis         OfferBasis
+  factor        Decimal     @db.Decimal(14, 6)
+  unit          String
+  leadTimeWeeks Int?
+
+  @@unique([recipeId, key])
+}
+
+/// Which mount type fits which roof (check C8). Empty until Rroni fills it.
+model MountRoofMatrix {
+  id          Int      @id @default(autoincrement())
+  mountType   String
+  roofType    String
+  allowed     Boolean
+  updatedById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([mountType, roofType])
+}

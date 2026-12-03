@@ -54,6 +54,8 @@ export enum WaitingAction {
   CONFIRM_PICKUP = 'CONFIRM_PICKUP',
   OPEN_OFFER = 'OPEN_OFFER',
   OPEN_PROJECT = 'OPEN_PROJECT',
+  /** An offer waits for this owner's decision (Ofertat). */
+  DECIDE_OFFER = 'DECIDE_OFFER',
 }
 
 export enum StockKind {
@@ -133,9 +135,14 @@ export interface IWaitingItem {
   title: string;
   detail: string;
   action: WaitingAction;
-  projectId: number;
+  /** Null for an offer without a project (DECIDE_OFFER). */
+  projectId: number | null;
   /** The request to confirm, for CONFIRM_PICKUP. */
   requestId: number | null;
+  /** The offer to decide, for DECIDE_OFFER. */
+  offerId?: number | null;
+  /** Past the answer deadline (DECIDE_OFFER). */
+  late?: boolean;
 }
 
 export interface IEngineerToday {

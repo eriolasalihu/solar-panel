@@ -28,6 +28,7 @@ import { TrashModule } from './modules/trash/trash.module';
 import { UndoModule } from './modules/undo/undo.module';
 import { SearchModule } from './modules/search/search.module';
 import { TerreniModule } from './modules/terreni/terreni.module';
+import { OfertatModule } from './modules/ofertat/ofertat.module';
 
 @Module({
   imports: [
@@ -60,6 +61,8 @@ import { TerreniModule } from './modules/terreni/terreni.module';
     // Terreni (ground parks): the engineer's blueprint, the field reports
     // from the phone and the review. It replaced the old FieldModule.
     TerreniModule,
+    // Ofertat: the offer and its guard, behind OFERTAT_V1 (replaces Kalkulo).
+    OfertatModule,
     CalendarModule,
     UndoModule,
     TrashModule,

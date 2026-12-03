@@ -142,6 +142,7 @@ export const WAITING_ACTION_LABELS: Record<WaitingAction, string> = {
   [WaitingAction.CONFIRM_PICKUP]: 'Konfirmo',
   [WaitingAction.OPEN_OFFER]: 'Hap ofertën',
   [WaitingAction.OPEN_PROJECT]: 'Hap projektin',
+  [WaitingAction.DECIDE_OFFER]: 'Vendos',
 };
 
 /**

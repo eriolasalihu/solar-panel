@@ -33,7 +33,9 @@ export function useTodayCounts(
   const { data: today } = useEngineerToday();
 
   const waiting = (today?.waiting ?? []).filter(
-    (w) => w.action === WaitingAction.CONFIRM_PICKUP,
+    (w) =>
+      w.action === WaitingAction.CONFIRM_PICKUP ||
+      w.action === WaitingAction.DECIDE_OFFER,
   ).length;
 
   const tasks = canAssign ? given : mine;
