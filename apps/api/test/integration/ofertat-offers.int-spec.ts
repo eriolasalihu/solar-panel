@@ -125,6 +125,12 @@ describe('Ofertat · phase 2, the offer (real database)', () => {
   });
 
   it('refuses to open without a confirmed recipe', async () => {
+    // Other files (ofertat.int-spec) may leave a Tokë recipe active when they
+    // run first, as in CI: this test sets its own starting point.
+    await t.prisma.offerRecipe.updateMany({
+      where: { projectType: 'TOKE' },
+      data: { active: false },
+    });
     const res = await open(u.PRONAR, {
       start: 'ZERO',
       projectType: 'TOKE',
