@@ -65,7 +65,7 @@ const SidebarItem = ({
 
 /**
  * The admin navigation: a navy panel that floats on the page with round
- * corners. Its colours are the `sidebar` tokens, which have their own
+ * corners. Folded, a click anywhere on it opens it. Its colours are the `sidebar` tokens, which have their own
  * values in the dark scheme. The button on its edge folds it to its icons
  * (each with its name on hover, the sections apart by a thin line) and
  * back; the choice is remembered.
@@ -116,10 +116,13 @@ const AppSidebar = () => {
   ];
 
   return (
+    // Folded: a click anywhere on the panel opens it (an icon also goes
+    // to its page).
     <Box
+      onClick={collapsed ? toggle : undefined}
       className={cx(
         'relative flex h-full flex-col rounded-[24px] bg-sidebar py-[22px] text-on-sidebar',
-        collapsed ? 'px-2' : 'px-3.5',
+        collapsed ? 'cursor-pointer px-2' : 'px-3.5',
       )}
     >
       {/* Only admins carry the tag; everyone else just sees the logo. */}
@@ -136,13 +139,18 @@ const AppSidebar = () => {
         withArrow
       >
         <ActionIcon
-          onClick={toggle}
+          onClick={(e) => {
+            // The panel's own click would open it a second time.
+            e.stopPropagation();
+            toggle();
+          }}
           aria-label={collapsed ? 'Hape menunë' : 'Mbylle menunë'}
           aria-expanded={!collapsed}
           radius='xl'
           size={28}
           variant='default'
-          className='absolute -right-3.5 top-[74px] z-10 shadow-card'
+          // On a phone the panel is off screen: its edge button would peek in.
+          className='absolute -right-3.5 top-[74px] z-10 shadow-card max-md:!hidden'
         >
           {collapsed ? (
             <IconChevronRight size={16} stroke={2} />

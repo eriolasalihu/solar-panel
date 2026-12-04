@@ -37,12 +37,16 @@ enum ShipmentStatus {
 
 /// A place where stock is kept, e.g. "Depo A".
 model Warehouse {
-  id        Int       @id @default(autoincrement())
-  name      String    @unique
-  notes     String?
-  products  Product[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id                Int                @id @default(autoincrement())
+  name              String             @unique
+  notes             String?
+  products          Product[]
+  transportRequests TransportRequest[] @relation("TransportRequestFrom")
+  transportReturns  TransportRequest[] @relation("TransportRequestTo")
+  transports        Transport[]        @relation("TransportFrom")
+  transportsIn      Transport[]        @relation("TransportTo")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 /// Someone asks for material (usually for a deal); a manager approves
@@ -98,6 +102,9 @@ model StockMovement {
   request      StockRequest?     @relation(fields: [requestId], references: [id], onDelete: SetNull)
   shipmentId   Int?
   shipment     Shipment?         @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  // Transporti: the OUT movement written at "U ngarkua".
+  transportId  Int?
+  transport    Transport?        @relation(fields: [transportId], references: [id], onDelete: SetNull)
   userId       Int?
   user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt    DateTime          @default(now())
@@ -108,6 +115,7 @@ model StockMovement {
   @@index([requestId])
   @@index([shipmentId])
   @@index([userId])
+  @@index([transportId])
 }
 
 /// Goods on the way, e.g. a container from China.
@@ -186,26 +194,27 @@ enum DamageStatus {
 
 /// Someone found damaged goods (with photos); a stock manager decides.
 model DamageReport {
-  id           Int            @id @default(autoincrement())
-  productId    Int
-  product      Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
-  quantity     Int
-  location     DamageLocation
-  description  String
-  projectId    Int?
-  project      Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  shipmentId   Int?
-  shipment     Shipment?      @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
-  status       DamageStatus   @default(REPORTED)
-  decisionNote String?
-  reportedById Int
-  reportedBy   User           @relation("DamageReportReportedBy", fields: [reportedById], references: [id], onDelete: Restrict)
-  decidedById  Int?
-  decidedBy    User?          @relation("DamageReportDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
-  decidedAt    DateTime?
-  photos       DamagePhoto[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id            Int                   @id @default(autoincrement())
+  productId     Int
+  product       Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  location      DamageLocation
+  description   String
+  projectId     Int?
+  project       Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  shipmentId    Int?
+  shipment      Shipment?             @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  status        DamageStatus          @default(REPORTED)
+  decisionNote  String?
+  reportedById  Int
+  reportedBy    User                  @relation("DamageReportReportedBy", fields: [reportedById], references: [id], onDelete: Restrict)
+  decidedById   Int?
+  decidedBy     User?                 @relation("DamageReportDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt     DateTime?
+  photos        DamagePhoto[]
+  transportLine TransportRequestLine?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
 
   @@index([productId, status])
   @@index([status, createdAt])

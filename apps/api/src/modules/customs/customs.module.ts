@@ -12,5 +12,7 @@ import { CustomsStore } from './customs.store';
   imports: [NotificationsModule, StockModule],
   controllers: [CustomsController],
   providers: [CustomsStore, CustomsService, CustomsReleasesService],
+  // Transporti reads where a product's pieces are (Doganor is one place).
+  exports: [CustomsStore],
 })
 export class CustomsModule {}

@@ -456,7 +456,13 @@ export type ProjectsTab = 'board' | 'issues' | 'how';
 
 /** The tabs of a project's profile, kept in `?tab=` like the page's. */
 export type ProjectProfileTab =
-  'field' | 'material' | 'documents' | 'money' | 'issues' | 'history';
+  | 'field'
+  | 'material'
+  | 'transport'
+  | 'documents'
+  | 'money'
+  | 'issues'
+  | 'history';
 
 /**
  * Every dialog of a project's profile. One is open at a time; some carry

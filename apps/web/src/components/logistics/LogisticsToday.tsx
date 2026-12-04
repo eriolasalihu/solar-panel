@@ -22,6 +22,7 @@ import {
   ShortagesPanel,
   StockArrivals,
 } from '@/components/logistics';
+import { TransportSotCards } from '@/features/transporti/components';
 
 /** A tile's note when it is a problem: red words, the number stays ink. */
 const Alert = ({ children }: { children: ReactNode }) => (
@@ -137,6 +138,8 @@ const LogisticsToday = () => {
             onClick={() => scrollToId('sot-malli')}
           />
         </Box>
+        {/* Transporti: "Ngarko sot" and the requests without a plan. */}
+        <TransportSotCards />
         <Box className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]'>
           <Box id='sot-kerkesat' className='scroll-mt-20'>
             <RequestQueue queue={queue} onQueueChange={setQueue} />

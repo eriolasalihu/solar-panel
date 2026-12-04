@@ -17,6 +17,7 @@ import {
 } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { cx } from '@/components/common';
+import { PhaseMaterialCard } from '@/features/transporti/components';
 import useNotification from '@/hooks/useNotification';
 import {
   formatDay,
@@ -1018,8 +1019,9 @@ const DepText = ({
   const target = detail.phases.find((p) => p.nr === nr);
   const chip =
     'inline-flex items-center gap-1.5 rounded-full bg-surface px-[11px] py-[5px] text-[12.5px] font-semibold ring-1 ring-line';
-  if (!target)
+  if (!target) {
     return <span className={cx(chip, 'text-secondary')}>{text}</span>;
+  }
   const status = target.progress.status;
   const DepIcon =
     status === 'kryer'
@@ -1164,6 +1166,13 @@ const PhaseTab = ({
         phase={phase}
         canResolve={capabilities.review}
       />
+
+      {!isPara && (
+        <PhaseMaterialCard
+          projectId={detail.project.id}
+          phaseCode={phase.code}
+        />
+      )}
 
       {!na && <PhaseNotes phase={phase} />}
 

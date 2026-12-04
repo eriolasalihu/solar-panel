@@ -19,6 +19,7 @@ import {
   IconSquareCheckFilled,
   IconSquareHalf,
   IconTool,
+  IconTruckDelivery,
   type Icon,
 } from '@tabler/icons-react';
 import {
@@ -500,6 +501,13 @@ export const PROJECT_PROFILE_TABS: {
     fromStage: 3,
     skipStages: [4, 5],
   },
+  // Transporti (behind TRANSPORTI_V1, useProjectProfileTab hides it while
+  // off): "a tab inside every project" (the design), from the first stage.
+  {
+    value: 'transport',
+    label: 'Transporti',
+    icon: IconTruckDelivery,
+  },
   { value: 'documents', label: 'Dokumentet', icon: IconFileText },
   { value: 'money', label: 'Paratë', icon: IconCash },
   { value: 'issues', label: 'Problemet', icon: IconTool },
@@ -508,6 +516,7 @@ export const PROJECT_PROFILE_TABS: {
 
 /** In stage 3 Materiali only these: the material is written down there. */
 export const MATERIAL_STAGE_TABS: ProjectProfileTab[] = [
+  'transport',
   'documents',
   'money',
   'history',

@@ -134,6 +134,8 @@ model FinanceBill {
   lines         FinanceBillLine[]
   checks        FinanceBillCheck[]
   creditNotes   FinanceCreditNote[]
+  /// Transporti: the trips a carrier's bill pays (Erza matches them).
+  transports    Transport[]
   createdById   Int?
   updatedById   Int?
   cancelledAt   DateTime?

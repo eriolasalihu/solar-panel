@@ -113,7 +113,8 @@ const StatCard = ({
         </Box>
         <Text
           className={cx(
-            'mt-2 text-[28px] font-extrabold leading-none tabular-nums',
+            // A phone's half-width tile: smaller, and the amount on one line.
+            'mt-2 whitespace-nowrap text-[18px] font-extrabold leading-none tracking-tight tabular-nums sm:text-[28px] sm:tracking-normal',
             valueClass,
           )}
         >

@@ -29,6 +29,7 @@ import { UndoModule } from './modules/undo/undo.module';
 import { SearchModule } from './modules/search/search.module';
 import { TerreniModule } from './modules/terreni/terreni.module';
 import { OfertatModule } from './modules/ofertat/ofertat.module';
+import { TransportiModule } from './modules/transporti/transporti.module';
 
 @Module({
   imports: [
@@ -63,6 +64,8 @@ import { OfertatModule } from './modules/ofertat/ofertat.module';
     TerreniModule,
     // Ofertat: the offer and its guard, behind OFERTAT_V1 (replaces Kalkulo).
     OfertatModule,
+    // Transporti: material moving inside Kosovo, behind TRANSPORTI_V1.
+    TransportiModule,
     CalendarModule,
     UndoModule,
     TrashModule,

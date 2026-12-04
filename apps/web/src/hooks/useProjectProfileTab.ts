@@ -5,6 +5,7 @@ import {
   STAGE_BY_KEY,
 } from '@/config';
 import { ProjectStage, type ProjectProfileTab } from '@/interfaces';
+import { useTransportiMe } from '@/features/transporti/queries';
 
 /**
  * The open tab of a project's profile, kept in `?tab=` so a link (or a
@@ -20,13 +21,21 @@ import { ProjectStage, type ProjectProfileTab } from '@/interfaces';
 export function useProjectProfileTab(stage: ProjectStage) {
   const [params, setParams] = useSearchParams();
   const number = STAGE_BY_KEY[stage].number;
-  const tabs = PROJECT_PROFILE_TABS.filter((t) =>
-    stage === ProjectStage.MATERIAL
-      ? MATERIAL_STAGE_TABS.includes(t.value)
-      : (t.fromStage === undefined || number >= t.fromStage) &&
-        !t.skipStages?.includes(number),
+  // "Transporti" only while the server's TRANSPORTI_V1 is on.
+  const transport = useTransportiMe().on;
+  const tabs = PROJECT_PROFILE_TABS.filter(
+    (t) =>
+      (t.value !== 'transport' || transport) &&
+      (stage === ProjectStage.MATERIAL
+        ? MATERIAL_STAGE_TABS.includes(t.value)
+        : (t.fromStage === undefined || number >= t.fromStage) &&
+          !t.skipStages?.includes(number)),
   );
-  const first = tabs.find((t) => t.value !== 'field')?.value ?? 'documents';
+  // Before stage 3 nothing moves yet: Transporti is there, not the landing tab.
+  const first =
+    tabs.find(
+      (t) => t.value !== 'field' && (t.value !== 'transport' || number >= 3),
+    )?.value ?? 'documents';
   const tab = tabs.find((t) => t.value === params.get('tab'))?.value ?? first;
 
   const setTab = (next: ProjectProfileTab) =>

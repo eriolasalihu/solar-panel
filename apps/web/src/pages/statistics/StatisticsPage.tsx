@@ -7,6 +7,7 @@ import {
   IconTrophy,
 } from '@tabler/icons-react';
 import { ColumnChart } from '@/components/charts';
+import { TransportDecisions } from '@/features/transporti/components';
 import { CountUp, DpPageHeader, LoadState, Panel } from '@/components/common';
 import {
   OpenLink,
@@ -134,6 +135,7 @@ const StatisticsPage = () => {
           />
         }
       />
+      <TransportDecisions />
       <LoadState
         loading={stats.loading}
         rows={4}
