@@ -154,7 +154,11 @@ const StockPage = () => {
                   value,
                   label: (
                     <span className='flex items-center gap-2 text-[15px]'>
-                      <KindIcon size={17} aria-hidden />
+                      <KindIcon
+                        size={17}
+                        aria-hidden
+                        className='min-w-[17px] shrink-0'
+                      />
                       {label}
                     </span>
                   ),

@@ -19,7 +19,15 @@
 // Rows are written straight, not through the services: demo trips move no
 // stock (no OUT movement). Open requests do reserve, as real ones would.
 // Recognisable by the numbers below, the vehicle names, ZHD-DEMO-TR and the
-// offers OF-DEMO-TR-*. Never in production.
+// offers OF-DEMO-TR-*.
+//
+// Production only with an explicit opt-in (Eriola, 2026-12-04, "just to see
+// on production how it goes"):
+//   TRANSPORTI_DEMO_IN_PRODUCTION=yes npm run seed:transporti:demo
+// There it uses only demo projects (the kulm demo Ferizaj, the ground demos
+// Rahovec and Podujevë), demo products (DEMO-OF-* and DEMO-TR-*), the real
+// people's accounts (Bes, Agon, Rron, Erza), carriers named "(demo)", and
+// writes no offers and no photo files (uploads live on Render's disk).
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -35,6 +43,8 @@ import {
   OfferStartKind,
   OfferStatus,
   PrismaClient,
+  ProductCategory,
+  StockUnit,
   TransportClaimStatus,
   TransportKind,
   TransportLineCondition,
@@ -58,9 +68,32 @@ const DEMO_PNG = Buffer.from(
   'base64',
 );
 const url = process.env.DATABASE_URL ?? '';
-if (process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url)) {
-  throw new Error('Transporti demo data never goes to production.');
+const PROD = process.env.NODE_ENV === 'production' || /neon\.tech/i.test(url);
+if (PROD && process.env.TRANSPORTI_DEMO_IN_PRODUCTION !== 'yes') {
+  throw new Error(
+    'Transporti demo data goes to production only with TRANSPORTI_DEMO_IN_PRODUCTION=yes.',
+  );
 }
+
+/** Who plays Besi, Agoni, Rroni and Erza (production names differ). */
+const PEOPLE: Record<string, string> = PROD
+  ? { Besi: 'Bes', Agoni: 'Agon', Rroni: 'Rron', Erza: 'Erza' }
+  : { Besi: 'Besi', Agoni: 'Agoni', Rroni: 'Rroni', Erza: 'Erza' };
+/** The three demo projects: «Fabrika Vushtrri», «Drenas», «Klinë». */
+const PROJECT_CODES = PROD
+  ? ['TERRENI-KULM-DEMO-FERIZAJ', 'PRJ-2026-013', 'PRJ-2026-014']
+  : ['TERRENI-KULM-DEMO-FERIZAJ', 'TERRENI-DEMO-DRENAS', 'TERRENI-DEMO-KLINE'];
+const CARRIERS = PROD
+  ? ['Transportuesi A (demo)', 'Transportuesi B (demo)']
+  : ['Transportuesi A', 'Transportuesi B'];
+/** Production: demo products only. */
+const DEMO_SUPPLIER = 'Furnitori demo (Ofertat)';
+const DEMO_PRODUCTS = {
+  panel: 'DEMO-OF-PNL-580N',
+  inverter: 'DEMO-OF-INV-100K',
+  construction: 'DEMO-TR-KON',
+  cable: 'DEMO-TR-KAB',
+};
 
 const prisma = new PrismaClient();
 
@@ -143,7 +176,7 @@ async function remove() {
     await prisma.projectItem.deleteMany({
       where: {
         projectId: projects.vushtrri.id,
-        productId: { in: [42, 49, 51, 52] },
+        productId: { in: await productIds() },
       },
     });
   }
@@ -211,11 +244,16 @@ async function remove() {
 }
 
 async function demoProjects(required = true) {
-  const [vushtrri, drenas, kline] = await Promise.all([
-    prisma.project.findUnique({ where: { code: 'TERRENI-KULM-DEMO-FERIZAJ' } }),
-    prisma.project.findUnique({ where: { code: 'TERRENI-DEMO-DRENAS' } }),
-    prisma.project.findUnique({ where: { code: 'TERRENI-DEMO-KLINE' } }),
-  ]);
+  const [vushtrri, drenas, kline] = await Promise.all(
+    PROJECT_CODES.map((code) => prisma.project.findUnique({ where: { code } })),
+  );
+  // Production: never a real project.
+  if (
+    PROD &&
+    [vushtrri, drenas, kline].some((p) => p && !/^Demo/.test(p.title))
+  ) {
+    throw new Error('A production project picked for the demo is not a demo.');
+  }
   if (!vushtrri || !drenas || !kline) {
     if (!required) return null;
     throw new Error(
@@ -225,7 +263,90 @@ async function demoProjects(required = true) {
   return { vushtrri, drenas, kline };
 }
 
-async function user(name: string) {
+/** The four products of the demo: by id locally, demo ones in production. */
+async function products() {
+  if (!PROD) {
+    const byId = (id: number) =>
+      prisma.product.findUniqueOrThrow({ where: { id } });
+    return {
+      panel: await byId(42),
+      inverter: await byId(49),
+      construction: await byId(51),
+      cable: await byId(52),
+    };
+  }
+  const supplier = await prisma.supplier.findFirstOrThrow({
+    where: { name: DEMO_SUPPLIER },
+  });
+  const find = (sku: string) =>
+    prisma.product.findUniqueOrThrow({ where: { sku } });
+  const make = (
+    sku: string,
+    name: string,
+    category: ProductCategory,
+    unit: StockUnit,
+  ) =>
+    prisma.product.upsert({
+      where: { sku },
+      create: {
+        sku,
+        name,
+        category,
+        unit,
+        supplierId: supplier.id,
+        unitCost: 0,
+        salePrice: 0,
+      },
+      update: {},
+    });
+  return {
+    panel: await find(DEMO_PRODUCTS.panel),
+    inverter: await find(DEMO_PRODUCTS.inverter),
+    construction: await make(
+      DEMO_PRODUCTS.construction,
+      'Konstruksion demo (Transporti)',
+      ProductCategory.MOUNTING,
+      StockUnit.PIECE,
+    ),
+    cable: await make(
+      DEMO_PRODUCTS.cable,
+      'Kabllo DC demo (Transporti)',
+      ProductCategory.CABLE,
+      StockUnit.METER,
+    ),
+  };
+}
+
+/** The ids of the demo's products, for removal (creates nothing). */
+async function productIds() {
+  if (!PROD) return [42, 49, 51, 52];
+  const rows = await prisma.product.findMany({
+    where: { sku: { in: Object.values(DEMO_PRODUCTS) } },
+    select: { id: true },
+  });
+  return rows.map((r) => r.id);
+}
+
+/** The demo photo of the return KR-120 (local only). */
+async function returnPhoto(requestId: number, userId: number) {
+  const photoPath = `transport/kerkesa-${requestId}/demo.png`;
+  const uploads = resolve(process.env.UPLOADS_DIR || './uploads');
+  await mkdir(dirname(join(uploads, photoPath)), { recursive: true });
+  await writeFile(join(uploads, photoPath), DEMO_PNG);
+  await prisma.transportPhoto.create({
+    data: {
+      requestId,
+      kind: TransportPhotoKind.KTHIM,
+      storagePath: photoPath,
+      mime: 'image/png',
+      size: DEMO_PNG.length,
+      createdById: userId,
+    },
+  });
+}
+
+async function user(role: string) {
+  const name = PEOPLE[role]!;
   const u = await prisma.user.findFirst({ where: { fullName: name } });
   if (!u) throw new Error(`User "${name}" is missing.`);
   return u;
@@ -244,13 +365,8 @@ async function create() {
       where: { name: 'Depoja Prishtinë' },
     })) ??
     (await prisma.warehouse.findFirstOrThrow({ orderBy: { id: 'asc' } }));
-  const product = async (id: number) =>
-    prisma.product.findUniqueOrThrow({ where: { id } });
   // Panels (36 per pallet), inverter, construction, DC cable.
-  const panel = await product(42);
-  const inverter = await product(49);
-  const construction = await product(51);
-  const cable = await product(52);
+  const { panel, inverter, construction, cable } = await products();
   if (!panel.piecesPerPallet) {
     await prisma.product.update({
       where: { id: panel.id },
@@ -284,8 +400,8 @@ async function create() {
       },
       select: { id: true },
     }));
-  const carrierA = await carrierOf('Transportuesi A');
-  const carrierB = await carrierOf('Transportuesi B');
+  const carrierA = await carrierOf(CARRIERS[0]!);
+  const carrierB = await carrierOf(CARRIERS[1]!);
   const [van, trailer, crane] = await Promise.all([
     prisma.transportVehicle.create({
       data: {
@@ -300,7 +416,7 @@ async function create() {
     prisma.transportVehicle.create({
       data: {
         name: VEHICLES[1],
-        carrier: 'Transportuesi A',
+        carrier: CARRIERS[0],
         carrierSupplierId: carrierA.id,
         size: TransportTruckAccess.TRAILER,
         maxKg: 24000,
@@ -312,7 +428,7 @@ async function create() {
     prisma.transportVehicle.create({
       data: {
         name: VEHICLES[2],
-        carrier: 'Transportuesi B',
+        carrier: CARRIERS[1],
         carrierSupplierId: carrierB.id,
         size: TransportTruckAccess.KAMION,
         maxKg: 12000,
@@ -793,33 +909,26 @@ async function create() {
     },
   });
   // A return goes with its photo (kind 5): a 1×1 picture under UPLOADS_DIR.
-  const photoPath = `transport/kerkesa-${kr120.id}/demo.png`;
-  const uploads = resolve(process.env.UPLOADS_DIR || './uploads');
-  await mkdir(dirname(join(uploads, photoPath)), { recursive: true });
-  await writeFile(join(uploads, photoPath), DEMO_PNG);
-  await prisma.transportPhoto.create({
-    data: {
-      requestId: kr120.id,
-      kind: TransportPhotoKind.KTHIM,
-      storagePath: photoPath,
-      mime: 'image/png',
-      size: DEMO_PNG.length,
-      createdById: rroni.id,
-    },
-  });
+  // Not in production: the file would land on this machine, not on Render.
+  if (!PROD) await returnPhoto(kr120.id, rroni.id);
 
   // KR-121: straight from a Furnitor to the site (nothing reserved in the depot).
-  const vendor = await prisma.supplier.findFirst({
-    where: {
-      status: FinanceSupplierStatus.ACTIVE,
-      OR: [
-        { supplierType: null },
-        { supplierType: { not: FinanceSupplierType.TRANSPORT } },
-      ],
-    },
-    select: { id: true },
-    orderBy: { id: 'asc' },
-  });
+  const vendor = PROD
+    ? await prisma.supplier.findFirst({
+        where: { name: DEMO_SUPPLIER },
+        select: { id: true },
+      })
+    : await prisma.supplier.findFirst({
+        where: {
+          status: FinanceSupplierStatus.ACTIVE,
+          OR: [
+            { supplierType: null },
+            { supplierType: { not: FinanceSupplierType.TRANSPORT } },
+          ],
+        },
+        select: { id: true },
+        orderBy: { id: 'asc' },
+      });
   if (vendor) {
     await prisma.transportRequest.create({
       data: {
@@ -843,10 +952,13 @@ async function create() {
   });
 
   // ---- The budget: a draft offer per project with a transport line ----
-  const budgets: [typeof vushtrri, string, number][] = [
-    [vushtrri, OFFERS[0], 160000],
-    [drenas, OFFERS[1], 390000],
-  ];
+  // Production: no offers (they are permanent there, rule A-14).
+  const budgets: [typeof vushtrri, string, number][] = PROD
+    ? []
+    : [
+        [vushtrri, OFFERS[0], 160000],
+        [drenas, OFFERS[1], 390000],
+      ];
   for (const [project, number, cents] of budgets) {
     const offer = await prisma.offer.create({
       data: {
