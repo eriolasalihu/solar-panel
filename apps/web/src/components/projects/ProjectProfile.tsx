@@ -18,6 +18,11 @@ import ProjectMoneyV2 from '@/features/finance/components/ProjectMoneyV2';
 import { useFinanceStatus } from '@/features/finance/queries';
 import { terreniProjectPath } from '@/features/terreni/routes';
 import {
+  ProjectDeliveryNotes,
+  ProjectTransportMoney,
+  ProjectTransportTab,
+} from '@/features/transporti/components';
+import {
   AlertList,
   NextStepCard,
   ProfileActionBar,
@@ -74,11 +79,13 @@ const FieldTab = () => {
 /** Stage 3 Materiali writes its material down here, above the papers. */
 const DocumentsTab = () => {
   const stage = useStageFilter();
+  const { project } = useProjectActions();
   return (
     <>
       {stage.stage === ProjectStage.MATERIAL && <ProjectMaterialDocsSection />}
       <ProjectOffersSection />
       <ProjectDocumentsSection />
+      <ProjectDeliveryNotes projectId={project.id} />
     </>
   );
 };
@@ -91,15 +98,26 @@ const DocumentsTab = () => {
 const MoneyTab = () => {
   const { project } = useProjectActions();
   const { data: status } = useFinanceStatus();
-  if (status?.enabled && status.can.viewProjectMoney) {
-    return (
-      <ProjectMoneyV2
-        projectId={project.id}
-        fallback={<ProjectPaymentsSection />}
-      />
-    );
-  }
-  return <ProjectPaymentsSection />;
+  return (
+    <>
+      {status?.enabled && status.can.viewProjectMoney ? (
+        <ProjectMoneyV2
+          projectId={project.id}
+          fallback={<ProjectPaymentsSection />}
+        />
+      ) : (
+        <ProjectPaymentsSection />
+      )}
+      {/* L4 Financa: the transport cost shows in the project's Paratë. */}
+      <ProjectTransportMoney projectId={project.id} />
+    </>
+  );
+};
+
+/** Transporti (behind TRANSPORTI_V1): everything about this project's transport. */
+const TransportTab = () => {
+  const { project } = useProjectActions();
+  return <ProjectTransportTab projectId={project.id} />;
 };
 
 const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
@@ -110,6 +128,7 @@ const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
       <ProjectMaterialSection />
     </>
   ),
+  transport: () => <TransportTab />,
   documents: DocumentsTab,
   money: () => <MoneyTab />,
   issues: () => (

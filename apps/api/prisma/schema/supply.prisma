@@ -2,35 +2,40 @@
 
 /// Manufacturer or exporter that ACSOLAR buys products from (mostly China).
 model Supplier {
-  id               Int                          @id @default(autoincrement())
-  name             String
-  country          String                       @default("China")
-  contactName      String?
-  email            String?
-  phone            String?
-  notes            String?
-  products         Product[]
+  id                    Int                          @id @default(autoincrement())
+  name                  String
+  country               String                       @default("China")
+  contactName           String?
+  email                 String?
+  phone                 String?
+  notes                 String?
+  products              Product[]
   /// Every product this supplier sells, not only the ones where it is the
   /// main supplier.
-  productLinks     ProductSupplier[]
-  shipments        Shipment[]
-  customsShipments CustomsShipment[]
-  financeContracts FinanceContract[]
+  productLinks          ProductSupplier[]
+  shipments             Shipment[]
+  customsShipments      CustomsShipment[]
+  financeContracts      FinanceContract[]
   // Financa v2: fiscal data, the name as Pro-Data writes it ("Subjekti"),
   // the supplier type, and the money-out records.
-  nui              String?
-  vatNo            String?
-  address          String?
-  prodataName      String?
-  supplierType     FinanceSupplierType?
-  status           FinanceSupplierStatus        @default(ACTIVE)
-  bankAccounts     FinanceSupplierBankAccount[]
-  bills            FinanceBill[]
-  creditNotes      FinanceCreditNote[]
-  supplierPayments FinanceSupplierPayment[]
-  plannedPayments  FinancePlannedPayment[]
-  createdAt        DateTime                     @default(now())
-  updatedAt        DateTime                     @updatedAt
+  nui                   String?
+  vatNo                 String?
+  address               String?
+  prodataName           String?
+  supplierType          FinanceSupplierType?
+  status                FinanceSupplierStatus        @default(ACTIVE)
+  bankAccounts          FinanceSupplierBankAccount[]
+  bills                 FinanceBill[]
+  creditNotes           FinanceCreditNote[]
+  supplierPayments      FinanceSupplierPayment[]
+  plannedPayments       FinancePlannedPayment[]
+  // Transporti: a carrier (type TRANSPORT) and a Furnitor ACE collects from.
+  transportVehicles     TransportVehicle[]           @relation("TransportVehicleCarrier")
+  transportsCarried     Transport[]                  @relation("TransportCarrier")
+  transportsFrom        Transport[]                  @relation("TransportFromSupplier")
+  transportRequestsFrom TransportRequest[]           @relation("TransportRequestFromSupplier")
+  createdAt             DateTime                     @default(now())
+  updatedAt             DateTime                     @updatedAt
 }
 
 /// Something ACSOLAR sells: a panel model, an inverter, a battery...
@@ -77,6 +82,15 @@ model Product {
   customsReservations CustomsReservation[]
   customsReleases     CustomsRelease[]
   customsSettings     CustomsProductSettings?
+  // ---- Transporti: the packing list (blueprint §5.1). Unknown: asked in pieces ----
+  piecesPerPallet     Int?
+  palletWeightKg      Int?
+  palletStackable     Boolean?
+  /// Rule 7: three or four lines from the maker's manual, shown at the truck.
+  transportHandling   String[]                @default([])
+  handlingManualUrl   String?
+  transportLines      TransportRequestLine[]
+  transportDepotLines TransportDepotLine[]
   // Ofertat: datasheet values and dated unit costs.
   offerSpec           ProductSpec?
   costPrices          ProductCostPrice[]

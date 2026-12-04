@@ -1,0 +1,422 @@
+// ---------- Transporti: material moving inside Kosovo ----------
+// docs/transporti/ (blueprint v1, 25 Nov 2026, and the design boards in
+// canvas/project): the project's tab "Transporti", Besi's board (Stoku →
+// Transporti) with the vehicles, the request and the plan as pages, the two
+// phone screens (load at the depot, receive on site) with photos and
+// signatures, returns, trips straight from customs, prices and claims.
+// Behind TRANSPORTI_V1.
+//
+// Stock: the lines of a request that are not loaded yet are reserved
+// (stock-quantities.ts adds them to "Rezervuar"), so nobody else takes that
+// material. Loading writes the OUT movement (StockMovement.transportId).
+// Receiving changes no depot stock: the material is "në objekt".
+
+/// The request's state. Once planned, its trip carries the rest.
+enum TransportRequestStatus {
+  KERKUAR // sent, waits for Besi's plan (stock reserved)
+  PLANIFIKUAR // on a trip
+  ANULUAR
+}
+
+/// The trip's state (blueprint §3). MBYLLUR: Besi confirmed the final price.
+enum TransportStatus {
+  PLANIFIKUAR // vehicle, day and hour set; the fletëdërgesa is written
+  NE_RRUGE // "U ngarkua" at the depot: out of stock, on the road
+  DOREZUAR // "U pranua" on site
+  MBYLLUR
+  ANULUAR // before loading; its requests wait for a new plan
+}
+
+/// The five kinds of trip. The app makes DOREZIM_NE_OBJEKT, DIREKT_NGA_DOGANA
+/// (from a customs release) and KTHIM (back to the depot).
+enum TransportKind {
+  DOREZIM_NE_OBJEKT // depo → objekt
+  DIREKT_NGA_DOGANA // dogana → objekt
+  HYRJE_NE_DEPO // dogana or furnitor → depo
+  MES_DEPOVE // depo ↔ depo
+  KTHIM // objekt → depo
+}
+
+/// How the pallets come off the truck on this site.
+enum TransportUnloading {
+  PIRUN // forklift / Manitou on site
+  VINC // a crane on site (a roof)
+  KAMION_ME_VINC // the truck must bring its own crane
+  DORE // by hand (small loads)
+}
+
+/// The biggest truck that can get to the site.
+enum TransportTruckAccess {
+  TRAILER // a full trailer (24 t)
+  KAMION // a rigid truck
+  FURGON // only a van
+}
+
+/// The receiver's answer at the truck.
+enum TransportReceipt {
+  NE_RREGULL // "Krejt në rregull"
+  ME_VEREJTJE // "Ka dëmtim ose mungesë": see the lines
+}
+
+/// A returned piece: back to free stock, or to "Dëmtuar".
+enum TransportLineCondition {
+  MIRE
+  DEMTUAR
+}
+
+/// The photos the phone screens take (what a claim needs: DMEGC manual).
+enum TransportPhotoKind {
+  NGARKESA // the load from behind, at the depot
+  RRIPAT // the straps
+  PALETA // a damaged pallet, on site
+  PANELET // the damaged panels
+  KTHIM // what goes back
+}
+
+/// What became of pieces that did not arrive (blueprint §6): they stay
+/// "në rrugë" until Besi settles them.
+enum TransportMissingOutcome {
+  ARRITEN // came later (a second drop, found on the truck)
+  HUMBEN // lost: part of the claim, written off the project
+}
+
+enum TransportClaimStatus {
+  HAPUR // prepared for the carrier
+  MBYLLUR // settled
+}
+
+/// "Automjetet": set once by Besi. ACE's own (carrier null) or a carrier's.
+model TransportVehicle {
+  id                Int                   @id @default(autoincrement())
+  name              String // "Furgoni i ACE-s", "rimorkio 13,6 m"
+  /// null: ACE's own vehicle.
+  carrier           String?
+  /// Which sites it can get to (compared with the site's access).
+  size              TransportTruckAccess
+  maxKg             Int
+  palletPlaces      Int
+  /// Unloads by itself (a crane truck).
+  hasCrane          Boolean               @default(false)
+  /// The usual price of a trip, in cents.
+  priceCents        Int?
+  /// ACE's own vehicle: the rate per kilometre, in cents (rule 8, with Erza).
+  ratePerKmCents    Int?
+  /// The carrier as a Furnitor of type TRANSPORT (blueprint §7 Financa).
+  carrierSupplierId Int?
+  carrierSupplier   Supplier?             @relation("TransportVehicleCarrier", fields: [carrierSupplierId], references: [id], onDelete: SetNull)
+  note              String?
+  active            Boolean               @default(true)
+  trips             Transport[]
+  /// The usual price of each route (blueprint §9, §12): to one site.
+  routePrices       TransportRoutePrice[]
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([carrierSupplierId])
+}
+
+/// A vehicle's usual price to one site (depot → that project). It wins
+/// over the per-km rate and the vehicle's usual price.
+model TransportRoutePrice {
+  id         Int              @id @default(autoincrement())
+  vehicleId  Int
+  vehicle    TransportVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  projectId  Int
+  project    Project          @relation("TransportRoutePrice", fields: [projectId], references: [id], onDelete: Cascade)
+  priceCents Int
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([vehicleId, projectId])
+  @@index([projectId])
+}
+
+/// "Objekti: si pranohet materiali": filled in once per project; every
+/// request takes these from here (blueprint §2a.6).
+model TransportSiteProfile {
+  projectId        Int                  @id
+  project          Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  truckAccess      TransportTruckAccess
+  unloading        TransportUnloading
+  /// e.g. "Vinç 25 t, i rezervuar deri më 30 nëntor"
+  liftingNote      String?
+  /// Where the pallets stand: dry, level.
+  palletPlace      String
+  receiverId       Int
+  receiver         User                 @relation("TransportSiteReceiver", fields: [receiverId], references: [id], onDelete: Restrict)
+  backupReceiverId Int?
+  backupReceiver   User?                @relation("TransportSiteBackupReceiver", fields: [backupReceiverId], references: [id], onDelete: SetNull)
+  /// e.g. "07:00–15:00"
+  receivingHours   String
+  /// How many pallets may wait on site.
+  maxPalletsOnSite Int?
+  /// One way from the depot, for the rate per km of ACE's own vehicle.
+  distanceKm       Int?
+  note             String?
+  updatedById      Int?
+  updatedBy        User?                @relation("TransportSiteUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([receiverId])
+  @@index([backupReceiverId])
+  @@index([updatedById])
+}
+
+/// Kërkesa: who needs what, where and by when. Written by the engineer from
+/// the project's tab. Planned onto a trip by Besi.
+model TransportRequest {
+  id               Int                    @id @default(autoincrement())
+  number           String                 @unique // KR-YYYY-NNN
+  /// DOREZIM_NE_OBJEKT (depot → site, reserves the stock),
+  /// DIREKT_NGA_DOGANA (a customs release → site) or KTHIM (site → depot).
+  kind             TransportKind          @default(DOREZIM_NE_OBJEKT)
+  projectId        Int
+  project          Project                @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  fromWarehouseId  Int?
+  fromWarehouse    Warehouse?             @relation("TransportRequestFrom", fields: [fromWarehouseId], references: [id], onDelete: SetNull)
+  /// Straight from a Furnitor to the site (the "Furnitori vendor → objekt"
+  /// row): no depot stock is reserved or taken out.
+  fromSupplierId   Int?
+  fromSupplier     Supplier?              @relation("TransportRequestFromSupplier", fields: [fromSupplierId], references: [id], onDelete: SetNull)
+  /// A return: the depot it goes back to.
+  toWarehouseId    Int?
+  toWarehouse      Warehouse?             @relation("TransportRequestTo", fields: [toWarehouseId], references: [id], onDelete: SetNull)
+  /// Straight from customs: the release (ZHD-…) it carries.
+  customsReleaseId Int?
+  customsRelease   CustomsRelease?        @relation(fields: [customsReleaseId], references: [id], onDelete: SetNull)
+  /// The Terreni phase it is for ("për fazën 7.4").
+  phaseId          Int?
+  phase            TerreniPhase?          @relation(fields: [phaseId], references: [id], onDelete: SetNull)
+  /// A return: empty pallets that go back too.
+  emptyPallets     Int?
+  /// null: a return «Pa afat».
+  neededBy         DateTime?              @db.Date
+  unloading        TransportUnloading
+  receiverId       Int
+  receiver         User                   @relation("TransportRequestReceiver", fields: [receiverId], references: [id], onDelete: Restrict)
+  note             String?
+  status           TransportRequestStatus @default(KERKUAR)
+  requestedById    Int
+  requestedBy      User                   @relation("TransportRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  transportId      Int?
+  transport        Transport?             @relation(fields: [transportId], references: [id], onDelete: SetNull)
+  cancelledAt      DateTime?
+  cancelledById    Int?
+  cancelledBy      User?                  @relation("TransportRequestCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancelReason     String?
+  /// Sent by the form, so a repeated call makes no second request.
+  clientKey        String?                @unique
+  lines            TransportRequestLine[]
+  photos           TransportPhoto[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  @@index([projectId, status])
+  @@index([status])
+  @@index([transportId])
+  @@index([fromWarehouseId])
+  @@index([toWarehouseId])
+  @@index([customsReleaseId])
+  @@index([phaseId])
+  @@index([receiverId])
+  @@index([requestedById])
+  @@index([cancelledById])
+}
+
+/// One product of a request: asked in pallets (when the product's packing
+/// is known) or pieces; `quantity` is always in the product's unit.
+model TransportRequestLine {
+  id               Int                      @id @default(autoincrement())
+  requestId        Int
+  request          TransportRequest         @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  productId        Int
+  product          Product                  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  pallets          Int?
+  quantity         Int
+  /// A return: good (back to free stock) or damaged ("Dëmtuar").
+  condition        TransportLineCondition?
+  /// Set at "U ngarkua": from then on it is out of stock, no longer reserved.
+  loadedQuantity   Int?
+  /// Set at "U pranua". received + missing = loaded.
+  receivedQuantity Int?
+  /// Of the received, broken: a DamageReport (TRANSPORT) holds them.
+  damagedQuantity  Int?
+  damageReportId   Int?                     @unique
+  damageReport     DamageReport?            @relation(fields: [damageReportId], references: [id], onDelete: SetNull)
+  /// loaded − received stays "në rrugë" until Besi settles it.
+  missingOutcome   TransportMissingOutcome?
+  missingNote      String?
+  missingSettledAt DateTime?
+
+  @@index([requestId])
+  @@index([productId])
+}
+
+/// Transporti: one vehicle, one day, one route. Planned by Besi; can carry
+/// several requests of the same site.
+model Transport {
+  id                     Int                   @id @default(autoincrement())
+  number                 String                @unique // TR-YYYY-NNN
+  /// The fletëdërgesa's number, FD-YYYY-NNN, written at the plan: no trip
+  /// is loaded without it (blueprint §6).
+  deliveryNote           String                @unique
+  kind                   TransportKind         @default(DOREZIM_NE_OBJEKT)
+  status                 TransportStatus       @default(PLANIFIKUAR)
+  projectId              Int?
+  project                Project?              @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  fromWarehouseId        Int?
+  fromWarehouse          Warehouse?            @relation("TransportFrom", fields: [fromWarehouseId], references: [id], onDelete: SetNull)
+  /// A return: the depot it comes back to.
+  toWarehouseId          Int?
+  toWarehouse            Warehouse?            @relation("TransportTo", fields: [toWarehouseId], references: [id], onDelete: SetNull)
+  /// Straight from customs: no loading before the release passes step 4.
+  customsReleaseId       Int?
+  customsRelease         CustomsRelease?       @relation(fields: [customsReleaseId], references: [id], onDelete: SetNull)
+  day                    DateTime              @db.Date
+  /// "Ngarkimi në depo": the hour the truck is loaded.
+  loadAt                 String?
+  windowFrom             String // "07:00": the unloading window on site
+  windowTo               String // "09:00"
+  /// A roof: the crane's hours beside the truck's window (rule 4).
+  craneFrom              String?
+  craneTo                String?
+  /// Into the depot from a Furnitor (HYRJE_NE_DEPO), not from customs.
+  fromSupplierId         Int?
+  fromSupplier           Supplier?             @relation("TransportFromSupplier", fields: [fromSupplierId], references: [id], onDelete: SetNull)
+  vehicleId              Int?
+  vehicleRef             TransportVehicle?     @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  /// The vehicle's name as planned (kept if the vehicle changes later).
+  vehicle                String
+  carrier                String?
+  carrierSupplierId      Int?
+  carrierSupplier        Supplier?             @relation("TransportCarrier", fields: [carrierSupplierId], references: [id], onDelete: SetNull)
+  /// One way, for ACE's own vehicle priced per km.
+  distanceKm             Int?
+  /// "Çmimi i dakorduar", in cents, set at the plan (rule 8).
+  priceCents             Int?
+  /// An extra (waiting time, a second crane hour) needs its reason.
+  extraCents             Int?
+  extraReason            String?
+  closedAt               DateTime?
+  closedById             Int?
+  closedBy               User?                 @relation("TransportClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  driverName             String?
+  plate                  String?
+  note                   String?
+  plannedById            Int
+  plannedBy              User                  @relation("TransportPlannedBy", fields: [plannedById], references: [id], onDelete: Restrict)
+  plannedAt              DateTime              @default(now())
+  /// "Gati për pranim", the day before: the receiver, or Besi after a call.
+  readyAt                DateTime?
+  readyById              Int?
+  readyBy                User?                 @relation("TransportReadyBy", fields: [readyById], references: [id], onDelete: SetNull)
+  readyNote              String?
+  /// «E mbajtur»: no "Gati për pranim" by 16:00 the day before. Besi decides
+  /// (a call and «Gati», another day, or cancel).
+  heldAt                 DateTime?
+  heldReason             String?
+  /// «E kthyer»: the truck got there and could not unload. The material
+  /// stays on the truck ("në rrugë") until a new day is set.
+  bouncedAt              DateTime?
+  bounceReason           String?
+  /// Not delivered two hours after the window: Besi was told once.
+  lateNotifiedAt         DateTime?
+  loadedAt               DateTime?
+  loadedById             Int?
+  loadedBy               User?                 @relation("TransportLoadedBy", fields: [loadedById], references: [id], onDelete: SetNull)
+  /// The driver's name as he signed the fletëdërgesa at the depot.
+  driverSignature        String?
+  /// The signature drawn on the phone (a PNG data URL).
+  driverSignatureImage   String?               @db.Text
+  receivedAt             DateTime?
+  receivedById           Int?
+  receivedBy             User?                 @relation("TransportReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+  receipt                TransportReceipt?
+  receiptNote            String?
+  /// The receiver's name as signed on site.
+  receiverSignature      String?
+  receiverSignatureImage String?               @db.Text
+  /// Damage or shortage: the problem opened in the project.
+  issueId                Int?                  @unique
+  issue                  ProjectIssue?         @relation(fields: [issueId], references: [id], onDelete: SetNull)
+  /// The claim prepared for the carrier (a carrier's vehicle only).
+  claimStatus            TransportClaimStatus?
+  claimOpenedAt          DateTime?
+  claimClosedAt          DateTime?
+  claimResolution        String?
+  /// Erza: the carrier's bill this trip is paid by.
+  billId                 Int?
+  bill                   FinanceBill?          @relation(fields: [billId], references: [id], onDelete: SetNull)
+  billMatchedAt          DateTime?
+  cancelledAt            DateTime?
+  cancelledById          Int?
+  cancelledBy            User?                 @relation("TransportCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancelReason           String?
+  requests               TransportRequest[]
+  /// Depot trips (HYRJE_NE_DEPO, MES_DEPOVE): what they carry.
+  depotLines             TransportDepotLine[]
+  movements              StockMovement[]
+  photos                 TransportPhoto[]
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  @@index([status, day])
+  @@index([projectId])
+  @@index([fromWarehouseId])
+  @@index([toWarehouseId])
+  @@index([customsReleaseId])
+  @@index([vehicleId])
+  @@index([carrierSupplierId])
+  @@index([fromSupplierId])
+  @@index([billId])
+  @@index([closedById])
+  @@index([plannedById])
+  @@index([readyById])
+  @@index([loadedById])
+  @@index([receivedById])
+  @@index([cancelledById])
+}
+
+/// A line of a depot trip: into the depot from a Furnitor or customs
+/// (HYRJE_NE_DEPO), or between two depots (MES_DEPOVE). No project.
+model TransportDepotLine {
+  id               Int       @id @default(autoincrement())
+  transportId      Int
+  transport        Transport @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  productId        Int
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity         Int
+  loadedQuantity   Int?
+  receivedQuantity Int?
+
+  @@index([transportId])
+  @@index([productId])
+}
+
+/// A photo of a trip: UPLOADS_DIR/transport/{transportId}/{uuid}.ext.
+model TransportPhoto {
+  id          Int                @id @default(autoincrement())
+  /// null while it belongs only to a return request ("Kthe material"):
+  /// it moves to the trip when the request is planned.
+  transportId Int?
+  transport   Transport?         @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  requestId   Int?
+  request     TransportRequest?  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  kind        TransportPhotoKind
+  storagePath String
+  mime        String
+  size        Int
+  createdById Int?
+  createdBy   User?              @relation("TransportPhotoBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime           @default(now())
+
+  @@index([transportId])
+  @@index([requestId])
+  @@index([createdById])
+}
+
+/// The last number given per series and year: "KR-2026", "TR-2026", "FD-2026".
+model TransportCounter {
+  key  String @id
+  last Int
+}

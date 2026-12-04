@@ -7,6 +7,8 @@ import {
   TextInput,
 } from '@mantine/core';
 import { useState } from 'react';
+import { CustomsTransportLink } from '@/features/transporti/components';
+import { useTransportiMe } from '@/features/transporti/queries';
 import useNotification from '@/hooks/useNotification';
 import { useCompleteStep } from '@/components/stock/customs/hooks';
 import {
@@ -48,6 +50,14 @@ const StepActions = ({ release, myTurn, by, onReject }: StepActionsProps) => {
   const [photos, setPhotos] = useState<string[]>([]);
 
   const owner = stepOwner(release.currentStep, release);
+  // Transporti on: a site release goes to the site as a Transporti trip.
+  const transporti = useTransportiMe().on && release.destination === 'site';
+  const tripLink = transporti && (
+    <CustomsTransportLink
+      number={release.number}
+      projectId={release.project?.id ?? null}
+    />
+  );
   const done = (input: Parameters<typeof complete.mutate>[0]) =>
     complete.mutate(input);
   const base = { number: release.number, step: release.currentStep, by };
@@ -74,7 +84,12 @@ const StepActions = ({ release, myTurn, by, onReject }: StepActionsProps) => {
   );
 
   if (!myTurn) {
-    return <Box className='mt-3 flex flex-wrap gap-2'>{reminder}</Box>;
+    return (
+      <>
+        {release.currentStep >= 5 && tripLink}
+        <Box className='mt-3 flex flex-wrap gap-2'>{reminder}</Box>
+      </>
+    );
   }
 
   switch (release.currentStep) {
@@ -149,6 +164,14 @@ const StepActions = ({ release, myTurn, by, onReject }: StepActionsProps) => {
         </Box>
       );
     case 5:
+      if (transporti) {
+        return (
+          <>
+            {tripLink}
+            <Box className='mt-3 flex flex-wrap gap-2'>{reminder}</Box>
+          </>
+        );
+      }
       return (
         <>
           <Box className='mt-3 grid gap-2 sm:grid-cols-3'>

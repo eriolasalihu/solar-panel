@@ -315,6 +315,8 @@ model TerreniPhase {
   checks            TerreniPhaseCheck[]
   reports           TerreniReport[]
   problems          TerreniProblem[]
+  /// Transporti: requests for this phase's material.
+  transportRequests TransportRequest[]
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
 

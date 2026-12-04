@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { PageLoader } from '@/components/common';
 import { COMING_SOON_PATHS } from '@/config';
 import { OFERTAT_PATHS } from '@/features/ofertat/routes';
+import { TRANSPORTI_PATHS } from '@/features/transporti/routes';
 import { TERRENI_PATHS } from '@/features/terreni/routes';
 import AdminLayout from '@/layouts/AdminLayout';
 import AuthLayout from '@/layouts/AuthLayout';
@@ -51,6 +52,27 @@ const ofertatDecision = page(
 const ofertatReport = page(
   () => import('@/features/ofertat/pages/OfertatReportPage'),
 );
+const transportiLoad = page(
+  () => import('@/features/transporti/pages/LoadPage'),
+);
+const transportiPlan = page(
+  () => import('@/features/transporti/pages/PlanPage'),
+);
+const transportiRequest = page(
+  () => import('@/features/transporti/pages/RequestPage'),
+);
+const transportiReturn = page(
+  () => import('@/features/transporti/pages/ReturnPage'),
+);
+const transportiTrip = page(
+  () => import('@/features/transporti/pages/TripPage'),
+);
+const transportiDocument = page(
+  () => import('@/features/transporti/pages/TripDocumentPage'),
+);
+const transportiReceive = page(
+  () => import('@/features/transporti/pages/ReceivePage'),
+);
 const terreniList = page(
   () => import('@/features/terreni/pages/TerreniListPage'),
 );
@@ -95,6 +117,15 @@ export const router = createBrowserRouter([
             lazy: page(
               () => import('@/features/terreni/pages/ReporterHomePage'),
             ),
+          },
+          // Transporti: the field reporter receives for the own site.
+          {
+            path: TRANSPORTI_PATHS.FIELD_RECEIVE,
+            lazy: transportiReceive,
+          },
+          {
+            path: TRANSPORTI_PATHS.FIELD_RETURN,
+            lazy: page(() => import('@/features/transporti/pages/ReturnPage')),
           },
           {
             path: TERRENI_PATHS.REPORTER_REPORT,
@@ -176,6 +207,14 @@ export const router = createBrowserRouter([
       { path: TERRENI_PATHS.PROJECT, lazy: terreniProject },
       { path: TERRENI_PATHS.PHASE, lazy: terreniProject },
       { path: TERRENI_PATHS.REPORT, lazy: terreniProject },
+      // Transporti (behind TRANSPORTI_V1): the two phone screens.
+      { path: TRANSPORTI_PATHS.LOAD, lazy: transportiLoad },
+      { path: TRANSPORTI_PATHS.RECEIVE, lazy: transportiReceive },
+      { path: TRANSPORTI_PATHS.TRIP, lazy: transportiTrip },
+      { path: TRANSPORTI_PATHS.DOCUMENT, lazy: transportiDocument },
+      { path: TRANSPORTI_PATHS.PLAN, lazy: transportiPlan },
+      { path: TRANSPORTI_PATHS.REQUEST, lazy: transportiRequest },
+      { path: TRANSPORTI_PATHS.RETURN, lazy: transportiReturn },
       // Ofertat (behind OFERTAT_V1; off, every page goes back to Kalkulo).
       { path: OFERTAT_PATHS.LIST, lazy: ofertatList },
       { path: OFERTAT_PATHS.LIMITS, lazy: ofertatLimits },

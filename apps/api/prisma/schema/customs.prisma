@@ -92,46 +92,49 @@ model CustomsReservation {
 /// One release from customs ("zhdoganim"), from the request (step 1) to the
 /// receipt (step 6). `currentStep` is the step waiting to be done.
 model CustomsRelease {
-  id               Int                        @id @default(autoincrement())
-  number           String                     @unique // ZHD-NNNN, made by the server
-  productId        Int
-  product          Product                    @relation(fields: [productId], references: [id], onDelete: Restrict)
-  quantity         Int
-  destination      CustomsDestination
-  projectId        Int? // only for SITE
-  project          Project?                   @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  receiverId       Int? // who was asked to receive on site
-  receiver         User?                      @relation("CustomsReleaseReceiver", fields: [receiverId], references: [id], onDelete: SetNull)
-  neededOn         DateTime?                  @db.Date
-  requestedById    Int
-  requestedBy      User                       @relation("CustomsReleaseRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  id                Int                        @id @default(autoincrement())
+  number            String                     @unique // ZHD-NNNN, made by the server
+  productId         Int
+  product           Product                    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity          Int
+  destination       CustomsDestination
+  projectId         Int? // only for SITE
+  project           Project?                   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  receiverId        Int? // who was asked to receive on site
+  receiver          User?                      @relation("CustomsReleaseReceiver", fields: [receiverId], references: [id], onDelete: SetNull)
+  neededOn          DateTime?                  @db.Date
+  requestedById     Int
+  requestedBy       User                       @relation("CustomsReleaseRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
   /// The reservation it was made from: that part of it counts here.
-  reservationId    Int?
-  reservation      CustomsReservation?        @relation(fields: [reservationId], references: [id], onDelete: SetNull)
-  status           CustomsReleaseStatus       @default(ACTIVE)
-  currentStep      Int                        @default(2)
-  waitingSince     DateTime                   @default(now())
-  rejectReason     String?
-  closedAt         DateTime? // rejected, cancelled or received
+  reservationId     Int?
+  reservation       CustomsReservation?        @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  status            CustomsReleaseStatus       @default(ACTIVE)
+  currentStep       Int                        @default(2)
+  waitingSince      DateTime                   @default(now())
+  rejectReason      String?
+  closedAt          DateTime? // rejected, cancelled or received
   // Step 3: the amount really paid (filled in with the estimate).
-  customsPaid      Decimal?                   @db.Decimal(12, 2)
+  customsPaid       Decimal?                   @db.Decimal(12, 2)
   // Step 5 (Besi may fill it in from the approval on).
-  carrier          String?
-  truckPlate       String?
-  driverPhone      String?
-  pickupOn         DateTime?                  @db.Date
-  transportCost    Decimal?                   @db.Decimal(12, 2)
+  carrier           String?
+  truckPlate        String?
+  driverPhone       String?
+  pickupOn          DateTime?                  @db.Date
+  transportCost     Decimal?                   @db.Decimal(12, 2)
   // Step 6: what arrived in good condition.
-  receivedQuantity Int?
-  receiptNote      String?
+  receivedQuantity  Int?
+  receiptNote       String?
   /// The last "Kujtoje …" (at most one a day).
-  remindedAt       DateTime?
-  clientKey        String?                    @unique
-  allocations      CustomsReleaseAllocation[]
-  steps            CustomsReleaseStep[]
-  files            CustomsFile[]
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
+  remindedAt        DateTime?
+  clientKey         String?                    @unique
+  allocations       CustomsReleaseAllocation[]
+  /// Transporti: "Direkt nga dogana" carries this release.
+  transportRequests TransportRequest[]
+  transports        Transport[]
+  steps             CustomsReleaseStep[]
+  files             CustomsFile[]
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
 
   @@index([productId, status])
   @@index([status, currentStep])

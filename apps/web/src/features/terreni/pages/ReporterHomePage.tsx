@@ -25,6 +25,7 @@ import {
   useOfflineQueue,
 } from '@/features/terreni/offline';
 import { useReporterContext } from '@/features/terreni/queries';
+import { FieldReceiveCards } from '@/features/transporti/components';
 import { reporterReportPath } from '../routes';
 import {
   REPORT_DEADLINE,
@@ -266,6 +267,8 @@ const ReporterHomePage = () => {
           </Text>
         </div>
       )}
+
+      <FieldReceiveCards projectId={data?.project?.id ?? null} />
 
       {queue.items.length > 0 && (
         <TCard as='section' padding={false} aria-label='Në pritje për dërgim'>

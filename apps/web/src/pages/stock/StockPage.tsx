@@ -13,6 +13,7 @@ import {
   IconBuildingBank,
   IconBuildingWarehouse,
   IconHelpCircle,
+  IconTruck,
   type Icon,
 } from '@tabler/icons-react';
 import { useState, type ComponentType } from 'react';
@@ -31,15 +32,28 @@ import {
   StockRequestsTab,
   StockShipmentsTab,
 } from '@/components/stock';
+import {
+  TransportBoard,
+  TransportHeaderActions,
+} from '@/features/transporti/components';
+import { useTransportiMe } from '@/features/transporti/queries';
 import { useStockTab } from '@/hooks';
 import type { StockTab } from '@/interfaces';
 
-type StockKind = 'normal' | 'customs';
+type StockKind = 'normal' | 'customs' | 'transport';
 
 const STOCK_KINDS: { value: StockKind; label: string; icon: Icon }[] = [
   { value: 'normal', label: 'Normal', icon: IconBuildingWarehouse },
   { value: 'customs', label: 'Doganor', icon: IconBuildingBank },
+  { value: 'transport', label: 'Transporti', icon: IconTruck },
 ];
+
+/** ?stoku=… for each kind ("normal" has none). */
+const KIND_PARAM: Record<StockKind, string | null> = {
+  normal: null,
+  customs: 'doganor',
+  transport: 'transporti',
+};
 
 const TAB_CONTENT: Record<StockTab, ComponentType> = {
   products: StockProductsTab,
@@ -64,13 +78,24 @@ const StockPage = () => {
   const [helpOpen, setHelpOpen] = useState(false);
   // In the address (?stoku=doganor), so a link to a tab (a notification's
   // ?tab=requests) always lands on the normal stock.
+  // Transporti (behind TRANSPORTI_V1) shows only to who plans or sees costs.
   const [params, setParams] = useSearchParams();
+  const { on: transportOn, me } = useTransportiMe();
+  const showTransport = transportOn && (me.can.plan || me.can.seeCost);
+  const kinds = STOCK_KINDS.filter(
+    (k) => k.value !== 'transport' || showTransport,
+  );
+  const asked = params.get('stoku');
   const kind: StockKind =
-    params.get('stoku') === 'doganor' ? 'customs' : 'normal';
-  const setKind = (next: StockKind) =>
-    setParams(next === 'customs' ? { stoku: 'doganor' } : {}, {
-      replace: true,
-    });
+    asked === 'doganor'
+      ? 'customs'
+      : asked === 'transporti' && showTransport
+        ? 'transport'
+        : 'normal';
+  const setKind = (next: StockKind) => {
+    const param = KIND_PARAM[next];
+    setParams(param ? { stoku: param } : {}, { replace: true });
+  };
   // What needs someone, on the tab: low stock, waiting requests, shipments
   // on the way, damage waiting for a decision.
   // `says`: what the badge reads out, not a bare number.
@@ -125,7 +150,7 @@ const StockPage = () => {
                 radius={13}
                 aria-label='Cili stok'
                 classNames={{ label: 'px-4 py-1.5' }}
-                data={STOCK_KINDS.map(({ value, label, icon: KindIcon }) => ({
+                data={kinds.map(({ value, label, icon: KindIcon }) => ({
                   value,
                   label: (
                     <span className='flex items-center gap-2 text-[15px]'>
@@ -145,7 +170,11 @@ const StockPage = () => {
                 align='flex-start'
                 className='max-sm:w-full'
               >
-                <StockHeaderActions customs={kind === 'customs'} />
+                {kind === 'transport' ? (
+                  <TransportHeaderActions />
+                ) : (
+                  <StockHeaderActions customs={kind === 'customs'} />
+                )}
                 <Tooltip label='Si punohet me stokun'>
                   <ActionIcon
                     size={36}
@@ -231,6 +260,8 @@ const StockPage = () => {
               </Tabs.Panel>
             );
           })
+        ) : kind === 'transport' ? (
+          <TransportBoard />
         ) : (
           <CustomsStockTab />
         )}

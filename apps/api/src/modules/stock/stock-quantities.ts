@@ -3,6 +3,8 @@ import {
   DamageStatus,
   Prisma,
   StockRequestStatus,
+  TransportKind,
+  TransportRequestStatus,
 } from '@prisma/client';
 import { StockHeld } from './stock.utils';
 
@@ -30,7 +32,25 @@ export const heldDamageWhere = {
 const NOTHING: StockHeld = { reserved: 0, damaged: 0 };
 
 /**
- * Reserved (approved requests) and damaged (pending in-warehouse damage
+ * Transporti: the lines of a live request from the depot that are not
+ * loaded yet. They hold the material for the project until "U ngarkua"
+ * writes the OUT movement (prisma/schema/transport.prisma). Customs goods
+ * and returns are not in the depot: they hold nothing.
+ */
+export const reservedTransportLineWhere = {
+  loadedQuantity: null,
+  request: {
+    kind: TransportKind.DOREZIM_NE_OBJEKT,
+    fromSupplierId: null,
+    status: {
+      in: [TransportRequestStatus.KERKUAR, TransportRequestStatus.PLANIFIKUAR],
+    },
+  },
+} satisfies Prisma.TransportRequestLineWhereInput;
+
+/**
+ * Reserved (approved requests and Transporti requests not loaded yet) and
+ * damaged (pending in-warehouse damage
  * reports) per product, as a lookup, in two queries whatever the count. Every place that
  * works out free stock reads it here, then calls freeQuantity()/stockStatus().
  * Works with the prisma client or a transaction's `tx`.
@@ -39,7 +59,7 @@ export async function heldQuantities(db: Db, productIds: number[]) {
   const ids = [...new Set(productIds)];
   const held = new Map<number, StockHeld>();
   if (ids.length === 0) return (): StockHeld => NOTHING;
-  const [reserved, damaged] = await Promise.all([
+  const [reserved, damaged, transport] = await Promise.all([
     db.stockRequest.groupBy({
       by: ['productId'],
       where: { productId: { in: ids }, status: StockRequestStatus.APPROVED },
@@ -48,6 +68,11 @@ export async function heldQuantities(db: Db, productIds: number[]) {
     db.damageReport.groupBy({
       by: ['productId'],
       where: { productId: { in: ids }, ...heldDamageWhere },
+      _sum: { quantity: true },
+    }),
+    db.transportRequestLine.groupBy({
+      by: ['productId'],
+      where: { productId: { in: ids }, ...reservedTransportLineWhere },
       _sum: { quantity: true },
     }),
   ]);
@@ -61,5 +86,8 @@ export async function heldQuantities(db: Db, productIds: number[]) {
   };
   for (const r of reserved) entry(r.productId).reserved = r._sum.quantity ?? 0;
   for (const d of damaged) entry(d.productId).damaged = d._sum.quantity ?? 0;
+  for (const r of transport) {
+    entry(r.productId).reserved += r._sum.quantity ?? 0;
+  }
   return (productId: number): StockHeld => held.get(productId) ?? NOTHING;
 }

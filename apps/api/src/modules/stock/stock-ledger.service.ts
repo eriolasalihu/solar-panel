@@ -75,6 +75,8 @@ export interface MovementInput {
   projectId?: number | null;
   requestId?: number | null;
   shipmentId?: number | null;
+  /** Transporti: the trip whose "U ngarkua" wrote it. */
+  transportId?: number | null;
   userId?: number | null;
 }
 
@@ -158,6 +160,7 @@ export class StockLedgerService {
         projectId: input.projectId ?? null,
         requestId: input.requestId ?? null,
         shipmentId: input.shipmentId ?? null,
+        transportId: input.transportId ?? null,
         userId: input.userId ?? null,
       },
       include: movementInclude,

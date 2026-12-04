@@ -20,6 +20,7 @@ import {
   STOCK_STATUS_HINTS,
   STOCK_STATUS_LOOKS,
 } from '@/config';
+import { ProductPlacesCard } from '@/features/transporti/components';
 import { ROUTE_PATHS } from '@/routes/paths';
 
 // One product's page: a sticky card on the left (photo, name, status, the
@@ -128,6 +129,7 @@ const StockProductPage = () => {
 
               <Box className='flex min-w-0 flex-col gap-4'>
                 <ProductFigures product={product} />
+                <ProductPlacesCard productId={product.id} />
                 <ProductSuppliersPanel product={product} />
                 <ProductDocumentsPanel product={product} />
                 <ProductTabs product={product} />
