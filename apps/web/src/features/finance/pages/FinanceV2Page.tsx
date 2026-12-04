@@ -1,10 +1,11 @@
-import { Box, Button } from '@mantine/core';
-import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { Box } from '@mantine/core';
+import type { ComponentType, ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DpPageHeader } from '@/components/common';
 import { CostsTab, SalariesTab } from '@/components/finance';
 import { FinanceCostKind } from '@/interfaces';
 import BankTab from '../components/BankTab';
+import { FinanceCarrierBills } from '@/features/transporti/components';
 import BillsTab from '../components/BillsTab';
 import ClientInvoicesV2Tab from '../components/ClientInvoicesV2Tab';
 import ContractsTab from '../components/ContractsTab';
@@ -18,7 +19,12 @@ import { FINANCE_SECTIONS } from '../nav';
 const CONTENT: Record<string, ComponentType> = {
   pasqyra: PasqyraTab,
   klientet: ClientInvoicesV2Tab,
-  faturat: BillsTab,
+  faturat: () => (
+    <>
+      <BillsTab />
+      <FinanceCarrierBills />
+    </>
+  ),
   pagesat: BankTab,
   // Shpenzimet and Rrogat are the live tabs, unchanged.
   shpenzimet: () => <CostsTab kind={FinanceCostKind.EXPENSE} />,
@@ -30,59 +36,13 @@ const CONTENT: Record<string, ComponentType> = {
 };
 
 /**
- * Financa's frame. From the `sm` breakpoint the sections are listed in the
- * app sidebar, under "Financa" (AppSidebar); on a phone, where there is no
- * sidebar, they are one scrolling row of buttons above the page.
+ * Financa's frame. The sections are listed in the app sidebar, under
+ * "Financa" (AppSidebar); on a phone, under «Financa» in the bottom bar
+ * (MobileFinanceTab), so the page itself carries no row of section buttons.
  */
-export const FinanceShell = ({
-  current,
-  onOpen,
-  children,
-}: {
-  current: string;
-  onOpen: (value: string) => void;
-  children: ReactNode;
-}) => {
-  const row = useRef<HTMLDivElement>(null);
-  // Keep the open section's button in view in the phone's row.
-  useEffect(() => {
-    const el = row.current?.querySelector<HTMLElement>('[aria-current=page]');
-    if (el && row.current) {
-      row.current.scrollLeft =
-        el.offsetLeft - (row.current.clientWidth - el.offsetWidth) / 2;
-    }
-  }, [current]);
-  return (
-    <Box>
-      <Box
-        ref={row}
-        component='nav'
-        aria-label='Financa'
-        className='-mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:hidden'
-      >
-        {FINANCE_SECTIONS.map((t) => {
-          const active = current === t.value;
-          return (
-            <Button
-              key={t.value}
-              aria-current={active ? 'page' : undefined}
-              size='compact-md'
-              radius='xl'
-              variant={active ? 'filled' : 'default'}
-              color={active ? 'brand' : undefined}
-              leftSection={<t.icon size={16} aria-hidden />}
-              className='shrink-0'
-              onClick={() => onOpen(t.value)}
-            >
-              {t.label}
-            </Button>
-          );
-        })}
-      </Box>
-      {children}
-    </Box>
-  );
-};
+export const FinanceShell = ({ children }: { children: ReactNode }) => (
+  <Box>{children}</Box>
+);
 
 /** "FINANCA / FATURAT E MARRA": the small line above a Financa title. */
 export const FinanceCrumb = ({ trail }: { trail: string[] }) => (
@@ -96,15 +56,14 @@ export const FinanceCrumb = ({ trail }: { trail: string[] }) => (
  * address (?tab=), so old links still land.
  */
 const FinanceV2Page = () => {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const asked = params.get('tab');
   const current =
     FINANCE_SECTIONS.find((t) => t.value === asked) ?? FINANCE_SECTIONS[0]!;
-  const open = (value: string) => setParams({ tab: value }, { replace: true });
   const Content = CONTENT[current.value]!;
 
   return (
-    <FinanceShell current={current.value} onOpen={open}>
+    <FinanceShell>
       <DpPageHeader
         title={current.label}
         eyebrow={<FinanceCrumb trail={[current.label]} />}
