@@ -119,7 +119,7 @@ Migration `20261203120000_transporti_v1` only adds things; nothing is dropped or
 - **«E kthyer».** At the site the receiver (or Besi) taps «Kamioni nuk mund të shkarkohet» with the reason and any extra cost. The material stays on the truck («në rrugë»), receipt is blocked, and Besi sets the new day. An extra cost notifies admins and finance.
 - **Late.** **Two hours** after the window, a trip on the road that is not received notifies Besi once and shows «Me vonesë».
 - **Missing pieces** stay «në rrugë» in the material table until Besi settles them: «Arritën më vonë» (they move to on site) or «Humbën» (a shortage, part of the claim).
-- **«Kërkon vendimin tënd»** on Pasqyra and on Besi's board lists held, bounced and late trips, damaged deliveries with an open claim, unsettled missing pieces, and extras from the last 14 days. A trip whose phase starts tomorrow, or whose date has passed, comes first («faza mund të ndalet»).
+- **«Kërkon vendimin tënd»** is on Besi's board (Stoku → Transporti; taken off Pasqyra on 4 December at Eriola's request). It lists held, bounced and late trips, damaged deliveries with an open claim, unsettled missing pieces, and extras from the last 14 days. A trip whose phase starts tomorrow, or whose date has passed, comes first («faza mund të ndalet»).
 
 **Terreni.** Each field phase that uses material shows a card: on site, on the road, planned, asked, or not asked yet, plus the date it is needed by (two working days before the phase starts, in red once passed).
 

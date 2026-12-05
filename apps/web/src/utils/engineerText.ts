@@ -105,12 +105,12 @@ export const calcFormulaRows = (
     {
       name: 'Numri i paneleve',
       formula: 'kWp × 1000 ÷ fuqia e panelit, lart',
-      value: `${n(r.kwpNeeded, 2)} × 1000 ÷ ${r.panel.watts} → ${r.panelCount}`,
+      value: `${n(r.kwpNeeded, 2)} × 1000 ÷ ${r.panel?.watts ?? '—'} → ${r.panelCount}`,
     },
     {
       name: 'kWp real',
       formula: 'panele × W ÷ 1000',
-      value: `${r.panelCount} × ${r.panel.watts} ÷ 1000 = ${n(r.realKwp, 2)} kWp`,
+      value: `${r.panelCount} × ${r.panel?.watts ?? '—'} ÷ 1000 = ${n(r.realKwp, 2)} kWp`,
     },
     {
       name: 'Sipërfaqja e çatisë',
@@ -127,8 +127,8 @@ export const calcFormulaRows = (
       formula:
         'Vmax e inverterit ÷ (Voc e panelit × faktori i të ftohtit), poshtë',
       value:
-        r.inverter?.vmax != null && r.panel.voc !== null
-          ? `${r.inverter.vmax} ÷ (${n(r.panel.voc, 1)} × ${n(params.coldFactor, 2)}) → ${r.maxPanelsPerString}`
+        r.inverter?.vmax != null && r.panel?.voc != null
+          ? `${r.inverter.vmax} ÷ (${n(r.panel?.voc ?? 0, 1)} × ${n(params.coldFactor, 2)}) → ${r.maxPanelsPerString}`
           : '– (mungon Voc ose Vmax te Stoku)',
     },
     {
@@ -181,8 +181,26 @@ export const offerNumber = (c: Pick<ISolarCalculation, 'id' | 'createdAt'>) =>
   `OF-${new Date(c.createdAt).getFullYear()}-${c.id}`;
 
 /** "7,15 kWp · 13 × 550 W · €4 920". */
-export const offerLine = ({ result }: Pick<ISolarCalculation, 'result'>) =>
-  `${formatNumber(result.realKwp, 2)} kWp · ${result.panelCount} × ${result.panel.watts} W · ${formatEuro(result.offerPrice)}`;
+export const offerLine = ({ result }: Pick<ISolarCalculation, 'result'>) => {
+  // Older or partial calculations may lack a part (no panel picked): the
+  // line says what it has instead of breaking the page.
+  const r = result as Partial<ISolarCalculation['result']> | null | undefined;
+  const panels =
+    r?.panelCount != null
+      ? r.panel?.watts != null
+        ? `${r.panelCount} × ${r.panel.watts} W`
+        : `${r.panelCount} panele`
+      : null;
+  return (
+    [
+      r?.realKwp != null ? `${formatNumber(r.realKwp, 2)} kWp` : null,
+      panels,
+      r?.offerPrice != null ? formatEuro(r.offerPrice) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Kalkulim pa të dhëna të plota'
+  );
+};
 
 /** 42 -> "0:42", 125 -> "2:05". */
 export const formatDuration = (seconds: number) =>

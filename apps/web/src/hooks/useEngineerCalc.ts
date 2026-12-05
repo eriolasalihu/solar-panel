@@ -95,7 +95,7 @@ export function useEngineerCalc() {
             cityYield: facts.cityYield,
             roofAreaM2: facts.roofAreaM2,
             distanceM: facts.distanceM,
-            panelId: result.panel.id,
+            panelId: result.panel?.id ?? null,
             inverterId: result.inverter?.id ?? null,
           },
         }

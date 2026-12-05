@@ -71,3 +71,8 @@ export {
 export { default as ActionCard } from './ActionCard';
 export { cx } from './cx';
 export { TOP_BAR_CONTROL } from './topBar';
+export { TabActions } from './TabActions';
+export { TabActionsSlot } from './tabActionsSlot';
+export { PageCrumbs, type Crumb } from './PageCrumbs';
+export { TopBarSlot } from './topBarSlot';
+export { HeroPill, type HeroPillTone } from './HeroPill';

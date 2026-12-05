@@ -19,7 +19,7 @@ const NOT_YET = 'Vjen në raundin tjetër: shtohet nga inxhinieri në blueprint.
 /** "Pse ka rëndësi": one grey box under the facts row of the hero. */
 export const WhyBox = ({ phase }: { phase: PhaseView }) =>
   phase.why ? (
-    <div className='mt-4 flex items-start gap-2.5 rounded-xl bg-surface-muted px-3.5 py-3 text-[13px] leading-snug text-secondary'>
+    <div className='mt-3 flex items-start gap-2.5 rounded-xl bg-surface-muted px-3.5 py-2.5 text-[13px] leading-snug text-secondary'>
       <IconInfoCircle
         size={16}
         aria-hidden

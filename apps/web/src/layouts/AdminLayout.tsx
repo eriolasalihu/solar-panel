@@ -1,19 +1,19 @@
 import { AppShell } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { AssistantWidget } from '@/components/assistant';
-import { ApiStatus, UserMenu } from '@/components/common';
+import { ApiStatus, cx, TopBarSlot, UserMenu } from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
 import { GlobalSearch } from '@/components/search';
 import {
   AppSidebar,
   BrandMark,
+  isActivePath,
   MobileTabBar,
   MoreMenu,
 } from '@/components/sidebar';
-import { useAppBar, useRoles } from '@/hooks';
-import { useSidebarStore } from '@/stores';
+import { useAppBar, useNavSections, useRoles, useSidebar } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 
 // The app's frame. From the `sm` breakpoint (768px): the navy sidebar
@@ -29,8 +29,17 @@ const AdminLayout = () => {
   const { pathname } = useLocation();
   const { isAdmin } = useRoles();
   const headerRef = useAppBar<HTMLElement>('top');
-  // The sidebar can be folded to its icons (the button on its edge).
-  const collapsed = useSidebarStore((s) => s.collapsed);
+  // The sidebar can be folded to its icons (the button on its edge); on a
+  // work page (a project, a Terreni project) it folds on its own.
+  const { collapsed, close: foldSidebar, auto: workPage } = useSidebar();
+  // The left of the top bar: where the page is (PageCrumbs), else the
+  // open menu item's name.
+  const [crumbSlot, setCrumbSlot] = useState<HTMLDivElement | null>(null);
+  const navSections = useNavSections();
+  const section = navSections
+    .flatMap((s) => s.items)
+    .filter((i) => isActivePath(pathname, i.path))
+    .sort((a, b) => b.path.length - a.path.length)[0];
   // Picking a page on mobile should dismiss the menu.
   useEffect(() => {
     close();
@@ -43,7 +52,9 @@ const AdminLayout = () => {
       header={{
         height: {
           base: 'calc(72px + env(safe-area-inset-top))',
-          sm: 'calc(86px + env(safe-area-inset-top))',
+          // A work page (a project, a Terreni project) has no top bar from a
+          // tablet up: its navy header starts the page.
+          sm: workPage ? 0 : 'calc(64px + env(safe-area-inset-top))',
         },
       }}
       // 16px around the 252px sidebar (76px folded); phones use the bottom
@@ -59,7 +70,10 @@ const AdminLayout = () => {
     >
       <AppShell.Header
         ref={headerRef}
-        className='bg-canvas/85 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur'
+        className={cx(
+          workPage && 'md:!hidden',
+          'bg-canvas pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]',
+        )}
       >
         <div className='flex h-full items-center gap-2.5 px-4 md:pl-6 md:pr-5'>
           <Link
@@ -69,9 +83,17 @@ const AdminLayout = () => {
           >
             <BrandMark on='canvas' admin={isAdmin} />
           </Link>
-          <div className='flex min-w-0 md:mr-auto md:flex-1'>
-            <GlobalSearch />
+          {/* From a tablet up: where the page is. A page fills the slot
+              (PageCrumbs); while it is empty the menu item's name shows. */}
+          <div className='hidden min-w-0 flex-1 items-center md:flex'>
+            <div ref={setCrumbSlot} className='peer flex min-w-0' />
+            {section && !workPage && (
+              <span className='hidden truncate px-1 text-[15px] font-semibold text-navy-fg peer-empty:block'>
+                {section.label}
+              </span>
+            )}
           </div>
+          <GlobalSearch />
           <ApiStatus />
           <NotificationsBell />
           <UserMenu />
@@ -82,9 +104,30 @@ const AdminLayout = () => {
         <AppSidebar />
       </AppShell.Navbar>
 
-      <AppShell.Main className='app-canvas'>
-        <div className='mx-auto max-w-[1920px] pb-[calc(var(--tab-bar)+1.5rem)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 md:pb-16 md:pl-6 md:pr-5 md:pt-1.5'>
-          <Outlet />
+      <AppShell.Main
+        className='app-canvas'
+        // A tap anywhere on the page folds an open sidebar (from a tablet
+        // up; phones have no sidebar). Only taps on the page itself: a
+        // dialog opened from it is elsewhere in the document.
+        onPointerDown={(e) => {
+          if (
+            !collapsed &&
+            e.currentTarget.contains(e.target as Node) &&
+            window.matchMedia('(min-width: 48em)').matches
+          ) {
+            foldSidebar();
+          }
+        }}
+      >
+        <div
+          className={cx(
+            'mx-auto max-w-[1920px] pb-[calc(var(--tab-bar)+1.5rem)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 md:pb-16 md:pl-6 md:pr-5',
+            workPage ? 'md:pt-4' : 'md:pt-1.5',
+          )}
+        >
+          <TopBarSlot.Provider value={crumbSlot}>
+            <Outlet />
+          </TopBarSlot.Provider>
         </div>
         <AssistantWidget />
       </AppShell.Main>

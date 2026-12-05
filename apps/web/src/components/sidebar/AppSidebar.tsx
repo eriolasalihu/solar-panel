@@ -12,7 +12,7 @@ import {
   financeSectionOf,
   financeSectionPath,
 } from '@/features/finance/nav';
-import { useNavSections, useRoles } from '@/hooks';
+import { useNavSections, useRoles, useSidebar } from '@/hooks';
 import {
   BrandMark,
   FinanceMenu,
@@ -20,7 +20,6 @@ import {
   useFinanceV2Menu,
 } from '@/components/sidebar';
 import { ROUTE_PATHS } from '@/routes/paths';
-import { useSidebarStore } from '@/stores';
 
 type Item = { label: string; to: string; icon: Icon; active: boolean };
 
@@ -80,7 +79,8 @@ const AppSidebar = () => {
   const navSections = useNavSections();
   const { isAdmin, isFinanceOnly } = useRoles();
   const financeMenu = useFinanceV2Menu();
-  const { collapsed, toggle } = useSidebarStore();
+  // Folds on its own on a work page (useSidebar).
+  const { collapsed, toggle } = useSidebar();
 
   const financeSection = isFinanceOnly && financeMenu;
   const inFinance = isActivePath(pathname, ROUTE_PATHS.FINANCE);
