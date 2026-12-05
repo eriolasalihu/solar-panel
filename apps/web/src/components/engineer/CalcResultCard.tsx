@@ -28,7 +28,8 @@ const CalcResultCard = ({ result, roofAreaM2 }: CalcResultCardProps) => {
           {formatNumber(result.realKwp, 2)} kWp
         </Text>
         <Text className='mt-3 text-lg font-semibold'>
-          {result.panelCount} panele × {result.panel.watts} W
+          {result.panelCount} panele
+          {result.panel?.watts != null && ` × ${result.panel.watts} W`}
         </Text>
         <Text className='text-lg'>
           {result.inverter
