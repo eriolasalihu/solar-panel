@@ -1,7 +1,16 @@
-import { Badge, Box, Button, Table, Text, Textarea } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Button,
+  Table,
+  Text,
+  Textarea,
+  Tooltip,
+} from '@mantine/core';
 import {
   IconArrowBackUp,
   IconBuildingWarehouse,
+  IconInfoCircle,
   IconPencil,
   IconTruckDelivery,
 } from '@tabler/icons-react';
@@ -13,6 +22,7 @@ import {
   LoadState,
   Panel,
   StatusPill,
+  TabActions,
 } from '@/components/common';
 import { formatQuantity, formatWeekdayDate } from '@/utils';
 import type { StockUnit } from '@/interfaces';
@@ -137,6 +147,7 @@ const Qty = ({
 };
 
 /** A small number on top: label, big value, the line under it. */
+/** One cell of the numbers strip: label, value, a short note under it. */
 const Tile = ({
   label,
   value,
@@ -149,11 +160,25 @@ const Tile = ({
   alarm?: boolean;
 }) => (
   <Box
-    className={`rounded-card-sm p-4 shadow-card ${alarm ? 'bg-warning-soft' : 'bg-surface'}`}
+    className={`min-w-0 px-4 py-3 ${alarm ? 'bg-warning-soft' : 'bg-surface'}`}
   >
-    <Text className='text-sm text-secondary'>{label}</Text>
-    <Text className='text-xl font-bold text-default'>{value}</Text>
-    {note && <Text className='text-xs text-secondary'>{note}</Text>}
+    <Text className='flex items-center gap-1.5 text-[13px] text-secondary'>
+      {alarm && (
+        <span
+          aria-hidden
+          className='h-1.5 w-1.5 shrink-0 rounded-full bg-warning-solid'
+        />
+      )}
+      {label}
+    </Text>
+    <Text className='truncate text-lg font-bold tabular-nums text-default'>
+      {value}
+    </Text>
+    {note && (
+      <Text className='truncate text-xs text-secondary' title={note}>
+        {note}
+      </Text>
+    )}
   </Box>
 );
 
@@ -881,7 +906,8 @@ const ProjectTransportTab = ({ projectId }: { projectId: number }) => {
       {tab && (
         <Box className='flex flex-col gap-4'>
           {tab.can.ask && (
-            <Box className='flex flex-wrap justify-end gap-2'>
+            // On the project's tab bar, right of the tabs.
+            <TabActions>
               <Button
                 variant='default'
                 leftSection={<IconArrowBackUp size={16} aria-hidden />}
@@ -889,34 +915,76 @@ const ProjectTransportTab = ({ projectId }: { projectId: number }) => {
               >
                 Kthe material
               </Button>
-              <Button
-                leftSection={<IconTruckDelivery size={16} aria-hidden />}
-                disabled={!tab.site}
-                onClick={() => void navigate(requestPath(projectId))}
-              >
-                Kërko transport
-              </Button>
+              {tab.site ? (
+                <Button
+                  leftSection={<IconTruckDelivery size={16} aria-hidden />}
+                  onClick={() => void navigate(requestPath(projectId))}
+                >
+                  Kërko transport
+                </Button>
+              ) : tab.can.editSite ? (
+                // No truck before the site is described: the main button
+                // is that step, not a greyed-out "Kërko transport".
+                <Button
+                  leftSection={<IconPencil size={16} aria-hidden />}
+                  onClick={() => setEditingSite(true)}
+                >
+                  Plotëso objektin
+                </Button>
+              ) : (
+                <Tooltip
+                  label='Kërkesa hapet pasi të plotësohet objekti: si pranohet materiali.'
+                  multiline
+                  w={260}
+                  withArrow
+                  position='bottom-end'
+                >
+                  {/* A disabled button gets no hover: the span carries it. */}
+                  <span tabIndex={0} className='inline-flex rounded-[14px]'>
+                    <Button
+                      disabled
+                      leftSection={<IconTruckDelivery size={16} aria-hidden />}
+                      className='pointer-events-none'
+                    >
+                      Kërko transport
+                    </Button>
+                  </span>
+                </Tooltip>
+              )}
+            </TabActions>
+          )}
+
+          {/* What to do now, in one tinted line. */}
+          {tab.now && (
+            <Box
+              role='status'
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-3.5 py-2.5 text-sm ring-1 ${
+                tab.site
+                  ? 'bg-info-soft text-info-fg ring-info-line'
+                  : 'bg-warning-soft text-warning-fg ring-warning-line'
+              }`}
+            >
+              <Text className='min-w-0 flex-1 text-sm leading-snug'>
+                <IconInfoCircle
+                  size={16}
+                  aria-hidden
+                  className='-mt-0.5 mr-1.5 inline-block align-middle'
+                />
+                <b className='font-semibold'>Hapi tani:</b>{' '}
+                <span className='text-default'>{tab.now}</span>
+              </Text>
+              {/* On the tab bar already when this login may ask. */}
+              {!tab.site && tab.can.editSite && !tab.can.ask && (
+                <Button size='xs' onClick={() => setEditingSite(true)}>
+                  Plotëso objektin
+                </Button>
+              )}
             </Box>
           )}
 
-          {tab.now && (
-            <Callout
-              tone={tab.site ? 'info' : 'warning'}
-              title='Hapi tani'
-              action={
-                !tab.site && tab.can.editSite ? (
-                  <Button size='xs' onClick={() => setEditingSite(true)}>
-                    Plotëso objektin
-                  </Button>
-                ) : undefined
-              }
-            >
-              {tab.now}
-            </Callout>
-          )}
-
+          {/* The four numbers as one strip, the cells parted by thin lines. */}
           <Box
-            className={`grid grid-cols-2 gap-3 ${tab.numbers.cost ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+            className={`grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line shadow-card dark:ring-1 dark:ring-line ${tab.numbers.cost ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
           >
             <Tile
               label='Panele në objekt'

@@ -7,9 +7,6 @@ import {
   IconClipboardText,
   IconClock,
   IconFileText,
-  IconFlag,
-  IconGauge,
-  IconHourglass,
   IconList,
   IconPencil,
   IconPlayerPlay,
@@ -36,7 +33,6 @@ import {
   useTerreniReports,
 } from '@/features/terreni/queries';
 import {
-  addDays,
   type CheckView,
   daysBetween,
   FREE_SLOT_TAG,
@@ -144,17 +140,132 @@ const ResponsibleEditor = ({
   );
 };
 
+/** How far a phase is, in its own unit: "2 / 4 copë", "3 / 5 hapa". */
+const progressBig = (phase: PhaseView): ReactNode => {
+  const p = phase.progress;
+  const unit = isUnitPhase(phase) && p.target !== null;
+  if (unit) {
+    return (
+      <>
+        {formatQty(p.doneQty)}{' '}
+        <small className='text-[15px] font-semibold tracking-normal text-secondary'>
+          / {formatQty(p.target ?? 0)} {p.unitCode}
+        </small>
+      </>
+    );
+  }
+  if (phase.steps.length) {
+    return (
+      <>
+        {p.stepsDone}{' '}
+        <small className='text-[15px] font-semibold tracking-normal text-secondary'>
+          / {p.stepsApplicable}{' '}
+          {phase.progressRule === 'avg_steps' ? 'nënfaza' : 'hapa'}
+        </small>
+      </>
+    );
+  }
+  return p.status === 'kryer' ? 'E kryer' : 'Pa filluar';
+};
+
+/** What is still to do, in a few words ("mbeten 2"). */
+const remainingText = (phase: PhaseView) => {
+  const p = phase.progress;
+  if (p.status === 'kryer') return 'e kryer';
+  if (isUnitPhase(phase) && p.target !== null) {
+    const left = p.remaining ?? Math.max(0, p.target - p.doneQty);
+    return `mbeten ${formatQty(left)}`;
+  }
+  if (phase.steps.length) return `mbeten ${p.stepsApplicable - p.stepsDone}`;
+  return 'faza e tërë';
+};
+
+/** Days a phase not yet done is past its plan (0 when on time). */
+const lateDays = (phase: PhaseView, today: string) => {
+  const p = phase.progress;
+  if (p.status === 'kryer' || !phase.planEnd) return 0;
+  if (p.daysLate) return p.daysLate;
+  return today > phase.planEnd ? daysBetween(phase.planEnd, today) : 0;
+};
+
+/** The progress box at the right of the phase card. */
+const ProgressBox = ({
+  phase,
+  onAllReports,
+  className,
+}: {
+  phase: PhaseView;
+  onAllReports: () => void;
+  className?: string;
+}) => {
+  const p = phase.progress;
+  const unit = isUnitPhase(phase) && p.target !== null;
+  const done = p.status === 'kryer';
+  return (
+    <div
+      className={cx(
+        'self-start rounded-[16px] bg-surface p-4 ring-1 ring-line shadow-card',
+        className,
+      )}
+    >
+      <div className='flex items-center justify-between gap-2'>
+        <Eyebrow>Progresi</Eyebrow>
+        {phase.section !== 'para' && (
+          <button
+            type='button'
+            onClick={onAllReports}
+            className='inline-flex items-center gap-1 text-xs font-semibold text-primary-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+          >
+            Raportet e fazës <IconArrowRight size={13} aria-hidden />
+          </button>
+        )}
+      </div>
+      <div className='mt-2 flex items-baseline justify-between gap-3'>
+        <div className='text-[30px] font-extrabold leading-none tracking-tightest tabular-nums text-default'>
+          {progressBig(phase)}
+        </div>
+        <div className='text-xl font-extrabold tabular-nums text-default'>
+          {Math.round(p.pct * 100)}%
+        </div>
+      </div>
+      <Bar
+        pct={p.pct}
+        tone={done ? 'success' : 'ink'}
+        className='mt-3 !h-[7px]'
+        label={`Progresi ${formatPct(p.pct)}`}
+      />
+      <div className='mt-2 flex items-center justify-between gap-2 text-[11.5px] text-secondary'>
+        <span>
+          {unit || phase.progressRule === 'avg_steps'
+            ? 'nga raportet e pranuara'
+            : 'nga hapat e shënuar'}
+        </span>
+        <b className='font-semibold text-default'>{remainingText(phase)}</b>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * The phase card, after the Terreni design: the sketch; "Faza 8.8" with
+ * «Me vonesë» when late, the name and what it is; who answers for it and
+ * its planned dates (with the days past them); the rest of its details
+ * under «Më shumë për fazën». On the right the progress box.
+ */
 const Hero = ({
   detail,
   phase,
   capabilities,
+  onAllReports,
 }: {
   detail: ProjectDetail;
   phase: PhaseView;
   capabilities: TerreniCapabilities;
+  onAllReports: () => void;
 }) => {
   const p = phase.progress;
   const isPara = phase.section === 'para';
+  const late = lateDays(phase, detail.today);
   const date = isPara
     ? phase.actualEnd
       ? `Kryer më ${formatDayYear(phase.actualEnd)}`
@@ -166,30 +277,48 @@ const Hero = ({
       : '—';
   return (
     <TCard padding={false} as='section' aria-label={`Faza ${phase.nr}`}>
-      <div className='grid gap-5 p-[22px] sm:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]'>
+      <div className='grid items-start gap-6 p-5 sm:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[minmax(220px,26%)_minmax(0,1fr)]'>
         <SketchBox
           id={phase.code}
           title={phase.title}
-          className='aspect-[4/3] w-full rounded-[14px]'
+          className='aspect-[6/5] max-h-[300px] w-full rounded-[16px] max-sm:max-h-[200px]'
           dim={p.status === 'nuk_aplikohet'}
         />
         <div className='min-w-0'>
-          <div className='flex flex-wrap items-center gap-2.5 text-[12.5px] font-semibold text-secondary'>
-            <span>Faza {phase.nr}</span>
-            {phase.documentNote && <Tag kind='opt'>{phase.documentNote}</Tag>}
-            {phase.isSequential && (
-              <span className='inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11.5px] font-semibold text-secondary'>
-                <IconList size={13} aria-hidden /> radhë e detyrueshme
-              </span>
+          {/* The name with what it is, and beside it how far it is. */}
+          <div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]'>
+            <div className='min-w-0'>
+              <div className='flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-secondary'>
+                <span>Faza {phase.nr}</span>
+                {late > 0 ? (
+                  <Chip tone='danger'>Me vonesë</Chip>
+                ) : (
+                  <Chip tone={statusChipTone(phase)}>{statusLabel(phase)}</Chip>
+                )}
+                {phase.documentNote && (
+                  <Tag kind='opt'>{phase.documentNote}</Tag>
+                )}
+                {phase.isSequential && (
+                  <span className='inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11.5px] font-semibold text-secondary'>
+                    <IconList size={13} aria-hidden /> radhë e detyrueshme
+                  </span>
+                )}
+              </div>
+              <h2 className='mt-1.5 text-[22px] font-extrabold leading-tight tracking-tightest text-default'>
+                {phase.title}
+              </h2>
+              {phase.subtitle && (
+                <p className='mt-1 text-sm leading-snug text-secondary'>
+                  {phase.subtitle}
+                </p>
+              )}
+            </div>
+            {p.status !== 'nuk_aplikohet' && (
+              <ProgressBox phase={phase} onAllReports={onAllReports} />
             )}
           </div>
-          <h2 className='mt-1.5 text-[21px] font-extrabold leading-tight tracking-tightest text-default'>
-            {phase.title}
-          </h2>
-          {phase.subtitle && (
-            <div className='mt-1 text-secondary'>{phase.subtitle}</div>
-          )}
-          <div className='mt-4 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-[18px] gap-y-3'>
+          {/* Who answers for it and when, in one row. */}
+          <div className='mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-line pt-4 lg:grid-cols-[minmax(0,1fr)_260px]'>
             <Fact label='Përgjegjësi'>
               {phase.responsible.text ?? '—'}{' '}
               {phase.responsible.isProposal && <Tag kind='prop' />}
@@ -200,61 +329,81 @@ const Hero = ({
                 />
               )}
             </Fact>
-            <Fact label='Statusi'>
-              <Chip tone={statusChipTone(phase)}>{statusLabel(phase)}</Chip>
-            </Fact>
-            <Fact label={isPara ? 'Data' : 'Afati i planifikuar'}>{date}</Fact>
-            <Fact label='Njësia e raportimit'>
-              {isUnitPhase(phase) && p.target !== null ? (
-                <>
-                  {p.unitLabel ?? p.unitCode}{' '}
-                  <span className='text-xs font-normal text-tertiary'>
-                    · objektivi {formatQty(p.target)} {p.unitCode}
-                    {phase.progressRule === 'unit_first_step'
-                      ? ' · inspektimet për fushë'
-                      : ''}
-                  </span>
-                </>
-              ) : phase.guide?.isChecklist ? (
-                'Lista e hapave (✓ për çdo hap)'
-              ) : isRoofPhase(phase) &&
-                phase.reportingUnitText &&
-                phase.reportingUnitText !== 'Listë kontrolli' ? (
-                phase.reportingUnitText
-              ) : phase.steps.length ? (
-                'Lista e hapave (✓ për çdo nënfazë)'
-              ) : (
-                'Faza shënohet e kryer si tërësi'
+            <Fact label={isPara ? 'Data' : 'Afati i planifikuar'}>
+              {date}
+              {late > 0 && (
+                <span className='mt-0.5 block text-xs font-semibold text-danger-fg'>
+                  {late} ditë pas afatit
+                </span>
               )}
             </Fact>
-            <Fact label='Ref. në dokument'>
-              <span className='tabular-nums'>{phase.ref}</span>{' '}
-              <span className='text-xs font-normal text-tertiary'>
-                ·{' '}
-                {isPara
-                  ? 'Para terrenit'
-                  : isRoofPhase(phase)
-                    ? 'Implementimi (7)'
-                    : 'Implementimi (8)'}
-              </span>
-            </Fact>
-            {phase.optionKey && (
-              <Fact label='Opsionale'>
-                {p.applicable ? (
-                  <Chip tone='success'>Aktive për këtë projekt</Chip>
-                ) : (
-                  <>
-                    <Chip tone='soft'>Nuk aplikohet</Chip>{' '}
-                    <span className='text-xs font-normal text-tertiary'>
-                      ndrysho te Plani
-                    </span>
-                  </>
-                )}
-              </Fact>
-            )}
           </div>
-          <WhyBox phase={phase} />
         </div>
+      </div>
+    </TCard>
+  );
+};
+
+/**
+ * Why the phase matters and its details (unit, reference, option): under
+ * the work, so the phase card stays as on the design.
+ */
+const AboutCard = ({ phase }: { phase: PhaseView }) => {
+  const p = phase.progress;
+  const isPara = phase.section === 'para';
+  return (
+    <TCard padding={false} className='px-5 py-4'>
+      <Eyebrow>Rreth fazës</Eyebrow>
+      <WhyBox phase={phase} />
+      <div className='mt-3 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-[18px] gap-y-3'>
+        <Fact label='Njësia e raportimit'>
+          {isUnitPhase(phase) && p.target !== null ? (
+            <>
+              {p.unitLabel ?? p.unitCode}{' '}
+              <span className='text-xs font-normal text-tertiary'>
+                · objektivi {formatQty(p.target)} {p.unitCode}
+                {phase.progressRule === 'unit_first_step'
+                  ? ' · inspektimet për fushë'
+                  : ''}
+              </span>
+            </>
+          ) : phase.guide?.isChecklist ? (
+            'Lista e hapave (✓ për çdo hap)'
+          ) : isRoofPhase(phase) &&
+            phase.reportingUnitText &&
+            phase.reportingUnitText !== 'Listë kontrolli' ? (
+            phase.reportingUnitText
+          ) : phase.steps.length ? (
+            'Lista e hapave (✓ për çdo nënfazë)'
+          ) : (
+            'Faza shënohet e kryer si tërësi'
+          )}
+        </Fact>
+        <Fact label='Ref. në dokument'>
+          <span className='tabular-nums'>{phase.ref}</span>{' '}
+          <span className='text-xs font-normal text-tertiary'>
+            ·{' '}
+            {isPara
+              ? 'Para terrenit'
+              : isRoofPhase(phase)
+                ? 'Implementimi (7)'
+                : 'Implementimi (8)'}
+          </span>
+        </Fact>
+        {phase.optionKey && (
+          <Fact label='Opsionale'>
+            {p.applicable ? (
+              <Chip tone='success'>Aktive për këtë projekt</Chip>
+            ) : (
+              <>
+                <Chip tone='soft'>Nuk aplikohet</Chip>{' '}
+                <span className='text-xs font-normal text-tertiary'>
+                  ndrysho te Plani
+                </span>
+              </>
+            )}
+          </Fact>
+        )}
       </div>
     </TCard>
   );
@@ -262,260 +411,115 @@ const Hero = ({
 
 // ---------- Progress ----------
 
-const Stat = ({
-  icon: StatIcon,
-  label,
-  value,
-  note,
-}: {
-  icon: typeof IconGauge;
-  label: string;
-  value: ReactNode;
-  note: ReactNode;
-}) => (
-  <div className='grid grid-cols-[34px_1fr] items-center gap-3 rounded-[14px] bg-surface-muted px-4 py-3.5'>
-    <span className='grid h-[34px] w-[34px] place-items-center rounded-full bg-surface ring-1 ring-line'>
-      <StatIcon size={16} aria-hidden />
-    </span>
-    <div className='min-w-0'>
-      <small className='block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-tertiary'>
-        {label}
-      </small>
-      <b className='text-[15px] font-bold text-default'>{value}</b>
-      <span className='block text-[11.5px] text-secondary'>{note}</span>
-    </div>
-  </div>
-);
-
-const ProgressCard = ({
-  phase,
-  today,
-}: {
-  phase: PhaseView;
-  today: string;
-}) => {
+/**
+ * «Plani kundrejt sot»: how many days past the plan (or "brenda planit"),
+ * then the plan as a navy bar from its start to its deadline, the days
+ * past it hatched red up to today, and the pace, what is left and the
+ * forecast in one line. Field phases with a plan only.
+ */
+const PlanCard = ({ phase, today }: { phase: PhaseView; today: string }) => {
   const p = phase.progress;
-  const unit = isUnitPhase(phase) && p.target !== null;
-  const done = p.status === 'kryer';
-  const big = unit ? (
-    <>
-      {formatQty(p.doneQty)}{' '}
-      <small className='text-[15px] font-semibold tracking-normal text-secondary'>
-        / {formatQty(p.target ?? 0)} {p.unitCode}
-      </small>
-    </>
-  ) : phase.steps.length ? (
-    <>
-      {p.stepsDone}{' '}
-      <small className='text-[15px] font-semibold tracking-normal text-secondary'>
-        / {p.stepsApplicable}{' '}
-        {phase.progressRule === 'avg_steps' ? 'nënfaza të mbyllura' : 'hapa'}
-      </small>
-    </>
-  ) : done ? (
-    'E kryer'
-  ) : (
-    'Pa filluar'
-  );
-
-  let stats: ReactNode = null;
-  let timeline: ReactNode = null;
   const t0 = phase.planStart;
   const t1 = phase.planEnd;
-  if (phase.section === 'terren' && t0 && t1) {
-    const remaining = unit
-      ? (p.remaining ?? Math.max(0, (p.target ?? 0) - p.doneQty))
-      : p.stepsApplicable - p.stepsDone;
-    const rate = p.rate7d;
-    const fc = done ? null : p.forecastDate;
-    const late = Boolean(fc && p.forecastLate);
-    const unitCode = p.unitCode ?? '';
-    const first = unit ? (
-      <Stat
-        icon={IconGauge}
-        label='Ritmi'
-        value={
-          rate
-            ? formatRate(rate, unitCode)
-            : done
-              ? 'përfunduar'
-              : 'ende pa raporte'
-        }
-        note={
-          rate
-            ? 'mesatarja e 7 ditëve të fundit'
-            : done
-              ? `${formatDay(t0)} – ${formatDay(t1)}`
-              : 'llogaritet pas raportit të parë'
-        }
-      />
-    ) : (
-      <Stat
-        icon={IconPlayerPlay}
-        label='Fillimi'
-        value={formatDay(t0)}
-        note={
-          done
-            ? 'e kryer'
-            : today >= t0
-              ? 'në punë që nga fillimi'
-              : relativeDays(today, t0)
-        }
-      />
-    );
-    stats = (
-      <div className='mt-4 grid gap-3 md:grid-cols-3'>
-        {first}
-        <Stat
-          icon={IconHourglass}
-          label='Mbeten'
-          value={
-            done
-              ? '0'
-              : unit
-                ? `${formatQty(remaining)} ${unitCode}`
-                : phase.steps.length
-                  ? `${remaining} hapa`
-                  : 'faza e tërë'
-          }
-          note={
-            unit && rate && remaining > 0
-              ? `≈ ${Math.ceil(remaining / rate)} ditë pune me këtë ritëm`
-              : unit
-                ? 'sipas sasive të projektit'
-                : 'shënohet nga inxhinieri'
-          }
-        />
-        <Stat
-          icon={IconFlag}
-          label='Mbarimi'
-          value={done ? formatDay(t1) : fc ? formatDay(fc) : '—'}
-          note={`plani: ${formatDay(t1)}${
-            fc && !done
-              ? late
-                ? ` · ${p.daysLate ?? daysBetween(t1, fc)} ditë vonesë`
-                : ' · brenda planit'
-              : ''
-          }`}
-        />
-      </div>
-    );
-
-    const endIso =
-      [t1, fc ?? t1, today > t0 ? today : t0].sort().slice(-1)[0] ?? t1;
-    const span = Math.max(1, daysBetween(t0, endIso) + 3);
-    const pos = (iso: string) =>
-      Math.min(100, Math.max(0, (daysBetween(t0, iso) / span) * 100));
-    const msg = done
-      ? `Faza u krye ${formatDay(t1)}.`
-      : fc
-        ? late
-          ? `Me këtë ritëm faza mbaron ${formatDay(fc)} — ${p.daysLate ?? daysBetween(t1, fc)} ditë pas planit.`
-          : 'Sipas ritmit, faza mbaron brenda planit.'
-        : today >= t0
-          ? 'Ende pa ritëm — parashikimi del pas raporteve të para.'
-          : `Fillon ${formatDay(t0)} (${relativeDays(today, t0)}).`;
-    const tone = done ? 'good' : late ? 'bad' : fc ? 'good' : 'info';
-    timeline = (
-      <Banner tone={tone} icon={null} className='mt-3.5 block'>
-        <div className='flex items-center gap-2 font-semibold'>
-          {late ? (
-            <IconAlertTriangle size={18} aria-hidden />
-          ) : (
-            <IconCheck size={18} aria-hidden />
-          )}
-          {msg}
-        </div>
-        <div className='relative mb-1.5 mt-3 h-1.5 rounded-full bg-line'>
-          <span
-            aria-hidden
-            className='absolute inset-y-0 left-0 rounded-full bg-primary opacity-90'
-            style={{ width: `${Math.round(p.pct * pos(t1))}%` }}
-          />
-          <i
-            title={`Plani ${formatDay(t1)}`}
-            className='absolute -top-[5px] h-4 w-[3px] rounded-sm bg-default'
-            style={{ left: `${pos(t1)}%` }}
-          />
-          {today >= t0 && (
-            <i
-              title='Sot'
-              className='absolute -top-[5px] h-4 w-[3px] rounded-sm bg-primary'
-              style={{ left: `${pos(today)}%` }}
-            />
-          )}
-          {fc && !done && (
-            <i
-              title='Parashikimi'
-              className={cx(
-                'absolute -top-[5px] h-4 w-[3px] rounded-sm',
-                late ? 'bg-danger-solid' : 'bg-success-solid',
-              )}
-              style={{ left: `${pos(fc)}%` }}
-            />
-          )}
-        </div>
-        <div className='flex justify-between text-[11px] text-secondary'>
-          <span>{formatDay(t0)}</span>
-          <span>{formatDay(addDays(t0, span))}</span>
-        </div>
-        <div className='mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-secondary'>
-          <span>
-            <i className='mr-1.5 inline-block h-[11px] w-2.5 rounded-sm bg-primary align-[-1px]' />
-            Progresi {formatPct(p.pct)}
-          </span>
-          <span>
-            <i className='mr-1.5 inline-block h-[11px] w-[3px] rounded-sm bg-default align-[-1px]' />
-            Plani {formatDay(t1)}
-          </span>
-          {today >= t0 && (
-            <span>
-              <i className='mr-1.5 inline-block h-[11px] w-[3px] rounded-sm bg-primary align-[-1px]' />
-              Sot {formatDay(today)}
-            </span>
-          )}
-          {fc && !done && (
-            <span>
-              <i
-                className={cx(
-                  'mr-1.5 inline-block h-[11px] w-[3px] rounded-sm align-[-1px]',
-                  late ? 'bg-danger-solid' : 'bg-success-solid',
-                )}
-              />
-              Parashikimi {formatDay(fc)}
-            </span>
-          )}
-        </div>
-      </Banner>
-    );
-  }
+  if (phase.section !== 'terren' || !t0 || !t1) return null;
+  const done = p.status === 'kryer';
+  const unit = isUnitPhase(phase) && p.target !== null;
+  const fc = done ? null : p.forecastDate;
+  const late = lateDays(phase, today);
+  const end = [t1, today, fc ?? t1].sort().slice(-1)[0] ?? t1;
+  const span = Math.max(1, daysBetween(t0, end));
+  const pos = (iso: string) =>
+    Math.min(100, Math.max(0, (daysBetween(t0, iso) / span) * 100));
+  const planW = pos(t1);
+  const unitCode = p.unitCode ?? '';
+  const facts = [
+    unit && p.rate7d ? `Ritmi ${formatRate(p.rate7d, unitCode)}` : null,
+    remainingText(phase),
+    fc
+      ? `parashikimi ${formatDay(fc)}${p.forecastLate ? '' : ' · brenda planit'}`
+      : !done && today >= t0
+        ? 'parashikimi del pas raporteve të para'
+        : null,
+  ].filter(Boolean);
 
   return (
-    <TCard padding={false} className='px-[22px] py-5'>
-      <div className='flex flex-wrap items-baseline justify-between gap-3'>
+    <TCard padding={false} className='px-5 py-4'>
+      <div className='grid items-center gap-x-6 gap-y-3 md:grid-cols-[170px_minmax(0,1fr)]'>
         <div>
-          <div className='text-[12.5px] text-secondary'>
-            {unit || phase.progressRule === 'avg_steps'
-              ? 'Progresi · nga raportet e pranuara'
-              : 'Progresi · nga hapat e shënuar'}
-          </div>
-          <div className='text-[28px] font-extrabold leading-tight tracking-tightest tabular-nums text-default'>
-            {big}
+          <Eyebrow>Plani kundrejt sot</Eyebrow>
+          <div
+            className={cx(
+              'mt-1 text-xl font-extrabold tabular-nums',
+              done || (!late && today >= t0)
+                ? 'text-success-fg'
+                : late
+                  ? 'text-danger-fg'
+                  : 'text-default',
+            )}
+          >
+            {done
+              ? 'E kryer'
+              : late
+                ? `+${late} ditë`
+                : today < t0
+                  ? relativeDays(today, t0)
+                  : 'Brenda planit'}
           </div>
         </div>
-        <div className='text-[28px] font-extrabold tabular-nums text-default'>
-          {Math.round(p.pct * 100)}
-          <small className='text-sm font-semibold text-secondary'>%</small>
+        <div className='min-w-0' title={facts.join(' · ') || undefined}>
+          <div
+            className='relative h-2.5 rounded-full bg-surface-muted'
+            role='img'
+            aria-label={`Plani ${formatDay(t0)} – ${formatDay(t1)}${late ? `, ${late} ditë vonesë` : ''}${facts.length ? ` · ${facts.join(' · ')}` : ''}`}
+          >
+            <span
+              className={cx(
+                'absolute inset-y-0 left-0 rounded-full',
+                done ? 'bg-success-solid' : 'bg-navy-fg',
+              )}
+              style={{ width: `${planW}%` }}
+            />
+            {late > 0 && (
+              <span
+                className='absolute inset-y-0 rounded-r-full'
+                style={{
+                  left: `${planW}%`,
+                  width: `${pos(today) - planW}%`,
+                  backgroundImage:
+                    'repeating-linear-gradient(135deg, rgb(var(--c-danger-solid)) 0 3px, transparent 3px 7px)',
+                }}
+              />
+            )}
+          </div>
+          {/* Each date under its own place on the bar. */}
+          <div className='relative mt-1.5 h-4 text-[11.5px] text-secondary'>
+            <span className='absolute left-0 whitespace-nowrap'>
+              <b className='font-semibold text-default'>{formatDay(t0)}</b> ·
+              fillimi
+            </span>
+            <span
+              className={cx(
+                'absolute whitespace-nowrap',
+                planW > 85 ? 'right-0' : '-translate-x-full',
+              )}
+              style={planW > 85 ? undefined : { left: `${planW}%` }}
+            >
+              <b className='font-semibold text-default'>{formatDay(t1)}</b> ·
+              afati
+            </span>
+            {today > t1 && !done && planW <= 85 && (
+              <span
+                className={cx(
+                  'absolute right-0 whitespace-nowrap',
+                  late ? 'text-danger-fg' : undefined,
+                )}
+              >
+                <b className='font-semibold'>{formatDay(today)}</b> · sot
+              </span>
+            )}
+          </div>
         </div>
       </div>
-      <Bar
-        pct={p.pct}
-        tone={done ? 'success' : 'ink'}
-        className='mt-3 !h-[9px]'
-        label={`Progresi ${formatPct(p.pct)}`}
-      />
-      {stats}
-      {timeline}
     </TCard>
   );
 };
@@ -920,10 +924,13 @@ const ChecksCard = ({
   phase,
   projectId,
   capabilities,
+  onMarkDone,
 }: {
   phase: PhaseView;
   projectId: number;
   capabilities: TerreniCapabilities;
+  /** «Shëno fazën të kryer», in the card's header. */
+  onMarkDone?: () => void;
 }) => {
   const notify = useNotification();
   const done = phase.checks.filter((c) => c.isDone).length;
@@ -931,7 +938,26 @@ const ChecksCard = ({
     <TCard padding={false}>
       <div className='px-5 pt-[18px]'>
         <TCardHeader
-          title={`Kontrolli i inxhinierit (${done}/${phase.checks.length})`}
+          title={
+            <span className='inline-flex items-center gap-2'>
+              Kontrolli i inxhinierit
+              <span className='rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold tabular-nums text-secondary'>
+                {done} / {phase.checks.length}
+              </span>
+            </span>
+          }
+          action={
+            onMarkDone ? (
+              <Button
+                size='xs'
+                variant='default'
+                leftSection={<IconCheck size={14} aria-hidden />}
+                onClick={onMarkDone}
+              >
+                Shëno fazën të kryer
+              </Button>
+            ) : undefined
+          }
           sub={
             <>
               Pikat e kontrollit para se faza të quhet e kryer.{' '}
@@ -1150,7 +1176,12 @@ const PhaseTab = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <Hero detail={detail} phase={phase} capabilities={capabilities} />
+      <Hero
+        detail={detail}
+        phase={phase}
+        capabilities={capabilities}
+        onAllReports={onAllReports}
+      />
 
       {na ? (
         <Banner tone='info'>
@@ -1158,28 +1189,13 @@ const PhaseTab = ({
           rast nevoje”. Mund ta aktivizosh te Plani → Konfigurimi i projektit.
         </Banner>
       ) : (
-        <ProgressCard phase={phase} today={detail.today} />
+        <PlanCard phase={phase} today={detail.today} />
       )}
 
       <ProblemsCard
         detail={detail}
         phase={phase}
         canResolve={capabilities.review}
-      />
-
-      {!isPara && (
-        <PhaseMaterialCard
-          projectId={detail.project.id}
-          phaseCode={phase.code}
-        />
-      )}
-
-      {!na && <PhaseNotes phase={phase} />}
-
-      <GuideCard
-        phase={phase}
-        projectId={detail.project.id}
-        capabilities={capabilities}
       />
 
       {/* A checklist guide (roof 7.1, 7.7) stands in place of "Nënfazat". */}
@@ -1192,6 +1208,26 @@ const PhaseTab = ({
       )}
 
       <ChecksCard
+        phase={phase}
+        projectId={detail.project.id}
+        capabilities={capabilities}
+        onMarkDone={
+          capabilities.manage && !na && p.status !== 'kryer'
+            ? () => setMarking(true)
+            : undefined
+        }
+      />
+
+      {!isPara && (
+        <PhaseMaterialCard
+          projectId={detail.project.id}
+          phaseCode={phase.code}
+        />
+      )}
+
+      {!na && <PhaseNotes phase={phase} />}
+
+      <GuideCard
         phase={phase}
         projectId={detail.project.id}
         capabilities={capabilities}
@@ -1230,76 +1266,100 @@ const PhaseTab = ({
         </TCard>
       )}
 
-      <div className='grid gap-4 md:grid-cols-2'>
-        <TCard>
-          <TCardHeader
-            title='Varësitë'
-            sub={
-              <>
-                Çfarë duhet të jetë gati para, çfarë hap kjo fazë{' '}
-                <Tag kind='prop' />
-              </>
-            }
-          />
-          <div className='mt-3 flex flex-col gap-3'>
-            <div>
-              <Eyebrow className='mb-2'>Varet nga</Eyebrow>
-              <div className='flex flex-wrap gap-2'>
-                {phase.dependsOnText?.length ? (
-                  phase.dependsOnText.map((text) => (
-                    <DepText
-                      key={text}
-                      text={text}
-                      detail={detail}
-                      onPick={onPick}
-                    />
-                  ))
-                ) : phase.dependsOn.length ? (
-                  phase.dependsOn.map((code) => (
-                    <DepButton
-                      key={code}
-                      code={code}
-                      detail={detail}
-                      onPick={onPick}
-                    />
-                  ))
-                ) : (
-                  <span className='text-xs text-secondary'>
-                    — fillimi i projektit
-                  </span>
-                )}
-              </div>
-            </div>
-            <div>
-              <Eyebrow className='mb-2'>Mundëson</Eyebrow>
-              <div className='flex flex-wrap gap-2'>
-                {phase.enablesText?.length ? (
-                  phase.enablesText.map((text) => (
-                    <DepText
-                      key={text}
-                      text={text}
-                      detail={detail}
-                      onPick={onPick}
-                    />
-                  ))
-                ) : phase.enables.length ? (
-                  phase.enables.map((code) => (
-                    <DepButton
-                      key={code}
-                      code={code}
-                      detail={detail}
-                      onPick={onPick}
-                    />
-                  ))
-                ) : (
-                  <span className='text-xs text-secondary'>
-                    — mbyllja e projektit
-                  </span>
-                )}
-              </div>
+      <AboutCard phase={phase} />
+
+      {/* What has to be ready before, this phase, what it opens. */}
+      <TCard>
+        <TCardHeader
+          title={
+            <>
+              Varësitë <Tag kind='prop' />
+            </>
+          }
+          sub='Çfarë duhet të jetë gati para kësaj faze dhe çfarë hap ajo'
+        />
+        <div className='mt-3 grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'>
+          <div className='rounded-[14px] p-3.5 ring-1 ring-line'>
+            <Eyebrow className='mb-2'>Varet nga</Eyebrow>
+            <div className='flex flex-wrap gap-2'>
+              {phase.dependsOnText?.length ? (
+                phase.dependsOnText.map((text) => (
+                  <DepText
+                    key={text}
+                    text={text}
+                    detail={detail}
+                    onPick={onPick}
+                  />
+                ))
+              ) : phase.dependsOn.length ? (
+                phase.dependsOn.map((code) => (
+                  <DepButton
+                    key={code}
+                    code={code}
+                    detail={detail}
+                    onPick={onPick}
+                  />
+                ))
+              ) : (
+                <span className='text-xs text-secondary'>
+                  — fillimi i projektit
+                </span>
+              )}
             </div>
           </div>
-        </TCard>
+          <IconArrowRight
+            size={18}
+            aria-hidden
+            className='self-center text-tertiary max-md:mx-auto max-md:rotate-90'
+          />
+          <div className='rounded-[14px] bg-primary-soft p-3.5 ring-1 ring-primary/25'>
+            <Eyebrow className='mb-1 !text-primary-fg'>Kjo fazë</Eyebrow>
+            <div className='text-sm font-bold text-primary-fg'>
+              {phase.nr} {phase.shortTitle}
+            </div>
+            <div className='mt-0.5 text-xs text-secondary'>
+              {statusLabel(phase)}
+              {phase.progress.status !== 'nuk_aplikohet' &&
+                ` · ${Math.round(phase.progress.pct * 100)}%`}
+            </div>
+          </div>
+          <IconArrowRight
+            size={18}
+            aria-hidden
+            className='self-center text-tertiary max-md:mx-auto max-md:rotate-90'
+          />
+          <div className='rounded-[14px] p-3.5 ring-1 ring-line'>
+            <Eyebrow className='mb-2'>Mundëson</Eyebrow>
+            <div className='flex flex-wrap gap-2'>
+              {phase.enablesText?.length ? (
+                phase.enablesText.map((text) => (
+                  <DepText
+                    key={text}
+                    text={text}
+                    detail={detail}
+                    onPick={onPick}
+                  />
+                ))
+              ) : phase.enables.length ? (
+                phase.enables.map((code) => (
+                  <DepButton
+                    key={code}
+                    code={code}
+                    detail={detail}
+                    onPick={onPick}
+                  />
+                ))
+              ) : (
+                <span className='text-xs text-secondary'>
+                  — mbyllja e projektit
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </TCard>
+
+      {phase.risks.length > 0 && (
         <TCard>
           <TCardHeader
             title='Rreziqet'
@@ -1325,7 +1385,7 @@ const PhaseTab = ({
             ))}
           </ul>
         </TCard>
-      </div>
+      )}
 
       {!isPara && (
         <TCard padding={false}>
@@ -1373,30 +1433,14 @@ const PhaseTab = ({
         </TCard>
       )}
 
-      {(capabilities.report || capabilities.manage) && !na && (
-        <div className='flex flex-col gap-2.5 sm:flex-row sm:flex-wrap'>
-          {!isPara && capabilities.report && p.status !== 'kryer' && (
-            <Button
-              size='md'
-              className='sm:flex-1'
-              leftSection={<IconClipboardText size={16} aria-hidden />}
-              onClick={() => onReport(phase.code)}
-            >
-              Raporto për këtë fazë
-            </Button>
-          )}
-          {capabilities.manage && p.status !== 'kryer' && (
-            <Button
-              size='md'
-              variant='subtle'
-              color='neutral'
-              leftSection={<IconCheck size={16} aria-hidden />}
-              onClick={() => setMarking(true)}
-            >
-              Shëno fazën të kryer
-            </Button>
-          )}
-        </div>
+      {!isPara && capabilities.report && !na && p.status !== 'kryer' && (
+        <Button
+          size='md'
+          leftSection={<IconClipboardText size={16} aria-hidden />}
+          onClick={() => onReport(phase.code)}
+        >
+          Raporto për këtë fazë
+        </Button>
       )}
       {capabilities.manage && (
         <MarkDoneModal

@@ -69,8 +69,8 @@ const PageSkeleton = () => (
     aria-busy='true'
     aria-label='Duke u ngarkuar'
   >
-    <Skeleton height={236} radius={18} />
-    <div className='grid gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)]'>
+    <Skeleton height={250} radius={18} />
+    <div className='grid gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]'>
       <Skeleton height={620} radius={18} className='max-lg:!h-[140px]' />
       <div className='flex flex-col gap-4'>
         <Skeleton height={50} width={420} radius={999} className='max-w-full' />
@@ -213,9 +213,9 @@ const TerreniProjectPage = () => {
   if (!data.blueprint || !data.progress || !available) {
     const ground = available && !isRoof;
     return (
-      <Box className='flex flex-col gap-[18px]'>
-        {back}
+      <Box className='flex flex-col gap-4'>
         <ProjectHeaderCard
+          backTo={TERRENI_PATHS.LIST}
           detail={
             available ? data : { ...data, blueprint: null, progress: null }
           }
@@ -300,11 +300,14 @@ const TerreniProjectPage = () => {
 
   return (
     <SketchTemplateContext.Provider value={templateCode ?? undefined}>
-      <Box className='flex flex-col gap-[18px]'>
-        {back}
-        <ProjectHeaderCard detail={data} live={live} />
+      <Box className='flex flex-col gap-4'>
+        <ProjectHeaderCard
+          backTo={TERRENI_PATHS.LIST}
+          detail={data}
+          live={live}
+        />
 
-        <div className='grid items-start gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)]'>
+        <div className='grid items-start gap-[18px] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]'>
           <PhaseRail
             phases={data.phases}
             progress={data.progress}
@@ -334,7 +337,12 @@ const TerreniProjectPage = () => {
             value={view.tab}
             onChange={(value) => value && view.setTab(value as TerreniTab)}
             keepMounted={false}
+            variant='pills'
             className='flex min-w-0 flex-col gap-4'
+            classNames={{
+              list: 'w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-[16px] bg-surface p-1.5 shadow-card ring-1 ring-line/80 [scrollbar-width:none]',
+              tab: 'h-9 shrink-0 rounded-xl px-3.5 text-sm font-semibold text-secondary hover:bg-surface-hover data-[active]:!bg-navy data-[active]:!text-on-navy',
+            }}
           >
             <Tabs.List>
               {TABS.map(({ value, label, icon: TabIcon }) => (

@@ -5,7 +5,7 @@ import {
   IconInfoCircle,
   type Icon,
 } from '@tabler/icons-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cx } from '@/components/common';
 import {
   CONTROL_TAG,
@@ -173,52 +173,98 @@ export const ProgressRing = ({
   pct,
   done,
   total,
+  small = false,
+  onDark = false,
+  unit = 'faza',
 }: {
   pct: number;
   done: number;
   total: number;
+  /** What is counted: "faza" by default. */
+  unit?: string;
+  /** 52px with the percentage only, for a compact header. */
+  small?: boolean;
+  /** On the navy hero: a light track and light numbers. */
+  onDark?: boolean;
 }) => {
   const r = 44;
   const c = 2 * Math.PI * r;
+  // The big ring is drawn in segments: the fill shows through a dashed mask.
+  const maskId = `ring-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const dash = small ? undefined : `${(c / 20) * 0.72} ${(c / 20) * 0.28}`;
   return (
     <div
-      className='relative grid h-[104px] w-[104px] shrink-0 place-items-center'
+      className={cx(
+        'relative grid shrink-0 place-items-center',
+        small ? 'h-[52px] w-[52px]' : 'h-[104px] w-[104px]',
+      )}
       role='img'
-      aria-label={`${formatPct(pct)} · ${done} nga ${total} faza`}
+      aria-label={`${formatPct(pct)} · ${done} nga ${total} ${unit}`}
     >
       <svg
         viewBox='0 0 104 104'
         className='absolute inset-0 h-full w-full -rotate-90'
       >
+        {dash && (
+          <defs>
+            <mask id={maskId}>
+              <circle
+                cx='52'
+                cy='52'
+                r={r}
+                fill='none'
+                stroke='white'
+                strokeWidth={10}
+                strokeDasharray={dash}
+              />
+            </mask>
+          </defs>
+        )}
         <circle
           cx='52'
           cy='52'
           r={r}
           fill='none'
-          stroke='rgb(var(--c-line))'
-          strokeWidth='9'
-          strokeDasharray='4 7'
+          stroke={
+            onDark ? 'rgb(var(--c-on-navy) / 0.16)' : 'rgb(var(--c-line))'
+          }
+          strokeWidth={small ? 12 : 10}
+          strokeDasharray={dash}
         />
         <circle
+          mask={dash ? `url(#${maskId})` : undefined}
           className='tr-ring-fill'
           cx='52'
           cy='52'
           r={r}
           fill='none'
           stroke='rgb(var(--c-success-solid))'
-          strokeWidth='9'
-          strokeLinecap='round'
+          strokeWidth={small ? 12 : 10}
+          strokeLinecap={small ? 'round' : 'butt'}
           strokeDasharray={`${c * Math.min(1, Math.max(0, pct))} ${c}`}
         />
       </svg>
       <div className='text-center leading-none'>
-        <b className='text-2xl font-extrabold tracking-tightest tabular-nums text-default'>
+        <b
+          className={cx(
+            'font-extrabold tracking-tightest tabular-nums',
+            onDark ? 'text-on-navy' : 'text-default',
+            small ? 'text-[13px]' : 'text-2xl',
+          )}
+        >
           {Math.round(pct * 100)}
-          <span className='text-[13px]'>%</span>
+          <span className={small ? 'text-[9px]' : 'text-[13px]'}>%</span>
         </b>
-        <small className='mt-1 block text-[10px] font-semibold uppercase tracking-wide text-secondary'>
-          {done}/{total} faza
-        </small>
+        {!small && (
+          <small
+            className={cx(
+              'mt-1 block text-[10px] font-semibold uppercase tracking-wide',
+              onDark ? 'text-on-navy/70' : 'text-secondary',
+            )}
+          >
+            {done}/{total} {unit}
+          </small>
+        )}
       </div>
     </div>
   );

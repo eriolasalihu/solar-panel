@@ -32,7 +32,7 @@ export { default as ProjectDetailsSection } from './ProjectDetailsSection';
 export { default as ProjectDocumentsSection } from './ProjectDocumentsSection';
 export { default as ProjectFigures } from './ProjectFigures';
 export { default as ProjectFilters, ProjectSearch } from './ProjectFilters';
-export { default as ProjectHeader } from './ProjectHeader';
+export { default as ProjectHeader, NextStepButton } from './ProjectHeader';
 export { default as ProjectHistorySection } from './ProjectHistorySection';
 export { default as ProjectIssuesSection } from './ProjectIssuesSection';
 export { default as ProjectListCard } from './ProjectListCard';
@@ -42,6 +42,10 @@ export { default as ProjectMoreMenu } from './ProjectMoreMenu';
 export { default as ProjectOffersSection } from './ProjectOffersSection';
 export { default as ProjectPaymentsSection } from './ProjectPaymentsSection';
 export { default as ProjectReportsSection } from './ProjectReportsSection';
+export {
+  default as ProjectSidePanel,
+  ProjectAttention,
+} from './ProjectSidePanel';
 export { default as ProjectSiteShipmentsSection } from './ProjectSiteShipmentsSection';
 export { default as ProjectStatusBadge } from './ProjectStatusBadge';
 export { default as ProjectWaitsSection } from './ProjectWaitsSection';

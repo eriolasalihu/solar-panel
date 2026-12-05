@@ -78,7 +78,7 @@ const UserMenu = () => {
             aria-label='Menuja e përdoruesit'
             // Phones: only the initials tile. Wider: the white chip with
             // the name (the top bar's look, see topBar.ts).
-            className='flex h-[46px] items-center gap-2.5 rounded-[14px] transition md:bg-surface md:pl-1.5 md:pr-3 md:shadow-card md:ring-1 md:ring-line/60 md:hover:ring-line-strong'
+            className='flex h-[46px] items-center gap-2.5 rounded-[14px] transition md:h-10 md:bg-surface md:pl-1.5 md:pr-3 md:shadow-card md:ring-1 md:ring-line/60 md:hover:ring-line-strong'
           >
             <Indicator
               size={10}
@@ -87,11 +87,11 @@ const UserMenu = () => {
               withBorder
               disabled={!canUndo}
             >
-              <span className='flex h-[46px] w-[46px] items-center justify-center rounded-[14px] bg-primary text-sm font-bold text-on-primary md:h-[34px] md:w-[34px] md:rounded-[10px] md:text-[12.5px]'>
+              <span className='flex h-[46px] w-[46px] items-center justify-center rounded-[14px] bg-primary text-sm font-bold text-on-primary md:h-[30px] md:w-[30px] md:rounded-[9px] md:text-[12px]'>
                 {initials(user.fullName)}
               </span>
             </Indicator>
-            <Text className='hidden text-[14.5px] font-semibold text-default md:block'>
+            <Text className='hidden text-sm font-semibold text-default md:block'>
               {user.fullName}
             </Text>
             <IconChevronDown

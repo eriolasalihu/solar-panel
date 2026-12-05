@@ -2,6 +2,7 @@ import {
   IconAlertTriangle,
   IconCheck,
   IconChevronDown,
+  IconCircleCheck,
   IconLock,
 } from '@tabler/icons-react';
 import { cx } from '@/components/common';
@@ -54,7 +55,7 @@ const PhaseCard = ({
       onClick={() => onPick(phase.code)}
       aria-current={active ? 'true' : undefined}
       className={cx(
-        'relative grid w-full grid-cols-[50px_minmax(0,1fr)] items-center gap-3 rounded-[14px] border-[1.5px] border-transparent px-2.5 py-2 text-left transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'relative grid w-full grid-cols-[64px_minmax(0,1fr)] items-center gap-3 rounded-[14px] border-[1.5px] border-transparent px-2.5 py-2 text-left transition-colors hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         active && 'border-primary/40 bg-primary-soft hover:bg-primary-soft',
         active &&
           !strip &&
@@ -63,18 +64,22 @@ const PhaseCard = ({
         strip && 'w-[228px] shrink-0',
       )}
     >
-      <SketchBox id={phase.code} className='h-[38px] w-[50px]' dim={na} />
+      <SketchBox
+        id={phase.code}
+        className='h-[50px] w-[64px] rounded-[10px]'
+        dim={na}
+      />
       <span className='min-w-0'>
         <span
           className={cx(
-            'flex items-start gap-1.5 text-[13.5px] font-bold leading-tight',
+            'flex items-start gap-1.5 text-[13.5px] leading-tight',
             active ? 'text-primary-fg' : 'text-default',
           )}
         >
-          <span className='shrink-0 text-[12.5px] font-bold text-secondary'>
-            {phase.nr}
+          <span className='shrink-0 font-medium'>{phase.nr}</span>
+          <span className='line-clamp-2 min-w-0 font-bold'>
+            {phase.shortTitle}
           </span>
-          <span className='line-clamp-2 min-w-0'>{phase.shortTitle}</span>
           {phase.openProblems > 0 && (
             <IconAlertTriangle
               size={14}
@@ -82,31 +87,24 @@ const PhaseCard = ({
               className='mt-px shrink-0 text-warning-fg'
             />
           )}
-          {p.status === 'kryer' && (
-            <IconCheck
-              size={16}
-              aria-label='E kryer'
-              className='shrink-0 text-success-fg'
-            />
-          )}
         </span>
-        <span
-          className={cx(
-            'mt-px block truncate text-[11.5px]',
-            LINE_TONE[line.tone],
+        <span className='mt-0.5 flex items-center justify-between gap-2 text-[11.5px]'>
+          <span className={cx('truncate', LINE_TONE[line.tone])}>
+            {line.text}
+          </span>
+          {!na && (
+            <span className='shrink-0 font-semibold tabular-nums text-secondary'>
+              {formatPct(p.pct)}
+            </span>
           )}
-        >
-          {line.text}
         </span>
         {!na && (
-          <span className='mt-1.5 grid grid-cols-[1fr_34px] items-center gap-2 text-[11px] font-semibold text-secondary'>
-            <Bar
-              pct={p.pct}
-              thin
-              tone={p.status === 'kryer' ? 'success' : 'primary'}
-            />
-            <span className='text-right tabular-nums'>{formatPct(p.pct)}</span>
-          </span>
+          <Bar
+            pct={p.pct}
+            thin
+            tone={p.status === 'kryer' ? 'success' : 'primary'}
+            className='mt-1.5'
+          />
         )}
       </span>
     </button>
@@ -126,9 +124,7 @@ const SectionHead = ({
 }) => {
   const inner = (
     <>
-      <span className='text-[11px] font-bold uppercase tracking-[0.1em] text-tertiary'>
-        {title}
-      </span>
+      <span className='text-[13px] font-bold text-default'>{title}</span>
       <span className='inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-secondary'>
         {count}
         {onToggle && (
@@ -244,21 +240,34 @@ const PhaseRail = ({
   ) : (
     `${progress.paraDone}/${progress.paraTotal}`
   );
-  const terrenCount = `${progress.terrenDone}/${progress.terrenApplicable} të kryera · ${progress.terrenInProgress} në punë`;
+  const terrenCount = `${progress.terrenDone} / ${progress.terrenApplicable} të kryera · ${progress.terrenInProgress} në punë`;
 
+  // Folded: one green box that says it all and opens the list.
   const summary = (
-    <div
+    <button
+      type='button'
+      onClick={onTogglePara}
+      aria-expanded={false}
       className={cx(
-        'flex items-center gap-2 rounded-xl bg-success-soft px-3 py-2.5 text-[12.5px] font-semibold text-success-fg',
-        strip ? 'w-[228px] shrink-0 self-stretch' : 'mx-1.5 mb-1.5',
+        'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-success-fg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+        allParaDone
+          ? 'bg-success-soft hover:bg-success-soft/70'
+          : 'bg-surface-muted text-secondary hover:bg-surface-hover',
+        strip ? 'w-[228px] shrink-0 self-stretch' : 'w-full',
       )}
     >
-      <IconCheck size={16} aria-hidden className='shrink-0' />
-      <span>
-        {progress.paraDone} faza të kryera
-        {piketimi ? ` · piketimi ${formatDay(piketimi)}` : ''}
+      <IconCircleCheck size={18} aria-hidden className='shrink-0' />
+      <span className='min-w-0 flex-1'>
+        <b className='block text-[13px] font-bold'>
+          Para terrenit · {progress.paraDone} / {progress.paraTotal}
+        </b>
+        <span className='block truncate text-[11.5px]'>
+          {progress.paraDone} faza të kryera
+          {piketimi ? ` · piketimi ${formatDay(piketimi)}` : ''}
+        </span>
       </span>
-    </div>
+      <IconChevronDown size={16} aria-hidden className='shrink-0' />
+    </button>
   );
 
   if (strip) {
@@ -308,16 +317,17 @@ const PhaseRail = ({
   return (
     <nav
       aria-label='Fazat e projektit'
-      className='tr-rail-scroll flex flex-col gap-1.5 rounded-[18px] bg-surface p-2.5 shadow-card ring-1 ring-line/80 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-100px)] lg:overflow-auto'
+      className='tr-rail-scroll flex flex-col gap-1.5 rounded-[18px] bg-surface p-2.5 shadow-card ring-1 ring-line/80'
     >
-      <SectionHead
-        title='Para terrenit'
-        count={paraCount}
-        open={open}
-        onToggle={onTogglePara}
-      />
-      {open
-        ? para.map((phase) => (
+      {open ? (
+        <>
+          <SectionHead
+            title='Para terrenit'
+            count={paraCount}
+            open={open}
+            onToggle={onTogglePara}
+          />
+          {para.map((phase) => (
             <PhaseCard
               key={phase.code}
               phase={phase}
@@ -325,11 +335,17 @@ const PhaseRail = ({
               onPick={onPick}
               strip={false}
             />
-          ))
-        : summary}
-      <div className='mx-1.5 my-1.5'>
-        <GateCard open={progress.gateOpen} gate={gate} />
-      </div>
+          ))}
+        </>
+      ) : (
+        summary
+      )}
+      {/* The gate only matters while it is still shut. */}
+      {!progress.gateOpen && (
+        <div className='mx-1.5 my-1.5'>
+          <GateCard open={false} gate={gate} />
+        </div>
+      )}
       <SectionHead title='Në terren' count={terrenCount} />
       {terren.map((phase) => (
         <PhaseCard

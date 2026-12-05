@@ -1,17 +1,25 @@
-import { IconRuler } from '@tabler/icons-react';
+import { ActionIcon, Button } from '@mantine/core';
+import {
+  IconArrowBarToDown,
+  IconArrowLeft,
+  IconArrowRight,
+  IconBolt,
+  IconBorderAll,
+  IconFence,
+  IconLayoutGrid,
+  IconLayoutRows,
+  IconPlugConnected,
+  IconRoute,
+  IconRuler,
+  IconSolarPanel,
+  type Icon,
+} from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { projectPath } from '@/routes/paths';
 import { formatQty } from '@/features/terreni/format';
 import { isRoofTemplate, type ProjectDetail } from '@/features/terreni/shared';
-import { cx } from '@/components/common';
-import {
-  Chip,
-  inWorkText,
-  LiveChip,
-  ProgressRing,
-  Tag,
-  TCard,
-} from '@/features/terreni/components';
+import { HeroPill } from '@/components/common';
+import { inWorkText, ProgressRing } from '@/features/terreni/components';
 
 /** The seven numbers of the strip, in the prototype's order and words. */
 const QUANTITY_STRIP: { key: string; label: string; unit?: string }[] = [
@@ -24,125 +32,161 @@ const QUANTITY_STRIP: { key: string; label: string; unit?: string }[] = [
   { key: 'stringje', label: 'stringje' },
 ];
 
+/** Each quantity's small picture (a roof's own ones get the ruler). */
+const QUANTITY_ICON: Record<string, Icon> = {
+  panele: IconSolarPanel,
+  tabela: IconLayoutGrid,
+  pila: IconArrowBarToDown,
+  invertere: IconBolt,
+  kanale: IconRoute,
+  rrethoja: IconFence,
+  stringje: IconPlugConnected,
+  // A roof's own ones.
+  uprofila: IconLayoutRows,
+  kanale_metalike: IconRoute,
+  fusha: IconBorderAll,
+};
+
 /**
- * The band on top of a project: name and capacity, where and for whom,
- * the chips (type, what is in progress, live), the progress ring, the
- * quantities strip and the note on where the quantities come from.
+ * The top of a ground or roof project, after the Terreni design: a navy
+ * band with the progress ring (share done and phases done), the name with
+ * its capacity, where, for whom and the subcontractor, then pills for the
+ * type, what is in work, how late it is and whether the page is live;
+ * "Profili i projektit →" on the right. Under it the project's
+ * quantities as tiles, each with its picture; where they come from is on
+ * the ⓘ. The top bar shows "Terreni › name" from a tablet up; a phone
+ * gets "←" here.
  */
 const ProjectHeaderCard = ({
   detail,
-  live,
+  backTo,
 }: {
   detail: ProjectDetail;
-  live: boolean;
+  /** Kept for the callers; the design shows no live pill. */
+  live?: boolean;
+  /** Where "←" goes (the Terreni list); none hides it. */
+  backTo?: string;
 }) => {
   const { project, blueprint, progress } = detail;
   const inProgress = detail.phases.filter((p) =>
     progress?.phasesInProgress.includes(p.code),
   );
-  const title = project.capacityLabel
-    ? `${project.title}, ${project.capacityLabel}`
-    : project.title;
-  // A roof project names its own quantities (six, from its template).
   const roof = isRoofTemplate(blueprint?.templateCode ?? project.templateCode);
   const strip =
     roof && blueprint?.quantityLabels?.length
       ? blueprint.quantityLabels
       : QUANTITY_STRIP;
+  // The most days late of the phases not done yet.
+  const daysLate = Math.max(
+    0,
+    ...(progress?.phases ?? [])
+      .filter((p) => p.status !== 'kryer' && (p.isLate || p.forecastLate))
+      .map((p) => p.daysLate ?? 0),
+  );
+  const title = project.capacityLabel
+    ? `${project.title}, ${project.capacityLabel}`
+    : project.title;
+  const meta = [project.location, project.client].filter(Boolean).join(' · ');
 
   return (
-    <TCard padding={false} as='section' aria-label='Projekti'>
-      <div className='grid items-center gap-5 px-5 py-5 sm:px-[26px] sm:py-[22px] md:grid-cols-[minmax(0,1fr)_auto]'>
-        <div className='min-w-0'>
-          <h2 className='text-2xl font-extrabold tracking-tightest text-default'>
-            {title}
-          </h2>
-          <div className='mt-0.5 text-secondary'>
-            {[project.location, project.client].filter(Boolean).join(' · ')}
-            {' · nënkontraktori: '}
-            {project.contractor ?? '—'}
-          </div>
-          <div className='mt-3 flex flex-wrap items-center gap-2'>
-            <Chip tone='primary'>
-              {roof
-                ? 'Në kulm · fazat e punës në kulm'
-                : `${project.mountTypeLabel} · fazat e punës në tokë`}
-            </Chip>
-            {progress && (
-              <Chip tone='warning'>
-                {inWorkText(inProgress, progress.gateOpen, roof)}
-              </Chip>
-            )}
-            {detail.permit && (
-              <Chip tone='soft'>
-                Kyçja: hapi {detail.permit.current} nga{' '}
-                {detail.permit.steps.length}
-              </Chip>
-            )}
-            <LiveChip live={live} />
-            <Link
-              to={projectPath(project.id)}
-              className='text-sm font-semibold text-primary-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-            >
-              Profili i projektit →
-            </Link>
-          </div>
-        </div>
+    <section
+      aria-label='Projekti'
+      className='overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line'
+    >
+      <div className='flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy px-5 py-5 text-on-navy sm:px-7 sm:py-6'>
+        {backTo && (
+          <ActionIcon
+            component={Link}
+            to={backTo}
+            variant='transparent'
+            radius='xl'
+            size={34}
+            aria-label='Kthehu te Terreni'
+            className='-ml-2 shrink-0 text-on-navy hover:bg-on-navy/10 md:!hidden'
+          >
+            <IconArrowLeft size={18} />
+          </ActionIcon>
+        )}
         {progress && (
-          <div className='justify-self-start md:justify-self-end'>
+          <div className='flex shrink-0 items-center self-stretch sm:-my-6 sm:border-r sm:border-on-navy/10 sm:py-6 sm:pr-8'>
             <ProgressRing
+              onDark
               pct={progress.pct}
               done={progress.phasesDone}
               total={progress.phasesApplicable}
             />
           </div>
         )}
+        <div className='min-w-0 flex-1'>
+          <h2 className='text-2xl font-extrabold leading-tight tracking-tightest text-on-navy sm:text-[28px]'>
+            {title}
+          </h2>
+          <p className='mt-1 text-sm text-on-navy/70'>
+            {meta}
+            {meta ? ' · ' : ''}nënkontraktori: {project.contractor ?? '—'}
+          </p>
+          <div className='mt-3 flex flex-wrap items-center gap-2'>
+            <HeroPill tone='soft'>
+              {roof
+                ? 'Projekt në kulm'
+                : `Projekt ${project.mountTypeLabel.toLowerCase()}`}
+            </HeroPill>
+            {progress && (
+              <HeroPill tone='work'>
+                {inWorkText(inProgress, progress.gateOpen, roof)
+                  .replace(/^Terreni: /, '')
+                  .replace(/^në punë/, 'Në punë')
+                  .replace(/^Në punë: /, 'Në punë · ')
+                  .replace(/^./, (ch) => ch.toUpperCase())}
+              </HeroPill>
+            )}
+            {daysLate > 0 && (
+              <HeroPill tone='late'>Me vonesë · {daysLate} ditë</HeroPill>
+            )}
+          </div>
+        </div>
+        <Button
+          component={Link}
+          to={projectPath(project.id)}
+          variant='outline'
+          radius='xl'
+          rightSection={<IconArrowRight size={16} aria-hidden />}
+          className='shrink-0 border-on-navy/30 text-on-navy hover:bg-on-navy/10'
+        >
+          Profili i projektit
+        </Button>
       </div>
       {blueprint && (
-        <>
+        <div className='p-3 sm:p-4'>
           <dl
-            className={cx(
-              'grid grid-cols-2 border-t border-line',
-              roof
-                ? 'sm:grid-cols-3 xl:grid-cols-6'
-                : 'sm:grid-cols-4 xl:grid-cols-7',
-            )}
+            title={`Sasitë e projektit${blueprint.quantitiesNote ? ` — ${blueprint.quantitiesNote}` : ''}. Vijnë nga faza 5.4 dhe janë objektivat e fazave në terren.`}
+            className='m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none'
           >
-            {strip.map(({ key, label, unit }, i) => (
-              <div
-                key={key}
-                className={cx(
-                  'border-b border-r border-line px-4 py-3.5 last:border-r-0 sm:px-[18px] [&:nth-child(2n)]:border-r-0',
-                  roof
-                    ? 'sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 sm:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:[&:nth-child(3n)]:border-r xl:[&:nth-child(6n)]:border-r-0'
-                    : 'sm:border-b-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(4n)]:border-r-0 xl:[&:nth-child(4n)]:border-r xl:[&:nth-child(7n)]:border-r-0',
-                )}
-                data-index={i}
-              >
-                <dd className='text-lg font-extrabold tabular-nums text-default'>
-                  {formatQty(blueprint.quantities[key] ?? 0)}
-                  {unit ? ` ${unit}` : ''}
-                </dd>
-                <dt className='text-xs text-secondary'>{label}</dt>
-              </div>
-            ))}
+            {strip.map(({ key, label, unit }) => {
+              const QIcon = QUANTITY_ICON[key] ?? IconRuler;
+              return (
+                <div
+                  key={key}
+                  className='relative min-w-0 rounded-xl border border-t-2 border-navy-fg/15 border-t-navy-fg/40 bg-primary-soft/40 px-3.5 py-2.5'
+                >
+                  <span
+                    aria-hidden
+                    className='absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-lg bg-navy-fg/10 text-navy-fg/70'
+                  >
+                    <QIcon size={14} />
+                  </span>
+                  <dd className='m-0 truncate pr-8 text-xl font-extrabold leading-tight tabular-nums text-navy-fg'>
+                    {formatQty(blueprint.quantities[key] ?? 0)}
+                    {unit ? ` ${unit}` : ''}
+                  </dd>
+                  <dt className='truncate text-xs text-secondary'>{label}</dt>
+                </div>
+              );
+            })}
           </dl>
-          <div className='flex flex-wrap items-center gap-2 border-t border-line px-5 pb-3.5 pt-2.5 text-xs text-tertiary sm:px-[26px]'>
-            <IconRuler size={16} aria-hidden className='shrink-0' />
-            <span>
-              <b className='text-secondary'>Sasitë e projektit</b>
-              {blueprint.quantitiesNote
-                ? ` — ${blueprint.quantitiesNote}.`
-                : '.'}
-            </span>
-            <Tag kind='prop' />
-            <span>
-              sasitë vijnë nga faza 5.4 dhe janë objektivat e fazave në terren.
-            </span>
-          </div>
-        </>
+        </div>
       )}
-    </TCard>
+    </section>
   );
 };
 

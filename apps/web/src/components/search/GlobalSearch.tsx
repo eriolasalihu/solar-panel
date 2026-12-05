@@ -357,7 +357,7 @@ const SearchPanel = ({
 
 /**
  * "Kërko" in the header, across the whole app (as in DP-Admin): a box that
- * opens the search over a dimmed page; Ctrl+K / ⌘K from anywhere. On a
+ * opens the search over the page; Ctrl+K / ⌘K from anywhere. On a
  * phone an icon that opens it full screen. Closes on a new page, and on a
  * phone also when anything in the app's top bar is tapped (the menu, the
  * bell, the profile), which then does its own thing.
@@ -427,21 +427,17 @@ const GlobalSearch = () => {
   return (
     <>
       {opened && (
-        <Overlay
-          fixed
-          backgroundOpacity={0.35}
-          blur={1}
-          zIndex={299}
-          onClick={close}
-        />
+        // Invisible: a click beside the search closes it, without
+        // dimming or blurring the page behind.
+        <Overlay fixed backgroundOpacity={0} zIndex={299} onClick={close} />
       )}
       <Popover
         opened={opened}
         onChange={(next) => (next ? open() : close())}
         onClose={() => trigger.current?.focus()}
         width={640}
-        position='bottom-start'
-        offset={-50}
+        position='bottom-end'
+        offset={-44}
         shadow='xl'
         radius='lg'
         zIndex={300}
@@ -455,10 +451,10 @@ const GlobalSearch = () => {
             onClick={open}
             aria-haspopup='dialog'
             aria-label='Kërko në aplikacion'
-            className={`${TOP_BAR_CONTROL} flex h-[46px] w-full max-w-[420px] items-center gap-2.5 pl-4 pr-2.5 text-tertiary`}
+            className={`${TOP_BAR_CONTROL} flex h-10 w-[220px] items-center gap-2 pl-3.5 pr-2 text-tertiary lg:w-[260px]`}
           >
-            <IconSearch size={18} stroke={1.8} aria-hidden />
-            <Text className='flex-1 truncate text-[14.5px] text-tertiary'>
+            <IconSearch size={17} stroke={1.8} aria-hidden />
+            <Text className='flex-1 truncate text-sm text-tertiary'>
               Kërko…
             </Text>
             <Kbd size='xs'>{mac ? '⌘' : 'Ctrl'} K</Kbd>

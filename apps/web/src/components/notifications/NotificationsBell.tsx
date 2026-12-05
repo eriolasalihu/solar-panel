@@ -61,7 +61,8 @@ const NotificationsBell = () => {
           <ActionIcon
             variant='default'
             size={46}
-            className={`${TOP_BAR_CONTROL} text-primary-fg`}
+            // 40px in the slimmer bar from a tablet up.
+            className={`${TOP_BAR_CONTROL} text-primary-fg md:[--ai-size:40px]`}
             onClick={toggle}
             aria-label={
               unread > 0 ? `Njoftimet, ${unread} të palexuara` : 'Njoftimet'
