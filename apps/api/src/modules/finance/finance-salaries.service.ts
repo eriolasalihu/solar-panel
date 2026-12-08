@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { employeeProfileEnabled } from '../employee-profile/employee-profile-flag';
 import { trimToNull } from '../../common/normalize';
 import { CreateSalaryPaymentDto, SetSalaryDto } from './dto/salary.dto';
 
@@ -88,8 +89,17 @@ export class FinanceSalariesService {
     };
   }
 
-  /** A person's monthly salary; null removes it. */
+  /**
+   * A person's monthly salary; null removes it. With the employee profile
+   * on, the salary has a history there (Paga dhe bonuset) and this number
+   * follows it, so it is not typed here (discovery Q-3).
+   */
   async setSalary(employeeId: number, dto: SetSalaryDto) {
+    if (employeeProfileEnabled()) {
+      throw new ConflictException(
+        'Paga ndryshohet te profili i punonjësit (Paga dhe bonuset), ku mbetet historiku.',
+      );
+    }
     const employee = await this.prisma.employee.findUnique({
       where: { id: employeeId },
       select: { id: true },

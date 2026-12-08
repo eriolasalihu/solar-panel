@@ -160,7 +160,9 @@ export const LOGISTICS_PATHS: ReadonlySet<string> = new Set([
 export const isLogisticsPath = (pathname: string) =>
   [...LOGISTICS_PATHS, ROUTE_PATHS.SEARCH].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
-  ) || ONE_PROJECT.test(pathname);
+  ) ||
+  ONE_PROJECT.test(pathname) ||
+  ONE_PROFILE.test(pathname);
 
 /**
  * The pages of a login that is Financa and nothing else ("Vetëm shikim" +
@@ -179,10 +181,19 @@ export const FINANCE_PATHS: ReadonlySet<string> = new Set([
 const ONE_PROJECT = /^\/projects\/\d+\/?$/;
 
 /**
+ * One person's profile (Profili i punonjësit): the own one from Profili,
+ * and for Financa the contract and pay papers. Struktura itself stays
+ * closed; the server decides what each profile shows.
+ */
+const ONE_PROFILE = /^\/company\/\d+(?:\/[a-z]+)?\/?$/;
+
+/**
  * Every address such a login may open: those pages with what sits under
  * them, and one project's page (as for the stock manager).
  */
 export const isFinancePath = (pathname: string) =>
   [...FINANCE_PATHS].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
-  ) || ONE_PROJECT.test(pathname);
+  ) ||
+  ONE_PROJECT.test(pathname) ||
+  ONE_PROFILE.test(pathname);

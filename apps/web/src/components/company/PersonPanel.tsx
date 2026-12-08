@@ -1,10 +1,13 @@
-import { ActionIcon, Box, Menu, Text } from '@mantine/core';
+import { ActionIcon, Box, Button, Menu, Text } from '@mantine/core';
+import { Link } from 'react-router-dom';
 import {
+  IconArrowRight,
   IconBulb,
   IconDots,
   IconPencil,
   IconSquareCheck,
   IconTrash,
+  IconUserOff,
 } from '@tabler/icons-react';
 import { useTasks } from '@/api/queries';
 import {
@@ -17,16 +20,33 @@ import {
 import { OVERLOADED_LOOK } from '@/config';
 import { TaskList } from '@/components/work';
 import { type IStructurePerson } from '@/interfaces';
-import { pluralize } from '@/utils';
+import { formatDate, pluralize } from '@/utils';
+
+/** What the employee profile adds to the panel when it is on. */
+export type PersonPanelProfile = {
+  href: string;
+  /** "Kontrata deri", where this login may see the contract. */
+  contractEndsOn: string | null;
+  /** "Pushim i mbetur", where this login may see leave. */
+  leaveLeft: number | null;
+  /** "Në pushim deri …" (everyone). */
+  awayUntil: string | null;
+  /** Owners only change people; others see no menu. */
+  canEdit: boolean;
+  left: boolean;
+  onLeave: () => void;
+};
 
 const PersonPanel = ({
   person,
   onEdit,
   onDelete,
+  profile,
 }: {
   person: IStructurePerson;
   onEdit: () => void;
   onDelete: () => void;
+  profile?: PersonPanelProfile;
 }) => {
   const { data: tasks = [] } = useTasks({ open: true });
   const theirTasks = tasks.filter((t) => t.assigneeId === person.id);
@@ -61,30 +81,85 @@ const PersonPanel = ({
             </Text>
           )}
         </Box>
-        <Menu position='bottom-end' withinPortal>
-          <Menu.Target>
-            <ActionIcon
-              variant='subtle'
-              color='neutral'
-              aria-label={`Veprime për ${person.fullName}`}
-            >
-              <IconDots size={16} />
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Item leftSection={<IconPencil size={14} />} onClick={onEdit}>
-              Ndrysho
-            </Menu.Item>
-            <Menu.Item
-              color='danger'
-              leftSection={<IconTrash size={14} />}
-              onClick={onDelete}
-            >
-              Hiq
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
+        {(!profile || profile.canEdit) && (
+          <Menu position='bottom-end' withinPortal>
+            <Menu.Target>
+              <ActionIcon
+                variant='subtle'
+                color='neutral'
+                aria-label={`Veprime për ${person.fullName}`}
+              >
+                <IconDots size={16} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconPencil size={14} />}
+                onClick={onEdit}
+              >
+                Ndrysho
+              </Menu.Item>
+              {profile ? (
+                // The profile keeps a person who leaves (spec A-8).
+                !profile.left && (
+                  <Menu.Item
+                    color='danger'
+                    leftSection={<IconUserOff size={14} />}
+                    onClick={profile.onLeave}
+                  >
+                    Shëno si të larguar
+                  </Menu.Item>
+                )
+              ) : (
+                <Menu.Item
+                  color='danger'
+                  leftSection={<IconTrash size={14} />}
+                  onClick={onDelete}
+                >
+                  Hiq
+                </Menu.Item>
+              )}
+            </Menu.Dropdown>
+          </Menu>
+        )}
       </Box>
+
+      {profile && (
+        <Box className='mt-4 flex flex-col gap-3'>
+          {profile.awayUntil && !profile.left && (
+            <Box className='flex items-center justify-between rounded-xl bg-surface-muted px-3 py-2 text-sm'>
+              <span className='text-secondary'>Në pushim deri</span>
+              <span className='font-semibold text-default'>
+                {formatDate(profile.awayUntil, 'd MMM yyyy').toLowerCase()}
+              </span>
+            </Box>
+          )}
+          {profile.leaveLeft !== null && (
+            <Box className='flex items-center justify-between rounded-xl bg-surface-muted px-3 py-2 text-sm'>
+              <span className='text-secondary'>Pushim i mbetur</span>
+              <span className='font-semibold text-default'>
+                {String(profile.leaveLeft).replace('.', ',')} ditë
+              </span>
+            </Box>
+          )}
+          {profile.contractEndsOn && (
+            <Box className='flex items-center justify-between rounded-xl bg-surface-muted px-3 py-2 text-sm'>
+              <span className='text-secondary'>Kontrata deri</span>
+              <span className='font-semibold text-default'>
+                {formatDate(profile.contractEndsOn, 'd MMM yyyy').toLowerCase()}
+              </span>
+            </Box>
+          )}
+          <Button
+            component={Link}
+            to={profile.href}
+            variant='default'
+            rightSection={<IconArrowRight size={16} aria-hidden />}
+          >
+            Hap profilin
+          </Button>
+        </Box>
+      )}
 
       <SectionHeader
         title='Detyrat në faza'

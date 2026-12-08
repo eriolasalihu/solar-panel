@@ -16,6 +16,7 @@ import {
   IconLogout,
   IconMoon,
   IconSun,
+  IconId,
   IconUserCircle,
   IconUserPlus,
 } from '@tabler/icons-react';
@@ -23,6 +24,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRefreshUndoOnChange, useUndoActions } from '@/api/queries';
 import { UndoModal } from '@/components/undo';
+import { useEmployeeProfileMe } from '@/features/employee-profile/queries';
+import { profilePath } from '@/features/employee-profile/routes';
 import { useRoles } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
@@ -32,6 +35,8 @@ import { initials } from '@/utils';
 const UserMenu = () => {
   const user = useAuthStore((s) => s.user);
   const { isAdmin } = useRoles();
+  // Profili i punonjësit: the own profile, once the flag is on.
+  const { on: profileOn, me: profileMe } = useEmployeeProfileMe(Boolean(user));
   const clearSession = useAuthStore((s) => s.clearSession);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -110,6 +115,15 @@ const UserMenu = () => {
           >
             Profili
           </Menu.Item>
+          {profileOn && profileMe.employeeId && (
+            <Menu.Item
+              component={Link}
+              to={profilePath(profileMe.employeeId)}
+              leftSection={<IconId size={16} />}
+            >
+              Profili im i punonjësit
+            </Menu.Item>
+          )}
           {isAdmin && (
             <Menu.Item
               component={Link}

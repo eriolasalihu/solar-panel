@@ -8,9 +8,12 @@ import {
 } from '@tabler/icons-react';
 import { addMonths, format } from 'date-fns';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDeleteSalaryPayment, useSalaryMonth } from '@/api/queries';
 import { ConfirmModal, DpTable, StatCard, TagPill } from '@/components/common';
 import { SalaryFormModal, SalaryPayModal } from '@/components/finance';
+import { useEmployeeProfileMe } from '@/features/employee-profile/queries';
+import { profilePath } from '@/features/employee-profile/routes';
 import type { ISalaryRow, TableHeader } from '@/interfaces';
 import { formatDate, formatEur, pluralize } from '@/utils';
 
@@ -79,6 +82,8 @@ const SalariesTab = () => {
   const monthLabel = formatDate(monthDate, 'LLLL yyyy');
   const { data, isLoading, isError } = useSalaryMonth(month);
   const removePayment = useDeleteSalaryPayment();
+  // With the employee profile on, the salary has its history there.
+  const { on: profileOn } = useEmployeeProfileMe();
 
   const [editing, setEditing] = useState<ISalaryRow | null>(null);
   const [paying, setPaying] = useState<ISalaryRow | null>(null);
@@ -181,13 +186,24 @@ const SalariesTab = () => {
                   Shëno të paguar
                 </Button>
               )}
-              <Button
-                size='compact-xs'
-                variant='default'
-                onClick={() => setEditing(r)}
-              >
-                {r.monthlyEur === null ? 'Vendos rrogën' : 'Ndrysho rrogën'}
-              </Button>
+              {profileOn ? (
+                <Button
+                  component={Link}
+                  to={profilePath(r.employee.id, 'paga')}
+                  size='compact-xs'
+                  variant='default'
+                >
+                  Paga te profili
+                </Button>
+              ) : (
+                <Button
+                  size='compact-xs'
+                  variant='default'
+                  onClick={() => setEditing(r)}
+                >
+                  {r.monthlyEur === null ? 'Vendos rrogën' : 'Ndrysho rrogën'}
+                </Button>
+              )}
             </Box>
           )}
         />

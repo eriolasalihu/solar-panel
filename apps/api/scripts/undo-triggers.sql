@@ -50,7 +50,13 @@ BEGIN
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = current_schema()
       AND c.relkind = 'r'
-      AND c.relname NOT IN ('ChangeSet', 'ChangeRow', '_prisma_migrations', 'FinanceAudit')
+      AND c.relname NOT IN (
+        'ChangeSet', 'ChangeRow', '_prisma_migrations', 'FinanceAudit',
+        'GuardRun', 'GuardResult', 'GuardRule', 'GuardChange', 'OfferEvent',
+        'OfferClientAnswer', 'OfferApproval', 'OfferCounter',
+        'PersonalDetails', 'EmployeeDocument', 'EmployeeProfileAudit',
+        'Absence', 'SalaryRecord', 'Bonus', 'PayDetails'
+      )
       AND NOT EXISTS (
         SELECT 1 FROM pg_trigger g
         WHERE g.tgrelid = c.oid AND g.tgname = 'zz_undo_record'

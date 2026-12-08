@@ -55,6 +55,23 @@
   --c-stage-3: 42 120 214; /* #2A78D6 */
   --c-stage-4: 28 92 171; /* #1C5CAB */
   --c-stage-5: 13 54 107; /* #0D366B */
+  /* Pushimet (profile board 4): the four kinds, the same everywhere. */
+  --c-leave-annual: 37 99 235; /* #2563EB vjetor */
+  --c-leave-annual-soft: 234 241 254; /* #EAF1FE */
+  --c-leave-annual-fg: 29 78 216; /* #1D4ED8 */
+  --c-leave-sick: 217 45 32; /* #D92D20 mjekësor */
+  --c-leave-sick-soft: 253 231 228; /* #FDE7E4 */
+  --c-leave-sick-fg: 180 35 24; /* #B42318 */
+  --c-leave-leje: 124 58 237; /* #7C3AED leje personale */
+  --c-leave-leje-soft: 241 235 254; /* #F1EBFE */
+  --c-leave-leje-fg: 91 33 182; /* #5B21B6 */
+  --c-leave-unpaid: 217 119 6; /* #D97706 pa pagesë */
+  --c-leave-unpaid-soft: 253 240 213; /* #FDF0D5 */
+  --c-leave-unpaid-fg: 146 80 11; /* #92500B */
+  --c-leave-holiday: 241 243 246; /* #F1F3F6 festë */
+  --c-leave-holiday-dot: 221 227 235; /* #DDE3EB */
+  --c-leave-ring: 227 236 250; /* #E3ECFA ring track */
+  --c-leave-left: 201 218 245; /* #C9DAF5 "të mbetura" dot */
   /* "Afatet e fazave" planner (Terreni, U25): one token per colour in the
      build spec, so a phase's state reads the same everywhere. */
   --c-pl-done: 30 127 104; /* #1E7F68 finished bar */
@@ -406,6 +423,22 @@
   --c-stage-3: 109 167 236; /* #6DA7EC */
   --c-stage-4: 57 135 229; /* #3987E5 */
   --c-stage-5: 37 106 191; /* #256ABF */
+  --c-leave-annual: 96 145 245; /* #6091F5 */
+  --c-leave-annual-soft: 28 45 80; /* #1C2D50 */
+  --c-leave-annual-fg: 154 190 250; /* #9ABEFA */
+  --c-leave-sick: 240 100 88; /* #F06458 */
+  --c-leave-sick-soft: 70 30 30; /* #461E1E */
+  --c-leave-sick-fg: 248 160 150; /* #F8A096 */
+  --c-leave-leje: 167 130 250; /* #A782FA */
+  --c-leave-leje-soft: 50 36 84; /* #322454 */
+  --c-leave-leje-fg: 200 180 252; /* #C8B4FC */
+  --c-leave-unpaid: 240 163 58; /* #F0A33A */
+  --c-leave-unpaid-soft: 60 44 18; /* #3C2C12 */
+  --c-leave-unpaid-fg: 240 194 119; /* #F0C277 */
+  --c-leave-holiday: 38 46 60; /* #262E3C */
+  --c-leave-holiday-dot: 62 72 90; /* #3E485A */
+  --c-leave-ring: 36 52 84; /* #243454 */
+  --c-leave-left: 58 82 128; /* #3A5280 */
   /* "Afatet e fazave" planner: the same meanings, readable on dark. */
   --c-pl-done: 38 150 122;
   --c-pl-done-line: 58 178 146;

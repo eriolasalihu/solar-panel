@@ -1,5 +1,5 @@
 import { Collapse, UnstyledButton } from '@mantine/core';
-import { IconChevronRight, type Icon } from '@tabler/icons-react';
+import { IconChevronRight, IconId, type Icon } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link, NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { cx } from '@/components/common';
@@ -8,6 +8,8 @@ import {
   financeSectionOf,
   financeSectionPath,
 } from '@/features/finance/nav';
+import { useEmployeeProfileMe } from '@/features/employee-profile/queries';
+import { profilePath } from '@/features/employee-profile/routes';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 import { initials } from '@/utils';
@@ -128,6 +130,9 @@ const MoreMenu = ({ opened, onClose }: MoreMenuProps) => {
   const { more } = useMobileNav();
   const financeMenu = useFinanceV2Menu();
   const user = useAuthStore((s) => s.user);
+  // Profili im (profile spec 4.1): the own employee profile, where the
+  // phone asks for leave ("Kërko pushim", "Jam i sëmurë").
+  const { me } = useEmployeeProfileMe(Boolean(user));
   if (!opened) return null;
 
   return (
@@ -153,6 +158,22 @@ const MoreMenu = ({ opened, onClose }: MoreMenuProps) => {
             </span>
             <span className='block truncate text-sub text-on-sidebar'>
               {user.employee?.role ?? user.email}
+            </span>
+          </span>
+          <IconChevronRight size={20} aria-hidden className='shrink-0' />
+        </Link>
+      )}
+      {me.enabled && me.employeeId && (
+        <Link
+          to={profilePath(me.employeeId)}
+          onClick={onClose}
+          className='flex shrink-0 items-center gap-4 rounded-card bg-surface px-[18px] py-4 text-default no-underline shadow-card dark:ring-1 dark:ring-line'
+        >
+          <IconId size={22} aria-hidden className='shrink-0 text-primary' />
+          <span className='min-w-0 flex-1'>
+            <span className='block font-semibold'>Profili im</span>
+            <span className='block text-sm text-secondary'>
+              Pushimet, kontrata, dokumentet · Kërko pushim
             </span>
           </span>
           <IconChevronRight size={20} aria-hidden className='shrink-0' />

@@ -8,6 +8,12 @@ type PeopleRowProps = {
   onSelect: (person: IStructurePerson) => void;
   /** Put a lone person (the owner) in the middle column. */
   centerSingle?: boolean;
+  /** With the employee profile on: each name links to the profile. */
+  profileHrefOf?: (personId: number) => string;
+  /** People marked "Larguar" on their profile. */
+  leftIds?: ReadonlySet<number>;
+  /** "Në pushim deri …" per person (null: at work). */
+  awayUntilOf?: (personId: number) => string | null;
 };
 
 // Both rows use the same column grid, so every card is the same width.
@@ -16,6 +22,9 @@ const PeopleRow = ({
   selectedId,
   onSelect,
   centerSingle = false,
+  profileHrefOf,
+  leftIds,
+  awayUntilOf,
 }: PeopleRowProps) => {
   const single = centerSingle && people.length === 1;
   return (
@@ -35,6 +44,9 @@ const PeopleRow = ({
             person={p}
             selected={p.id === selectedId}
             onSelect={() => onSelect(p)}
+            profileHref={profileHrefOf?.(p.id)}
+            left={leftIds?.has(p.id)}
+            awayUntil={awayUntilOf?.(p.id) ?? null}
           />
         </Box>
       ))}
