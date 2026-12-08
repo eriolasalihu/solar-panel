@@ -2,9 +2,18 @@ import { Chip, Group, Select, Text, Textarea, TextInput } from '@mantine/core';
 import { IconBriefcase } from '@tabler/icons-react';
 import { useEffect, useId, useState } from 'react';
 import { useCreateTask, useProjects, useTaskAssignees } from '@/api/queries';
-import { DayInput, FormModal, PersonAvatar } from '@/components/common';
+import {
+  Callout,
+  DayInput,
+  FormModal,
+  PersonAvatar,
+} from '@/components/common';
+import {
+  useAway,
+  useEmployeeProfileMe,
+} from '@/features/employee-profile/queries';
 import { DealOutcome } from '@/interfaces';
-import { formatDayLabel, toApiDate } from '@/utils';
+import { formatDate, formatDayLabel, toApiDate } from '@/utils';
 
 type AssignTaskModalProps = {
   opened: boolean;
@@ -59,6 +68,15 @@ const AssignTaskModal = ({
   }, [opened, preset]);
 
   const person = people.find((p) => String(p.id) === assigneeId);
+  // Jep detyrë (profile spec 10): warn before a task lands on a day the
+  // person is on approved leave. Only dates are known here, never the kind.
+  const { on: profileOn } = useEmployeeProfileMe(opened);
+  const { data: away = [] } = useAway(
+    dueDate,
+    dueDate ?? undefined,
+    opened && profileOn && Boolean(assigneeId && dueDate),
+  );
+  const awayEntry = away.find((a) => String(a.employee.id) === assigneeId);
   const ready = assigneeId !== null && title.trim() !== '';
   const showPersonError = tried && assigneeId === null;
 
@@ -188,6 +206,19 @@ const AssignTaskModal = ({
           onChange={setProjectId}
         />
       </div>
+      {awayEntry && person && dueDate && (
+        <Callout
+          tone='warning'
+          role='status'
+          title={`${person.fullName} është në pushim më ${formatDayLabel(dueDate)}`}
+        >
+          {awayEntry.untilFrom
+            ? `Kthehet pas ${formatDate(awayEntry.untilFrom, 'd MMMM').toLowerCase()}. `
+            : ''}
+          Detyra mund të jepet, por zgjidhni një afat tjetër ose një person
+          tjetër nëse nuk pret.
+        </Callout>
+      )}
     </FormModal>
   );
 };

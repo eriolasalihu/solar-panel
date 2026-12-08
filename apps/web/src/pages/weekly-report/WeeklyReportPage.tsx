@@ -17,6 +17,7 @@ import {
   WeekPicker,
 } from '@/components/reports';
 import { REPORT_LOAD_ERROR } from '@/config';
+import { AwayWeekLine } from '@/features/employee-profile/components';
 import { useIsLogistics, useWeekPicker } from '@/hooks';
 
 /** The shape of the report while the week loads: a row of tiles, then two cards. */
@@ -130,6 +131,8 @@ const WeeklyReportPage = () => {
           {REPORT_LOAD_ERROR}
         </Callout>
       )}
+
+      <AwayWeekLine monday={week.date} />
 
       {logistics && stockWeek.data ? (
         <ReportStockWeek report={stockWeek.data} />

@@ -2,22 +2,43 @@
 
 /// A person working at ACSOLAR.
 model Employee {
-  id               Int             @id @default(autoincrement())
-  fullName         String
-  email            String?         @unique // needed to receive the weekly report
-  phone            String?
-  department       Department
-  role             String // e.g. "Sales Manager"
-  responsibilities String? // what they do day to day (from interviews)
-  managedProjects  Project[]
-  roles            CompanyRole[]
-  managedParties   ExternalParty[]
-  tasks            Task[]
-  dependencies     Dependency[]
-  meetings         Meeting[]       @relation("MeetingAttendees")
-  user             User?
-  salary           EmployeeSalary?
-  salaryPayments   SalaryPayment[]
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  id                Int                    @id @default(autoincrement())
+  fullName          String
+  email             String?                @unique // needed to receive the weekly report
+  phone             String?
+  department        Department
+  role              String // e.g. "Sales Manager"
+  responsibilities  String? // what they do day to day (from interviews)
+  managedProjects   Project[]
+  roles             CompanyRole[]
+  managedParties    ExternalParty[]
+  tasks             Task[]
+  dependencies      Dependency[]
+  meetings          Meeting[]              @relation("MeetingAttendees")
+  user              User?
+  salary            EmployeeSalary?
+  salaryPayments    SalaryPayment[]
+  // ---- Profili i punonjësit (employee-profile.prisma) ----
+  // A person who leaves keeps the profile (rule A-8): LARGUAR, never deleted.
+  status            EmployeeStatus         @default(AKTIV)
+  leftOn            DateTime?              @db.Date
+  reportsToId       Int?
+  reportsTo         Employee?              @relation("ReportsTo", fields: [reportsToId], references: [id], onDelete: SetNull)
+  reports           Employee[]             @relation("ReportsTo")
+  contracts         EmploymentContract[]
+  duties            JobDuty[]
+  personal          PersonalDetails?
+  education         Education[]
+  documents         EmployeeDocument[]
+  profileAudit      EmployeeProfileAudit[]
+  absences          Absence[]
+  covering          Absence[]              @relation("AbsenceCover")
+  leaveEntitlements LeaveEntitlement[]
+  salaryRecords     SalaryRecord[]
+  bonuses           Bonus[]
+  payDetails        PayDetails?
+  certificates      Certificate[]
+  profileReminders  ProfileReminder[]
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
 }

@@ -33,6 +33,17 @@ export function validateEnv(env: Record<string, unknown>) {
     );
   }
 
+  // Profili i punonjësit: the key that encrypts the personal number and
+  // the bank account (rule A-9). Optional (the profile refuses to save
+  // those two fields without it); when set, 32 bytes in base64.
+  const profileKey = text('PROFILE_DATA_KEY');
+  if (profileKey && Buffer.from(profileKey, 'base64').length !== 32) {
+    problems.push(
+      'PROFILE_DATA_KEY must be 32 random bytes in base64 ' +
+        "(node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\")",
+    );
+  }
+
   // API docs (/docs): on in development, off in production unless
   // SWAGGER_ENABLED=true. In production they need a user name and password,
   // so the list of routes is never public.

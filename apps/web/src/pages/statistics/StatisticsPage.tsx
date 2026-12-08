@@ -17,6 +17,7 @@ import {
   TrendTile,
 } from '@/components/statistics';
 import { PROJECT_LOAD_ERRORS, PROJECT_STATUS_LOOKS } from '@/config';
+import { ProfileDecisions } from '@/features/employee-profile/components';
 import { useProjectStats, type StatsPeriod } from '@/hooks';
 import { ProjectStatus } from '@/interfaces';
 import { ROUTE_PATHS } from '@/routes/paths';
@@ -134,6 +135,7 @@ const StatisticsPage = () => {
           />
         }
       />
+      <ProfileDecisions />
       <LoadState
         loading={stats.loading}
         rows={4}

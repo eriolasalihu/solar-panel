@@ -1,5 +1,6 @@
 import { Box, Button, Group, Skeleton } from '@mantine/core';
 import { IconPlus, IconUserPlus, IconUsersGroup } from '@tabler/icons-react';
+import { format } from 'date-fns';
 import { useEffect, useId, useState } from 'react';
 import {
   useCompanyStructure,
@@ -21,7 +22,13 @@ import {
   PersonPanel,
   RolesModal,
 } from '@/components/company';
-import { useOpenParam, useOrgChart } from '@/hooks';
+import { LeaveModal } from '@/features/employee-profile/components';
+import {
+  useEmployeeProfileMe,
+  useProfileSummaries,
+} from '@/features/employee-profile/queries';
+import { profilePath } from '@/features/employee-profile/routes';
+import { useOpenParam, useOrgChart, useRoles } from '@/hooks';
 import type {
   IExternalParty,
   IStructurePerson,
@@ -37,6 +44,21 @@ const CompanyStructurePage = () => {
   const deleteParty = useDeleteExternalParty();
   const { people, leaders, team, parties, selected, select } =
     useOrgChart(data);
+  const { isAdmin } = useRoles();
+
+  // Profili i punonjësit (flag EMPLOYEE_PROFILE): off, the page is as before.
+  const { on: profileOn } = useEmployeeProfileMe();
+  const { data: summaries = [] } = useProfileSummaries(profileOn);
+  const summaryOf = (id: number) => summaries.find((s) => s.employeeId === id);
+  const leftIds = new Set(
+    summaries.filter((s) => s.status === 'LARGUAR').map((s) => s.employeeId),
+  );
+  const profileHrefOf = profileOn ? (id: number) => profilePath(id) : undefined;
+  const awayUntilOf = profileOn
+    ? (id: number) => summaryOf(id)?.awayUntil ?? null
+    : undefined;
+  const canEditPeople = !profileOn || isAdmin;
+  const [leaving, setLeaving] = useState<IStructurePerson>();
 
   const [rolesOpen, setRolesOpen] = useState(false);
   const [personForm, setPersonForm] = useState<PersonFormState>({
@@ -75,12 +97,14 @@ const CompanyStructurePage = () => {
             >
               Rolet
             </Button>
-            <Button
-              leftSection={<IconUserPlus size={16} />}
-              onClick={() => setPersonForm({ opened: true })}
-            >
-              Shto person
-            </Button>
+            {canEditPeople && (
+              <Button
+                leftSection={<IconUserPlus size={16} />}
+                onClick={() => setPersonForm({ opened: true })}
+              >
+                Shto person
+              </Button>
+            )}
           </Group>
         }
       />
@@ -107,6 +131,9 @@ const CompanyStructurePage = () => {
                   selectedId={selected?.id}
                   onSelect={onSelect}
                   centerSingle
+                  profileHrefOf={profileHrefOf}
+                  leftIds={leftIds}
+                  awayUntilOf={awayUntilOf}
                 />
               )}
               {leaders.length > 0 && team.length > 0 && (
@@ -120,6 +147,9 @@ const CompanyStructurePage = () => {
                   people={team}
                   selectedId={selected?.id}
                   onSelect={onSelect}
+                  profileHrefOf={profileHrefOf}
+                  leftIds={leftIds}
+                  awayUntilOf={awayUntilOf}
                 />
               )}
             </>
@@ -167,6 +197,20 @@ const CompanyStructurePage = () => {
                 person={selected}
                 onEdit={() => setPersonForm({ opened: true, person: selected })}
                 onDelete={() => setRemovingPerson(selected)}
+                profile={
+                  profileOn
+                    ? {
+                        href: profilePath(selected.id),
+                        contractEndsOn:
+                          summaryOf(selected.id)?.contractEndsOn ?? null,
+                        leaveLeft: summaryOf(selected.id)?.leaveLeft ?? null,
+                        awayUntil: summaryOf(selected.id)?.awayUntil ?? null,
+                        canEdit: isAdmin,
+                        left: leftIds.has(selected.id),
+                        onLeave: () => setLeaving(selected),
+                      }
+                    : undefined
+                }
               />
             </Box>
           )}
@@ -179,6 +223,15 @@ const CompanyStructurePage = () => {
         onClose={() => setPersonForm({ opened: false })}
       />
       <RolesModal opened={rolesOpen} onClose={() => setRolesOpen(false)} />
+      {leaving && (
+        <LeaveModal
+          opened
+          onClose={() => setLeaving(undefined)}
+          employeeId={leaving.id}
+          fullName={leaving.fullName}
+          today={format(new Date(), 'yyyy-MM-dd')}
+        />
+      )}
       <PartyFormModal
         opened={partyForm.opened}
         party={partyForm.party}

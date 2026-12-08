@@ -117,6 +117,25 @@ export default {
           'btn-line': v('pl-btn-line'),
           'tip-ink': v('pl-tip-ink'),
         },
+        // Pushimet: one colour per kind of absence (profile board 4).
+        leave: {
+          annual: v('leave-annual'),
+          'annual-soft': v('leave-annual-soft'),
+          'annual-fg': v('leave-annual-fg'),
+          sick: v('leave-sick'),
+          'sick-soft': v('leave-sick-soft'),
+          'sick-fg': v('leave-sick-fg'),
+          leje: v('leave-leje'),
+          'leje-soft': v('leave-leje-soft'),
+          'leje-fg': v('leave-leje-fg'),
+          unpaid: v('leave-unpaid'),
+          'unpaid-soft': v('leave-unpaid-soft'),
+          'unpaid-fg': v('leave-unpaid-fg'),
+          holiday: v('leave-holiday'),
+          'holiday-dot': v('leave-holiday-dot'),
+          ring: v('leave-ring'),
+          left: v('leave-left'),
+        },
         // The five stages, light to dark (Pasqyra's stage colours).
         stage: {
           1: v('stage-1'),

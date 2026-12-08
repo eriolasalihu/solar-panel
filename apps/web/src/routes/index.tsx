@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { PageLoader } from '@/components/common';
 import { COMING_SOON_PATHS } from '@/config';
+import { EMPLOYEE_PROFILE_PATHS } from '@/features/employee-profile/routes';
 import { OFERTAT_PATHS } from '@/features/ofertat/routes';
 import { TRANSPORTI_PATHS } from '@/features/transporti/routes';
 import { TERRENI_PATHS } from '@/features/terreni/routes';
@@ -35,6 +36,9 @@ const released = (
   load: () => Promise<{ default: ComponentType }>,
 ) => ({ path, lazy: COMING_SOON_PATHS.has(path) ? comingSoon : page(load) });
 
+const employeeProfile = page(
+  () => import('@/features/employee-profile/pages/EmployeeProfilePage'),
+);
 const ofertatList = page(
   () => import('@/features/ofertat/pages/OfertatListPage'),
 );
@@ -340,6 +344,9 @@ export const router = createBrowserRouter([
         path: ROUTE_PATHS.COMPANY,
         lazy: page(() => import('@/pages/company/CompanyStructurePage')),
       },
+      // Profili i punonjësit; sends back to Struktura while the flag is off.
+      { path: EMPLOYEE_PROFILE_PATHS.PROFILE, lazy: employeeProfile },
+      { path: EMPLOYEE_PROFILE_PATHS.TAB, lazy: employeeProfile },
       released(ROUTE_PATHS.LEADS, () => import('@/pages/leads/LeadsPage')),
       {
         path: ROUTE_PATHS.STOCK,

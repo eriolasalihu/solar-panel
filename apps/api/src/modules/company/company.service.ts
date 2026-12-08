@@ -1,10 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DealOutcome, Prisma } from '@prisma/client';
+import { DealOutcome, Prisma, StockRole } from '@prisma/client';
 import { PHASE_BY_KEY } from '../../common/phases';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateEmployeeDto, UpdateEmployeeDto } from './dto/employee.dto';
@@ -14,6 +15,7 @@ import {
 } from './dto/external-party.dto';
 import { CreateRoleDto, UpdateRoleDto } from './dto/role.dto';
 import { trimToNull } from '../../common/normalize';
+import { employeeProfileEnabled } from '../employee-profile/employee-profile-flag';
 
 // When someone counts as overloaded (shown as a badge + suggestion).
 const OVERLOAD = {
@@ -34,6 +36,23 @@ export class CompanyService {
       orderBy: { createdAt: 'asc' },
       include: { roles: { select: { id: true, name: true } } },
     });
+  }
+
+  /**
+   * With EMPLOYEE_PROFILE on, people are the profile's records: only owners
+   * (stockRole ADMIN) add or change them (spec 9). Off: as before.
+   */
+  async assertMayEditPeople(userId: number) {
+    if (!employeeProfileEnabled()) return;
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { stockRole: true },
+    });
+    if (user?.stockRole !== StockRole.ADMIN) {
+      throw new ForbiddenException(
+        'Vetëm administratorët mund të ndryshojnë punonjësit',
+      );
+    }
   }
 
   async createEmployee(dto: CreateEmployeeDto) {
@@ -73,9 +92,28 @@ export class CompanyService {
 
   async removeEmployee(id: number) {
     await this.findEmployee(id);
+    // With the profile on, a person who leaves keeps the profile (rule A-8).
+    if (employeeProfileEnabled()) {
+      throw new ConflictException(
+        'Punonjësi nuk fshihet: përdorni «Shëno si të larguar» te profili',
+      );
+    }
     // Roles become vacant, deals/tasks/dependencies lose their owner
-    // (onDelete: SetNull); nothing else is deleted.
-    return this.prisma.employee.delete({ where: { id } });
+    // (onDelete: SetNull); nothing else is deleted. Profile rows (contracts,
+    // documents...) block it (onDelete: Restrict).
+    try {
+      return await this.prisma.employee.delete({ where: { id } });
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2003'
+      ) {
+        throw new ConflictException(
+          'Punonjësi ka kontrata ose dokumente në profil dhe nuk fshihet',
+        );
+      }
+      throw e;
+    }
   }
 
   // ---------- Roles ----------

@@ -1,0 +1,364 @@
+// ---------- Profili i punonjësit (docs/profili/PROFILI-SPEC.md) ----------
+// Phase 1: contracts, duties, personal data, education, documents and the
+// profile's own audit trail. Behind EMPLOYEE_PROFILE. Rules that shape it:
+// - A-2: nothing is overwritten. A contract or annex is a new row.
+// - A-8: nothing is deleted. A wrong row is cancelled with a note.
+// - A-9: the personal number is stored encrypted, shown masked.
+// "Who did it" columns hold a User id without a relation, so the User model
+// stays as it is; the names are looked up when the profile is read.
+// The private tables (PersonalDetails, EmployeeDocument,
+// EmployeeProfileAudit) are left out of the Zhbëj change log (migration).
+
+enum EmployeeStatus {
+  AKTIV
+  LARGUAR
+}
+
+enum ContractType {
+  PA_AFAT
+  ME_AFAT
+  PUNE_SPECIFIKE
+}
+
+enum ContractKind {
+  CONTRACT
+  ANNEX
+}
+
+enum EmployeeDocKind {
+  KONTRATE
+  ANEKS
+  LETERNJOFTIM
+  DIPLOME
+  DEKLARATE_PRIMARE
+  CERTIFIKATE
+  RAPORT_MJEKU
+  TJETER
+}
+
+/// A contract or an annex. The current contract is the latest
+/// non-cancelled row of kind CONTRACT (by startsOn).
+model EmploymentContract {
+  id              Int               @id @default(autoincrement())
+  employeeId      Int
+  employee        Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  kind            ContractKind      @default(CONTRACT)
+  type            ContractType?
+  number          String?
+  signedOn        DateTime?         @db.Date
+  startsOn        DateTime          @db.Date
+  endsOn          DateTime?         @db.Date
+  probationEndsOn DateTime?         @db.Date
+  hoursPerWeek    Int?
+  workplace       String?
+  noticeDays      Int?
+  documentId      Int?
+  document        EmployeeDocument? @relation("ContractDocument", fields: [documentId], references: [id], onDelete: SetNull)
+  note            String?
+  createdAt       DateTime          @default(now())
+  createdById     Int?
+  updatedAt       DateTime          @updatedAt
+  updatedById     Int?
+  cancelledAt     DateTime?
+  cancelledById   Int?
+  cancelNote      String?
+
+  @@index([employeeId])
+}
+
+/// One line of "Përgjegjësitë", in order. Written by an owner.
+model JobDuty {
+  id          Int      @id @default(autoincrement())
+  employeeId  Int
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  position    Int
+  text        String
+  createdAt   DateTime @default(now())
+  createdById Int?
+  updatedAt   DateTime @updatedAt
+  updatedById Int?
+
+  @@index([employeeId])
+}
+
+/// The private part of a person: one row per person. No medical field.
+model PersonalDetails {
+  employeeId          Int       @id
+  employee            Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  legalName           String?
+  bornOn              DateTime? @db.Date
+  // AES-256-GCM with PROFILE_DATA_KEY; only the last 4 digits are shown.
+  personalNoEncrypted String?
+  personalNoLast4     String?
+  address             String?
+  privatePhone        String?
+  privateEmail        String?
+  emergencyName       String?
+  emergencyRelation   String?
+  emergencyPhone      String?
+  createdAt           DateTime  @default(now())
+  createdById         Int?
+  updatedAt           DateTime  @updatedAt
+  updatedById         Int?
+}
+
+/// A degree or school finished.
+model Education {
+  id            Int               @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  degree        String
+  field         String?
+  school        String
+  year          Int?
+  documentId    Int?
+  document      EmployeeDocument? @relation("EducationDocument", fields: [documentId], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+  createdById   Int?
+  updatedAt     DateTime          @updatedAt
+  updatedById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+
+  @@index([employeeId])
+}
+
+/// One file of a person (contract, ID copy, diploma…). Reached only through
+/// a signed, expiring link.
+model EmployeeDocument {
+  id            Int                  @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  kind          EmployeeDocKind
+  name          String
+  mimeType      String
+  size          Int
+  storagePath   String
+  note          String?
+  uploadedById  Int?
+  uploadedAt    DateTime             @default(now())
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  contracts     EmploymentContract[] @relation("ContractDocument")
+  education     Education[]          @relation("EducationDocument")
+  absences      Absence[]            @relation("AbsencePaper")
+  salaryAnnexes SalaryRecord[]       @relation("SalaryAnnex")
+  certificates  Certificate[]        @relation("CertificateFile")
+
+  @@index([employeeId, kind])
+}
+
+/// Who changed what on a profile ("Shiko historikun"). Never edited.
+model EmployeeProfileAudit {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  userId     Int?
+  action     String // e.g. "contract.create", "personal.update"
+  detail     String // a short Albanian line, never a private value
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+}
+
+// ---------- Phase 2: Pushimet dhe mungesat ----------
+// Balances are never stored: the engine (engine/leave-engine.ts) computes
+// them from the absences, the holidays and the entitlement rows.
+
+enum AbsenceKind {
+  VJETOR
+  MJEKESOR
+  LEJE
+  PA_PAGESE
+}
+
+/// Paid special leave ("Leje personale"); the reason sets the legal days.
+enum LejeReason {
+  MARTESE
+  LINDJE
+  VDEKJE
+  DHURIM_GJAKU
+}
+
+enum AbsenceState {
+  KERKUAR
+  APROVUAR
+  REFUZUAR
+  ANULUAR
+}
+
+/// One absence (spec 5). No medical detail is stored, ever: a sick day is the days
+/// plus an optional doctor's paper (document).
+model Absence {
+  id            Int               @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  kind          AbsenceKind
+  lejeReason    LejeReason?
+  fromOn        DateTime          @db.Date
+  toOn          DateTime          @db.Date
+  /// Working days the person unticked in the dialog ("yyyy-MM-dd").
+  excludedDates String[]
+  /// Working days at save; recomputed when the holidays change before it starts.
+  workingDays   Int
+  state         AbsenceState
+  requestedById Int?
+  requestedAt   DateTime          @default(now())
+  decidedById   Int?
+  decidedAt     DateTime?
+  coveredById   Int?
+  coveredBy     Employee?         @relation("AbsenceCover", fields: [coveredById], references: [id], onDelete: SetNull)
+  note          String?
+  documentId    Int?
+  document      EmployeeDocument? @relation("AbsencePaper", fields: [documentId], references: [id], onDelete: SetNull)
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([employeeId, fromOn])
+  @@index([state])
+}
+
+/// What an owner set for a person and a year (spec 6.2). Without a row the
+/// engine's default applies; annualDays is never below that default.
+model LeaveEntitlement {
+  id               Int       @id @default(autoincrement())
+  employeeId       Int
+  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  year             Int
+  /// null: the engine's default (20, seniority, first year).
+  annualDays       Decimal?  @db.Decimal(5, 1)
+  extraDays        Decimal   @default(0) @db.Decimal(5, 1)
+  extraReason      String?
+  /// Days carried in from last year, typed by an owner (null: computed).
+  /// Needed for the first tracked year: the history before is unknown.
+  carriedOverDays  Decimal?  @db.Decimal(5, 1)
+  /// When the unused days of last year were dropped (after carryDeadline).
+  carryDroppedAt   DateTime?
+  carryDroppedDays Decimal?  @db.Decimal(5, 1)
+  createdAt        DateTime  @default(now())
+  createdById      Int?
+  updatedAt        DateTime  @updatedAt
+  updatedById      Int?
+
+  @@unique([employeeId, year])
+}
+
+/// Kosovo's official holidays (spec 5): seeded per year, confirmed by an
+/// owner each January. A wrong row is cancelled, not deleted.
+model PublicHoliday {
+  id            Int       @id @default(autoincrement())
+  onDate        DateTime  @db.Date
+  name          String
+  confirmedAt   DateTime?
+  confirmedById Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  createdAt     DateTime  @default(now())
+  createdById   Int?
+
+  @@index([onDate])
+}
+
+// ---------- Phase 3: Paga dhe bonuset, certificates, reminders ----------
+// Money in integer cents (B-6). Nothing is overwritten (A-2): a salary
+// change or a bonus is a new row; a wrong one is cancelled with a note.
+// SalaryRecord, Bonus and PayDetails stay out of the Zhbëj change log.
+
+enum PayMethod {
+  BANKE
+  TJETER
+}
+
+/// One agreed gross salary from a date. The current salary is the latest
+/// non-cancelled row with fromOn <= today. Financa → Pagat reads it through
+/// EmployeeSalary, which the profile keeps in step.
+model SalaryRecord {
+  id              Int               @id @default(autoincrement())
+  employeeId      Int
+  employee        Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  grossCents      Int
+  fromOn          DateTime          @db.Date
+  reason          String?
+  approvedById    Int?
+  annexDocumentId Int?
+  annexDocument   EmployeeDocument? @relation("SalaryAnnex", fields: [annexDocumentId], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  createdById     Int?
+  cancelledAt     DateTime?
+  cancelledById   Int?
+  cancelNote      String?
+
+  @@index([employeeId, fromOn])
+}
+
+/// A bonus paid once.
+model Bonus {
+  id            Int       @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  paidOn        DateTime  @db.Date
+  amountCents   Int
+  reason        String
+  approvedById  Int?
+  createdAt     DateTime  @default(now())
+  createdById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+
+  @@index([employeeId, paidOn])
+}
+
+/// How the salary is paid. The account is encrypted (A-9), shown masked.
+model PayDetails {
+  employeeId        Int       @id
+  employee          Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  method            PayMethod @default(BANKE)
+  bank              String?
+  accountEncrypted  String?
+  accountLast4      String?
+  /// Pension shares in basis points (500 = 5%).
+  pensionEmployeeBp Int?
+  pensionEmployerBp Int?
+  createdAt         DateTime  @default(now())
+  createdById       Int?
+  updatedAt         DateTime  @updatedAt
+  updatedById       Int?
+}
+
+/// A certificate or licence with an expiry. The employee adds it, an owner
+/// confirms it.
+model Certificate {
+  id            Int               @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  name          String
+  issuedOn      DateTime?         @db.Date
+  expiresOn     DateTime?         @db.Date
+  documentId    Int?
+  document      EmployeeDocument? @relation("CertificateFile", fields: [documentId], references: [id], onDelete: SetNull)
+  confirmedById Int?
+  confirmedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  createdById   Int?
+  cancelledAt   DateTime?
+  cancelledById Int?
+  cancelNote    String?
+
+  @@index([employeeId])
+}
+
+/// A reminder already sent (spec 7: one notification per event). The key
+/// names the event, e.g. "cert:12:2027-01-31" or "carry:4:2027".
+model ProfileReminder {
+  id         Int      @id @default(autoincrement())
+  key        String   @unique
+  employeeId Int
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  sentAt     DateTime @default(now())
+}

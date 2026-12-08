@@ -30,6 +30,7 @@ import { SearchModule } from './modules/search/search.module';
 import { TerreniModule } from './modules/terreni/terreni.module';
 import { OfertatModule } from './modules/ofertat/ofertat.module';
 import { TransportiModule } from './modules/transporti/transporti.module';
+import { EmployeeProfileModule } from './modules/employee-profile/employee-profile.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { TransportiModule } from './modules/transporti/transporti.module';
     OfertatModule,
     // Transporti: material moving inside Kosovo, behind TRANSPORTI_V1.
     TransportiModule,
+    EmployeeProfileModule,
     CalendarModule,
     UndoModule,
     TrashModule,

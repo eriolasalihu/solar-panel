@@ -9,6 +9,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { CurrentUserId } from '../../middlewares/auth/current-user.decorator';
 import { CompanyService } from './company.service';
 import { CreateEmployeeDto, UpdateEmployeeDto } from './dto/employee.dto';
 import {
@@ -42,22 +43,32 @@ export class CompanyController {
 
   /** Add an employee */
   @Post('employees')
-  createEmployee(@Body() dto: CreateEmployeeDto) {
+  async createEmployee(
+    @CurrentUserId() userId: number,
+    @Body() dto: CreateEmployeeDto,
+  ) {
+    await this.company.assertMayEditPeople(userId);
     return this.company.createEmployee(dto);
   }
 
   /** Update an employee */
   @Patch('employees/:id')
-  updateEmployee(
+  async updateEmployee(
+    @CurrentUserId() userId: number,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateEmployeeDto,
   ) {
+    await this.company.assertMayEditPeople(userId);
     return this.company.updateEmployee(id, dto);
   }
 
   /** Delete an employee */
   @Delete('employees/:id')
-  removeEmployee(@Param('id', ParseIntPipe) id: number) {
+  async removeEmployee(
+    @CurrentUserId() userId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    await this.company.assertMayEditPeople(userId);
     return this.company.removeEmployee(id);
   }
 

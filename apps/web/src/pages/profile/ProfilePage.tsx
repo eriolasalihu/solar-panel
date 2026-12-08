@@ -37,6 +37,8 @@ import {
 } from '@/api/queries';
 import { PasswordStrength } from '@/components/auth';
 import { Callout, Card, DpPageHeader } from '@/components/common';
+import { useEmployeeProfileMe } from '@/features/employee-profile/queries';
+import { profilePath } from '@/features/employee-profile/routes';
 import { OWNER_ROLE, STOCK_ROLE_LABELS } from '@/config';
 import { useRoles } from '@/hooks';
 import { ProjectStatus, type IAuthUser } from '@/interfaces';
@@ -79,6 +81,38 @@ const Chip = ({
  * access, the person in Company structure). People who lead projects also
  * see how many are active or late, with the way to them.
  */
+/**
+ * Llogaria → Profili opens the employee profile of the signed-in person
+ * (PROFILI-SPEC 4.1), once EMPLOYEE_PROFILE is on and a person is linked.
+ * The account (name, password) stays on this page.
+ */
+const OwnEmployeeProfileLink = () => {
+  const { on, me } = useEmployeeProfileMe();
+  if (!on || !me.employeeId) return null;
+  return (
+    <Card padding='sm'>
+      <Box className='flex flex-wrap items-center justify-between gap-3'>
+        <Box>
+          <Text className='font-semibold text-default'>
+            Profili juaj i punonjësit
+          </Text>
+          <Text className='text-sm text-secondary'>
+            Kontrata, të dhënat personale dhe dokumentet tuaja.
+          </Text>
+        </Box>
+        <Button
+          component={Link}
+          to={profilePath(me.employeeId)}
+          color='navy'
+          rightSection={<IconArrowRight size={16} aria-hidden />}
+        >
+          Hap profilin
+        </Button>
+      </Box>
+    </Card>
+  );
+};
+
 const ProfileHero = ({ user }: { user: IAuthUser }) => {
   // Only people who can lead projects: the stock manager leads none, and
   // a login without an employee record has nothing to match.
@@ -421,6 +455,7 @@ const ProfilePage = () => {
     <Box className='flex flex-col gap-5'>
       <DpPageHeader title='Profili' />
       <ProfileHero user={user} />
+      <OwnEmployeeProfileLink />
       <Tabs defaultValue='details' keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab

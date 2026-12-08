@@ -21,6 +21,7 @@ import {
 } from '@/components/projects';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
 import { LogisticsToday } from '@/components/logistics';
+import { AwayTodayCard } from '@/features/employee-profile/components';
 import FinanceSotCard from '@/features/finance/components/FinanceSotCard';
 import { TransportSotCards } from '@/features/transporti/components';
 import { useIsLogistics, useTaskAccess } from '@/hooks';
@@ -132,6 +133,8 @@ const TodayPage = () => {
             <Box className='flex flex-col gap-5'>
               {stockWaits.length > 0 && <StockApprovals waits={stockWaits} />}
               <TerreniToday projects={overview.projects} />
+              {/* Profile phase 2: who is on leave today (flag on only). */}
+              <AwayTodayCard />
             </Box>
           </Box>
         )}
