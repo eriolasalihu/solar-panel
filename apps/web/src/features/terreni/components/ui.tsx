@@ -341,9 +341,10 @@ export const Eyebrow = ({
 
 /**
  * A sketch in a rounded box (the rail's thumbnail, a hero's art). When the
- * technical atlas has a sheet for the code, its main drawing (Fig. 1) fills
- * the box on its own paper colour; `zoom` makes the box open the whole
- * sheet (AtlasModal). Codes without a sheet keep the flat SVG sketch.
+ * technical atlas has a sheet for the code, its main drawing (Fig. 1) is
+ * shown: a small thumbnail is filled by it; a `zoom` box takes the
+ * drawing's own shape, so it shows whole with nothing around it, and opens
+ * the whole sheet (AtlasModal). Codes without a sheet keep the SVG sketch.
  */
 export const SketchBox = ({
   id,
@@ -362,7 +363,8 @@ export const SketchBox = ({
   const [open, setOpen] = useState(false);
   const main = atlasSheet(id, template)?.figs[0];
   const box = cx(
-    'block overflow-hidden rounded-lg bg-surface-muted',
+    'block overflow-hidden rounded-lg',
+    !(zoom && main) && 'bg-surface-muted',
     dim && 'grayscale',
     className,
   );
@@ -381,15 +383,14 @@ export const SketchBox = ({
       height={main.h}
       loading='lazy'
       draggable={false}
-      className='block h-full w-full object-contain'
+      className={cx(
+        'block h-full w-full',
+        zoom ? 'object-contain' : 'object-cover',
+      )}
     />
   );
   if (!zoom) {
-    return (
-      <span className={box} style={{ background: main.bg }}>
-        {art}
-      </span>
-    );
+    return <span className={box}>{art}</span>;
   }
   return (
     <>
@@ -400,8 +401,9 @@ export const SketchBox = ({
           e.stopPropagation();
           setOpen(true);
         }}
-        className={cx(box, 'cursor-zoom-in p-0 text-left')}
-        style={{ background: main.bg }}
+        className={cx(box, 'cursor-zoom-in border-0 p-0 text-left')}
+        // The drawing's own proportions win over the caller's box shape.
+        style={{ aspectRatio: `${main.w} / ${main.h}`, maxHeight: 'none' }}
       >
         {art}
       </button>
