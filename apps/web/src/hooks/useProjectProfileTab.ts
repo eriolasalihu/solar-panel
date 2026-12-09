@@ -31,7 +31,7 @@ export function useProjectProfileTab(stage: ProjectStage) {
         : (t.fromStage === undefined || number >= t.fromStage) &&
           !t.skipStages?.includes(number)),
   );
-  // Before stage 3 nothing moves yet: Transporti is there, not the landing tab.
+  // Transporti is never the landing tab: the phase's own work comes first.
   const first =
     tabs.find(
       (t) => t.value !== 'field' && (t.value !== 'transport' || number >= 3),

@@ -1,15 +1,9 @@
 import { Box, Text } from '@mantine/core';
-import {
-  IconBattery3,
-  IconBolt,
-  IconCalendarDue,
-  IconCurrencyEuro,
-  type Icon,
-} from '@tabler/icons-react';
+import { IconBolt, IconCurrencyEuro, type Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { cx } from '@/components/common';
 import { useProjectActions } from '@/hooks';
-import { formatDate, formatEuro, formatKw } from '@/utils';
+import { formatEuro, formatKw } from '@/utils';
 
 /** One tile: the value, its name, a line saying what it means. */
 const Tile = ({
@@ -74,22 +68,17 @@ const Tile = ({
 );
 
 /**
- * The project's key numbers as tiles, after the Terreni design: power,
- * value, battery and the stage's deadline (a red tile when late), each
- * with a line saying what it means. Four in a row, two on a phone.
+ * The project's key numbers as tiles, after the Terreni design: power and
+ * value, each with a line saying what it means. (Battery and the stage's
+ * deadline were taken out; lateness shows in the header chips and banner.)
  */
 const ProjectFigures = ({ className }: { className?: string }) => {
   const { project: p } = useProjectActions();
-  const late = p.daysLate > 0;
-
   return (
     <Box
       component='dl'
       aria-label='Shifrat e projektit'
-      className={cx(
-        'm-0 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4',
-        className,
-      )}
+      className={cx('m-0 grid grid-cols-2 gap-2.5 sm:gap-3', className)}
     >
       <Tile
         icon={IconBolt}
@@ -106,29 +95,6 @@ const ProjectFigures = ({ className }: { className?: string }) => {
         hint={p.valueEur == null ? 'Ende pa ofertë' : 'Vlera e kontratës'}
       >
         {p.valueEur != null && formatEuro(p.valueEur)}
-      </Tile>
-      <Tile
-        icon={IconBattery3}
-        label='Bateria'
-        empty={p.batteryKwh == null}
-        hint={p.batteryKwh == null ? 'Pa bateri' : 'Ruajtja e energjisë'}
-      >
-        {p.batteryKwh != null && `${p.batteryKwh} kWh`}
-      </Tile>
-      <Tile
-        icon={IconCalendarDue}
-        label='Afati i fazës'
-        danger={late}
-        empty={!p.stageDueAt}
-        hint={
-          late
-            ? `${p.daysLate} ditë vonesë`
-            : p.stageDueAt
-              ? 'Deri kur mbyllet kjo fazë'
-              : 'Nuk është vendosur'
-        }
-      >
-        {p.stageDueAt && formatDate(p.stageDueAt, 'd MMM yyyy')}
       </Tile>
     </Box>
   );
