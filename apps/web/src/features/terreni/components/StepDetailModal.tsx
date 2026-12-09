@@ -95,6 +95,7 @@ const StepDetailModal = ({
             title={step.title}
             className='aspect-[4/3] w-full rounded-[14px]'
             dim={!step.applicable}
+            zoom
           />
           <div className='flex flex-col gap-3'>
             <div className='flex flex-wrap items-center gap-1.5'>

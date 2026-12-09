@@ -283,6 +283,7 @@ const Hero = ({
           title={phase.title}
           className='aspect-[6/5] max-h-[300px] w-full rounded-[16px] max-sm:max-h-[200px]'
           dim={p.status === 'nuk_aplikohet'}
+          zoom
         />
         <div className='min-w-0'>
           {/* The name with what it is, and beside it how far it is. */}

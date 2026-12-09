@@ -5,14 +5,19 @@ import {
   IconInfoCircle,
   type Icon,
 } from '@tabler/icons-react';
-import { useId, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { cx } from '@/components/common';
 import {
   CONTROL_TAG,
   PROPOSAL_TAG,
   QUESTION_TAG,
 } from '@/features/terreni/shared';
-import { Sketch } from '@/features/terreni/sketches';
+import {
+  atlasFigureUrl,
+  AtlasModal,
+  atlasSheet,
+} from '@/features/terreni/atlas';
+import { Sketch, SketchTemplateContext } from '@/features/terreni/sketches';
 import { formatPct } from '@/features/terreni/format';
 
 // The small pieces every Terreni screen is built from, after the
@@ -334,28 +339,81 @@ export const Eyebrow = ({
   </Text>
 );
 
-/** A sketch in a rounded box (the rail's thumbnail, a hero's art). */
+/**
+ * A sketch in a rounded box (the rail's thumbnail, a hero's art). When the
+ * technical atlas has a sheet for the code, its main drawing (Fig. 1) fills
+ * the box on its own paper colour; `zoom` makes the box open the whole
+ * sheet (AtlasModal). Codes without a sheet keep the flat SVG sketch.
+ */
 export const SketchBox = ({
   id,
   className,
   title,
   dim = false,
+  zoom = false,
 }: {
   id: string;
   className?: string;
   title?: string;
   dim?: boolean;
-}) => (
-  <span
-    className={cx(
-      'block overflow-hidden rounded-lg bg-surface-muted',
-      dim && 'grayscale',
-      className,
-    )}
-  >
-    <Sketch id={id} title={title} className='tr-sketch' />
-  </span>
-);
+  zoom?: boolean;
+}) => {
+  const template = useContext(SketchTemplateContext);
+  const [open, setOpen] = useState(false);
+  const main = atlasSheet(id, template)?.figs[0];
+  const box = cx(
+    'block overflow-hidden rounded-lg bg-surface-muted',
+    dim && 'grayscale',
+    className,
+  );
+  if (!main) {
+    return (
+      <span className={box}>
+        <Sketch id={id} title={title} className='tr-sketch' />
+      </span>
+    );
+  }
+  const art = (
+    <img
+      src={atlasFigureUrl(id, main, template)}
+      alt={title ?? ''}
+      width={main.w}
+      height={main.h}
+      loading='lazy'
+      draggable={false}
+      className='block h-full w-full object-contain'
+    />
+  );
+  if (!zoom) {
+    return (
+      <span className={box} style={{ background: main.bg }}>
+        {art}
+      </span>
+    );
+  }
+  return (
+    <>
+      <button
+        type='button'
+        aria-label={`Hap skicat teknike${title ? `: ${title}` : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className={cx(box, 'cursor-zoom-in p-0 text-left')}
+        style={{ background: main.bg }}
+      >
+        {art}
+      </button>
+      <AtlasModal
+        code={id}
+        template={template}
+        opened={open}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
 
 /** The card every block of a Terreni screen sits in (18px corners). */
 export const TCard = ({
