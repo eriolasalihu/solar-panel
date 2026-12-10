@@ -232,6 +232,16 @@ interface ListContext {
   now: Date;
   checklist: Map<string, { done: number; total: number }>; // "id:STAGE"
   firstOpen: Map<number, string>; // first not-DONE item of the current stage
+  /** Fazat: the current phase of the plan and who holds it. */
+  currentPhase: Map<number, CurrentPhase>;
+  /** Fazat: everyone who holds a phase, helps on one or brings a need. */
+  phaseHolders: Map<number, number[]>;
+}
+
+export interface CurrentPhase {
+  nr: string;
+  title: string;
+  person: { id: number; fullName: string } | null;
 }
 
 export type ProjectListItem = Awaited<
@@ -939,7 +949,7 @@ export class ProjectsService {
 
   private async listContext(rows: ProjectRow[]): Promise<ListContext> {
     const ids = rows.map((r) => r.id);
-    const [counts, firstOpen] = ids.length
+    const [counts, firstOpen, phases] = ids.length
       ? await Promise.all([
           this.prisma.projectChecklistItem.groupBy({
             by: ['projectId', 'stage', 'state'],
@@ -952,8 +962,60 @@ export class ProjectsService {
             JOIN "Project" p ON p."id" = ci."projectId" AND p."stage" = ci."stage"
             WHERE ci."projectId" IN (${Prisma.join(ids)}) AND ci."state" <> 'DONE'
             ORDER BY ci."projectId", ci."position", ci."id"`,
+          this.prisma.terreniPhase.findMany({
+            where: { projectId: { in: ids }, status: { not: 'NUK_APLIKOHET' } },
+            select: {
+              projectId: true,
+              status: true,
+              planStart: true,
+              responsibleUserId: true,
+              helperUserId: true,
+              responsibleUser: { select: { id: true, fullName: true } },
+              templatePhase: {
+                select: { nr: true, shortTitle: true, sort: true },
+              },
+              needs: { select: { providerUserId: true } },
+            },
+          }),
         ])
-      : [[], []];
+      : [[], [], []];
+    // The current phase: the earliest one in work, else the next not done.
+    const currentPhase = new Map<number, CurrentPhase>();
+    const phaseHolders = new Map<number, number[]>();
+    const byProject = new Map<number, typeof phases>();
+    for (const ph of phases) {
+      byProject.set(ph.projectId, [...(byProject.get(ph.projectId) ?? []), ph]);
+    }
+    for (const [projectId, list] of byProject) {
+      const ordered = [...list].sort(
+        (a, b) =>
+          (a.planStart?.getTime() ?? Infinity) -
+            (b.planStart?.getTime() ?? Infinity) ||
+          a.templatePhase.sort - b.templatePhase.sort,
+      );
+      const bySort = [...list].sort(
+        (a, b) => a.templatePhase.sort - b.templatePhase.sort,
+      );
+      const current =
+        ordered.find((p) => p.status === 'NE_PUNE') ??
+        bySort.find((p) => p.status !== 'KRYER');
+      if (current) {
+        currentPhase.set(projectId, {
+          nr: current.templatePhase.nr,
+          title: current.templatePhase.shortTitle,
+          person: current.responsibleUser,
+        });
+      }
+      const holders = new Set<number>();
+      for (const p of list) {
+        if (p.responsibleUserId) holders.add(p.responsibleUserId);
+        if (p.helperUserId) holders.add(p.helperUserId);
+        for (const n of p.needs) {
+          if (n.providerUserId) holders.add(n.providerUserId);
+        }
+      }
+      phaseHolders.set(projectId, [...holders]);
+    }
     const checklist = new Map<string, { done: number; total: number }>();
     for (const c of counts) {
       const key = `${c.projectId}:${c.stage}`;
@@ -967,6 +1029,8 @@ export class ProjectsService {
       now: new Date(),
       checklist,
       firstOpen: new Map(firstOpen.map((r) => [r.projectId, r.label])),
+      currentPhase,
+      phaseHolders,
     };
   }
 
@@ -1002,6 +1066,10 @@ export class ProjectsService {
           stageNumber: STAGE_BY_KEY[row.stage].number,
           stageDueAt,
           nextStep: row.nextStep ?? ctx.firstOpen.get(row.id) ?? null,
+          // Fazat: the phase in work (or next) and the one person on it.
+          currentPhase: ctx.currentPhase.get(row.id) ?? null,
+          // Fazat: whoever holds a phase, helps on one or brings a need.
+          phaseHolders: ctx.phaseHolders.get(row.id) ?? [],
           status,
           daysLate,
           manager: row.manager,

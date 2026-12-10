@@ -56,6 +56,7 @@ export const phaseInclude = {
   steps: { include: { templateStep: true, doneBy: person } },
   checks: { include: { templateCheck: true, doneBy: person } },
   responsibleUser: person,
+  helperUser: person,
   doneBy: person,
 } satisfies Prisma.TerreniPhaseInclude;
 
@@ -451,9 +452,11 @@ export const phaseView = (
     actualStart: isoDay(phase.actualStart),
     actualEnd: isoDay(phase.actualEnd),
     responsible: {
+      // The plan's person (Fazat dhe përgjegjësit) wins; the free text and
+      // the pack's default stay only as a fallback.
       text:
-        phase.responsibleText ??
         phase.responsibleUser?.fullName ??
+        phase.responsibleText ??
         t.responsibleDefault,
       // The pack's proposal until the engineer names someone by hand.
       isProposal:
@@ -461,6 +464,7 @@ export const phaseView = (
         phase.responsibleText === null &&
         phase.responsibleUserId === null,
       user: phase.responsibleUser,
+      helper: phase.helperUser,
     },
     notes: phase.notes,
     doneBy: phase.doneBy,

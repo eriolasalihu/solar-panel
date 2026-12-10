@@ -243,7 +243,8 @@ export class TerreniStateService {
         select: blueprintSelect,
       }),
       db.terreniPhase.findMany({
-        where: { projectId },
+        // The owner's own phases (Fazat) stay outside the engine.
+        where: { projectId, custom: false },
         include: phaseInclude,
       }),
     ]);

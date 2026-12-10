@@ -137,6 +137,11 @@ const PhaseCard = ({
           <h2 className='mt-0.5 text-lg font-bold leading-tight text-default'>
             {card.phase.shortTitle}
           </h2>
+          {card.engineer && (
+            <div className='mt-0.5 text-sm text-secondary'>
+              Inxhinieri: {card.engineer}
+            </div>
+          )}
           {measure && (
             <div className='mt-1.5 text-sm font-semibold tabular-nums text-primary-fg'>
               {measure} · {formatPct(p.pct)}

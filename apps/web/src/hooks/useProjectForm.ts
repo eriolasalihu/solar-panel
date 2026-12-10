@@ -12,6 +12,8 @@ import {
   type IProjectDetail,
   type ProjectPayload,
 } from '@/interfaces';
+import { fazatPlanPath } from '@/features/fazat/routes';
+import { useTerreniMe } from '@/features/terreni/queries';
 import { projectPath } from '@/routes/paths';
 import { projectSchema, type ProjectFormValues } from '@/schema';
 import { emptyToNull, formatKw, parseCount, parseDecimal } from '@/utils';
@@ -105,6 +107,8 @@ export function useProjectForm({
   clientName: (partnerId: string) => string | undefined;
 }) {
   const navigate = useNavigate();
+  // The owner goes on to step 2, «Fazat dhe përgjegjësit».
+  const planOwner = useTerreniMe().access === 'ADMIN';
   const createProject = useCreateProject();
   const updateProject = useUpdateProject();
   const form = useForm<ProjectFormValues>({
@@ -132,7 +136,7 @@ export function useProjectForm({
   const name = v.title.trim() ? `«${v.title.trim()}»` : 'projekti';
   const summary = project
     ? `Do të ruhen ndryshimet e ${name}.`
-    : `Do të krijohet ${name}${details ? `, ${details}` : ''}. Fillon te faza 1: ${STAGE_BY_KEY[ProjectStage.REQUEST].label}.`;
+    : `Do të krijohet ${name}${details ? `, ${details}` : ''}. Fillon te faza 1: ${STAGE_BY_KEY[ProjectStage.REQUEST].label}.${planOwner ? ' Pastaj, hapi 2: fazat dhe përgjegjësit.' : ''}`;
 
   const submit = handleSubmit((values) => {
     const payload = toPayload(values);
@@ -142,7 +146,9 @@ export function useProjectForm({
       createProject.mutate(payload, {
         onSuccess: (created) => {
           onClose();
-          void navigate(projectPath(created.id));
+          void navigate(
+            planOwner ? fazatPlanPath(created.id) : projectPath(created.id),
+          );
         },
       });
     }

@@ -33,17 +33,43 @@ const Chip = ({
   </span>
 );
 
-/** "→ Hapi i radhës" in its soft box (the board's card and the phone list's). */
-export const NextStepBox = ({ children }: { children: ReactNode }) => (
+/**
+ * "→ Hapi i radhës" in its soft box (the board's card and the phone list's),
+ * with the plan's current phase and the one person who holds it (Fazat).
+ */
+export const NextStepBox = ({
+  children,
+  phase,
+}: {
+  children?: ReactNode;
+  phase?: IProjectListItem['currentPhase'];
+}) => (
   <Box className='flex items-start gap-2 rounded-[10px] bg-surface-muted px-3 py-2'>
     <IconArrowRight
       size={15}
       aria-hidden
       className='mt-0.5 shrink-0 text-primary-fg'
     />
-    <Text className='line-clamp-2 text-sub font-medium leading-snug text-default'>
-      {children}
-    </Text>
+    <Box className='min-w-0'>
+      {children && (
+        <Text className='line-clamp-2 text-sub font-medium leading-snug text-default'>
+          {children}
+        </Text>
+      )}
+      {phase && (
+        <Box className='mt-1 flex min-w-0 items-center gap-1.5 text-caption text-secondary first:mt-0'>
+          {phase.person && (
+            <PersonAvatar person={phase.person} size={18} aria-hidden />
+          )}
+          <Text className='min-w-0 truncate text-caption text-secondary'>
+            {`Faza ${phase.nr} ${phase.title} · `}
+            <span className='font-semibold text-default'>
+              {phase.person?.fullName ?? 'pa përgjegjës'}
+            </span>
+          </Text>
+        </Box>
+      )}
+    </Box>
   </Box>
 );
 
@@ -104,7 +130,11 @@ const ProjectCard = ({ project }: { project: IProjectListItem }) => {
         </Box>
       </Box>
 
-      {project.nextStep && <NextStepBox>{project.nextStep}</NextStepBox>}
+      {(project.nextStep || project.currentPhase) && (
+        <NextStepBox phase={project.currentPhase}>
+          {project.nextStep}
+        </NextStepBox>
+      )}
 
       {total > 0 && (
         <Box>

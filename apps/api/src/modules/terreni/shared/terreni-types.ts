@@ -396,6 +396,8 @@ export interface PhaseView extends Omit<TemplatePhaseView, 'steps' | 'checks'> {
     text: string | null;
     isProposal: boolean;
     user: PersonRef | null;
+    /** Fazat dhe përgjegjësit: the optional "Ndihmës". */
+    helper: PersonRef | null;
   };
   notes: string | null;
   doneBy: PersonRef | null;
@@ -942,6 +944,8 @@ export interface ReporterPhaseCard {
   /** Applicable steps only, with "deri tani x / y". */
   steps: StepView[];
   photosRequired: number;
+  /** The ACE engineer who holds the phase (Fazat dhe përgjegjësit). */
+  engineer?: string | null;
   /** Table labels / segment indexes the form may offer. */
   tableLabels: string[];
   segmentCount: number;

@@ -29,6 +29,8 @@ import type {
 } from './shared/terreni-types';
 
 export const TERRENI_CAPABILITY_KEY = 'terreniCapability';
+/** Fazat: staff with no Terreni role still reach their own phases. */
+export const TERRENI_SELF_KEY = 'terreniSelf';
 
 /** What the guard puts on the request for the handler. */
 export interface TerreniContext {
@@ -71,6 +73,15 @@ export class TerreniGuard implements CanActivate {
       request.terreni = { user, access, capabilities: capabilitiesOf(access) };
     }
     const { access } = request.terreni;
+    const self = this.reflector.getAllAndOverride<boolean>(TERRENI_SELF_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    // Named on a phase or a supply, any staff member sees it: the service
+    // narrows what a login without a Terreni role may read or do.
+    if (self && access === 'NONE' && request.terreni.user.kind === 'STAFF') {
+      return true;
+    }
     if (access === 'NONE') throw new ForbiddenException(TERRENI_FORBIDDEN);
     if (!hasCapability(access, capability)) {
       throw new ForbiddenException(TERRENI_NO_PERMISSION);
@@ -88,6 +99,17 @@ export class TerreniGuard implements CanActivate {
 export const TerreniAccess = (capability: TerreniCapability = 'read') =>
   applyDecorators(
     SetMetadata(TERRENI_CAPABILITY_KEY, capability),
+    UseGuards(TerreniGuard),
+  );
+
+/**
+ * Fazat routes: 'read' for Terreni users, and also open to staff with no
+ * Terreni role (their own phases and supplies; the service checks).
+ */
+export const TerreniSelfAccess = () =>
+  applyDecorators(
+    SetMetadata(TERRENI_SELF_KEY, true),
+    SetMetadata(TERRENI_CAPABILITY_KEY, 'read'),
     UseGuards(TerreniGuard),
   );
 

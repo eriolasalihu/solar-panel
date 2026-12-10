@@ -17,6 +17,7 @@ import {
 } from '@/interfaces';
 import ProjectMoneyV2 from '@/features/finance/components/ProjectMoneyV2';
 import { useFinanceStatus } from '@/features/finance/queries';
+import { FazatTab, ResponsibilityStrip } from '@/features/fazat/components';
 import { terreniProjectPath } from '@/features/terreni/routes';
 import {
   ProjectDeliveryNotes,
@@ -120,7 +121,14 @@ const TransportTab = () => {
   return <ProjectTransportTab projectId={project.id} />;
 };
 
+/** Fazat dhe përgjegjësit: the plan of the project's phases. */
+const FazatTabContent = () => {
+  const { project } = useProjectActions();
+  return <FazatTab projectId={project.id} />;
+};
+
 const TAB_CONTENT: Record<ProjectProfileTab, ComponentType> = {
+  fazat: FazatTabContent,
   field: FieldTab,
   material: () => (
     <>
@@ -160,7 +168,10 @@ const ProjectProfile = () => {
   // The stage picked on the stage bar; every tab shows only that stage, and
   // stages 1–2 have fewer tabs (useProjectProfileTab).
   const stageView = useProjectStageView(project.stage);
-  const { tabs, tab, setTab } = useProjectProfileTab(stageView.stage);
+  const { tabs, tab, setTab } = useProjectProfileTab(
+    stageView.stage,
+    project.id,
+  );
   const stageFilter = useStageFilter();
   const [panelOpen, panel] = useDisclosure(false);
   // The open tab's own buttons sit on the tab bar's row (TabActions).
@@ -204,6 +215,8 @@ const ProjectProfile = () => {
               }
             />
             <ProjectAttention onOpen={panel.open} />
+            {/* "Përgjegjësitë e tua": my phases and supplies here. */}
+            <ResponsibilityStrip projectId={project.id} />
           </Box>
           <div ref={headerEnd} aria-hidden className='h-px' />
 

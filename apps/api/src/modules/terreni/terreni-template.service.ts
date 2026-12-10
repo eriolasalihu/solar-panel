@@ -120,6 +120,8 @@ export class TerreniTemplateService {
       where: { code },
       include: {
         phases: {
+          // A project's own phases (Fazat) are not part of the template.
+          where: { projectId: null },
           orderBy: { sort: 'asc' },
           include: {
             steps: { orderBy: { sort: 'asc' } },

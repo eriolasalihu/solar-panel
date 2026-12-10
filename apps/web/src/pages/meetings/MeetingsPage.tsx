@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CalendarEntryModal, CalendarTab } from '@/components/calendar';
 import { DpPageHeader } from '@/components/common';
 import { MeetingNotesTab } from '@/components/meetings';
+import { MyPhaseBars } from '@/features/fazat-reads/components';
 import type { MeetingsTab } from '@/config';
 import { useCalendarView, useMeetingsTab } from '@/hooks';
 import type { ICalendarItem } from '@/interfaces';
@@ -57,6 +58,11 @@ const MeetingsPage = () => {
           />
         </Box>
         <Tabs.Panel value='calendar'>
+          {/* Fazat dhe përgjegjësit: my phases as bars over these days. */}
+          <MyPhaseBars
+            from={calendar.days[0] ?? ''}
+            to={calendar.days[calendar.days.length - 1] ?? ''}
+          />
           <CalendarTab
             calendar={calendar}
             onAdd={add}

@@ -23,6 +23,11 @@ import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
 import { LogisticsToday } from '@/components/logistics';
 import { AwayTodayCard } from '@/features/employee-profile/components';
 import FinanceSotCard from '@/features/finance/components/FinanceSotCard';
+import {
+  MyFazatCard,
+  SotPhoneSwitch,
+  type SotPhoneView,
+} from '@/features/fazat/components';
 import { TransportSotCards } from '@/features/transporti/components';
 import { useIsLogistics, useTaskAccess } from '@/hooks';
 import { formatWeekdayDate, pluralize } from '@/utils';
@@ -55,6 +60,9 @@ const TodayPage = () => {
     (w) => w.source !== 'STOCK_REQUEST',
   );
   const [giving, setGiving] = useState(false);
+  // Phone only: «Detyrat | Fazat e mia» shows one or the other.
+  const [phone, setPhone] = useState<SotPhoneView>('detyrat');
+  const tasksOnly = phone === 'detyrat' ? '' : 'max-sm:hidden';
 
   // "1 vendim pret nga ti, 1 projekt me vonesë, 2 projekte në terren".
   const holds = [
@@ -104,45 +112,59 @@ const TodayPage = () => {
           </>
         }
       />
-      <TodayKpis counts={counts} />
-      <WaitingOnMe />
-      {/* Financa v2: invoices to issue and contracts to add (flag on only). */}
-      <FinanceSotCard />
-      {/* Transporti: "Prano sot" for the receiver (flag on only). */}
-      <TransportSotCards />
-      {/* What we wait for from others (KEDS, a client…), as banners. */}
-      <WaitBanners waits={otherWaits} />
-      {/* The team's tasks from Edon/Vigan, on their own Sot. They load
-          beside the overview, not after it. */}
-      <MyTasks />
-      <LoadState
-        loading={isLoading}
-        rows={4}
-        error={isError ? PROJECT_LOAD_ERRORS.overview : null}
-        empty={null}
+      <SotPhoneSwitch value={phone} onChange={setPhone} />
+      <Box className={`contents ${tasksOnly}`}>
+        <TodayKpis counts={counts} />
+        <WaitingOnMe />
+      </Box>
+      {/* Fazat dhe përgjegjësit: my phases and my supplies, every project. */}
+      <Box
+        className={phone === 'fazat' ? 'contents' : 'contents max-sm:hidden'}
       >
-        {overview && (
-          <Box className='grid items-start gap-5 xl:grid-cols-3'>
-            <TodayWork
-              items={overview.today}
-              alerts={overview.alerts}
-              projects={overview.projects}
-              className='xl:col-span-2'
-            />
-            {/* Right: the stock's approvals and the field today. */}
-            <Box className='flex flex-col gap-5'>
-              {stockWaits.length > 0 && <StockApprovals waits={stockWaits} />}
-              <TerreniToday projects={overview.projects} />
-              {/* Profile phase 2: who is on leave today (flag on only). */}
-              <AwayTodayCard />
+        <MyFazatCard />
+      </Box>
+      <Box className={`contents ${tasksOnly}`}>
+        {/* Financa v2: invoices to issue and contracts to add (flag on only). */}
+        <FinanceSotCard />
+        {/* Transporti: "Prano sot" for the receiver (flag on only). */}
+        <TransportSotCards />
+        {/* What we wait for from others (KEDS, a client…), as banners. */}
+        <WaitBanners waits={otherWaits} />
+        {/* The team's tasks from Edon/Vigan, on their own Sot. They load
+          beside the overview, not after it. */}
+        <MyTasks />
+        <LoadState
+          loading={isLoading}
+          rows={4}
+          error={isError ? PROJECT_LOAD_ERRORS.overview : null}
+          empty={null}
+        >
+          {overview && (
+            <Box className='grid items-start gap-5 xl:grid-cols-3'>
+              <TodayWork
+                items={overview.today}
+                alerts={overview.alerts}
+                projects={overview.projects}
+                className='xl:col-span-2'
+              />
+              {/* Right: the stock's approvals and the field today. */}
+              <Box className='flex flex-col gap-5'>
+                {stockWaits.length > 0 && <StockApprovals waits={stockWaits} />}
+                <TerreniToday projects={overview.projects} />
+                {/* Profile phase 2: who is on leave today (flag on only). */}
+                <AwayTodayCard />
+              </Box>
             </Box>
-          </Box>
+          )}
+        </LoadState>
+        <GivenTasks />
+        {overview && (
+          <WeekStrip
+            week={overview.week}
+            onAddToPlan={() => setPlanning(true)}
+          />
         )}
-      </LoadState>
-      <GivenTasks />
-      {overview && (
-        <WeekStrip week={overview.week} onAddToPlan={() => setPlanning(true)} />
-      )}
+      </Box>
       <EventFormModal opened={planning} onClose={() => setPlanning(false)} />
       {canAssign && (
         <AssignTaskModal opened={giving} onClose={() => setGiving(false)} />

@@ -1,5 +1,6 @@
 import { Box, UnstyledButton } from '@mantine/core';
 import { cx } from '@/components/common';
+import { initials } from '@/features/fazat/look';
 import type { HoverTriggerProps } from '@/features/terreni/components/planner/hooks';
 import {
   type BarLayout,
@@ -19,6 +20,11 @@ interface PlannerBarProps {
   open: boolean;
   trigger: HoverTriggerProps;
 }
+
+/** The initials go before the bar when the delay label sits after it, or
+ * the bar ends near the right edge. */
+const initialsBefore = ({ label, end }: BarLayout) =>
+  label ? !label.before : end > 90;
 
 /** The smallest bar and extension stay visible (px). */
 const MIN_PART_PX = 6;
@@ -73,6 +79,23 @@ const PlannerBar = ({ row, layout, open, trigger }: PlannerBarProps) => {
             )}
             style={{ width: extensionWidth }}
           />
+        )}
+        {/* Who holds the phase (Fazat dhe përgjegjësit): initials beside
+            the bar, on the side the delay label leaves free. */}
+        {row.phase.responsible.user && (
+          <Box
+            component='span'
+            aria-hidden
+            title={row.phase.responsible.user.fullName}
+            className='absolute top-0 flex h-[20px] min-w-[24px] items-center justify-center rounded-[6px] bg-navy px-1 text-[10.5px] font-bold leading-none text-white'
+            style={
+              initialsBefore(layout)
+                ? { right: 'calc(100% + 4px)' }
+                : { left: 'calc(100% + 4px)' }
+            }
+          >
+            {initials(row.phase.responsible.user)}
+          </Box>
         )}
       </UnstyledButton>
     </HoverBox>

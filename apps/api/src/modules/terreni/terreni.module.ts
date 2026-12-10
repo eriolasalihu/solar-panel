@@ -9,6 +9,11 @@ import { UploadsModule } from '../../integrations/storage/uploads.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { TerreniEventsService } from './terreni-events.service';
+import { TerreniFazatController } from './terreni-fazat.controller';
+import { TerreniFazatJobsService } from './terreni-fazat-jobs.service';
+import { TerreniFazatReadsController } from './terreni-fazat-reads.controller';
+import { TerreniFazatReadsService } from './terreni-fazat-reads.service';
+import { TerreniFazatService } from './terreni-fazat.service';
 import { TerreniMyController } from './terreni-my.controller';
 import { TerreniProjectsService } from './terreni-projects.service';
 import { TerreniRemindersService } from './terreni-reminders.service';
@@ -53,11 +58,19 @@ import { TerreniGuard } from './terreni.guard';
     }),
   ],
   // TerreniMyController first: its fixed "my/…" paths.
-  controllers: [TerreniMyController, TerreniController],
+  controllers: [
+    TerreniMyController,
+    TerreniFazatReadsController,
+    TerreniFazatController,
+    TerreniController,
+  ],
   providers: [
     TerreniTemplateService,
     TerreniStateService,
     TerreniProjectsService,
+    TerreniFazatService,
+    TerreniFazatJobsService,
+    TerreniFazatReadsService,
     TerreniReportsService,
     TerreniChecksService,
     TerreniSheetService,

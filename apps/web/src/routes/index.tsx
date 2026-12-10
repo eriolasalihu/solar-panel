@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { PageLoader } from '@/components/common';
 import { COMING_SOON_PATHS } from '@/config';
 import { EMPLOYEE_PROFILE_PATHS } from '@/features/employee-profile/routes';
+import { FAZAT_PATHS } from '@/features/fazat/routes';
 import { OFERTAT_PATHS } from '@/features/ofertat/routes';
 import { TRANSPORTI_PATHS } from '@/features/transporti/routes';
 import { TERRENI_PATHS } from '@/features/terreni/routes';
@@ -62,6 +63,7 @@ const transportiLoad = page(
 const transportiPlan = page(
   () => import('@/features/transporti/pages/PlanPage'),
 );
+const fazatPlan = page(() => import('@/features/fazat/pages/PlanPage'));
 const transportiRequest = page(
   () => import('@/features/transporti/pages/RequestPage'),
 );
@@ -218,6 +220,8 @@ export const router = createBrowserRouter([
       { path: TRANSPORTI_PATHS.DOCUMENT, lazy: transportiDocument },
       { path: TRANSPORTI_PATHS.PLAN, lazy: transportiPlan },
       { path: TRANSPORTI_PATHS.REQUEST, lazy: transportiRequest },
+      // Fazat dhe përgjegjësit: «Projekt i ri», step 2 (and «Ndrysho planin»).
+      { path: FAZAT_PATHS.PLAN, lazy: fazatPlan },
       { path: TRANSPORTI_PATHS.RETURN, lazy: transportiReturn },
       // Ofertat (behind OFERTAT_V1; off, every page goes back to Kalkulo).
       { path: OFERTAT_PATHS.LIST, lazy: ofertatList },

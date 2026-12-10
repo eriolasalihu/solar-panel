@@ -235,7 +235,7 @@ export class TerreniProjectsService {
           select: blueprintSelect,
         }),
         this.prisma.terreniPhase.findMany({
-          where: { projectId: { in: ids } },
+          where: { projectId: { in: ids }, custom: false },
           include: phaseInclude,
         }),
         this.prisma.terreniProblem.groupBy({
@@ -520,6 +520,7 @@ export class TerreniProjectsService {
           .filter((s) => stepsByCode.get(s.code)?.applicable)
           .map((s) => stepView(s, stepsByCode.get(s.code)!)),
         photosRequired: minPhotosFor(phase.code, loaded.templateCode),
+        engineer: phase.responsibleUser?.fullName ?? null,
         tableLabels: tables.map((x) => x.label),
         segmentCount: segments,
         ...(roofCard && { roof: roofCard, templateCode: loaded.templateCode }),
@@ -2088,7 +2089,7 @@ export class TerreniProjectsService {
       const template = await this.template.engineTemplate(bp.template.code);
       const phases = sortedPhases(
         await this.prisma.terreniPhase.findMany({
-          where: { projectId: project.id },
+          where: { projectId: project.id, custom: false },
           include: phaseInclude,
         }),
       );

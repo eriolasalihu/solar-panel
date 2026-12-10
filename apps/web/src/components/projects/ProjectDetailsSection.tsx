@@ -1,8 +1,10 @@
 import { Anchor, Box, Button } from '@mantine/core';
 import { IconPencil, IconPhone } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, DetailRows, Panel } from '@/components/common';
 import { GRID_CONNECTION_LABELS, SITE_TYPE_LABELS } from '@/config';
+import { fazatTabPath } from '@/features/fazat/routes';
 import { useProjectActions } from '@/hooks';
 import { formatDayLabel, formatKw, telHref } from '@/utils';
 
@@ -97,13 +99,24 @@ const ProjectDetailsSection = () => {
           size='sm'
           title='Ekipi dhe afatet'
           rows={filled([
-            { label: 'Përgjegjës', value: p.manager?.fullName ?? '–' },
+            {
+              label: 'Drejtuesi i projektit',
+              value: p.manager?.fullName ?? '–',
+            },
             { label: 'Instalimi', value: p.installer ?? '–' },
             { label: 'Fillimi', value: day(p.startDate) ?? '–' },
             { label: 'Dorëzimi', value: day(p.endDate) ?? '–' },
             { label: 'Afati i fazës', value: day(p.stageDueAt) ?? '–' },
           ])}
         />
+        {/* Who holds each phase, with its dates: the plan, tab Fazat. */}
+        <Anchor
+          component={Link}
+          to={fazatTabPath(p.id)}
+          className='self-start text-sm font-semibold'
+        >
+          Fazat dhe përgjegjësit →
+        </Anchor>
       </Box>
       {p.notes && (
         <Card

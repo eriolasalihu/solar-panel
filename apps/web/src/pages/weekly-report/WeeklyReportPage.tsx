@@ -18,6 +18,7 @@ import {
 } from '@/components/reports';
 import { REPORT_LOAD_ERROR } from '@/config';
 import { AwayWeekLine } from '@/features/employee-profile/components';
+import { FazatWeekReport } from '@/features/fazat-reads/components';
 import { useIsLogistics, useWeekPicker } from '@/hooks';
 
 /** The shape of the report while the week loads: a row of tiles, then two cards. */
@@ -141,6 +142,9 @@ const WeeklyReportPage = () => {
       ) : (
         isLoading && <ReportSkeleton />
       )}
+
+      {/* Fazat dhe përgjegjësit: late phases per person, blocked phases. */}
+      <FazatWeekReport />
 
       {!logistics && (
         <SendReportModal

@@ -733,6 +733,10 @@ const ReportFormV2 = ({
             value: p.phase.code,
             label: `${p.phase.nr} ${p.phase.shortTitle}`,
           }))}
+          // The ACE engineer who holds the phase (Fazat dhe përgjegjësit).
+          description={
+            phase?.engineer ? `Inxhinieri: ${phase.engineer}` : undefined
+          }
           className={phone ? 'order-3 col-span-2' : undefined}
         />
         <div>

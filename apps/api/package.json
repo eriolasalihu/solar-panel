@@ -23,6 +23,8 @@
     "seed:ofertat:offers:remove": "ts-node --transpile-only prisma/seeds/seed-ofertat-offers-demo.ts --remove",
     "seed:transporti:demo": "ts-node --transpile-only prisma/seeds/seed-transporti-demo.ts",
     "seed:transporti:demo:remove": "ts-node --transpile-only prisma/seeds/seed-transporti-demo.ts --remove",
+    "seed:fazat:demo": "ts-node --transpile-only prisma/seeds/seed-fazat-needs-demo.ts",
+    "seed:fazat:demo:remove": "ts-node --transpile-only prisma/seeds/seed-fazat-needs-demo.ts --remove",
     "seed:terreni": "ts-node --transpile-only prisma/seeds/seed-terreni-blueprint.ts",
     "seed:terreni:demo": "ts-node --transpile-only prisma/seeds/seed-terreni-demo.ts",
     "seed:terreni:demo:remove": "ts-node --transpile-only prisma/seeds/seed-terreni-demo.ts --remove",
