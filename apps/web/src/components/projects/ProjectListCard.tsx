@@ -57,7 +57,11 @@ const ProjectListCard = ({ project }: { project: IProjectListItem }) => {
         </Box>
       </Box>
 
-      {project.nextStep && <NextStepBox>{project.nextStep}</NextStepBox>}
+      {(project.nextStep || project.currentPhase) && (
+        <NextStepBox phase={project.currentPhase}>
+          {project.nextStep}
+        </NextStepBox>
+      )}
 
       <Box className='flex items-center gap-2.5'>
         <span

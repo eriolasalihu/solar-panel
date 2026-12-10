@@ -5,6 +5,7 @@ import {
   STAGE_BY_KEY,
 } from '@/config';
 import { ProjectStage, type ProjectProfileTab } from '@/interfaces';
+import { useFazatAccess } from '@/features/fazat/queries';
 import { useTransportiMe } from '@/features/transporti/queries';
 
 /**
@@ -18,14 +19,18 @@ import { useTransportiMe } from '@/features/transporti/queries';
  * Terreni (that tab opens another page). The stage picked on the stepper
  * (`?faza=`) stays when the tab changes.
  */
-export function useProjectProfileTab(stage: ProjectStage) {
+export function useProjectProfileTab(stage: ProjectStage, projectId?: number) {
   const [params, setParams] = useSearchParams();
   const number = STAGE_BY_KEY[stage].number;
   // "Transporti" only while the server's TRANSPORTI_V1 is on.
   const transport = useTransportiMe().on;
+  // "Fazat" for logins that see Terreni (not the field reporters) and for
+  // staff named on a phase or a supply of this project.
+  const fazat = useFazatAccess(projectId).project;
   const tabs = PROJECT_PROFILE_TABS.filter(
     (t) =>
       (t.value !== 'transport' || transport) &&
+      (t.value !== 'fazat' || fazat) &&
       (stage === ProjectStage.MATERIAL
         ? MATERIAL_STAGE_TABS.includes(t.value)
         : (t.fromStage === undefined || number >= t.fromStage) &&

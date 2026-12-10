@@ -210,6 +210,46 @@ const Member = ({ member }: { member: MemberView }) => (
 );
 
 /**
+ * The people the phase plan names (Fazat dhe përgjegjësit), each with how
+ * many of the project's phases they hold (phases that apply only).
+ */
+const PlanHolders = ({ detail }: { detail: ProjectDetail }) => {
+  const holders = new Map<number, { fullName: string; count: number }>();
+  for (const phase of detail.phases) {
+    const user = phase.responsible.user;
+    if (!user || phase.progress.status === 'nuk_aplikohet') continue;
+    const entry = holders.get(user.id) ?? { fullName: user.fullName, count: 0 };
+    entry.count += 1;
+    holders.set(user.id, entry);
+  }
+  const list = [...holders.entries()].sort((a, b) => b[1].count - a[1].count);
+  if (list.length === 0) return null;
+  return (
+    <div className='mt-3 grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
+      {list.map(([id, h]) => (
+        <div
+          key={id}
+          className='flex items-center gap-2.5 rounded-xl bg-surface-muted px-3 py-2.5'
+        >
+          <span
+            className='grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white'
+            aria-hidden
+          >
+            {avatarLetters(h.fullName)}
+          </span>
+          <div className='min-w-0'>
+            <b className='block text-[13px] text-default'>{h.fullName}</b>
+            <span className='text-[11.5px] text-secondary'>
+              {h.count === 1 ? '1 fazë' : `${h.count} faza`} në plan
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
  * The "Plani" tab: the project's options and quantities (engineers edit
  * them), the office milestones, the Gantt of the field phases with the
  * plan, the real progress and today, and the team.
@@ -409,6 +449,7 @@ const PlaniTab = ({
               </>
             }
           />
+          <PlanHolders detail={detail} />
           {detail.members.length ? (
             <div className='mt-3 grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
               {detail.members.map((member) => (
@@ -513,6 +554,7 @@ const PlaniTab = ({
             </>
           }
         />
+        <PlanHolders detail={detail} />
         {detail.members.length ? (
           <div className='mt-3 grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
             {detail.members.map((member) => (

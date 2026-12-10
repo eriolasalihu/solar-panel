@@ -117,6 +117,14 @@ export interface IProjectListItem {
   stageDueAt: string | null;
   /** Typed by hand, else the first open checklist item of the stage. */
   nextStep: string | null;
+  /** Fazat: the phase in work (else the next) and its one person. */
+  currentPhase: {
+    nr: string;
+    title: string;
+    person: PersonRef | null;
+  } | null;
+  /** Fazat: who holds a phase, helps on one or brings a need (user ids). */
+  phaseHolders: number[];
   status: ProjectStatus;
   /** Whole days past stageDueAt; 0 unless late. */
   daysLate: number;
@@ -456,6 +464,7 @@ export type ProjectsTab = 'board' | 'issues' | 'how';
 
 /** The tabs of a project's profile, kept in `?tab=` like the page's. */
 export type ProjectProfileTab =
+  | 'fazat'
   | 'field'
   | 'material'
   | 'transport'

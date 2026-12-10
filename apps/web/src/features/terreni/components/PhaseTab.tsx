@@ -323,7 +323,13 @@ const Hero = ({
             <Fact label='Përgjegjësi'>
               {phase.responsible.text ?? '—'}{' '}
               {phase.responsible.isProposal && <Tag kind='prop' />}
-              {capabilities.manage && (
+              {phase.responsible.helper && (
+                <span className='block text-sm font-normal text-secondary'>
+                  Ndihmës: {phase.responsible.helper.fullName}
+                </span>
+              )}
+              {/* Once the plan names a person, only Fazat changes it. */}
+              {capabilities.manage && !phase.responsible.user && (
                 <ResponsibleEditor
                   projectId={detail.project.id}
                   phase={phase}

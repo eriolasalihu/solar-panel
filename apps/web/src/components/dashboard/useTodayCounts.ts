@@ -1,4 +1,5 @@
 import { useEngineerToday, useGivenTasks, useMyTasks } from '@/api/queries';
+import { useMyFazat } from '@/features/fazat/queries';
 import { useTaskAccess } from '@/hooks';
 import {
   ProjectStage,
@@ -9,7 +10,8 @@ import {
 import { firstName, isOverdue } from '@/utils';
 
 export type TodayCounts = {
-  /** Pickups the signed-in person has to confirm. */
+  /** Pickups to confirm, offers and Fazat decisions (change requests,
+   * phases 3+ days late, plans nobody answered). */
   waiting: number;
   /** Null while the projects are loading. */
   lateProjects: { count: number; titles: string[] } | null;
@@ -31,12 +33,14 @@ export function useTodayCounts(
   const { data: given = [] } = useGivenTasks(canAssign);
   const { data: mine = [] } = useMyTasks(employeeId !== null);
   const { data: today } = useEngineerToday();
+  const { data: fazat } = useMyFazat();
 
-  const waiting = (today?.waiting ?? []).filter(
-    (w) =>
-      w.action === WaitingAction.CONFIRM_PICKUP ||
-      w.action === WaitingAction.DECIDE_OFFER,
-  ).length;
+  const waiting =
+    (today?.waiting ?? []).filter(
+      (w) =>
+        w.action === WaitingAction.CONFIRM_PICKUP ||
+        w.action === WaitingAction.DECIDE_OFFER,
+    ).length + (fazat?.decisions.length ?? 0);
 
   const tasks = canAssign ? given : mine;
   const late = tasks.filter((t) => isOverdue(t));

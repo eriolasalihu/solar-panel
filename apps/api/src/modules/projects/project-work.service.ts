@@ -25,6 +25,7 @@ import {
   STAGE_MOVE_PREFIX,
 } from '../../common/phases';
 import { PrismaService } from '../../database/prisma.service';
+import { fazatHistory } from '../terreni/terreni-fazat-history';
 import { day, qty, toDay } from '../stock/stock.utils';
 import {
   CreateChecklistItemDto,
@@ -666,29 +667,32 @@ export class ProjectWorkService {
    */
   async history(projectId: number) {
     await this.assertProject(projectId);
-    const [activities, requests, payments, phaseChanges] = await Promise.all([
-      this.prisma.projectActivity.findMany({
-        where: { projectId },
-        include: { user: person },
-      }),
-      this.prisma.stockRequest.findMany({
-        where: { projectId },
-        include: {
-          product: { select: { name: true, unit: true } },
-          requestedBy: person,
-          decidedBy: person,
-          issuedBy: person,
-        },
-      }),
-      this.prisma.payment.findMany({
-        where: { invoice: { projectId } },
-        select: { id: true, amountEur: true, createdAt: true },
-      }),
-      this.prisma.phaseChange.findMany({
-        where: { projectId },
-        include: { user: person },
-      }),
-    ]);
+    const [activities, requests, payments, phaseChanges, fazat] =
+      await Promise.all([
+        this.prisma.projectActivity.findMany({
+          where: { projectId },
+          include: { user: person },
+        }),
+        this.prisma.stockRequest.findMany({
+          where: { projectId },
+          include: {
+            product: { select: { name: true, unit: true } },
+            requestedBy: person,
+            decidedBy: person,
+            issuedBy: person,
+          },
+        }),
+        this.prisma.payment.findMany({
+          where: { invoice: { projectId } },
+          select: { id: true, amountEur: true, createdAt: true },
+        }),
+        this.prisma.phaseChange.findMany({
+          where: { projectId },
+          include: { user: person },
+        }),
+        // Fazat dhe përgjegjësit: assignments, «E pashë», requests, decisions.
+        fazatHistory(this.prisma, projectId),
+      ]);
 
     type Entry = {
       date: Date;
@@ -754,6 +758,8 @@ export class ProjectWorkService {
         person: c.user,
       });
     }
+
+    entries.push(...fazat);
 
     return entries.sort((a, b) => b.date.getTime() - a.date.getTime());
   }

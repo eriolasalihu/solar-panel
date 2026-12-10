@@ -23,6 +23,7 @@ import {
   RolesModal,
 } from '@/components/company';
 import { LeaveModal } from '@/features/employee-profile/components';
+import { PeopleLoad } from '@/features/fazat-reads/components';
 import {
   useEmployeeProfileMe,
   useProfileSummaries,
@@ -154,6 +155,9 @@ const CompanyStructurePage = () => {
               )}
             </>
           )}
+
+          {/* Fazat dhe përgjegjësit: each person's load by week. */}
+          <PeopleLoad />
 
           <Box
             component='section'

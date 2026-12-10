@@ -66,6 +66,17 @@ const ProjectFilters = ({
     <FilterSection label='Kërko'>
       <ProjectSearch board={board} />
     </FilterSection>
+    {(board.options.mine > 0 || board.filters.mine) && (
+      <FilterSection label='Fazat dhe përgjegjësit'>
+        <FilterChoices
+          options={[
+            { value: 'mine', label: 'Fazat e mia', count: board.options.mine },
+          ]}
+          value={board.filters.mine ? ['mine'] : []}
+          onChange={(v) => board.setMine(v.includes('mine'))}
+        />
+      </FilterSection>
+    )}
     <FilterSection label='Gjendja'>
       <FilterChoices
         options={board.options.status}

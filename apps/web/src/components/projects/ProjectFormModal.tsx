@@ -148,7 +148,8 @@ const ProjectFormModal = ({
           render={({ field }) => (
             <Select
               size='md'
-              label='Kush është përgjegjës?'
+              label='Drejtuesi i projektit'
+              description='Fazat e planit marrin secila përgjegjësin e vet.'
               searchable
               clearable
               placeholder='Zgjidhni personin'
@@ -162,11 +163,10 @@ const ProjectFormModal = ({
           )}
         />
       </Box>
-      {day(
-        'stageDueAt',
-        project ? 'Afati i fazës' : 'Afati i fazës së parë',
-        'Kur duhet të përfundojë kjo fazë.',
-      )}
+      {/* A new project takes its dates from the plan (step 2, «Fazat dhe
+          përgjegjësit»), not from one deadline here. */}
+      {project &&
+        day('stageDueAt', 'Afati i fazës', 'Kur duhet të përfundojë kjo fazë.')}
 
       <Button
         variant='subtle'

@@ -19,6 +19,7 @@ const files = [
   'terreni-types.ts',
   'terreni-kulm.ts',
   'terreni-units.ts',
+  'terreni-fazat.ts',
 ];
 const check = process.argv.includes('--check');
 

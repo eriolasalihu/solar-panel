@@ -12,6 +12,7 @@ import {
   IconInfoCircle,
   IconLayoutKanban,
   IconLock,
+  IconListCheck,
   IconMapPin,
   IconPackage,
   IconSparkles,
@@ -494,6 +495,9 @@ export const PROJECT_PROFILE_TABS: {
   fromStage?: number;
   skipStages?: number[];
 }[] = [
+  // Fazat dhe përgjegjësit: who holds each phase, its dates and needs (the
+  // Terreni phases); hidden for logins without Terreni.
+  { value: 'fazat', label: 'Fazat', icon: IconListCheck },
   { value: 'field', label: 'Terreni', icon: IconMapPin, fromStage: 3 },
   {
     value: 'material',
@@ -519,6 +523,7 @@ export const PROJECT_PROFILE_TABS: {
 
 /** In stage 3 Materiali only these: the material is written down there. */
 export const MATERIAL_STAGE_TABS: ProjectProfileTab[] = [
+  'fazat',
   'transport',
   'documents',
   'money',

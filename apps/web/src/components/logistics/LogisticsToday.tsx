@@ -22,6 +22,11 @@ import {
   ShortagesPanel,
   StockArrivals,
 } from '@/components/logistics';
+import {
+  MyFazatCard,
+  SotPhoneSwitch,
+  type SotPhoneView,
+} from '@/features/fazat/components';
 import { TransportSotCards } from '@/features/transporti/components';
 
 /** A tile's note when it is a problem: red words, the number stays ink. */
@@ -59,6 +64,8 @@ const LogisticsToday = () => {
   const products = productsQuery.data ?? [];
   const shipments = shipmentsQuery.data ?? [];
   const [queue, setQueue] = useState<StockRequestQueue>('pending');
+  const [phone, setPhone] = useState<SotPhoneView>('detyrat');
+  const tasksOnly = phone === 'detyrat' ? '' : 'max-sm:hidden';
   // A tile opens its tab and brings the list into view (on a phone it
   // is below the tiles).
   const showQueue = (q: StockRequestQueue) => {
@@ -83,7 +90,10 @@ const LogisticsToday = () => {
     <StockActionsProvider>
       <Box className='flex flex-col gap-5'>
         <DpPageHeader title='Sot' />
-        <Box className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+        <SotPhoneSwitch value={phone} onChange={setPhone} />
+        <Box
+          className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${tasksOnly}`}
+        >
           <StatCard
             layout='tile'
             icon={IconHandFinger}
@@ -139,8 +149,18 @@ const LogisticsToday = () => {
           />
         </Box>
         {/* Transporti: "Ngarko sot" and the requests without a plan. */}
-        <TransportSotCards />
-        <Box className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]'>
+        <Box className={`contents ${tasksOnly}`}>
+          <TransportSotCards />
+        </Box>
+        {/* Fazat: the supplies phases wait for from me. */}
+        <Box
+          className={phone === 'fazat' ? 'contents' : 'contents max-sm:hidden'}
+        >
+          <MyFazatCard />
+        </Box>
+        <Box
+          className={`grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px] ${tasksOnly}`}
+        >
           <Box id='sot-kerkesat' className='scroll-mt-20'>
             <RequestQueue queue={queue} onQueueChange={setQueue} />
           </Box>

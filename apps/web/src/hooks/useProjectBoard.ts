@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProjects } from '@/api/queries';
+import { useAuthStore } from '@/stores';
 import {
   BOARD_COLUMNS,
   PROJECT_STAGES,
@@ -57,17 +58,20 @@ const matches = (project: IProjectListItem, query: string) => {
 
 type Filters = {
   q: string;
+  /** «Fazat e mia»: projects where I hold a phase or bring a need. */
+  mine: boolean;
   status: ProjectStatus[];
   stage: ProjectStage[];
   manager: string[];
   city: string[];
   site: SiteType[];
 };
-type FilterKey = Exclude<keyof Filters, 'q'>;
+type FilterKey = Exclude<keyof Filters, 'q' | 'mine'>;
 
 /** Which URL param holds which filter. */
 const PARAM: Record<keyof Filters, string> = {
   q: 'q',
+  mine: 'fazat',
   status: 'gjendja',
   stage: 'faza',
   manager: 'pergjegjesi',
@@ -75,8 +79,16 @@ const PARAM: Record<keyof Filters, string> = {
   site: 'lloji',
 };
 
-const pass = (project: IProjectListItem, f: Filters, skip?: FilterKey) =>
+const pass = (
+  project: IProjectListItem,
+  f: Filters,
+  me: number | null,
+  skip?: FilterKey | 'mine',
+) =>
   matches(project, f.q) &&
+  (skip === 'mine' ||
+    !f.mine ||
+    (me !== null && project.phaseHolders.includes(me))) &&
   (skip === 'status' ||
     f.status.length === 0 ||
     f.status.includes(project.status)) &&
@@ -111,10 +123,12 @@ const countBy = (
 export function useProjectBoard() {
   const { data: projects = [], isLoading, isError } = useProjects();
   const [params, setParams] = useSearchParams();
+  const me = useAuthStore((s) => s.user?.id ?? null);
 
   const legacy = LEGACY_SHOW[params.get('show') ?? ''];
   const filters: Filters = {
     q: params.get(PARAM.q) ?? '',
+    mine: params.get(PARAM.mine) === 'te-miat',
     status: legacy ? [legacy] : listOf(params.get(PARAM.status), STATUS_ORDER),
     stage: listOf(
       params.get(PARAM.stage),
@@ -142,16 +156,24 @@ export function useProjectBoard() {
     );
 
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>
-    update({ [PARAM[key]]: Array.isArray(value) ? value.join(',') : value });
+    update({
+      [PARAM[key]]: Array.isArray(value)
+        ? value.join(',')
+        : typeof value === 'boolean'
+          ? value
+            ? 'te-miat'
+            : null
+          : value,
+    });
   const setStatus = (value: ProjectStatus[]) => setFilter('status', value);
 
   const reset = () =>
     update(Object.fromEntries(Object.values(PARAM).map((p) => [p, null])));
 
   const visible = useMemo(
-    () => projects.filter((p) => pass(p, filters)),
+    () => projects.filter((p) => pass(p, filters, me)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projects, params],
+    [projects, params, me],
   );
 
   const columns = useMemo(
@@ -168,8 +190,13 @@ export function useProjectBoard() {
 
   // The panel's options, each with what it would find.
   const options = useMemo(() => {
-    const without = (skip: FilterKey) =>
-      projects.filter((p) => pass(p, filters, skip));
+    const without = (skip: FilterKey | 'mine') =>
+      projects.filter((p) => pass(p, filters, me, skip));
+    // «Fazat e mia»: how many projects it would find.
+    const mine =
+      me === null
+        ? 0
+        : without('mine').filter((p) => p.phaseHolders.includes(me)).length;
     const status = countBy(without('status'), (p) => p.status);
     const stage = countBy(without('stage'), (p) => p.stage);
     const manager = countBy(without('manager'), (p) =>
@@ -191,6 +218,7 @@ export function useProjectBoard() {
     const sites = [...new Set(projects.map((p) => p.siteType))];
 
     return {
+      mine,
       status: STATUS_ORDER.filter((s) =>
         projects.some((p) => p.status === s),
       ).map((s) => ({
@@ -220,13 +248,22 @@ export function useProjectBoard() {
       })),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projects, params]);
+  }, [projects, params, me]);
 
   const labelOf = (key: FilterKey, value: string) =>
     options[key].find((o) => o.value === value)?.label ?? value;
 
   // The filters that are on, as chips above the board.
   const chips = [
+    ...(filters.mine
+      ? [
+          {
+            key: 'mine',
+            label: 'Fazat e mia',
+            onRemove: () => setFilter('mine', false),
+          },
+        ]
+      : []),
     ...(filters.q
       ? [
           {
@@ -268,6 +305,7 @@ export function useProjectBoard() {
     chips,
     activeCount: chips.length,
     setQuery: (q: string) => setFilter('q', q),
+    setMine: (on: boolean) => setFilter('mine', on),
     setStatus,
     setStage: (v: ProjectStage[]) => setFilter('stage', v),
     setManager: (v: string[]) => setFilter('manager', v),

@@ -710,6 +710,7 @@ export class TerreniMockApi implements TerreniApi {
         isProposal:
           meta.responsibleText === null && phase.responsibleIsProposal,
         user: person(meta.responsibleUser),
+        helper: null,
       },
       notes: meta.notes,
       doneBy: person(meta.doneBy),

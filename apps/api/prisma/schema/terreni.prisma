@@ -176,6 +176,9 @@ model TerreniTemplatePhase {
   /// "7.1 Përgatitja e punishtes": the dependency chips as the pack words them.
   dependsOnText         String[]               @default([])
   enablesText           String[]               @default([])
+  /// Fazat: a phase the owner added to one project ("+ Shto fazë"); null
+  /// on the template's own phases. Never part of the template engine.
+  projectId             Int?
   steps                 TerreniTemplateStep[]
   checks                TerreniTemplateCheck[]
   projectPhases         TerreniPhase[]
@@ -184,6 +187,7 @@ model TerreniTemplatePhase {
 
   @@unique([templateId, code])
   @@index([templateId, sort])
+  @@index([projectId])
 }
 
 /// One sub-step ("nënfaza") of a template phase.
@@ -279,6 +283,10 @@ model TerreniBlueprint {
   workdays       Int[]           @default([1, 2, 3, 4, 5, 6])
   fieldStart     DateTime?       @db.Date
   plannedEnd     DateTime?       @db.Date
+  /// Fazat dhe përgjegjësit: the day the plan starts from ("Fillimi i
+  /// projektit"), and when the owner sent it to the team (null: a draft).
+  planStart      DateTime?       @db.Date
+  planSentAt     DateTime?
   createdById    Int?
   createdBy      User?           @relation("TerreniBlueprintCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt      DateTime        @default(now())
@@ -291,24 +299,47 @@ model TerreniBlueprint {
 /// One phase of one project. doneQty is server-maintained from approved
 /// reports (never written by a client).
 model TerreniPhase {
-  id                Int                  @id @default(autoincrement())
+  id                Int                         @id @default(autoincrement())
   projectId         Int
-  project           Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project           Project                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   templatePhaseId   Int
-  templatePhase     TerreniTemplatePhase @relation(fields: [templatePhaseId], references: [id])
+  templatePhase     TerreniTemplatePhase        @relation(fields: [templatePhaseId], references: [id])
   code              String // copy of templatePhase.code, for lookups by "F3"
-  status            TerreniPhaseStatus   @default(PLANIFIKUAR)
-  planStart         DateTime?            @db.Date
-  planEnd           DateTime?            @db.Date
-  actualStart       DateTime?            @db.Date
-  actualEnd         DateTime?            @db.Date
-  doneQty           Decimal              @default(0) @db.Decimal(12, 2)
+  status            TerreniPhaseStatus          @default(PLANIFIKUAR)
+  planStart         DateTime?                   @db.Date
+  planEnd           DateTime?                   @db.Date
+  actualStart       DateTime?                   @db.Date
+  actualEnd         DateTime?                   @db.Date
+  doneQty           Decimal                     @default(0) @db.Decimal(12, 2)
   responsibleUserId Int?
-  responsibleUser   User?                @relation("TerreniPhaseResponsible", fields: [responsibleUserId], references: [id], onDelete: SetNull)
+  responsibleUser   User?                       @relation("TerreniPhaseResponsible", fields: [responsibleUserId], references: [id], onDelete: SetNull)
   responsibleText   String?
+  /// Fazat dhe përgjegjësit: an optional helper ("Ndihmës"), never a
+  /// second owner.
+  helperUserId      Int?
+  helperUser        User?                       @relation("TerreniPhaseHelper", fields: [helperUserId], references: [id], onDelete: SetNull)
+  /// Who named the responsible, and when; seenAt: the responsible pressed
+  /// "E pashë" after that (null again on every new assignment).
+  assignedById      Int?
+  assignedBy        User?                       @relation("TerreniPhaseAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  assignedAt        DateTime?
+  seenAt            DateTime?
+  /// False while the dates are an estimate ("parashikim") from the
+  /// template; an owner confirms them once the contract is signed.
+  datesConfirmed    Boolean                     @default(false)
+  /// Added by the owner to this project only: the Terreni engine skips it;
+  /// it opens and closes from Fazat.
+  custom            Boolean                     @default(false)
+  /// The owner's own name for the phase in this project.
+  titleOverride     String?
+  /// The owner's order in this project (null: the template's order).
+  sort              Int?
+  /// What must be ready before the phase can start.
+  needs             TerreniPhaseNeed[]
+  changeRequests    TerreniPhaseChangeRequest[]
   notes             String?
   doneById          Int?
-  doneBy            User?                @relation("TerreniPhaseDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  doneBy            User?                       @relation("TerreniPhaseDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
   /// Closed by an engineer although pct < 1 or checks were open: why.
   doneReason        String?
   steps             TerreniStep[]
@@ -317,15 +348,73 @@ model TerreniPhase {
   problems          TerreniProblem[]
   /// Transporti: requests for this phase's material.
   transportRequests TransportRequest[]
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
 
   @@unique([projectId, templatePhaseId])
   @@unique([projectId, code])
   @@index([templatePhaseId])
   @@index([status])
   @@index([responsibleUserId])
+  @@index([helperUserId])
+  @@index([assignedById])
   @@index([doneById])
+}
+
+enum TerreniNeedKind {
+  MATERIAL
+  DOKUMENT
+  EKIP
+  VENDIM
+  PAGESE
+  FAZE
+}
+
+enum TerreniNeedState {
+  MUNGON
+  NE_PROCES
+  GATI
+}
+
+/// Fazat dhe përgjegjësit: one need ("nevojë") of a project phase, what
+/// must be ready before it starts, and the person who provides it. A need
+/// of kind FAZE names another phase (sourcePhaseCode): its state follows
+/// that phase's status.
+model TerreniPhaseNeed {
+  id              Int              @id @default(autoincrement())
+  projectPhaseId  Int
+  projectPhase    TerreniPhase     @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  kind            TerreniNeedKind
+  text            String
+  providerUserId  Int?
+  providerUser    User?            @relation("TerreniNeedProvider", fields: [providerUserId], references: [id], onDelete: SetNull)
+  /// "Deri kur". Null: 2 working days before the phase starts.
+  dueDate         DateTime?        @db.Date
+  /// When it is expected to arrive, if not ready.
+  expectedDate    DateTime?        @db.Date
+  state           TerreniNeedState @default(MUNGON)
+  sourcePhaseCode String?
+  /// Where its state comes from (blueprint §3): 'transport' (a
+  /// TransportRequest), 'customs' (a CustomsRelease), 'file' (a
+  /// ProjectFile). Null: typed by hand (or the phase in sourcePhaseCode).
+  sourceType      String?
+  sourceId        Int?
+  /// The kind of work whose person provides it (projektim, terren,
+  /// elektrike, logjistike): "Cakto shpejt" fills providerUserId from it.
+  providerRole    String?
+  sort            Int              @default(0)
+  doneById        Int?
+  doneBy          User?            @relation("TerreniNeedDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+  doneAt          DateTime?
+  createdById     Int?
+  createdBy       User?            @relation("TerreniNeedCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([projectPhaseId])
+  @@index([providerUserId])
+  @@index([doneById])
+  @@index([createdById])
 }
 
 /// One sub-step of one project phase.
@@ -673,4 +762,45 @@ model TerreniMember {
 
   @@unique([projectId, userId])
   @@index([userId])
+}
+
+enum TerreniChangeKind {
+  AFAT
+  PERSON
+}
+
+enum TerreniChangeStatus {
+  HAPUR
+  MIRATUAR
+  REFUZUAR
+}
+
+/// "Kërko ndryshim afati" / "Ia kaloj dikujt": the responsible asks, an
+/// owner decides. Until then the old values hold. impact: the phases that
+/// would move ([{ code, nr, title, planStart, planEnd, newStart, newEnd }]).
+model TerreniPhaseChangeRequest {
+  id             Int                 @id @default(autoincrement())
+  projectPhaseId Int
+  projectPhase   TerreniPhase        @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  kind           TerreniChangeKind
+  requestedById  Int?
+  requestedBy    User?               @relation("TerreniChangeRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  oldEnd         DateTime?           @db.Date
+  newEnd         DateTime?           @db.Date
+  newUserId      Int?
+  newUser        User?               @relation("TerreniChangeNewUser", fields: [newUserId], references: [id], onDelete: SetNull)
+  reason         String
+  impact         Json                @default("[]")
+  status         TerreniChangeStatus @default(HAPUR)
+  decidedById    Int?
+  decidedBy      User?               @relation("TerreniChangeDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt      DateTime?
+  comment        String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([projectPhaseId, status])
+  @@index([requestedById])
+  @@index([newUserId])
+  @@index([decidedById])
 }
