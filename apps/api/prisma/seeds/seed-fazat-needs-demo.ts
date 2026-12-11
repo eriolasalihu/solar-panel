@@ -8,7 +8,8 @@
 //   npm run seed:fazat:demo:remove     remove the ones this seed wrote
 //
 // Demo projects: the codes with DEMO in them (TERRENI-DEMO-*,
-// TERRENI-KULM-DEMO-*, DEMO-RAPORTI-V2). A phase already in work gets its
+// TERRENI-KULM-DEMO-*, DEMO-RAPORTI-V2) or a title starting «Demo ·»
+// (production's Lipjan, Rahovec and Podujevë have PRJ-* codes). A phase already in work gets its
 // needs as «Gati» (it could not have started without them). The provider is the person who
 // already holds a phase of that kind of work, else nobody yet: «Cakto
 // shpejt» fills it by the kind (providerRole). The rows written are kept
@@ -66,7 +67,10 @@ async function remove() {
 
 async function fill() {
   const projects = await prisma.project.findMany({
-    where: { code: { contains: 'DEMO' }, terreniBlueprint: { isNot: null } },
+    where: {
+      OR: [{ code: { contains: 'DEMO' } }, { title: { startsWith: 'Demo ·' } }],
+      terreniBlueprint: { isNot: null },
+    },
     select: {
       id: true,
       title: true,
