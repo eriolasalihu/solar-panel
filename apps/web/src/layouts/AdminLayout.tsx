@@ -3,7 +3,13 @@ import { useDisclosure } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { AssistantWidget } from '@/components/assistant';
-import { ApiStatus, cx, TopBarSlot, UserMenu } from '@/components/common';
+import {
+  ApiStatus,
+  BackButton,
+  cx,
+  TopBarSlot,
+  UserMenu,
+} from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
 import { GlobalSearch } from '@/components/search';
 import {
@@ -76,6 +82,8 @@ const AdminLayout = () => {
         )}
       >
         <div className='flex h-full items-center gap-2.5 px-4 md:pl-6 md:pr-5'>
+          {/* «Kthehu»: the page before, first on the left (on a phone ‹). */}
+          <BackButton className='-ml-2 md:-ml-3' />
           <Link
             to={ROUTE_PATHS.DASHBOARD}
             aria-label='ACE Solar'

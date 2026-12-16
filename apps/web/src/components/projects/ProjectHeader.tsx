@@ -21,7 +21,7 @@ import {
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { cx, HeroPill } from '@/components/common';
+import { BackButton, cx, HeroPill } from '@/components/common';
 import { PROJECT_ACTIONS, STAGE_COUNT } from '@/config';
 import { useProjectActions, useProjectStageMove } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
@@ -341,6 +341,9 @@ const ProjectHeader = ({
       className='overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line'
     >
       <Box className='flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy px-5 py-5 text-on-navy sm:px-7 sm:py-6'>
+        {/* No top bar here from a tablet up: «Kthehu» (the page before)
+            sits first on the band; a phone keeps "←" (Projektet). */}
+        <BackButton variant='navy' className='-ml-2' />
         <ActionIcon
           component={Link}
           to={ROUTE_PATHS.PROJECTS}
@@ -348,7 +351,7 @@ const ProjectHeader = ({
           radius='xl'
           size={34}
           aria-label={`Kthehu te ${PROJECT_ACTIONS.back}`}
-          className='-ml-2 shrink-0 text-on-navy hover:bg-on-navy/10'
+          className='-ml-2 shrink-0 text-on-navy hover:bg-on-navy/10 md:!hidden'
         >
           <IconArrowLeft size={18} />
         </ActionIcon>
