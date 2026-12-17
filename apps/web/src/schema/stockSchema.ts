@@ -32,6 +32,8 @@ export const stockInSchema = z.object({
   note: optionalText(500),
   /** "Stoku doganor" instead of the normal stock. */
   customs: z.boolean(),
+  /** The supplier the goods came from: an id, or '' for none. */
+  supplierId: z.string(),
 });
 
 export type StockInFormValues = z.infer<typeof stockInSchema>;

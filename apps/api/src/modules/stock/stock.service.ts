@@ -33,7 +33,13 @@ import {
   StockLedgerService,
   toMovement,
 } from './stock-ledger.service';
-import { affectsStock, heldQuantities } from './stock-quantities';
+import { listReservations, type Reservation } from './product-reservations';
+import {
+  affectsStock,
+  heldQuantities,
+  reservedTransportLineWhere,
+} from './stock-quantities';
+import { groupReceipts, type ReceiptInput } from './supplier-receipts';
 import {
   day,
   freeQuantity,
@@ -538,6 +544,14 @@ export class StockService {
     const movement = await this.prisma.$transaction(async (tx) => {
       await this.ledger.lock(tx, [dto.productId]);
       await this.ledger.state(tx, dto.productId); // 404 if missing
+      if (dto.supplierId != null) {
+        const supplier = await tx.supplier.findUnique({
+          where: { id: dto.supplierId },
+          select: { id: true },
+        });
+        if (!supplier)
+          throw new BadRequestException('Ky furnitor nuk ekziston');
+      }
       return this.ledger.record(tx, {
         productId: dto.productId,
         type: StockMovementType.IN,
@@ -545,10 +559,186 @@ export class StockService {
         occurredAt,
         note: trimToNull(dto.note) ?? null,
         customs: dto.customs ?? false,
+        supplierId: dto.supplierId ?? null,
         userId,
       });
     });
     return toMovement(movement, this.images);
+  }
+
+  /**
+   * «Furnitorët» on a product: the pieces that came from each supplier,
+   * with each arrival (see supplier-receipts.ts for what counts).
+   */
+  async supplierReceipts(productId: number) {
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+    if (!product) {
+      throw new NotFoundException(`Produkti ${productId} nuk u gjet`);
+    }
+    const supplier = { select: { id: true, name: true } } as const;
+    const [moves, siteShipments, customsArrivals] = await Promise.all([
+      // Into the depot. Returns from a site (a project) and request
+      // reversals are not arrivals.
+      this.prisma.stockMovement.findMany({
+        where: {
+          productId,
+          type: StockMovementType.IN,
+          projectId: null,
+          requestId: null,
+        },
+        select: {
+          quantity: true,
+          occurredAt: true,
+          note: true,
+          supplier,
+          shipment: { select: { name: true, supplier } },
+          transport: { select: { number: true, fromSupplier: supplier } },
+        },
+      }),
+      // Straight to a site: never in the depot's ledger.
+      this.prisma.shipment.findMany({
+        where: {
+          status: ShipmentStatus.RECEIVED,
+          projectId: { not: null },
+          lines: { some: { productId } },
+        },
+        select: {
+          name: true,
+          receivedAt: true,
+          expectedAt: true,
+          supplier,
+          project: { select: { title: true } },
+          lines: { where: { productId }, select: { quantity: true } },
+        },
+      }),
+      // Into the customs depot (not the opening balance made from old data).
+      this.prisma.customsShipment.findMany({
+        where: { productId, opening: false },
+        select: { number: true, quantity: true, arrivedOn: true, supplier },
+      }),
+    ]);
+
+    const rows: ReceiptInput[] = [];
+    for (const m of moves) {
+      // A transport with no supplier is a move between depots.
+      if (m.transport && !m.transport.fromSupplier) continue;
+      rows.push({
+        date: day(m.occurredAt),
+        quantity: m.quantity,
+        place: 'depo',
+        source: m.shipment
+          ? m.shipment.name
+          : m.transport
+            ? m.transport.number
+            : (m.note ?? 'Shto mall në stok'),
+        supplier:
+          m.supplier ??
+          m.shipment?.supplier ??
+          m.transport?.fromSupplier ??
+          null,
+      });
+    }
+    for (const s of siteShipments) {
+      rows.push({
+        date: day(s.receivedAt ?? s.expectedAt),
+        quantity: s.lines.reduce((n, l) => n + l.quantity, 0),
+        place: 'objekt',
+        source: s.project ? `${s.name} · ${s.project.title}` : s.name,
+        supplier: s.supplier,
+      });
+    }
+    for (const c of customsArrivals) {
+      rows.push({
+        date: day(c.arrivedOn),
+        quantity: c.quantity,
+        place: 'dogane',
+        source: c.number,
+        supplier: c.supplier,
+      });
+    }
+    return groupReceipts(rows);
+  }
+
+  /**
+   * «Të zëna për projekte» on a product: each request that holds it, with
+   * the project, the day and the person who asked. Read with the same
+   * rules as heldQuantities(), so the total is the tile's number.
+   */
+  async productReservations(productId: number) {
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+    if (!product) {
+      throw new NotFoundException(`Produkti ${productId} nuk u gjet`);
+    }
+    const person = { select: { id: true, fullName: true } } as const;
+    const project = { select: { id: true, title: true } } as const;
+    const [requests, lines] = await Promise.all([
+      this.prisma.stockRequest.findMany({
+        where: { productId, status: StockRequestStatus.APPROVED },
+        select: {
+          id: true,
+          quantity: true,
+          note: true,
+          createdAt: true,
+          decidedAt: true,
+          project,
+          requestedBy: person,
+          decidedBy: person,
+        },
+      }),
+      this.prisma.transportRequestLine.findMany({
+        where: { productId, ...reservedTransportLineWhere },
+        select: {
+          quantity: true,
+          request: {
+            select: {
+              number: true,
+              status: true,
+              note: true,
+              createdAt: true,
+              neededBy: true,
+              project,
+              requestedBy: person,
+            },
+          },
+        },
+      }),
+    ]);
+
+    const rows: Reservation[] = [
+      ...requests.map((r): Reservation => ({
+        kind: 'kerkese',
+        ref: `Kërkesë #${r.id}`,
+        status: 'MIRATUAR',
+        project: r.project,
+        quantity: r.quantity,
+        requestedAt: day(r.createdAt),
+        requestedBy: r.requestedBy,
+        approvedAt: r.decidedAt ? day(r.decidedAt) : null,
+        approvedBy: r.decidedBy,
+        neededBy: null,
+        note: r.note,
+      })),
+      ...lines.map(({ quantity, request: t }): Reservation => ({
+        kind: 'transport',
+        ref: t.number,
+        status: t.status === 'PLANIFIKUAR' ? 'PLANIFIKUAR' : 'KERKUAR',
+        project: t.project,
+        quantity,
+        requestedAt: day(t.createdAt),
+        requestedBy: t.requestedBy,
+        approvedAt: null,
+        approvedBy: null,
+        neededBy: t.neededBy ? day(t.neededBy) : null,
+        note: t.note,
+      })),
+    ];
+    return listReservations(rows);
   }
 
   /**

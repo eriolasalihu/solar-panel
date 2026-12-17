@@ -1,16 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  FileInput,
-  SegmentedControl,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core';
+import { FileInput, Select, Text, Textarea, TextInput } from '@mantine/core';
 import { IconFileInvoice } from '@tabler/icons-react';
 import { DateInput } from '@mantine/dates';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useRecordStockIn, useUploadProductDocument } from '@/api/queries';
+import {
+  useRecordStockIn,
+  useSuppliers,
+  useUploadProductDocument,
+} from '@/api/queries';
 import {
   DOCUMENT_ACCEPT,
   STOCK_ACTIONS,
@@ -26,30 +24,25 @@ import { ProductSelect, UnitSuffix } from '@/components/stock';
 type StockInModalProps = {
   opened: boolean;
   productId?: number;
-  /** Starts on "Doganor" (opened from the customs stock). */
+  /** Kept for the callers: everything goes into the customs stock now. */
   customs?: boolean;
   onClose: () => void;
 };
 
-const toFormValues = (
-  productId?: number,
-  customs = false,
-): StockInFormValues => ({
+// Goods from abroad always arrive in the customs stock (Eriola,
+// 2026-12-16); they reach the normal stock only through «Zhdogano».
+const toFormValues = (productId?: number): StockInFormValues => ({
   productId: productId ? String(productId) : '',
   quantity: '',
   occurredAt: new Date(),
   note: '',
-  customs,
+  customs: true,
+  supplierId: '',
 });
 
 // "Shto mall në stok": goods that arrived outside a tracked shipment, into
-// the normal stock or the customs one ("Ku hyn?", picked first).
-const StockInModal = ({
-  opened,
-  productId,
-  customs = false,
-  onClose,
-}: StockInModalProps) => {
+// the customs stock.
+const StockInModal = ({ opened, productId, onClose }: StockInModalProps) => {
   const recordIn = useRecordStockIn();
   const upload = useUploadProductDocument();
   // The supplier's invoice, kept on the product with this entry.
@@ -64,26 +57,40 @@ const StockInModal = ({
     formState: { errors },
   } = useForm<StockInFormValues>({
     resolver: zodResolver(stockInSchema),
-    defaultValues: toFormValues(productId, customs),
+    defaultValues: toFormValues(productId),
   });
 
   useEffect(() => {
     if (opened) {
-      reset(toFormValues(productId, customs));
+      reset(toFormValues(productId));
       setInvoice(null);
     }
-  }, [opened, productId, customs, reset]);
+  }, [opened, productId, reset]);
 
   const product = useSelectedStockProduct(watch('productId'));
+  const { data: suppliers = [] } = useSuppliers(opened);
+  // The product's suppliers first, then the others.
+  const own = new Set(product?.suppliers.map((s) => s.supplier.id) ?? []);
+  const supplierOptions = [
+    {
+      group: 'Furnitorët e produktit',
+      items: suppliers.filter((s) => own.has(s.id)),
+    },
+    {
+      group: own.size ? 'Të tjerët' : 'Furnitorët',
+      items: suppliers.filter((s) => !own.has(s.id)),
+    },
+  ]
+    .filter((g) => g.items.length > 0)
+    .map((g) => ({
+      group: g.group,
+      items: g.items.map((s) => ({ value: String(s.id), label: s.name })),
+    }));
   const quantity = parseCount(watch('quantity'));
-  const toCustoms = watch('customs');
-
   const summary =
     product && quantity
-      ? toCustoms
-        ? `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në stokun doganor.`
-        : `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në depo. Pas kësaj do të jenë ${formatQuantity(product.inStock + quantity, product.unit)}.`
-      : 'Zgjidhni ku hyn, produktin dhe sa erdhën.';
+      ? `Do të shtoni ${formatQuantity(quantity, product.unit)} ${product.name} në stokun doganor.`
+      : 'Zgjidhni produktin dhe sa erdhën.';
 
   const onSubmit = (v: StockInFormValues) => {
     if (!v.occurredAt || tooBig) return;
@@ -94,6 +101,7 @@ const StockInModal = ({
         occurredAt: toApiDate(v.occurredAt),
         note: emptyToNull(v.note),
         customs: v.customs,
+        supplierId: v.supplierId ? Number(v.supplierId) : null,
       },
       {
         // Then the invoice, tied to this entry; the dialog closes either
@@ -133,28 +141,6 @@ const StockInModal = ({
     >
       <Controller
         control={control}
-        name='customs'
-        render={({ field }) => (
-          <div>
-            <Text component='label' className='text-base font-medium'>
-              Ku hyn?
-            </Text>
-            <SegmentedControl
-              aria-label='Ku hyn?'
-              fullWidth
-              mt={4}
-              value={field.value ? 'customs' : 'normal'}
-              onChange={(v) => field.onChange(v === 'customs')}
-              data={[
-                { value: 'normal', label: 'Stoku normal' },
-                { value: 'customs', label: 'Stoku doganor' },
-              ]}
-            />
-          </div>
-        )}
-      />
-      <Controller
-        control={control}
         name='productId'
         render={({ field }) => (
           <ProductSelect
@@ -173,6 +159,26 @@ const StockInModal = ({
           <strong>{formatQuantity(product.inStock, product.unit)}</strong>
         </Text>
       )}
+      {/* Which supplier sent it: then «Furnitorët» on the product counts
+          these pieces under that supplier. The product's own first. */}
+      <Controller
+        control={control}
+        name='supplierId'
+        render={({ field }) => (
+          <Select
+            size='md'
+            label='Nga cili furnitor erdhi? (nuk është e detyrueshme)'
+            description='Kështu te produkti shihet sa copë erdhën nga secili furnitor.'
+            placeholder='Zgjidhni furnitorin'
+            searchable
+            clearable
+            data={supplierOptions}
+            value={field.value || null}
+            onChange={(v) => field.onChange(v ?? '')}
+            comboboxProps={{ withinPortal: true }}
+          />
+        )}
+      />
       <TextInput
         size='md'
         label='Sa erdhën?'

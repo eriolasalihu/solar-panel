@@ -43,6 +43,8 @@ export { default as ProductRequestsList } from './ProductRequestsList';
 export { default as ProductSelect } from './ProductSelect';
 export { default as ProductSuppliersModal } from './ProductSuppliersModal';
 export { default as ProductSuppliersPanel } from './ProductSuppliersPanel';
+export { default as SupplierReceiptsModal } from './SupplierReceiptsModal';
+export { default as ReservationsModal } from './ReservationsModal';
 export { default as ProductsEmptyState } from './ProductsEmptyState';
 export { default as RejectRequestModal } from './RejectRequestModal';
 export { default as RequestCard } from './RequestCard';

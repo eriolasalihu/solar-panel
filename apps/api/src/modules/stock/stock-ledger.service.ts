@@ -77,6 +77,8 @@ export interface MovementInput {
   shipmentId?: number | null;
   /** Transporti: the trip whose "U ngarkua" wrote it. */
   transportId?: number | null;
+  /** «Shto mall në stok»: the supplier the goods came from. */
+  supplierId?: number | null;
   userId?: number | null;
 }
 
@@ -161,6 +163,7 @@ export class StockLedgerService {
         requestId: input.requestId ?? null,
         shipmentId: input.shipmentId ?? null,
         transportId: input.transportId ?? null,
+        supplierId: input.supplierId ?? null,
         userId: input.userId ?? null,
       },
       include: movementInclude,

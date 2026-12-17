@@ -1,5 +1,7 @@
 import { apiClient } from '@/api/client';
 import type {
+  ISupplierReceipts,
+  IProductReservations,
   ICustomsStockRow,
   IProductDocument,
   ProductSuppliersPayload,
@@ -45,6 +47,26 @@ export async function getStockProduct(
 ): Promise<IStockProductDetail> {
   const { data } = await apiClient.get<IStockProductDetail>(
     `/stock/products/${id}`,
+  );
+  return data;
+}
+
+/** «Furnitorët»: the pieces that came from each supplier. */
+export async function getSupplierReceipts(
+  productId: number,
+): Promise<ISupplierReceipts[]> {
+  const { data } = await apiClient.get<ISupplierReceipts[]>(
+    `/stock/products/${productId}/supplier-receipts`,
+  );
+  return data;
+}
+
+/** «Të zëna për projekte»: each request that holds the product. */
+export async function getProductReservations(
+  productId: number,
+): Promise<IProductReservations> {
+  const { data } = await apiClient.get<IProductReservations>(
+    `/stock/products/${productId}/reservations`,
   );
   return data;
 }

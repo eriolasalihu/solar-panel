@@ -360,6 +360,49 @@ export interface StockInPayload {
   note?: string | null;
   /** "Stoku doganor" instead of the normal stock. */
   customs?: boolean;
+  /** The supplier the goods came from (optional). */
+  supplierId?: number | null;
+}
+
+/** Where an arrival went: the depot, straight to a site, the customs depot. */
+export type ReceiptPlace = 'depo' | 'objekt' | 'dogane';
+
+/** «Furnitorët» on a product: the pieces from one supplier, each arrival. */
+export interface ISupplierReceipts {
+  /** null: entries with no supplier written («pa furnitor»). */
+  supplier: { id: number; name: string } | null;
+  total: number;
+  entries: {
+    date: string;
+    quantity: number;
+    place: ReceiptPlace;
+    /** The shipment, the trip, DRG-…, or «Shto mall në stok». */
+    source: string;
+  }[];
+}
+
+/** «Të zëna për projekte»: one request that holds the product. */
+export interface IReservation {
+  /** kerkese: an approved stock request. transport: a Transporti request not loaded yet. */
+  kind: 'kerkese' | 'transport';
+  /** «Kërkesë #12» or KR-2026-004. */
+  ref: string;
+  status: 'MIRATUAR' | 'KERKUAR' | 'PLANIFIKUAR';
+  project: { id: number; title: string } | null;
+  quantity: number;
+  requestedAt: string;
+  requestedBy: PersonRef | null;
+  approvedAt: string | null;
+  approvedBy: PersonRef | null;
+  /** Transporti: the day it is needed on site. */
+  neededBy: string | null;
+  note: string | null;
+}
+
+export interface IProductReservations {
+  total: number;
+  /** Newest reservation first. */
+  entries: IReservation[];
 }
 
 /** A document kept on a product: the invoice of a stock entry, or other. */

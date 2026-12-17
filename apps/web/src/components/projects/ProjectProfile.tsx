@@ -17,7 +17,7 @@ import {
 } from '@/interfaces';
 import ProjectMoneyV2 from '@/features/finance/components/ProjectMoneyV2';
 import { useFinanceStatus } from '@/features/finance/queries';
-import { FazatTab, ResponsibilityStrip } from '@/features/fazat/components';
+import { FazatTab } from '@/features/fazat/components';
 import { terreniProjectPath } from '@/features/terreni/routes';
 import {
   ProjectDeliveryNotes,
@@ -215,8 +215,6 @@ const ProjectProfile = () => {
               }
             />
             <ProjectAttention onOpen={panel.open} />
-            {/* "Përgjegjësitë e tua": my phases and supplies here. */}
-            <ResponsibilityStrip projectId={project.id} />
           </Box>
           <div ref={headerEnd} aria-hidden className='h-px' />
 

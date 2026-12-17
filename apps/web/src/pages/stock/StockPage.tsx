@@ -1,13 +1,14 @@
 import {
   ActionIcon,
-  Badge,
   Box,
   Drawer,
   Group,
   SegmentedControl,
   Tabs,
   Text,
+  Title,
   Tooltip,
+  UnstyledButton,
 } from '@mantine/core';
 import {
   IconBuildingBank,
@@ -19,8 +20,7 @@ import {
 import { useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStockOverview } from '@/api/queries';
-import { DpPageHeader, IconTile } from '@/components/common';
-import { TONE_DOT_CLASSES } from '@/config';
+import { BackButton, cx, IconTile } from '@/components/common';
 import {
   CustomsStockTab,
   StockActionsProvider,
@@ -53,6 +53,29 @@ const KIND_PARAM: Record<StockKind, string | null> = {
   normal: null,
   customs: 'doganor',
   transport: 'transporti',
+};
+
+/** The line under the title, for each stock. */
+const KIND_SAYS: Record<StockKind, string> = {
+  normal: 'Malli në depo: çka ka, çka kërkohet dhe çka po vjen.',
+  customs: 'Malli që pret në doganë, deri sa të zhdoganohet.',
+  transport: 'Çdo lëvizje e materialit brenda Kosovës.',
+};
+
+/** The small heading on white, above the buttons. */
+const KIND_PARTS: Record<StockKind, string> = {
+  normal: 'Stoku normal',
+  customs: 'Stoku doganor',
+  transport: 'Transporti',
+};
+
+/** A part's card when nothing waits there. */
+const TAB_CALM: Record<StockTab, string> = {
+  products: 'Gjithçka mbi minimum',
+  requests: 'Asnjë në pritje',
+  shipments: 'Asgjë në rrugë',
+  damaged: 'Asgjë për vendim',
+  movements: 'Hyrje dhe dalje',
 };
 
 const TAB_CONTENT: Record<StockTab, ComponentType> = {
@@ -134,45 +157,69 @@ const StockPage = () => {
         onChange={(value) => value && setTab(value as StockTab)}
         keepMounted={false}
       >
-        {/* The page's band: title, what the open tab is for, the actions,
-            then the tabs, above the content. */}
-        <Box className='-mx-4 -mt-4 mb-4 px-4 pt-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:pt-5'>
-          <DpPageHeader
-            title='Stoku'
-            // Between a phone and a wide screen the buttons do not fit
-            // beside the title and the switch: they go under them.
-            className='sm:max-xl:!flex-col'
-            // Which stock, right by the title: a small switch, the open one
-            // white on the soft track.
-            aside={
-              <SegmentedControl
-                size='sm'
-                radius={13}
-                aria-label='Cili stok'
-                classNames={{ label: 'px-4 py-1.5' }}
-                data={kinds.map(({ value, label, icon: KindIcon }) => ({
-                  value,
-                  label: (
-                    <span className='flex items-center gap-2 text-[15px]'>
-                      <KindIcon
-                        size={17}
-                        aria-hidden
-                        className='min-w-[17px] shrink-0'
-                      />
-                      {label}
-                    </span>
-                  ),
-                }))}
-                value={kind}
-                onChange={(v) => setKind(v as StockKind)}
-              />
-            }
-            action={
+        {/* The page's top, after the project page: one card. A navy band
+            with «Kthehu», the title and which stock; under it, on white,
+            the stock's buttons, then (normal stock) its five parts as
+            cards that open them, each saying what waits there. */}
+        <Box
+          component='header'
+          className='mb-4 overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line lg:mb-5'
+        >
+          <Box className='flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy px-5 py-5 text-on-navy sm:px-7 sm:py-6'>
+            <BackButton variant='navy' className='-ml-2' />
+            <Box className='min-w-0 flex-1'>
+              <Title
+                order={1}
+                className='text-2xl font-extrabold leading-tight tracking-tight text-on-navy sm:text-[28px]'
+              >
+                Stoku
+              </Title>
+              <Text className='mt-1 text-sm text-on-navy/70'>
+                {KIND_SAYS[kind]}
+              </Text>
+            </Box>
+            {/* Which stock: the open one white on the band. */}
+            <SegmentedControl
+              size='sm'
+              radius={13}
+              aria-label='Cili stok'
+              // On a phone it takes the band's width, the three side by side.
+              fullWidth
+              classNames={{
+                // Forced (!): Mantine's own track and label colours would
+                // otherwise win and hide the closed ones on the navy band.
+                root: '!bg-on-navy/15 max-sm:w-full sm:!w-auto',
+                indicator: '!bg-surface',
+                label:
+                  'px-2 py-1.5 !text-on-navy/80 hover:!text-on-navy data-[active]:!text-navy-fg sm:px-4',
+              }}
+              data={kinds.map(({ value, label, icon: KindIcon }) => ({
+                value,
+                label: (
+                  <span className='flex items-center justify-center gap-1.5 text-sm sm:gap-2 sm:text-[15px]'>
+                    <KindIcon
+                      size={17}
+                      aria-hidden
+                      className='min-w-[17px] shrink-0'
+                    />
+                    {label}
+                  </span>
+                ),
+              }))}
+              value={kind}
+              onChange={(v) => setKind(v as StockKind)}
+            />
+          </Box>
+
+          <Box className='px-3 pb-3 pt-3'>
+            <Box className='flex flex-wrap items-center justify-between gap-3 px-0.5'>
+              <Text className='text-[11px] font-bold uppercase tracking-wider text-tertiary'>
+                {KIND_PARTS[kind]}
+              </Text>
+              {/* On a phone the buttons may take two lines, never squeezed. */}
               <Group
                 gap='xs'
-                wrap='nowrap'
-                align='flex-start'
-                className='max-sm:w-full'
+                className='max-sm:w-full max-sm:[&>.mantine-Button-root]:grow sm:flex-nowrap'
               >
                 {kind === 'transport' ? (
                   <TransportHeaderActions />
@@ -191,69 +238,66 @@ const StockPage = () => {
                   </ActionIcon>
                 </Tooltip>
               </Group>
-            }
-          />
-          {kind === 'normal' && (
-            // On a phone the five share the width: the open one with its
-            // name, the others as icons (a dot when something waits), so
-            // nothing scrolls.
-            <Tabs.List mt='md' className='max-sm:w-full'>
-              {tabs.map(({ value, label, icon: TabIcon }) => {
-                const count = counts[value];
-                const open = value === tab;
-                const waits = Boolean(count && count.n > 0);
-                return (
-                  <Tabs.Tab
-                    key={value}
-                    value={value}
-                    className={
-                      open
-                        ? 'max-sm:flex-[2_1_auto] max-sm:px-3'
-                        : 'max-sm:flex-1 max-sm:px-0 max-sm:[&>[data-position=left]]:!me-0'
-                    }
-                    leftSection={
-                      <span className='relative inline-flex'>
-                        <TabIcon size={18} aria-hidden />
-                        {waits && !open && count && (
-                          <span
-                            aria-hidden
-                            className={`absolute -right-1 -top-0.5 h-2 w-2 rounded-full ring-2 ring-surface sm:hidden ${
-                              TONE_DOT_CLASSES[
-                                count.urgent ? 'warning' : 'info'
-                              ]
-                            }`}
-                          />
-                        )}
-                      </span>
-                    }
-                    rightSection={
-                      waits && count ? (
-                        <Badge
-                          size='sm'
-                          circle
-                          variant='light'
-                          color={count.urgent ? 'warning' : 'info'}
-                          aria-label={count.says}
-                          className={open ? undefined : 'max-sm:hidden'}
+            </Box>
+            {kind === 'normal' && (
+              <Box
+                role='tablist'
+                aria-label='Pjesët e stokut'
+                className='-mx-1 mt-3 flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:none] sm:grid sm:grid-cols-5 [&::-webkit-scrollbar]:hidden'
+              >
+                {tabs.map(({ value, label, icon: TabIcon }) => {
+                  const count = counts[value];
+                  const open = value === tab;
+                  const waits = Boolean(count && count.n > 0);
+                  return (
+                    <UnstyledButton
+                      key={value}
+                      role='tab'
+                      aria-selected={open}
+                      onClick={() => setTab(value)}
+                      className={cx(
+                        'flex min-w-[150px] flex-1 flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-w-0',
+                        open
+                          ? 'bg-primary-soft ring-2 ring-primary'
+                          : 'bg-surface ring-1 ring-line hover:-translate-y-px hover:shadow-card',
+                      )}
+                    >
+                      <span className='flex min-w-0 items-center gap-2'>
+                        <TabIcon
+                          size={18}
+                          aria-hidden
+                          className={cx(
+                            'shrink-0',
+                            open ? 'text-primary-fg' : 'text-secondary',
+                          )}
+                        />
+                        <span
+                          className={cx(
+                            'min-w-0 truncate text-sm font-semibold leading-snug',
+                            open ? 'text-primary-fg' : 'text-default',
+                          )}
                         >
-                          {count.n}
-                        </Badge>
-                      ) : undefined
-                    }
-                  >
-                    <span className={open ? undefined : 'max-sm:sr-only'}>
-                      {label}
-                    </span>
-                    {/* The badge is hidden on a phone's icon tabs: its words
-                        are read here instead. */}
-                    {waits && count && !open && (
-                      <span className='sr-only sm:hidden'>, {count.says}</span>
-                    )}
-                  </Tabs.Tab>
-                );
-              })}
-            </Tabs.List>
-          )}
+                          {label}
+                        </span>
+                      </span>
+                      <span
+                        className={cx(
+                          'text-xs',
+                          waits && count
+                            ? count.urgent
+                              ? 'font-semibold text-warning-fg'
+                              : 'font-semibold text-info-fg'
+                            : 'text-tertiary',
+                        )}
+                      >
+                        {waits && count ? count.says : TAB_CALM[value]}
+                      </span>
+                    </UnstyledButton>
+                  );
+                })}
+              </Box>
+            )}
+          </Box>
         </Box>
         {kind === 'normal' ? (
           tabs.map(({ value }) => {

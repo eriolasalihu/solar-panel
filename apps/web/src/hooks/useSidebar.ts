@@ -15,6 +15,13 @@ export const isWorkPage = (pathname: string) =>
   WORK_PAGES.some((re) => re.test(pathname));
 
 /**
+ * The pages with no top bar from a tablet up: the work pages, and Stoku
+ * (its own header carries «Kthehu»; the sidebar stays as it is).
+ */
+export const hidesTopBar = (pathname: string) =>
+  isWorkPage(pathname) || /^\/stock\/?$/.test(pathname);
+
+/**
  * Whether the sidebar is folded, the edge button's toggle, and `close`
  * (a tap on the page folds an open sidebar). On a work
  * page it folds on its own; opened there, it stays open until the page

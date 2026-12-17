@@ -117,6 +117,30 @@ export class StockController {
   }
 
   /**
+   * Reserved for projects
+   *
+   * «Të zëna për projekte» on a product: each approved request and each
+   * Transporti request not loaded yet, with the project, when and who.
+   */
+  @Get('products/:id/reservations')
+  @StockRoles('VIEWER')
+  reservations(@Param('id', ParseIntPipe) id: number) {
+    return this.stock.productReservations(id);
+  }
+
+  /**
+   * Pieces per supplier
+   *
+   * «Furnitorët» on a product: how many pieces came from each supplier,
+   * with each arrival; what has no supplier written comes last.
+   */
+  @Get('products/:id/supplier-receipts')
+  @StockRoles('VIEWER')
+  supplierReceipts(@Param('id', ParseIntPipe) id: number) {
+    return this.stock.supplierReceipts(id);
+  }
+
+  /**
    * Update a product's stock settings
    *
    * Unit, minimum, warehouse, location, packaging, specs.

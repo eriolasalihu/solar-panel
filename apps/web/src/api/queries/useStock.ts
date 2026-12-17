@@ -22,6 +22,8 @@ import {
   getStockMovements,
   getStockOverview,
   getStockProduct,
+  getSupplierReceipts,
+  getProductReservations,
   getStockProducts,
   getStockRequests,
   getWarehouses,
@@ -98,6 +100,20 @@ export const useStockProduct = (id: number | null) =>
   useQuery({
     queryKey: ['stock', 'products', id],
     queryFn: id === null ? skipToken : () => getStockProduct(id),
+  });
+
+/** «Furnitorët»: pieces per supplier; idle while `id` is null. */
+export const useSupplierReceipts = (id: number | null) =>
+  useQuery({
+    queryKey: ['stock', 'products', id, 'supplier-receipts'],
+    queryFn: id === null ? skipToken : () => getSupplierReceipts(id),
+  });
+
+/** «Të zëna për projekte»: who holds the product; idle while `id` is null. */
+export const useProductReservations = (id: number | null) =>
+  useQuery({
+    queryKey: ['stock', 'products', id, 'reservations'],
+    queryFn: id === null ? skipToken : () => getProductReservations(id),
   });
 
 export const useStockActivity = (params: {
@@ -232,7 +248,8 @@ export const useDeleteStockProductImage = () =>
 export const useRecordStockIn = () =>
   useApiMutation({
     mutationFn: recordStockIn,
-    invalidate: STOCK_AND_PRODUCTS,
+    // «Ku është materiali» (Transporti's places: Doganor, Depo) too.
+    invalidate: [...STOCK_AND_PRODUCTS, ['transporti']],
     successMessage: (m) =>
       `U shtuan ${m.customs ? 'në stokun doganor' : 'në depo'}: ${formatQuantity(m.quantity, m.product.unit)} ${m.product.name}`,
   });

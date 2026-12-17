@@ -49,8 +49,11 @@ const StockProductsTab = () => {
       empty={products.length === 0 ? <ProductsEmptyState /> : null}
     >
       <Box className='flex flex-col gap-4'>
-        <Box className='flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between'>
-          <Box className='min-w-0'>
+        {/* One line: the categories, then the search and the two lists on
+            the right. Each part stays whole: when they do not fit, the
+            search and lists move to the next line together (never cut). */}
+        <Box className='flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-2'>
+          <Box className='min-w-0 lg:shrink-0'>
             <FilterPills
               value={filters.filter}
               onChange={filters.setFilter}
@@ -60,18 +63,18 @@ const StockProductsTab = () => {
               }))}
             />
           </Box>
-          <Box className='flex flex-wrap items-center gap-2'>
+          <Box className='flex flex-wrap items-center gap-2 sm:flex-nowrap lg:shrink-0'>
             <SearchInput
               value={filters.search}
               onChange={filters.setSearch}
-              placeholder='Emri, kodi, furnitori ose depoja'
+              placeholder='Emri ose kodi'
               label='Kërko produktin'
-              className='w-full sm:w-72'
+              className='w-full sm:w-auto sm:min-w-0 sm:flex-1 lg:w-40 lg:flex-none'
             />
             <Select
               size='sm'
               radius={13}
-              className='min-w-0 flex-1 sm:w-44 sm:flex-none'
+              className='min-w-0 flex-1 sm:w-40 sm:flex-none lg:w-32'
               classNames={{ input: PAGE_INPUT }}
               aria-label='Furnitori'
               placeholder='Çdo furnitor'
@@ -90,7 +93,7 @@ const StockProductsTab = () => {
             <Select
               size='sm'
               radius={13}
-              className='min-w-0 flex-1 sm:w-40 sm:flex-none'
+              className='min-w-0 flex-1 sm:w-36 sm:flex-none lg:w-32'
               classNames={{ input: PAGE_INPUT }}
               aria-label='Gjendja'
               allowDeselect={false}

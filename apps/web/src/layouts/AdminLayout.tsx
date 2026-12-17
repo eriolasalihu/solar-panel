@@ -3,7 +3,13 @@ import { useDisclosure } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { AssistantWidget } from '@/components/assistant';
-import { ApiStatus, cx, TopBarSlot, UserMenu } from '@/components/common';
+import {
+  ApiStatus,
+  BackButton,
+  cx,
+  TopBarSlot,
+  UserMenu,
+} from '@/components/common';
 import { NotificationsBell } from '@/components/notifications';
 import { GlobalSearch } from '@/components/search';
 import {
@@ -13,7 +19,13 @@ import {
   MobileTabBar,
   MoreMenu,
 } from '@/components/sidebar';
-import { useAppBar, useNavSections, useRoles, useSidebar } from '@/hooks';
+import {
+  hidesTopBar,
+  useAppBar,
+  useNavSections,
+  useRoles,
+  useSidebar,
+} from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 
 // The app's frame. From the `sm` breakpoint (768px): the navy sidebar
@@ -31,7 +43,10 @@ const AdminLayout = () => {
   const headerRef = useAppBar<HTMLElement>('top');
   // The sidebar can be folded to its icons (the button on its edge); on a
   // work page (a project, a Terreni project) it folds on its own.
-  const { collapsed, close: foldSidebar, auto: workPage } = useSidebar();
+  const { collapsed, close: foldSidebar } = useSidebar();
+  // No top bar from a tablet up: the work pages and Stoku (their own
+  // header starts the page).
+  const noTopBar = hidesTopBar(pathname);
   // The left of the top bar: where the page is (PageCrumbs), else the
   // open menu item's name.
   const [crumbSlot, setCrumbSlot] = useState<HTMLDivElement | null>(null);
@@ -52,9 +67,9 @@ const AdminLayout = () => {
       header={{
         height: {
           base: 'calc(72px + env(safe-area-inset-top))',
-          // A work page (a project, a Terreni project) has no top bar from a
-          // tablet up: its navy header starts the page.
-          sm: workPage ? 0 : 'calc(64px + env(safe-area-inset-top))',
+          // A work page (a project, a Terreni project) and Stoku have no top
+          // bar from a tablet up: their own header starts the page.
+          sm: noTopBar ? 0 : 'calc(64px + env(safe-area-inset-top))',
         },
       }}
       // 16px around the 252px sidebar (76px folded); phones use the bottom
@@ -71,11 +86,13 @@ const AdminLayout = () => {
       <AppShell.Header
         ref={headerRef}
         className={cx(
-          workPage && 'md:!hidden',
+          noTopBar && 'md:!hidden',
           'bg-canvas pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]',
         )}
       >
         <div className='flex h-full items-center gap-2.5 px-4 md:pl-6 md:pr-5'>
+          {/* «Kthehu»: the page before, first on the left (on a phone ‹). */}
+          <BackButton className='-ml-2 md:-ml-3' />
           <Link
             to={ROUTE_PATHS.DASHBOARD}
             aria-label='ACE Solar'
@@ -87,7 +104,7 @@ const AdminLayout = () => {
               (PageCrumbs); while it is empty the menu item's name shows. */}
           <div className='hidden min-w-0 flex-1 items-center md:flex'>
             <div ref={setCrumbSlot} className='peer flex min-w-0' />
-            {section && !workPage && (
+            {section && !noTopBar && (
               <span className='hidden truncate px-1 text-[15px] font-semibold text-navy-fg peer-empty:block'>
                 {section.label}
               </span>
@@ -122,7 +139,7 @@ const AdminLayout = () => {
         <div
           className={cx(
             'mx-auto max-w-[1920px] pb-[calc(var(--tab-bar)+1.5rem)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 md:pb-16 md:pl-6 md:pr-5',
-            workPage ? 'md:pt-4' : 'md:pt-1.5',
+            noTopBar ? 'md:pt-4' : 'md:pt-1.5',
           )}
         >
           <TopBarSlot.Provider value={crumbSlot}>

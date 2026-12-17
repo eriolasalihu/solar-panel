@@ -60,6 +60,7 @@ export { default as VoicePlayer } from './VoicePlayer';
 export { default as ApiStatus } from './ApiStatus';
 export { default as ServerWaking } from './ServerWaking';
 export { default as UserMenu } from './UserMenu';
+export { BackButton } from './BackButton';
 export { default as BrandLogo } from './BrandLogo';
 export { default as PageLoader } from './PageLoader';
 export { PAGE_INPUT } from './pageInput';
