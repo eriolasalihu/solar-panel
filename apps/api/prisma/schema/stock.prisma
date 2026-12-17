@@ -105,6 +105,10 @@ model StockMovement {
   // Transporti: the OUT movement written at "U ngarkua".
   transportId  Int?
   transport    Transport?        @relation(fields: [transportId], references: [id], onDelete: SetNull)
+  /// «Shto mall në stok»: the supplier the goods came from (optional).
+  /// Shipments and transports carry their own supplier.
+  supplierId   Int?
+  supplier     Supplier?         @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   userId       Int?
   user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt    DateTime          @default(now())
@@ -116,6 +120,7 @@ model StockMovement {
   @@index([shipmentId])
   @@index([userId])
   @@index([transportId])
+  @@index([supplierId])
 }
 
 /// Goods on the way, e.g. a container from China.

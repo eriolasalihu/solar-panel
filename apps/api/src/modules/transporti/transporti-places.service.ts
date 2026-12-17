@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import {
   DamageStatus,
+  StockMovementType,
   StockRequestStatus,
   TransportKind,
   TransportRequestStatus,
@@ -41,93 +42,106 @@ export class TransportiPlacesService {
       },
     });
     if (!product) throw new NotFoundException('Produkti nuk u gjet');
-    const [records, onRoadLines, shortLines, siteLines, issued, damage] =
-      await Promise.all([
-        this.customs.records(this.prisma, productId),
-        // Loaded and not yet received: on a truck now.
-        this.prisma.transportRequestLine.findMany({
-          where: {
-            productId,
-            loadedQuantity: { not: null },
-            receivedQuantity: null,
-            request: {
-              status: { not: TransportRequestStatus.ANULUAR },
-              transport: { status: TransportStatus.NE_RRUGE },
+    const [
+      records,
+      customsStock,
+      onRoadLines,
+      shortLines,
+      siteLines,
+      issued,
+      damage,
+    ] = await Promise.all([
+      this.customs.records(this.prisma, productId),
+      // «Stoku doganor» counts what was added as customs stock
+      // (StockService.customs()): Doganor shows the same number.
+      this.prisma.stockMovement.aggregate({
+        where: { productId, customs: true, type: StockMovementType.IN },
+        _sum: { quantity: true },
+      }),
+      // Loaded and not yet received: on a truck now.
+      this.prisma.transportRequestLine.findMany({
+        where: {
+          productId,
+          loadedQuantity: { not: null },
+          receivedQuantity: null,
+          request: {
+            status: { not: TransportRequestStatus.ANULUAR },
+            transport: { status: TransportStatus.NE_RRUGE },
+          },
+        },
+        select: {
+          loadedQuantity: true,
+          request: {
+            select: {
+              kind: true,
+              customsReleaseId: true,
+              transport: { select: { id: true, number: true } },
             },
           },
-          select: {
-            loadedQuantity: true,
-            request: {
-              select: {
-                kind: true,
-                customsReleaseId: true,
-                transport: { select: { id: true, number: true } },
-              },
+        },
+      }),
+      // Received short and not settled yet: still counted as on the road
+      // until someone says where the missing pieces went.
+      this.prisma.transportRequestLine.findMany({
+        where: {
+          productId,
+          loadedQuantity: { not: null },
+          receivedQuantity: { not: null },
+          missingSettledAt: null,
+          request: {
+            status: { not: TransportRequestStatus.ANULUAR },
+            kind: { not: TransportKind.KTHIM },
+          },
+        },
+        select: {
+          loadedQuantity: true,
+          receivedQuantity: true,
+          request: {
+            select: {
+              transport: { select: { id: true, number: true } },
             },
           },
-        }),
-        // Received short and not settled yet: still counted as on the road
-        // until someone says where the missing pieces went.
-        this.prisma.transportRequestLine.findMany({
-          where: {
-            productId,
-            loadedQuantity: { not: null },
-            receivedQuantity: { not: null },
-            missingSettledAt: null,
-            request: {
-              status: { not: TransportRequestStatus.ANULUAR },
-              kind: { not: TransportKind.KTHIM },
+        },
+      }),
+      // Received on site (deliveries in, returns out).
+      this.prisma.transportRequestLine.findMany({
+        where: {
+          productId,
+          OR: [
+            { receivedQuantity: { not: null } },
+            { loadedQuantity: { not: null } },
+          ],
+          request: { status: { not: TransportRequestStatus.ANULUAR } },
+        },
+        select: {
+          loadedQuantity: true,
+          receivedQuantity: true,
+          damagedQuantity: true,
+          request: {
+            select: {
+              kind: true,
+              project: { select: { id: true, title: true } },
             },
           },
-          select: {
-            loadedQuantity: true,
-            receivedQuantity: true,
-            request: {
-              select: {
-                transport: { select: { id: true, number: true } },
-              },
-            },
-          },
-        }),
-        // Received on site (deliveries in, returns out).
-        this.prisma.transportRequestLine.findMany({
-          where: {
-            productId,
-            OR: [
-              { receivedQuantity: { not: null } },
-              { loadedQuantity: { not: null } },
-            ],
-            request: { status: { not: TransportRequestStatus.ANULUAR } },
-          },
-          select: {
-            loadedQuantity: true,
-            receivedQuantity: true,
-            damagedQuantity: true,
-            request: {
-              select: {
-                kind: true,
-                project: { select: { id: true, title: true } },
-              },
-            },
-          },
-        }),
-        // The older way: material handed out of the stock to a project.
-        this.prisma.stockRequest.findMany({
-          where: { productId, status: StockRequestStatus.ISSUED },
-          select: {
-            quantity: true,
-            project: { select: { id: true, title: true } },
-          },
-        }),
-        this.prisma.damageReport.findMany({
-          where: { productId, status: DamageStatus.REPORTED },
-          select: {
-            quantity: true,
-            location: true,
-            project: { select: { id: true, title: true } },
-          },
-        }),
-      ]);
+        },
+      }),
+      // The older way: material handed out of the stock to a project.
+      this.prisma.stockRequest.findMany({
+        where: { productId, status: StockRequestStatus.ISSUED },
+        select: {
+          quantity: true,
+          project: { select: { id: true, title: true } },
+        },
+      }),
+      this.prisma.damageReport.findMany({
+        where: { productId, status: DamageStatus.REPORTED },
+        select: {
+          quantity: true,
+          location: true,
+          project: { select: { id: true, title: true } },
+        },
+      }),
+    ]);
 
     const customs = quantitiesOf(productId, records);
     const onRoad = new Map<
@@ -208,7 +222,8 @@ export class TransportiPlacesService {
         manualUrl: product.handlingManualUrl,
       },
       customs: {
-        quantity: customs.inCustoms,
+        /** The same number as this product's row in «Stoku doganor». */
+        quantity: customsStock._sum.quantity ?? 0,
         reserved: customs.reserved,
         /** Released and not received yet (the customs' own trucks). */
         released: Math.max(0, onRoadOf(productId, records) - customsOnTrucks),

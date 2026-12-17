@@ -14,6 +14,7 @@ model Supplier {
   /// main supplier.
   productLinks          ProductSupplier[]
   shipments             Shipment[]
+  stockMovements        StockMovement[]
   customsShipments      CustomsShipment[]
   financeContracts      FinanceContract[]
   // Financa v2: fiscal data, the name as Pro-Data writes it ("Subjekti"),

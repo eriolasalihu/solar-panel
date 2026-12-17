@@ -40,6 +40,11 @@ export class CreateInMovementDto {
   @IsOptional()
   @IsBoolean()
   customs?: boolean;
+
+  // The supplier the goods came from (optional).
+  @IsOptional()
+  @IsInt()
+  supplierId?: number | null;
 }
 
 // POST /stock/movements/adjust: after a physical count.

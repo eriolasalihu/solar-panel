@@ -1,4 +1,5 @@
 import { Box, Text } from '@mantine/core';
+import { useState } from 'react';
 import {
   IconBuildingWarehouse,
   IconLock,
@@ -8,13 +9,16 @@ import { StatCard } from '@/components/common';
 import { STOCK_STATUS_LOOKS, STOCK_TERMS } from '@/config';
 import { StockStatus, type IStockProduct } from '@/interfaces';
 import { formatMinimum, formatQuantity } from '@/utils';
+import { ReservationsModal } from '@/components/stock';
 
 /**
  * A product's four numbers as tiles (can be taken, in stock, reserved,
- * coming), then the minimum and any damaged units in one line.
+ * coming), then the minimum and any damaged units in one line. The
+ * reserved tile opens who holds them (project, when, who asked).
  */
 const ProductFigures = ({ product: p }: { product: IStockProduct }) => {
   const { tone, icon } = STOCK_STATUS_LOOKS[p.status];
+  const [reservationsOpen, setReservationsOpen] = useState(false);
   return (
     <Box className='flex flex-col gap-3'>
       <Box className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
@@ -39,6 +43,8 @@ const ProductFigures = ({ product: p }: { product: IStockProduct }) => {
           icon={IconLock}
           tone='neutral'
           layout='tile'
+          note={p.reserved > 0 ? 'Për cilët projekte ›' : undefined}
+          onClick={p.reserved > 0 ? () => setReservationsOpen(true) : undefined}
         />
         <StatCard
           label={STOCK_TERMS.inTransit}
@@ -60,6 +66,12 @@ const ProductFigures = ({ product: p }: { product: IStockProduct }) => {
           </span>
         )}
       </Text>
+
+      <ReservationsModal
+        product={p}
+        opened={reservationsOpen}
+        onClose={() => setReservationsOpen(false)}
+      />
     </Box>
   );
 };
