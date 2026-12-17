@@ -215,8 +215,12 @@ describe('Employee profile · phase 3 pay and reminders (real database)', () => 
     const stored = await t.prisma.payDetails.findUniqueOrThrow({
       where: { employeeId: person },
     });
-    expect(stored.accountEncrypted).not.toContain('4567');
-    expect(JSON.stringify(shown)).not.toContain('4567');
+    // The hidden part of the number, as typed and without the spaces: a
+    // bare '4567' also turned up by chance inside a random file signature.
+    for (const hidden of ['0123 4567', '01234567']) {
+      expect(stored.accountEncrypted).not.toContain(hidden);
+      expect(JSON.stringify(shown)).not.toContain(hidden);
+    }
   });
 
   it('the employee adds a certificate, owners are told and confirm it', async () => {
