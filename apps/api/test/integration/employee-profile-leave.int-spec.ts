@@ -112,7 +112,9 @@ describe('Employee profile · phase 2 leave (real database)', () => {
     for (const body of [
       { kind: 'VJETOR', fromOn: july, toOn: add(july, 11) }, // 10
       { kind: 'VJETOR', fromOn: inY('08-10'), toOn: add(inY('08-10'), 1) }, // 2
-      { kind: 'MJEKESOR', fromOn: inY('03-02'), toOn: add(inY('03-02'), 2) }, // 3
+      // Early February: no public holiday in that week in any year (in
+      // March 2027 the same Monday-Wednesday met Fitër Bajrami).
+      { kind: 'MJEKESOR', fromOn: inY('02-01'), toOn: add(inY('02-01'), 2) }, // 3
       {
         kind: 'PA_PAGESE',
         fromOn: add(inY('10-12'), 4),
