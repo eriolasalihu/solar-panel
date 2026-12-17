@@ -27,7 +27,7 @@ export { useProjectProfileTab } from './useProjectProfileTab';
 export { useProjectStageView } from './useProjectStageView';
 export { useTaskAccess } from './useTaskAccess';
 export { useRoles } from './useRoles';
-export { isWorkPage, useSidebar } from './useSidebar';
+export { hidesTopBar, isWorkPage, useSidebar } from './useSidebar';
 export { useIsLogistics, useNavSections } from './useNavSections';
 export { useStageFilter, stagePeriodText } from './useStageFilter';
 export { useProjectBoard, type BoardView } from './useProjectBoard';

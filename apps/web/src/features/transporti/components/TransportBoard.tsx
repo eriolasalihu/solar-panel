@@ -236,9 +236,7 @@ const TransportBoard = () => {
     >
       {b && (
         <Box className='flex flex-col gap-5'>
-          <Text className='-mt-2 text-sm text-secondary'>
-            Transporti · çdo lëvizje e materialit brenda Kosovës
-          </Text>
+          {/* What Transporti is sits on the page's navy band (Stoku). */}
           <Box className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
             <Tile
               label='Sot'
