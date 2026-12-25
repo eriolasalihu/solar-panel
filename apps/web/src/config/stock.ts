@@ -115,6 +115,26 @@ export const STOCK_TERMS = {
   damaged: 'Të dëmtuara',
 } as const;
 
+/**
+ * The products table's short column names (Stoku reference, 2026-12-24):
+ * the same numbers as STOCK_TERMS, in fewer words.
+ */
+export const STOCK_TABLE_TERMS = {
+  reserved: 'Rezervuar',
+  /** Damaged units in the warehouse, waiting for a decision. */
+  blocked: 'Bllokuar',
+  free: 'Të lira',
+  /** A minimum of 0. */
+  minNotSet: 'Pa caktuar',
+} as const;
+
+/** The products' states in two words (the Stoku ring and table). */
+export const STOCK_STATUS_SHORT: Record<StockStatus, string> = {
+  [StockStatus.OK]: 'Në rregull',
+  [StockStatus.LOW]: 'Nën minimum',
+  [StockStatus.OUT]: 'Pa stok',
+};
+
 /** Button labels: the same action has the same words on every screen. */
 export const STOCK_ACTIONS = {
   request: 'Kërko material',

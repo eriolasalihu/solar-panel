@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 170" fill="none" aria-hidden="true">
+  <!-- Decorative: a warehouse with solar panels on its roof and boxes at the door. -->
+  <defs>
+    <linearGradient id="wall-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f3fb"/>
+      <stop offset="1" stop-color="#b9d6ea"/>
+    </linearGradient>
+    <linearGradient id="wall-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe4f3"/>
+      <stop offset="1" stop-color="#8fb8d6"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6fb0"/>
+      <stop offset="1" stop-color="#173f6e"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3c98b"/>
+      <stop offset="1" stop-color="#d79a52"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fd3e6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5fd3e6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="150" cy="150" rx="128" ry="18" fill="url(#glow)"/>
+  <ellipse cx="150" cy="152" rx="110" ry="9" fill="#04213b" opacity="0.35"/>
+
+  <!-- Building: left wall, right wall -->
+  <path d="M62 82 L150 50 L150 146 L62 132 Z" fill="url(#wall-l)"/>
+  <path d="M150 50 L232 76 L232 128 L150 146 Z" fill="url(#wall-r)"/>
+
+  <!-- Roof with panels -->
+  <path d="M56 80 L150 44 L238 74 L150 104 Z" fill="#dbe9f5"/>
+  <path d="M70 79 L150 50 L224 75 L150 99 Z" fill="url(#panel)"/>
+  <g stroke="#7fb4e3" stroke-width="1" opacity="0.75">
+    <path d="M90 72 L168 96"/>
+    <path d="M110 65 L186 90"/>
+    <path d="M130 58 L205 83"/>
+    <path d="M89 86 L169 56"/>
+    <path d="M110 92 L188 62"/>
+    <path d="M130 97 L207 68"/>
+  </g>
+  <path d="M70 79 L150 50 L224 75" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4"/>
+
+  <!-- Windows on the right wall -->
+  <g fill="#2a5f8f">
+    <path d="M168 88 L184 92 L184 102 L168 99 Z"/>
+    <path d="M190 94 L206 98 L206 108 L190 104 Z"/>
+    <path d="M212 99 L224 102 L224 111 L212 108 Z"/>
+  </g>
+  <g fill="#9fd8ff" opacity="0.55">
+    <path d="M169 89 L176 91 L176 99 L169 98 Z"/>
+    <path d="M191 95 L198 97 L198 105 L191 103 Z"/>
+  </g>
+
+  <!-- Door on the left wall -->
+  <path d="M88 104 L128 95 L128 141 L88 135 Z" fill="#5d8fb8"/>
+  <g stroke="#3f7099" stroke-width="1.2">
+    <path d="M88 111 L128 102"/>
+    <path d="M88 118 L128 109"/>
+    <path d="M88 125 L128 116"/>
+    <path d="M88 131 L128 123"/>
+  </g>
+
+  <!-- Boxes -->
+  <g>
+    <path d="M36 128 L56 121 L76 128 L56 135 Z" fill="#f7dcae"/>
+    <path d="M36 128 L56 135 L56 156 L36 149 Z" fill="url(#box)"/>
+    <path d="M56 135 L76 128 L76 149 L56 156 Z" fill="#c4823d"/>
+    <path d="M46 124.5 L66 131.5 L66 137 L46 130 Z" fill="#e9b97a" opacity="0.8"/>
+  </g>
+  <g>
+    <path d="M60 112 L76 106.5 L92 112 L76 117.5 Z" fill="#f7dcae"/>
+    <path d="M60 112 L76 117.5 L76 134 L60 128.5 Z" fill="url(#box)"/>
+    <path d="M76 117.5 L92 112 L92 128.5 L76 134 Z" fill="#c4823d"/>
+  </g>
+  <g>
+    <path d="M222 134 L240 128 L258 134 L240 140 Z" fill="#f7dcae"/>
+    <path d="M222 134 L240 140 L240 158 L222 152 Z" fill="url(#box)"/>
+    <path d="M240 140 L258 134 L258 152 L240 158 Z" fill="#c4823d"/>
+  </g>
+
+  <!-- A small cart with a panel crate -->
+  <g>
+    <path d="M168 140 L196 131 L214 137 L186 146 Z" fill="#e6f1fa"/>
+    <path d="M168 140 L186 146 L186 151 L168 145 Z" fill="#a9c8df"/>
+    <path d="M186 146 L214 137 L214 142 L186 151 Z" fill="#7ea7c6"/>
+    <circle cx="174" cy="148" r="2.4" fill="#173f6e"/>
+    <circle cx="206" cy="144" r="2.4" fill="#173f6e"/>
+  </g>
+</svg>

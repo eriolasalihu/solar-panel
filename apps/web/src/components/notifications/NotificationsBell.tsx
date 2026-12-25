@@ -15,13 +15,17 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '@/api/queries';
-import { Callout, TOP_BAR_CONTROL } from '@/components/common';
+import { Callout, cx, TOP_BAR_CONTROL } from '@/components/common';
 import { STOCK_LOAD_ERRORS } from '@/config';
 import type { INotification } from '@/interfaces';
 import { NotificationItem } from '@/components/notifications';
 
-/** The header bell: unread count, the latest 30, polled every 30 s. */
-const NotificationsBell = () => {
+/**
+ * The header bell: unread count, the latest 30, polled every 30 s.
+ * `tone='navy'`: on the dark top bar (Stoku), a quiet light icon.
+ */
+const NotificationsBell = ({ tone = 'bar' }: { tone?: 'bar' | 'navy' }) => {
+  const navy = tone === 'navy';
   const [opened, { toggle, close }] = useDisclosure(false);
   const { data, isLoading, isError } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -54,15 +58,21 @@ const NotificationsBell = () => {
           offset={5}
           disabled={unread === 0}
           classNames={{
-            indicator:
-              'box-content border-2 border-solid border-canvas px-[3px] text-[11px] font-bold',
+            indicator: cx(
+              'box-content border-2 border-solid px-[3px] text-[11px] font-bold',
+              navy ? 'border-sidebar' : 'border-canvas',
+            ),
           }}
         >
           <ActionIcon
-            variant='default'
-            size={46}
+            variant={navy ? 'subtle' : 'default'}
+            size={navy ? 40 : 46}
             // 40px in the slimmer bar from a tablet up.
-            className={`${TOP_BAR_CONTROL} text-primary-fg md:[--ai-size:40px]`}
+            className={
+              navy
+                ? 'rounded-[12px] !text-on-sidebar hover:!bg-sidebar-hover hover:!text-on-primary'
+                : `${TOP_BAR_CONTROL} text-primary-fg md:[--ai-size:40px]`
+            }
             onClick={toggle}
             aria-label={
               unread > 0 ? `Njoftimet, ${unread} të palexuara` : 'Njoftimet'

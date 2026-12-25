@@ -30,9 +30,15 @@ import { useRoles } from '@/hooks';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 import { initials } from '@/utils';
+import { cx } from './cx';
 
-/** The signed-in person's menu in the header (profile, undo, light/dark, log out). */
-const UserMenu = () => {
+/**
+ * The signed-in person's menu in the header (profile, undo, light/dark,
+ * log out). `tone='navy'`: on the dark top bar (Stoku), a light round
+ * avatar with the name beside it, no chip.
+ */
+const UserMenu = ({ tone = 'bar' }: { tone?: 'bar' | 'navy' }) => {
+  const navy = tone === 'navy';
   const user = useAuthStore((s) => s.user);
   const { isAdmin } = useRoles();
   // Profili i punonjësit: the own profile, once the flag is on.
@@ -83,7 +89,11 @@ const UserMenu = () => {
             aria-label='Menuja e përdoruesit'
             // Phones: only the initials tile. Wider: the white chip with
             // the name (the top bar's look, see topBar.ts).
-            className='flex h-[46px] items-center gap-2.5 rounded-[14px] transition md:h-10 md:bg-surface md:pl-1.5 md:pr-3 md:shadow-card md:ring-1 md:ring-line/60 md:hover:ring-line-strong'
+            className={
+              navy
+                ? 'flex h-10 items-center gap-2.5 rounded-[14px] pl-1 pr-2 transition hover:bg-sidebar-hover'
+                : 'flex h-[46px] items-center gap-2.5 rounded-[14px] transition md:h-10 md:bg-surface md:pl-1.5 md:pr-3 md:shadow-card md:ring-1 md:ring-line/60 md:hover:ring-line-strong'
+            }
           >
             <Indicator
               size={10}
@@ -92,17 +102,32 @@ const UserMenu = () => {
               withBorder
               disabled={!canUndo}
             >
-              <span className='flex h-[46px] w-[46px] items-center justify-center rounded-[14px] bg-primary text-sm font-bold text-on-primary md:h-[30px] md:w-[30px] md:rounded-[9px] md:text-[12px]'>
+              <span
+                className={
+                  navy
+                    ? 'flex h-[30px] w-[30px] items-center justify-center rounded-full bg-on-sidebar text-[12px] font-bold text-sidebar'
+                    : 'flex h-[46px] w-[46px] items-center justify-center rounded-[14px] bg-primary text-sm font-bold text-on-primary md:h-[30px] md:w-[30px] md:rounded-[9px] md:text-[12px]'
+                }
+              >
                 {initials(user.fullName)}
               </span>
             </Indicator>
-            <Text className='hidden text-sm font-semibold text-default md:block'>
+            <Text
+              className={cx(
+                'hidden text-sm font-semibold',
+                // On the dark bar the name waits for a laptop's width.
+                navy ? 'text-on-primary lg:block' : 'text-default md:block',
+              )}
+            >
               {user.fullName}
             </Text>
             <IconChevronDown
               size={16}
               aria-hidden
-              className='hidden text-secondary md:block'
+              className={cx(
+                'hidden md:block',
+                navy ? 'text-sidebar-muted' : 'text-secondary',
+              )}
             />
           </UnstyledButton>
         </Menu.Target>

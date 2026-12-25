@@ -7,6 +7,7 @@ import {
   ApiStatus,
   BackButton,
   cx,
+  TopBarCenterSlot,
   TopBarSlot,
   UserMenu,
 } from '@/components/common';
@@ -15,11 +16,13 @@ import { GlobalSearch } from '@/components/search';
 import {
   AppSidebar,
   BrandMark,
+  DarkTopBar,
   isActivePath,
   MobileTabBar,
   MoreMenu,
 } from '@/components/sidebar';
 import {
+  hasDarkBar,
   hidesTopBar,
   useAppBar,
   useNavSections,
@@ -44,9 +47,13 @@ const AdminLayout = () => {
   // The sidebar can be folded to its icons (the button on its edge); on a
   // work page (a project, a Terreni project) it folds on its own.
   const { collapsed, close: foldSidebar } = useSidebar();
-  // No top bar from a tablet up: the work pages and Stoku (their own
-  // header starts the page).
+  // No top bar from a tablet up on the work pages (their own header
+  // starts the page). Stoku has the dark one instead, the full width, with
+  // the sidebar folded flush under it (Stoku reference).
   const noTopBar = hidesTopBar(pathname);
+  const darkBar = hasDarkBar(pathname);
+  // The dark bar's middle, which the page fills (which stock).
+  const [centerSlot, setCenterSlot] = useState<HTMLDivElement | null>(null);
   // The left of the top bar: where the page is (PageCrumbs), else the
   // open menu item's name.
   const [crumbSlot, setCrumbSlot] = useState<HTMLDivElement | null>(null);
@@ -62,20 +69,22 @@ const AdminLayout = () => {
 
   return (
     <AppShell
-      layout='alt'
+      // The dark bar runs over the sidebar; elsewhere the sidebar runs the
+      // full height.
+      layout={darkBar ? 'default' : 'alt'}
       withBorder={false}
       header={{
         height: {
           base: 'calc(72px + env(safe-area-inset-top))',
-          // A work page (a project, a Terreni project) and Stoku have no top
-          // bar from a tablet up: their own header starts the page.
+          // A work page (a project, a Terreni project) has no top bar from
+          // a tablet up: its own header starts the page.
           sm: noTopBar ? 0 : 'calc(64px + env(safe-area-inset-top))',
         },
       }}
-      // 16px around the 252px sidebar (76px folded); phones use the bottom
-      // bar instead.
+      // 16px around the 252px sidebar (76px folded); under the dark bar it
+      // is flush (64px folded). Phones use the bottom bar instead.
       navbar={{
-        width: collapsed ? 92 : 268,
+        width: darkBar ? (collapsed ? 64 : 252) : collapsed ? 92 : 268,
         breakpoint: 'sm',
         collapsed: { mobile: true },
       }}
@@ -87,10 +96,16 @@ const AdminLayout = () => {
         ref={headerRef}
         className={cx(
           noTopBar && 'md:!hidden',
+          darkBar && 'md:!bg-sidebar',
           'bg-canvas pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]',
         )}
       >
-        <div className='flex h-full items-center gap-2.5 px-4 md:pl-6 md:pr-5'>
+        <div
+          className={cx(
+            'flex h-full items-center gap-2.5 px-4 md:pl-6 md:pr-5',
+            darkBar && 'md:hidden',
+          )}
+        >
           {/* «Kthehu»: the page before, first on the left (on a phone ‹). */}
           <BackButton className='-ml-2 md:-ml-3' />
           <Link
@@ -115,10 +130,20 @@ const AdminLayout = () => {
           <NotificationsBell />
           <UserMenu />
         </div>
+        {darkBar && (
+          <DarkTopBar title={section?.label} centerRef={setCenterSlot} />
+        )}
       </AppShell.Header>
 
-      <AppShell.Navbar className='bg-transparent pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pt-[max(1rem,env(safe-area-inset-top))]'>
-        <AppSidebar />
+      <AppShell.Navbar
+        className={cx(
+          'bg-transparent',
+          darkBar
+            ? 'pl-[env(safe-area-inset-left)]'
+            : 'pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pt-[max(1rem,env(safe-area-inset-top))]',
+        )}
+      >
+        <AppSidebar flush={darkBar} />
       </AppShell.Navbar>
 
       <AppShell.Main
@@ -139,11 +164,13 @@ const AdminLayout = () => {
         <div
           className={cx(
             'mx-auto max-w-[1920px] pb-[calc(var(--tab-bar)+1.5rem)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 md:pb-16 md:pl-6 md:pr-5',
-            noTopBar ? 'md:pt-4' : 'md:pt-1.5',
+            noTopBar || darkBar ? 'md:pt-4' : 'md:pt-1.5',
           )}
         >
           <TopBarSlot.Provider value={crumbSlot}>
-            <Outlet />
+            <TopBarCenterSlot.Provider value={darkBar ? centerSlot : null}>
+              <Outlet />
+            </TopBarCenterSlot.Provider>
           </TopBarSlot.Provider>
         </div>
         <AssistantWidget />

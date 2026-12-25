@@ -1,6 +1,7 @@
 export { default as StockActionsProvider } from './StockActionsProvider';
 export { default as StockHeaderActions } from './StockHeaderActions';
 export { default as StockProductsTab } from './StockProductsTab';
+export { default as StockOverviewCards } from './StockOverviewCards';
 export { default as StockRequestsTab } from './StockRequestsTab';
 export { default as StockShipmentsTab } from './StockShipmentsTab';
 export { default as StockDamagedTab } from './StockDamagedTab';
