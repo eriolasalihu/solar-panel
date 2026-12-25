@@ -42,6 +42,7 @@ import {
   MAX_REPORT_PHOTOS,
   ProjectFilesStorage,
 } from '../../integrations/storage/project-files.storage';
+import { ownerKartelaEnabled } from './owner-kartela-flag';
 import { ProjectWorkService } from './project-work.service';
 import { ProjectsService } from './projects.service';
 import { UploadErrorsFilter } from '../../middlewares/upload/upload-errors.filter';
@@ -63,6 +64,16 @@ export class ProjectsWorkspaceController {
   @Get('stages')
   stages() {
     return this.projects.stages();
+  }
+
+  /**
+   * Whether the owner's project page is on (OWNER_KARTELA)
+   *
+   * -> { enabled }. The web shows it to owners and admins only.
+   */
+  @Get('kartela')
+  kartela() {
+    return { enabled: ownerKartelaEnabled() };
   }
 
   /**

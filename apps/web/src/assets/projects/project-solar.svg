@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe3a3" stop-opacity="0.95"/>
+      <stop offset="0.6" stop-color="#f3c26b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f3c26b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f86c2"/>
+      <stop offset="1" stop-color="#14466f"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.85" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="m"><rect width="800" height="260" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#m)">
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.08">
+      <circle cx="430" cy="92" r="70"/>
+      <circle cx="430" cy="92" r="110"/>
+      <circle cx="430" cy="92" r="150"/>
+    </g>
+    <circle cx="430" cy="98" r="64" fill="url(#sun)"/>
+    <circle cx="430" cy="100" r="30" fill="#f5d08a" fill-opacity="0.85"/>
+    <path d="M140 150 L250 70 L330 128 L400 82 L520 150 L600 96 L720 150 Z" fill="#5f8fb5" fill-opacity="0.35"/>
+    <path d="M100 168 L220 110 L310 150 L420 112 L540 166 L660 120 L800 168 L800 190 L100 190 Z" fill="#2f6390" fill-opacity="0.55"/>
+    <g fill="#0b3558" fill-opacity="0.7">
+      <path d="M180 178 l6 -16 l6 16 z M196 178 l5 -12 l5 12 z M560 172 l6 -18 l6 18 z M576 172 l5 -12 l5 12 z M592 174 l6 -15 l6 15 z"/>
+    </g>
+    <g stroke="#9cc8ea" stroke-opacity="0.35" stroke-width="1">
+      <g fill="url(#panel)">
+        <path d="M250 200 L640 168 L680 196 L280 232 Z"/>
+        <path d="M300 236 L700 200 L760 240 L330 260 Z"/>
+      </g>
+      <path d="M330 194 L362 226 M410 187 L446 220 M490 180 L528 212 M570 174 L610 205" fill="none"/>
+      <path d="M265 216 L660 182 M315 248 L730 220" fill="none"/>
+      <path d="M400 222 L436 258 M500 213 L540 252 M600 205 L644 246" fill="none"/>
+    </g>
+  </g>
+</svg>
