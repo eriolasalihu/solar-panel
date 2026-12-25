@@ -7,10 +7,7 @@ import ProjectStatusBadge from '@/components/projects/ProjectStatusBadge';
 import StageProgress from '@/components/projects/StageProgress';
 import ProductImage from '@/components/stock/ProductImage';
 import RequestStockPill from '@/components/stock/RequestStockPill';
-import {
-  RequestStatusBadge,
-  StockStatusBadge,
-} from '@/components/stock/StockBadges';
+import { RequestStatusBadge } from '@/components/stock/StockBadges';
 import {
   StockRequestStatus,
   type ICustomsStockRow,
@@ -28,14 +25,17 @@ import {
   formatDate,
   formatDayLabel,
   formatKw,
-  formatMinimum,
   formatQuantity,
   projectSubtitle,
 } from '@/utils';
 import { LEAD_SOURCE_LABELS, LEAD_STATUS_BY_STATUS } from './leads';
 import { PARTNER_TYPE_ICONS, PARTNER_TYPE_LABELS } from './partners';
-import { PRODUCT_CATEGORY_LABELS } from './products';
-import { SHIPMENT_STATUS_LOOKS, STOCK_TERMS } from './stock';
+import {
+  SHIPMENT_STATUS_LOOKS,
+  STOCK_STATUS_SHORT,
+  STOCK_TABLE_TERMS,
+  STOCK_TERMS,
+} from './stock';
 
 // Column definitions for the list pages' DpTables. They render components,
 // so import them from '@/config/tableHeaders' rather than the '@/config'
@@ -238,50 +238,93 @@ const productCell = (
   />
 );
 
+/**
+ * "Produktet" (Stoku reference): the product, then its numbers left to
+ * right as they add up (in the depot, reserved, damaged, free), the
+ * minimum and the state. Numbers align right.
+ */
+const NUM = 'tabular-nums whitespace-nowrap text-right';
+const STATE_PILL: Record<IStockProduct['status'], string> = {
+  OK: 'stk-pill--ok',
+  LOW: 'stk-pill--low',
+  OUT: 'stk-pill--out',
+};
 export const stockProductHeaders: TableHeader<IStockProduct>[] = [
   {
     key: 'name',
     label: 'Produkti',
-    render: (p) =>
-      productCell(p, PRODUCT_CATEGORY_LABELS[p.category], p.category),
-  },
-  {
-    key: 'free',
-    label: STOCK_TERMS.free,
-    className: 'tabular-nums whitespace-nowrap',
+    // The name keeps room; a narrow window scrolls the numbers instead.
+    className: 'min-w-[260px]',
     render: (p) => (
-      <>
-        <span className='font-semibold'>{formatQuantity(p.free, p.unit)}</span>
-        {p.damaged > 0 && (
-          <span className='block text-xs font-semibold text-warning-fg'>
-            {STOCK_TERMS.damaged}: {formatQuantity(p.damaged, p.unit)}
+      <span className='flex min-w-0 items-center gap-3'>
+        <ProductImage
+          imageUrl={p.imageUrl}
+          name={p.name}
+          category={p.category}
+          size='sm'
+        />
+        <span className='min-w-0'>
+          <span className='block max-w-[340px] truncate text-[13.5px] font-semibold text-default'>
+            {p.name}
           </span>
-        )}
-      </>
+          <span className='block max-w-[340px] truncate text-xs text-tertiary'>
+            {p.sku}
+          </span>
+        </span>
+      </span>
     ),
-  },
-  {
-    key: 'status',
-    label: 'Gjendja',
-    render: (p) => <StockStatusBadge status={p.status} />,
   },
   {
     key: 'inStock',
     label: STOCK_TERMS.inStock,
-    className: 'tabular-nums whitespace-nowrap',
+    className: NUM,
     render: (p) => formatQuantity(p.inStock, p.unit),
   },
   {
     key: 'reserved',
-    label: STOCK_TERMS.reserved,
-    className: 'tabular-nums whitespace-nowrap',
+    label: STOCK_TABLE_TERMS.reserved,
+    className: NUM,
     render: (p) => formatQuantity(p.reserved, p.unit),
+  },
+  {
+    key: 'damaged',
+    label: STOCK_TABLE_TERMS.blocked,
+    className: NUM,
+    render: (p) =>
+      p.damaged > 0 ? (
+        <span className='font-semibold text-warning-fg'>
+          {formatQuantity(p.damaged, p.unit)}
+        </span>
+      ) : (
+        <span className='text-tertiary'>—</span>
+      ),
+  },
+  {
+    key: 'free',
+    label: STOCK_TABLE_TERMS.free,
+    className: NUM,
+    render: (p) => (
+      <span className='font-bold'>{formatQuantity(p.free, p.unit)}</span>
+    ),
   },
   {
     key: 'minQuantity',
     label: STOCK_TERMS.minQuantity,
-    className: 'tabular-nums whitespace-nowrap',
-    render: (p) => formatMinimum(p.minQuantity, p.unit),
+    className: NUM,
+    render: (p) =>
+      p.minQuantity > 0
+        ? formatQuantity(p.minQuantity, p.unit)
+        : STOCK_TABLE_TERMS.minNotSet,
+  },
+  {
+    key: 'status',
+    label: 'Gjendja',
+    className: 'pl-8',
+    render: (p) => (
+      <span className={`stk-pill ${STATE_PILL[p.status]}`}>
+        {STOCK_STATUS_SHORT[p.status]}
+      </span>
+    ),
   },
 ];
 

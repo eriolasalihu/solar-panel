@@ -72,8 +72,11 @@ const SidebarItem = ({
  * Financa: for a Financa-only login (Erza), whose
  * daily work it is, its pages are a section of their own, "Financa", at
  * the top. For everyone else "Financa" opens its pages under it.
+ *
+ * `flush`: under the dark top bar (Stoku), square against the page's left
+ * edge, without the logo (the bar carries it).
  */
-const AppSidebar = () => {
+const AppSidebar = ({ flush = false }: { flush?: boolean }) => {
   const { pathname, search } = useLocation();
   // The stock manager's menu is shorter (useNavSections).
   const navSections = useNavSections();
@@ -121,17 +124,23 @@ const AppSidebar = () => {
     <Box
       onClick={collapsed ? toggle : undefined}
       className={cx(
-        'relative flex h-full flex-col rounded-[24px] bg-sidebar py-[22px] text-on-sidebar',
+        'relative flex h-full flex-col bg-sidebar text-on-sidebar',
+        flush ? 'py-3' : 'rounded-[24px] py-[22px]',
         collapsed ? 'cursor-pointer px-2' : 'px-3.5',
       )}
     >
       {/* Only admins carry the tag; everyone else just sees the logo. */}
-      <BrandMark
-        on='sidebar'
-        admin={isAdmin}
-        iconOnly={collapsed}
-        className={cx('pb-3.5 pt-0.5', collapsed ? 'justify-center' : 'px-2.5')}
-      />
+      {!flush && (
+        <BrandMark
+          on='sidebar'
+          admin={isAdmin}
+          iconOnly={collapsed}
+          className={cx(
+            'pb-3.5 pt-0.5',
+            collapsed ? 'justify-center' : 'px-2.5',
+          )}
+        />
+      )}
 
       <Tooltip
         label={collapsed ? 'Hape menunë' : 'Mbylle menunë'}
@@ -150,7 +159,10 @@ const AppSidebar = () => {
           size={28}
           variant='default'
           // On a phone the panel is off screen: its edge button would peek in.
-          className='absolute -right-3.5 top-[74px] z-10 shadow-card max-md:!hidden'
+          className={cx(
+            'absolute -right-3.5 z-10 shadow-card max-md:!hidden',
+            flush ? 'top-5' : 'top-[74px]',
+          )}
         >
           {collapsed ? (
             <IconChevronRight size={16} stroke={2} />

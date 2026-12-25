@@ -85,7 +85,8 @@ const StockHeaderActions = ({
       )}
       <MoreActionsMenu
         size='sm'
-        iconOnly={phone}
+        // The reference's square «…»; its name is read out and shown on hover.
+        iconOnly
         items={[
           ...(stockInInMenu
             ? [

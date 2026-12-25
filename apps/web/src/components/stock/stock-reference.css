@@ -1,0 +1,68 @@
+/*
+ * Colours of the Stoku reference (2026-12-24) that the app's tokens don't
+ * have: the blue «Stoku normal» card, the teal / amber / red of the
+ * product states (ring, legend and the table's pills). Light and dark.
+ */
+.stk-hero {
+  background:
+    radial-gradient(120% 90% at 85% 10%, #2a6aa3 0%, transparent 55%),
+    linear-gradient(118deg, #123b63 0%, #17497a 48%, #1b5488 100%);
+}
+.stk-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 46 C70 20 140 70 210 44 S330 18 400 40 V80 H0Z' fill='%23ffffff' fill-opacity='0.05'/%3E%3Cpath d='M0 60 C90 38 160 78 250 56 S350 40 400 54 V80 H0Z' fill='%23ffffff' fill-opacity='0.06'/%3E%3C/svg%3E")
+    no-repeat bottom / 100% 100%;
+}
+.stk-cyan {
+  color: #6fd8ea;
+}
+
+.stk-ok {
+  color: #2bbfc4;
+}
+.stk-low {
+  color: #f2a93b;
+}
+.stk-out {
+  color: #e5484d;
+}
+
+.stk-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.stk-pill--ok {
+  background: #dcf5f3;
+  color: #0b7f7a;
+}
+.stk-pill--low {
+  background: #fdf0d9;
+  color: #9a5b00;
+}
+.stk-pill--out {
+  background: #fde4e4;
+  color: #b42328;
+}
+[data-mantine-color-scheme='dark'] .stk-pill--ok {
+  background: #0f3b3b;
+  color: #7fe3dc;
+}
+[data-mantine-color-scheme='dark'] .stk-pill--low {
+  background: #3d2c0f;
+  color: #f6c46e;
+}
+[data-mantine-color-scheme='dark'] .stk-pill--out {
+  background: #431b1d;
+  color: #ff9a9d;
+}

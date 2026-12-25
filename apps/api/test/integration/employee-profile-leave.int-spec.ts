@@ -276,8 +276,20 @@ describe('Employee profile · phase 2 leave (real database)', () => {
   });
 
   it('sick leave from the phone is approved at once and owners are told', async () => {
+    // The next working day: on a weekend or a public holiday (25 December)
+    // a sick day counts 0 days and is refused.
+    const holidays = new Set(
+      (
+        await t.prisma.publicHoliday.findMany({
+          where: { cancelledAt: null },
+          select: { onDate: true },
+        })
+      ).map((h) => h.onDate.toISOString().slice(0, 10)),
+    );
     let day = today;
-    while ([0, 6].includes(weekday(day))) day = add(day, 1);
+    while ([0, 6].includes(weekday(day)) || holidays.has(day)) {
+      day = add(day, 1);
+    }
     const res = await t
       .as(u.self)
       .upload(

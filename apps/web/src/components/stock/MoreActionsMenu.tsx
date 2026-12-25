@@ -78,9 +78,10 @@ const MoreActionsMenu = ({
         {iconOnly ? (
           <ActionIcon
             size={36}
-            radius='xl'
+            radius={13}
             variant='default'
             aria-label={label}
+            title={label}
           >
             <TargetIcon size={18} aria-hidden />
           </ActionIcon>

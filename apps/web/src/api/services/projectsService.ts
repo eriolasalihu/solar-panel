@@ -73,6 +73,14 @@ export async function changeProjectStage(
   return data;
 }
 
+/** GET /projects/kartela: whether the owner's project page is on. */
+export async function getOwnerKartela(): Promise<{ enabled: boolean }> {
+  const { data } = await apiClient.get<{ enabled: boolean }>(
+    '/projects/kartela',
+  );
+  return data;
+}
+
 /** Called only from the ConfirmModal: the server wants `?confirm=true`. */
 export async function deleteProject(id: number): Promise<void> {
   await apiClient.delete(`/projects/${id}`, { params: { confirm: true } });

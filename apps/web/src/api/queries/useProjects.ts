@@ -11,6 +11,7 @@ import {
   deleteProjectFile,
   deleteProjectReport,
   getAllProjectIssues,
+  getOwnerKartela,
   getProject,
   getProjectFiles,
   getProjectHistory,
@@ -45,6 +46,26 @@ const PROJECTS = [['projects'], ['notifications']] as const;
 
 const detailKey = (id: number | null) => ['projects', 'detail', id] as const;
 
+/**
+ * Whether the owner's project page (OWNER_KARTELA) is on; once per
+ * session. `enabled` false (not an owner or admin) never asks. Any error
+ * counts as off: today's project page.
+ */
+export const useOwnerKartela = (enabled: boolean) => {
+  const query = useQuery({
+    queryKey: ['owner-kartela'],
+    queryFn: getOwnerKartela,
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  return {
+    on: enabled && query.data?.enabled === true,
+    // Settled: answered or failed (or never asked), so the page can choose.
+    settled: !enabled || query.isSuccess || query.isError,
+  };
+};
+
 export const useProjectsOverview = () =>
   useQuery({
     queryKey: ['projects', 'overview'],
@@ -69,10 +90,11 @@ export const useProject = (id: number | null) =>
     queryFn: id === null ? skipToken : () => getProject(id),
   });
 
-export const useProjectHistory = (id: number) =>
+export const useProjectHistory = (id: number, enabled = true) =>
   useQuery({
     queryKey: ['projects', 'history', id],
     queryFn: () => getProjectHistory(id),
+    enabled,
   });
 
 /** Everything that happened while the project was in `stage`. */
@@ -94,10 +116,11 @@ export const useProjectReports = (id: number) =>
   });
 
 /** Documents and photos, report photos included. */
-export const useProjectFiles = (id: number) =>
+export const useProjectFiles = (id: number, enabled = true) =>
   useQuery({
     queryKey: ['projects', 'files', id],
     queryFn: () => getProjectFiles(id),
+    enabled,
   });
 
 /** Issues of every project, open or resolved. */

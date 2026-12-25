@@ -1,6 +1,6 @@
 import { Chip, Group, Select, Text, Textarea, TextInput } from '@mantine/core';
 import { IconBriefcase } from '@tabler/icons-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useCreateTask, useProjects, useTaskAssignees } from '@/api/queries';
 import {
   Callout,
@@ -20,6 +20,8 @@ type AssignTaskModalProps = {
   onClose: () => void;
   /** Picked already, e.g. from a person's group. */
   assigneeId?: number | null;
+  /** The project picked already (a project's own page). */
+  projectId?: number | null;
 };
 
 // "(nuk është i detyrueshëm)" after a label, quieter than the label.
@@ -43,6 +45,7 @@ const AssignTaskModal = ({
   opened,
   onClose,
   assigneeId: preset = null,
+  projectId: presetProject = null,
 }: AssignTaskModalProps) => {
   const { data: people = [] } = useTaskAssignees(opened);
   // Fetched only once the modal opens, like the people.
@@ -56,6 +59,7 @@ const AssignTaskModal = ({
   const [dueDate, setDueDate] = useState<string | null>(toApiDate(new Date()));
   const [projectId, setProjectId] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  const sending = useRef(false);
 
   useEffect(() => {
     if (!opened) return;
@@ -63,9 +67,9 @@ const AssignTaskModal = ({
     setTitle('');
     setNotes('');
     setDueDate(toApiDate(new Date()));
-    setProjectId(null);
+    setProjectId(presetProject ? String(presetProject) : null);
     setTried(false);
-  }, [opened, preset]);
+  }, [opened, preset, presetProject]);
 
   const person = people.find((p) => String(p.id) === assigneeId);
   // Jep detyrë (profile spec 10): warn before a task lands on a day the
@@ -82,7 +86,9 @@ const AssignTaskModal = ({
 
   const submit = () => {
     setTried(true);
-    if (!ready) return;
+    // A second click before the first answer must not give the task twice.
+    if (!ready || sending.current) return;
+    sending.current = true;
     create.mutate(
       {
         title: title.trim(),
@@ -91,7 +97,12 @@ const AssignTaskModal = ({
         assigneeId: Number(assigneeId),
         projectId: projectId ? Number(projectId) : null,
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: onClose,
+        onSettled: () => {
+          sending.current = false;
+        },
+      },
     );
   };
 

@@ -1,13 +1,16 @@
 import { Button } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
-import { useProject } from '@/api/queries';
+import { useOwnerKartela, useProject } from '@/api/queries';
 import { LoadState } from '@/components/common';
 import { ProjectActionsProvider, ProjectProfile } from '@/components/projects';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
+import { useRoles } from '@/hooks';
+import OwnerProjectPage from './OwnerProjectPage';
 import { ROUTE_PATHS } from '@/routes/paths';
 
-// One project's profile at '/projects/:id'.
+// One project's page at '/projects/:id': the owner's Kartela for owners
+// and admins while OWNER_KARTELA is on, else the profile every role uses.
 const ProjectPage = () => {
   const { id } = useParams();
   const projectId = Number(id);
@@ -17,11 +20,18 @@ const ProjectPage = () => {
     isLoading,
     isError,
   } = useProject(valid ? projectId : null);
+  const { isOwner, isAdmin } = useRoles();
+  // A URL never grants it: the role and the server's flag decide.
+  const kartela = useOwnerKartela(isOwner || isAdmin);
 
-  if (project) {
+  if (project && kartela.settled) {
     return (
       <ProjectActionsProvider project={project}>
-        <ProjectProfile />
+        {kartela.on ? (
+          <OwnerProjectPage key={project.id} />
+        ) : (
+          <ProjectProfile />
+        )}
       </ProjectActionsProvider>
     );
   }
@@ -39,7 +49,7 @@ const ProjectPage = () => {
         {PROJECT_ACTIONS.back}
       </Button>
       <LoadState
-        loading={valid && isLoading}
+        loading={valid && (isLoading || (!!project && !kartela.settled))}
         rows={5}
         error={
           !valid

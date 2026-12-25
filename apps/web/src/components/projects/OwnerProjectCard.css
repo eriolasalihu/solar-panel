@@ -1,0 +1,972 @@
+/*
+ * The owner's project page (Kartela): scoped to .opc-shell. Colours are the
+ * owner view's own palette (ACE blue), kept here so the rest of the app is
+ * untouched. Breakpoints measure the content container, not the window.
+ */
+.opc-shell {
+  --opc-bg: #ebf3f9;
+  --opc-ink: #082e4b;
+  --opc-ink-2: #506d82;
+  --opc-line: #deebf3;
+  --opc-surface: #ffffff;
+  --opc-surface-2: #f5fafd;
+  --opc-blue: #075e93;
+  --opc-blue-2: #003d6a;
+  --opc-focus: #189cdf;
+  --opc-done: #188464;
+  --opc-done-soft: #e3f4ee;
+  --opc-cur: #ec922b;
+  --opc-cur-soft: #fff3e0;
+  --opc-cur-ink: #a35a07;
+  --opc-late: #ac3426;
+  --opc-late-soft: #feece8;
+  --opc-info-soft: #e9f4fa;
+  --opc-mint: #76e7cd;
+  --opc-gap: clamp(17px, 2.5vh, 24px);
+  --opc-font-head: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --opc-font-body:
+    'Inter Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --opc-pad: clamp(12px, 1.6vw, 22px);
+  container: owner-card / inline-size;
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--opc-gap);
+  padding: var(--opc-pad);
+  margin: -4px -4px 0;
+  border-radius: 26px;
+  background: var(--opc-bg);
+  color: var(--opc-ink);
+  font-family: var(--opc-font-body);
+  font-size: 14.5px;
+  line-height: 1.42;
+  font-variant-numeric: tabular-nums;
+}
+/* The Kartela's own type; a tab's content (.opc-plain) keeps the app's. */
+.opc-shell :is(h1, h2, h3):not(.opc-plain *),
+.opc-head {
+  font-family: var(--opc-font-head);
+}
+.opc-shell :focus-visible:not(.opc-plain *) {
+  outline: 3px solid var(--opc-focus);
+  outline-offset: 3px;
+}
+.opc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.opc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--opc-blue), var(--opc-blue-2));
+  color: #fff;
+  font: 650 14px/1 var(--opc-font-body);
+  cursor: pointer;
+  box-shadow: 0 3px 8px #003d6a33;
+  text-decoration: none;
+}
+.opc-btn:hover {
+  filter: brightness(1.08);
+}
+.opc-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.opc-btn--ghost {
+  background: var(--opc-info-soft);
+  color: var(--opc-blue-2);
+  box-shadow: none;
+}
+.opc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  color: var(--opc-blue);
+  font: 600 13.5px/1.2 var(--opc-font-body);
+  cursor: pointer;
+  text-decoration: none;
+}
+.opc-link--late {
+  color: var(--opc-late);
+}
+.opc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 6px 8px 6px 2px;
+  border-radius: 10px;
+  font: 600 13.5px/1 var(--opc-font-body);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ---------- Banner ---------- */
+.opc-banner {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 196px;
+  padding: clamp(18px, 2.4cqi, 30px) clamp(18px, 3cqi, 40px);
+  border-radius: 24px;
+  color: #fff;
+  background: linear-gradient(
+    112deg,
+    #032b4a 0%,
+    #034672 38%,
+    #0b527c 64%,
+    #052c4a 100%
+  );
+  box-shadow: 0 10px 26px #0a2e4d33;
+}
+.opc-banner__art {
+  position: absolute;
+  inset: 0 0 0 30%;
+  width: 70%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+  pointer-events: none;
+}
+.opc-banner__text,
+.opc-banner__meter {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.opc-banner .opc-back {
+  color: #ffffffd9;
+  margin-bottom: 10px;
+}
+.opc-banner .opc-back:hover {
+  color: #fff;
+  background: #ffffff14;
+}
+.opc-title {
+  margin: 0;
+  font-size: clamp(31px, 3.6cqi, 48px);
+  font-weight: 780;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+.opc-client {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  color: #ffffffbf;
+  font-size: 14px;
+}
+.opc-client__who {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.opc-client__who svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.opc-client b {
+  color: #fff;
+  font-weight: 650;
+}
+.opc-code {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffffff38;
+  background: #ffffff14;
+  color: #fff;
+  font: 650 12px/1.2 var(--opc-font-body);
+  letter-spacing: 0.04em;
+}
+.opc-menu {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+.opc-menu .mantine-ActionIcon-root {
+  border-radius: 11px;
+  background: #ffffff1f;
+  border: 1px solid #ffffff30;
+  color: #fff;
+}
+
+/* The ring: overall work. */
+.opc-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(125px, 13cqi, 182px);
+  aspect-ratio: 1;
+  margin-right: clamp(0px, 2cqi, 24px);
+}
+.opc-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.opc-ring__val {
+  font: 780 clamp(24px, 2.6cqi, 34px) / 1 var(--opc-font-head);
+  color: #fff;
+}
+.opc-ring__sub {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffffcc;
+}
+.opc-ring__track {
+  stroke: #78aad259;
+}
+.opc-ring__fill {
+  transition: stroke-dasharray 0.7s ease;
+}
+
+/* ---------- Cards ---------- */
+.opc-card {
+  min-width: 0;
+  border-radius: 21px;
+  background: linear-gradient(160deg, #fdfeff, var(--opc-surface-2));
+  box-shadow:
+    inset 0 0 0 1px #f4faff,
+    inset -1px -2px 1px #cbdce880,
+    0 2px 3px #1239590b,
+    3px 5px 12px #173b581a,
+    -2px -3px 8px #ffffffba;
+}
+
+/* ---------- Facts ---------- */
+.opc-facts {
+  display: grid;
+  grid-template-columns: 1.78fr 1fr 1fr;
+  gap: var(--opc-gap);
+  align-items: stretch;
+}
+.opc-action {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(18px, 2cqi, 26px);
+}
+.opc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.opc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--opc-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.opc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  background: var(--opc-info-soft);
+  color: var(--opc-blue-2);
+  white-space: nowrap;
+}
+.opc-pill--late {
+  background: var(--opc-late-soft);
+  color: var(--opc-late);
+}
+.opc-pill--ok,
+.opc-pill--done {
+  background: var(--opc-done-soft);
+  color: var(--opc-done);
+}
+.opc-pill--wait {
+  background: var(--opc-cur-soft);
+  color: var(--opc-cur-ink);
+}
+.opc-action__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  flex: 1;
+}
+.opc-action__text {
+  margin: 0;
+  font: 750 clamp(23px, 2.3cqi, 33px) / 1.15 var(--opc-font-head);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.opc-action__text--quiet {
+  color: var(--opc-ink-2);
+}
+.opc-steps {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #e8f0f6;
+  color: var(--opc-ink-2);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.opc-fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: clamp(18px, 2cqi, 26px);
+}
+.opc-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--opc-info-soft);
+  color: var(--opc-blue);
+}
+.opc-fact__label {
+  color: var(--opc-ink-2);
+  font-size: 14px;
+}
+.opc-fact__value {
+  font: 750 clamp(23px, 2.2cqi, 32px) / 1.1 var(--opc-font-head);
+  letter-spacing: -0.01em;
+}
+.opc-fact__value--quiet {
+  color: var(--opc-ink-2);
+  font-size: clamp(19px, 1.8cqi, 24px);
+}
+
+/* ---------- Phases ---------- */
+.opc-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 4px -6px;
+}
+.opc-section-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+}
+.opc-section-head span {
+  color: var(--opc-ink-2);
+  font-size: 13.5px;
+}
+.opc-phase-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.opc-phase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-height: 150px;
+  padding: 16px 18px;
+  border: 1px solid transparent;
+  border-radius: 19px;
+  background: linear-gradient(160deg, #fdfeff, var(--opc-surface-2));
+  color: var(--opc-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  box-shadow:
+    inset 0 0 0 1px #f4faff,
+    inset -1px -2px 1px #cbdce880,
+    0 2px 3px #1239590b,
+    3px 5px 12px #173b581a;
+}
+.opc-phase:hover {
+  border-color: #c9dceb;
+}
+.opc-phase--current {
+  border-color: var(--opc-cur);
+  background: linear-gradient(160deg, #fff8ec, var(--opc-cur-soft));
+}
+.opc-phase[aria-pressed='true'] {
+  outline: 2px solid var(--opc-blue);
+  outline-offset: 3px;
+}
+.opc-phase__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.opc-phase__nr {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e6eff6;
+  color: #5d7b91;
+  font: 750 13px/1 var(--opc-font-head);
+}
+.opc-phase--done .opc-phase__nr {
+  background: var(--opc-done);
+  color: #fff;
+}
+.opc-phase--current .opc-phase__nr {
+  background: var(--opc-cur);
+  color: #fff;
+}
+.opc-phase__icon {
+  color: #6b8aa0;
+}
+.opc-phase--current .opc-phase__icon {
+  color: var(--opc-cur);
+}
+.opc-phase__name {
+  flex: 1;
+  font: 700 15px/1.25 var(--opc-font-head);
+  overflow-wrap: anywhere;
+}
+.opc-phase__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--opc-ink-2);
+}
+.opc-phase__meta b {
+  color: var(--opc-ink);
+  font-weight: 700;
+}
+.opc-phase--current .opc-phase__meta {
+  color: var(--opc-cur-ink);
+  font-weight: 650;
+}
+.opc-phase--current .opc-phase__meta b {
+  color: var(--opc-cur-ink);
+}
+.opc-phase__unknown {
+  color: #8aa2b4;
+  font-weight: 600;
+}
+.opc-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: #e1ebf2;
+  overflow: hidden;
+}
+.opc-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: #1f6c9f;
+  transition: width 0.6s ease;
+}
+.opc-phase--done .opc-bar > span {
+  background: var(--opc-done);
+}
+.opc-phase--current .opc-bar {
+  background: #f8dfbd;
+}
+.opc-phase--current .opc-bar > span {
+  background: var(--opc-cur);
+}
+/* Unknown: a dashed, empty track, never a 0% bar. */
+.opc-bar--unknown {
+  background: repeating-linear-gradient(
+    90deg,
+    #e1ebf2 0 6px,
+    transparent 6px 10px
+  );
+}
+.opc-phase__weight {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translate(-50%, -100%);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--opc-ink);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.opc-phase:hover .opc-phase__weight,
+.opc-phase:focus-visible .opc-phase__weight {
+  opacity: 1;
+}
+
+/* ---------- The bottom strip ---------- */
+.opc-nav {
+  display: grid;
+  grid-template-columns: repeat(var(--opc-nav-n, 4), minmax(0, 1fr));
+  gap: 6px;
+  padding: 7px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fbfdff, #f1f7fb);
+  box-shadow:
+    inset 0 0 0 1px #f4faff,
+    0 2px 3px #1239590d,
+    0 8px 22px #173b5826;
+}
+.opc-nav--pinned {
+  position: fixed;
+  bottom: calc(var(--tab-bar, 0px) + 10px + env(safe-area-inset-bottom));
+  z-index: 25;
+}
+.opc-nav-spacer {
+  flex-shrink: 0;
+}
+/* While the strip is pinned, the app's round assistant button sits just
+   above it instead of on its last button (this page only). */
+body:has(.opc-nav--pinned) button[aria-label='Asistenti AI'] {
+  bottom: calc(var(--tab-bar, 0px) + 92px + env(safe-area-inset-bottom));
+}
+.opc-nav__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--opc-ink);
+  font: 600 14px/1.1 var(--opc-font-body);
+  cursor: pointer;
+}
+.opc-nav__btn svg {
+  flex-shrink: 0;
+}
+.opc-nav__btn:hover {
+  background: #e7f0f7;
+}
+.opc-nav__btn[aria-current='true'] {
+  background: linear-gradient(180deg, var(--opc-blue), var(--opc-blue-2));
+  color: #fff;
+  box-shadow: 0 3px 8px #003d6a40;
+}
+.opc-nav--compact .opc-nav__btn {
+  min-height: 44px;
+}
+.opc-badge {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.opc-badge--warning {
+  background: #fdecc8;
+  color: #8a5300;
+}
+.opc-badge--danger {
+  background: #fde0dc;
+  color: var(--opc-late);
+}
+
+/* ---------- Phase detail and section views ---------- */
+
+.opc-detail {
+  padding: clamp(18px, 2cqi, 26px);
+}
+.opc-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.opc-detail__head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+}
+.opc-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 11px;
+  background: #e8f0f6;
+  color: var(--opc-ink);
+  cursor: pointer;
+}
+.opc-plan {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--opc-info-soft);
+  font-size: 13.5px;
+}
+.opc-tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.opc-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border-top: 1px solid var(--opc-line);
+  font-size: 14px;
+}
+.opc-task__label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opc-task__code {
+  color: var(--opc-ink-2);
+  font-weight: 600;
+}
+.opc-task__state {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--opc-ink-2);
+}
+.opc-task--DONE .opc-task__state,
+.opc-task--DONE svg {
+  color: var(--opc-done);
+}
+.opc-task--PARTIAL .opc-task__state,
+.opc-task--PARTIAL svg {
+  color: var(--opc-cur-ink);
+}
+.opc-empty {
+  padding: 18px 4px;
+  color: var(--opc-ink-2);
+}
+/* An open tab: the profile's own content, looking as it does there. */
+.opc-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.opc-tab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.opc-tab__actions:empty {
+  display: none;
+}
+/* Undo the Kartela's own type and numbers for the profile's content. */
+.opc-shell .opc-plain {
+  font-family:
+    'Plus Jakarta Sans Variable',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: normal;
+}
+
+/* ---------- Expanded header ---------- */
+.opc-xhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.opc-xhead .opc-back {
+  color: var(--opc-ink-2);
+}
+.opc-xhead .opc-back:hover {
+  background: #dfeaf3;
+  color: var(--opc-ink);
+}
+.opc-xhead__sep {
+  width: 1px;
+  height: 24px;
+  background: #c8d9e6;
+}
+.opc-xhead h1 {
+  margin: 0;
+  font-size: clamp(21px, 2cqi, 26px);
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.opc-xnav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opc-xnav .opc-nav {
+  flex: 1;
+}
+.opc-xnav .opc-btn {
+  min-height: 48px;
+  white-space: nowrap;
+}
+.opc-status {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--opc-info-soft);
+  color: var(--opc-ink-2);
+  font-size: 13.5px;
+}
+.opc-status--bad {
+  background: var(--opc-late-soft);
+  color: var(--opc-late);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opc-shell *,
+  .opc-shell *::before,
+  .opc-shell *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Narrower containers ---------- */
+@container owner-card (max-width: 790px) {
+  .opc-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .opc-action {
+    grid-column: 1 / -1;
+  }
+  .opc-fact .opc-icon {
+    display: none;
+  }
+  .opc-phase-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .opc-phase {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'nr name meta'
+      'nr bar bar';
+    align-items: center;
+    gap: 6px 12px;
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  .opc-phase__top {
+    grid-area: nr;
+  }
+  .opc-phase__icon {
+    display: none;
+  }
+  .opc-phase__name {
+    grid-area: name;
+  }
+  .opc-phase__meta {
+    grid-area: meta;
+    gap: 10px;
+  }
+  .opc-phase .opc-bar {
+    grid-area: bar;
+  }
+  .opc-shell:has(.opc-xnav > .opc-btn) .opc-xhead {
+    padding-right: 140px;
+  }
+  .opc-xnav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* «Jep detyrë» moves up beside the heading. */
+  .opc-xnav .opc-btn {
+    position: absolute;
+    top: var(--opc-pad);
+    right: var(--opc-pad);
+  }
+}
+@container owner-card (max-width: 620px) {
+  .opc-shell {
+    --opc-gap: 14px;
+  }
+  .opc-banner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 16px;
+    min-height: 0;
+  }
+  .opc-banner__art {
+    inset: 0;
+    width: 100%;
+  }
+}
+@container owner-card (max-width: 530px) {
+  .opc-nav__btn {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 48px;
+    font-size: 12.5px;
+  }
+  .opc-nav__btn .opc-badge {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 10px);
+  }
+  .opc-title {
+    font-size: 27px;
+  }
+  .opc-ring {
+    width: 82px;
+    margin-right: 0;
+  }
+  .opc-ring__val {
+    font-size: 19px;
+  }
+  .opc-ring__sub {
+    font-size: 10.5px;
+    margin-top: 3px;
+  }
+  .opc-phase {
+    min-height: 48px;
+    padding: 9px 12px;
+  }
+  .opc-action__text {
+    font-size: 22px;
+  }
+  .opc-shell {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Desktop: the whole Kartela fits in one screen above the pinned strip.
+ * Sizes follow the window height as well as the width, so a short laptop
+ * screen gets a shorter banner, cards and phases instead of a page that
+ * runs on behind the strip.
+ */
+@media (min-width: 900px) and (max-height: 1000px) {
+  .opc-shell {
+    --opc-gap: clamp(10px, 1.8vh, 20px);
+  }
+  .opc-banner {
+    min-height: clamp(132px, 24vh, 220px);
+    padding-block: clamp(14px, 3vh, 30px);
+  }
+  .opc-banner .opc-back {
+    margin-bottom: clamp(2px, 0.8vh, 10px);
+  }
+  .opc-title {
+    font-size: clamp(26px, min(3.6cqi, 5.4vh), 48px);
+  }
+  .opc-client {
+    margin-top: clamp(6px, 1.2vh, 12px);
+  }
+  .opc-ring {
+    width: clamp(96px, min(13cqi, 21vh), 182px);
+  }
+  .opc-ring__val {
+    font-size: clamp(20px, min(2.6cqi, 3.8vh), 34px);
+  }
+  .opc-action,
+  .opc-fact {
+    padding: clamp(12px, 2.6vh, 26px) clamp(16px, 2cqi, 26px);
+  }
+  .opc-action {
+    gap: clamp(8px, 1.4vh, 14px);
+  }
+  .opc-action__text {
+    font-size: clamp(20px, min(2.3cqi, 3.8vh), 33px);
+  }
+  .opc-icon {
+    width: clamp(30px, 4.4vh, 40px);
+    height: clamp(30px, 4.4vh, 40px);
+    margin-bottom: clamp(2px, 0.8vh, 10px);
+  }
+  .opc-fact {
+    gap: clamp(2px, 0.6vh, 6px);
+  }
+  .opc-fact__value {
+    font-size: clamp(20px, min(2.2cqi, 3.6vh), 32px);
+  }
+  .opc-btn {
+    min-height: clamp(34px, 4.6vh, 40px);
+  }
+  .opc-phase {
+    min-height: clamp(96px, 16vh, 160px);
+    gap: clamp(6px, 1vh, 10px);
+    padding: clamp(10px, 1.8vh, 16px) 18px;
+  }
+  .opc-nav__btn,
+  .opc-nav--compact .opc-nav__btn {
+    min-height: clamp(38px, 5.4vh, 48px);
+  }
+}
+
+/*
+ * More tabs than fit (a phase has up to nine buttons): on a narrower
+ * screen the strip becomes one row that scrolls sideways.
+ */
+@container owner-card (max-width: 1100px) {
+  .opc-nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .opc-nav::-webkit-scrollbar {
+    display: none;
+  }
+  /* A soft fade at the right edge says there is more to scroll to; the
+     extra room lets the last button scroll clear of it. */
+  .opc-nav--pinned {
+    padding-right: 28px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .opc-nav__btn {
+    flex: 1 0 auto;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+}

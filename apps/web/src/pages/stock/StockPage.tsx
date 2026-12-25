@@ -17,10 +17,16 @@ import {
   IconTruck,
   type Icon,
 } from '@tabler/icons-react';
-import { useState, type ComponentType } from 'react';
+import { useContext, useState, type ComponentType } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { useStockOverview } from '@/api/queries';
-import { BackButton, cx, IconTile } from '@/components/common';
+import {
+  BackButton,
+  cx,
+  IconTile,
+  TopBarCenterSlot,
+} from '@/components/common';
 import {
   CustomsStockTab,
   StockActionsProvider,
@@ -69,7 +75,7 @@ const KIND_PARTS: Record<StockKind, string> = {
   transport: 'Transporti',
 };
 
-/** A part's card when nothing waits there. */
+/** What a part's pill reads out when nothing waits there. */
 const TAB_CALM: Record<StockTab, string> = {
   products: 'Gjithçka mbi minimum',
   requests: 'Asnjë në pritje',
@@ -86,6 +92,60 @@ const TAB_CONTENT: Record<StockTab, ComponentType> = {
   movements: StockMovementsTab,
 };
 
+type KindSwitchProps = {
+  kinds: typeof STOCK_KINDS;
+  kind: StockKind;
+  onChange: (kind: StockKind) => void;
+  /** In the dark top bar (from a tablet up), else on the phone's band. */
+  inBar?: boolean;
+};
+
+/** Which stock: the open one white, the others light on navy. */
+const KindSwitch = ({
+  kinds,
+  kind,
+  onChange,
+  inBar = false,
+}: KindSwitchProps) => (
+  <SegmentedControl
+    size='sm'
+    radius={13}
+    aria-label='Cili stok'
+    // On a phone it takes the band's width, the three side by side.
+    fullWidth={!inBar}
+    classNames={{
+      // Forced (!): Mantine's own track and label colours would
+      // otherwise win and hide the closed ones on the navy.
+      root: inBar
+        ? '!bg-sidebar-hover p-1 ring-1 ring-on-sidebar/10'
+        : '!bg-on-navy/15 max-sm:order-last max-sm:w-full sm:!w-auto',
+      indicator: '!bg-surface',
+      // The reference's switch has no thin lines between the closed ones.
+      control: inBar ? 'before:!hidden' : undefined,
+      label: cx(
+        'py-1.5 !text-on-navy/80 hover:!text-on-navy data-[active]:!text-navy-fg',
+        inBar ? 'px-3 lg:px-5' : 'px-2 sm:px-4',
+      ),
+    }}
+    data={kinds.map(({ value, label, icon: KindIcon }) => ({
+      value,
+      label: (
+        <span className='flex items-center justify-center gap-1.5 text-sm sm:gap-2'>
+          <KindIcon
+            size={16}
+            aria-hidden
+            // In the bar on a tablet the names alone, so it fits.
+            className={cx('min-w-[16px] shrink-0', inBar && 'max-lg:hidden')}
+          />
+          {label}
+        </span>
+      ),
+    }))}
+    value={kind}
+    onChange={(v) => onChange(v as StockKind)}
+  />
+);
+
 // The stock workspace. On top, which stock: the normal one or the customs
 // one ("Stoku doganor", only a place for now: what it holds and how goods
 // move from it to the normal stock is still being decided). The normal
@@ -99,6 +159,9 @@ const StockPage = () => {
   const { tabs, tab, setTab } = useStockTab();
   const { data: overview } = useStockOverview();
   const [helpOpen, setHelpOpen] = useState(false);
+  // From a tablet up the app's dark top bar has a middle for which stock
+  // (Stoku reference); the navy band below is then only for phones.
+  const barCenter = useContext(TopBarCenterSlot);
   // In the address (?stoku=doganor), so a link to a tab (a notification's
   // ?tab=requests) always lands on the normal stock.
   // Transporti (behind TRANSPORTI_V1) shows only to who plans or sees costs.
@@ -119,33 +182,37 @@ const StockPage = () => {
     const param = KIND_PARAM[next];
     setParams(param ? { stoku: param } : {}, { replace: true });
   };
-  // What needs someone, on the tab: low stock, waiting requests, shipments
-  // on the way, damage waiting for a decision.
-  // `says`: what the badge reads out, not a bare number.
-  const counts: Partial<
-    Record<StockTab, { n: number; urgent: boolean; says: string }>
-  > = overview
+  // The number on each part's pill (Stoku reference): how many products,
+  // then what waits (requests to approve, shipments on the way, damage to
+  // decide). `says`: what the pill reads out, not a bare number.
+  type Chip = { n: number; tone: 'warning' | 'info' | 'neutral'; says: string };
+  const waiting = (n: number, tone: Chip['tone'], says: string): Chip => ({
+    n,
+    tone: n > 0 ? tone : 'neutral',
+    says,
+  });
+  const chips: Partial<Record<StockTab, Chip>> = overview
     ? {
         products: {
-          n: overview.belowMinimumCount,
-          urgent: true,
-          says: `${overview.belowMinimumCount} nën minimum`,
+          n: overview.productCount,
+          tone: 'neutral',
+          says: `${overview.productCount} produkte, ${overview.belowMinimumCount} nën minimum`,
         },
-        requests: {
-          n: overview.pendingRequestCount,
-          urgent: true,
-          says: `${overview.pendingRequestCount} presin miratim`,
-        },
-        shipments: {
-          n: overview.inTransitShipmentCount,
-          urgent: false,
-          says: `${overview.inTransitShipmentCount} në rrugë`,
-        },
-        damaged: {
-          n: overview.damagedReportCount,
-          urgent: true,
-          says: `${overview.damagedReportCount} presin vendim`,
-        },
+        requests: waiting(
+          overview.pendingRequestCount,
+          'warning',
+          `${overview.pendingRequestCount} presin miratim`,
+        ),
+        shipments: waiting(
+          overview.inTransitShipmentCount,
+          'info',
+          `${overview.inTransitShipmentCount} në rrugë`,
+        ),
+        damaged: waiting(
+          overview.damagedReportCount,
+          'warning',
+          `${overview.damagedReportCount} presin vendim`,
+        ),
       }
     : {};
 
@@ -157,146 +224,149 @@ const StockPage = () => {
         onChange={(value) => value && setTab(value as StockTab)}
         keepMounted={false}
       >
-        {/* The page's top, after the project page: one card. A navy band
-            with «Kthehu», the title and which stock; under it, on white,
-            the stock's buttons, then (normal stock) its five parts as
-            cards that open them, each saying what waits there. */}
-        <Box
-          component='header'
-          className='mb-4 overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line lg:mb-5'
-        >
-          <Box className='flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy px-5 py-5 text-on-navy sm:px-7 sm:py-6'>
-            <BackButton variant='navy' className='-ml-2' />
+        {/* The page's top (Stoku reference): a slim navy band with
+            «Kthehu», the title and which stock; under it the normal
+            stock's five parts as one white row of pills, each with what
+            waits there, and the stock's buttons on the right. */}
+        <Box component='header' className='mb-4 flex flex-col gap-3 lg:mb-5'>
+          {barCenter && (
+            <>
+              {/* From a tablet up: which stock in the middle of the dark
+                  top bar; the page's title is read out here. */}
+              {createPortal(
+                <KindSwitch
+                  kinds={kinds}
+                  kind={kind}
+                  onChange={setKind}
+                  inBar
+                />,
+                barCenter,
+              )}
+              <Box className='sr-only max-md:hidden'>
+                <Title order={1}>Stoku</Title>
+                <Text>{KIND_SAYS[kind]}</Text>
+              </Box>
+            </>
+          )}
+          {/* One slim row, like the reference's bar: the title on the
+              left, which stock in the middle, help on the right. Under the
+              dark top bar only on a phone. */}
+          <Box
+            className={cx(
+              'flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-card bg-navy px-4 py-2.5 text-on-navy shadow-card sm:px-5',
+              barCenter && 'md:hidden',
+            )}
+          >
+            <BackButton variant='navy' className='-ml-1' />
             <Box className='min-w-0 flex-1'>
               <Title
                 order={1}
-                className='text-2xl font-extrabold leading-tight tracking-tight text-on-navy sm:text-[28px]'
+                className='text-lg font-bold leading-tight text-on-navy'
               >
                 Stoku
               </Title>
-              <Text className='mt-1 text-sm text-on-navy/70'>
-                {KIND_SAYS[kind]}
-              </Text>
+              {/* What this stock is, read out with the title. */}
+              <Text className='sr-only'>{KIND_SAYS[kind]}</Text>
             </Box>
             {/* Which stock: the open one white on the band. */}
-            <SegmentedControl
-              size='sm'
-              radius={13}
-              aria-label='Cili stok'
-              // On a phone it takes the band's width, the three side by side.
-              fullWidth
-              classNames={{
-                // Forced (!): Mantine's own track and label colours would
-                // otherwise win and hide the closed ones on the navy band.
-                root: '!bg-on-navy/15 max-sm:w-full sm:!w-auto',
-                indicator: '!bg-surface',
-                label:
-                  'px-2 py-1.5 !text-on-navy/80 hover:!text-on-navy data-[active]:!text-navy-fg sm:px-4',
-              }}
-              data={kinds.map(({ value, label, icon: KindIcon }) => ({
-                value,
-                label: (
-                  <span className='flex items-center justify-center gap-1.5 text-sm sm:gap-2 sm:text-[15px]'>
-                    <KindIcon
-                      size={17}
-                      aria-hidden
-                      className='min-w-[17px] shrink-0'
-                    />
-                    {label}
-                  </span>
-                ),
-              }))}
-              value={kind}
-              onChange={(v) => setKind(v as StockKind)}
-            />
+            <KindSwitch kinds={kinds} kind={kind} onChange={setKind} />
+            <Box className='flex justify-end lg:flex-1'>
+              <Tooltip label='Si punohet me stokun'>
+                <ActionIcon
+                  size={36}
+                  radius={13}
+                  variant='subtle'
+                  className='!text-on-navy/80 hover:!bg-on-navy/10 hover:!text-on-navy'
+                  aria-label='Ndihmë: si punohet me stokun'
+                  onClick={() => setHelpOpen(true)}
+                >
+                  <IconHelpCircle size={20} />
+                </ActionIcon>
+              </Tooltip>
+            </Box>
           </Box>
 
-          <Box className='px-3 pb-3 pt-3'>
-            <Box className='flex flex-wrap items-center justify-between gap-3 px-0.5'>
-              <Text className='text-[11px] font-bold uppercase tracking-wider text-tertiary'>
-                {KIND_PARTS[kind]}
-              </Text>
-              {/* On a phone the buttons may take two lines, never squeezed. */}
-              <Group
-                gap='xs'
-                className='max-sm:w-full max-sm:[&>.mantine-Button-root]:grow sm:flex-nowrap'
-              >
-                {kind === 'transport' ? (
-                  <TransportHeaderActions />
-                ) : (
-                  <StockHeaderActions customs={kind === 'customs'} />
-                )}
-                <Tooltip label='Si punohet me stokun'>
-                  <ActionIcon
-                    size={36}
-                    radius='xl'
-                    variant='default'
-                    aria-label='Ndihmë: si punohet me stokun'
-                    onClick={() => setHelpOpen(true)}
-                  >
-                    <IconHelpCircle size={18} />
-                  </ActionIcon>
-                </Tooltip>
-              </Group>
-            </Box>
-            {kind === 'normal' && (
+          {/* The pills keep their full width; when the buttons don't fit
+              beside them they move to the next line, on the right. */}
+          <Box className='flex flex-wrap items-center justify-between gap-3'>
+            {kind === 'normal' ? (
               <Box
                 role='tablist'
                 aria-label='Pjesët e stokut'
-                className='-mx-1 mt-3 flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:none] sm:grid sm:grid-cols-5 [&::-webkit-scrollbar]:hidden'
+                className='flex max-w-full gap-1 overflow-x-auto rounded-[16px] bg-surface p-1 shadow-card [scrollbar-width:none] dark:ring-1 dark:ring-line [&::-webkit-scrollbar]:hidden'
               >
                 {tabs.map(({ value, label, icon: TabIcon }) => {
-                  const count = counts[value];
+                  const count = chips[value];
                   const open = value === tab;
-                  const waits = Boolean(count && count.n > 0);
                   return (
                     <UnstyledButton
                       key={value}
                       role='tab'
                       aria-selected={open}
+                      aria-label={`${label}, ${count?.says ?? TAB_CALM[value]}`}
                       onClick={() => setTab(value)}
                       className={cx(
-                        'flex min-w-[150px] flex-1 flex-col gap-1.5 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-w-0',
+                        'flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                         open
-                          ? 'bg-primary-soft ring-2 ring-primary'
-                          : 'bg-surface ring-1 ring-line hover:-translate-y-px hover:shadow-card',
+                          ? 'bg-navy text-on-navy shadow-card'
+                          : 'text-default hover:bg-surface-hover',
                       )}
                     >
-                      <span className='flex min-w-0 items-center gap-2'>
-                        <TabIcon
-                          size={18}
+                      <TabIcon size={17} aria-hidden className='shrink-0' />
+                      <span className='whitespace-nowrap'>{label}</span>
+                      {count && (
+                        <span
                           aria-hidden
                           className={cx(
-                            'shrink-0',
-                            open ? 'text-primary-fg' : 'text-secondary',
-                          )}
-                        />
-                        <span
-                          className={cx(
-                            'min-w-0 truncate text-sm font-semibold leading-snug',
-                            open ? 'text-primary-fg' : 'text-default',
+                            'min-w-[22px] rounded-full px-1.5 py-px text-center text-[11.5px] font-bold tabular-nums',
+                            open
+                              ? 'bg-on-navy/20 text-on-navy'
+                              : count.tone === 'warning'
+                                ? 'bg-warning-soft text-warning-fg'
+                                : count.tone === 'info'
+                                  ? 'bg-info-soft text-info-fg'
+                                  : 'bg-surface-muted text-secondary',
                           )}
                         >
-                          {label}
+                          {count.n}
                         </span>
-                      </span>
-                      <span
-                        className={cx(
-                          'text-xs',
-                          waits && count
-                            ? count.urgent
-                              ? 'font-semibold text-warning-fg'
-                              : 'font-semibold text-info-fg'
-                            : 'text-tertiary',
-                        )}
-                      >
-                        {waits && count ? count.says : TAB_CALM[value]}
-                      </span>
+                      )}
                     </UnstyledButton>
                   );
                 })}
               </Box>
+            ) : (
+              <Text className='text-[11px] font-bold uppercase tracking-wider text-tertiary'>
+                {KIND_PARTS[kind]}
+              </Text>
             )}
+            {/* On a phone the buttons may take two lines, never squeezed. */}
+            <Group
+              gap='xs'
+              className='ml-auto max-sm:w-full max-sm:[&>.mantine-Button-root]:grow sm:flex-nowrap'
+            >
+              {kind === 'transport' ? (
+                <TransportHeaderActions />
+              ) : (
+                <StockHeaderActions customs={kind === 'customs'} />
+              )}
+              {/* Under the dark top bar the guide opens from here, a
+                  square beside «…» (on a phone it stays on the band). */}
+              {barCenter && (
+                <Tooltip label='Si punohet me stokun'>
+                  <ActionIcon
+                    size={36}
+                    radius={13}
+                    variant='default'
+                    className='max-md:!hidden'
+                    aria-label='Ndihmë: si punohet me stokun'
+                    onClick={() => setHelpOpen(true)}
+                  >
+                    <IconHelpCircle size={18} aria-hidden />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+            </Group>
           </Box>
         </Box>
         {kind === 'normal' ? (

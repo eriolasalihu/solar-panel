@@ -8,6 +8,11 @@ type FilterPillsProps<T extends string> = {
   size?: 'md' | 'lg';
   /** Wrap onto a second line instead of scrolling (a narrow column). */
   wrap?: boolean;
+  /**
+   * 'soft': smaller pills on a light tint with no ring, the picked one
+   * navy (inside a white card, e.g. the products' toolbar).
+   */
+  look?: 'default' | 'soft';
 };
 
 // Each option is its own white pill; the picked one is filled with the
@@ -23,6 +28,13 @@ const PILL_CLASSES = {
 const PILL_LG_CLASSES = {
   ...PILL_CLASSES,
   label: `${PILL_CLASSES.label} max-md:!h-11 max-md:!text-[15px]`,
+};
+
+const PILL_SOFT_CLASSES = {
+  ...PILL_CLASSES,
+  root: '!gap-2 !overflow-visible !rounded-none !bg-transparent !p-0',
+  label:
+    '!flex !h-8 items-center !rounded-full bg-surface-muted !px-3.5 !py-0 !text-[13px] !font-semibold !text-default transition-colors hover:bg-surface-hover max-md:!h-9 data-[active]:!bg-navy data-[active]:!text-on-navy',
 };
 
 const pillData = <T extends string>(options: FilterPillsProps<T>['options']) =>
@@ -49,8 +61,14 @@ function FilterPills<T extends string>({
   onChange,
   size = 'md',
   wrap = false,
+  look = 'default',
 }: FilterPillsProps<T>) {
-  const classes = size === 'lg' ? PILL_LG_CLASSES : PILL_CLASSES;
+  const classes =
+    look === 'soft'
+      ? PILL_SOFT_CLASSES
+      : size === 'lg'
+        ? PILL_LG_CLASSES
+        : PILL_CLASSES;
   if (wrap) {
     return (
       <SegmentedControl

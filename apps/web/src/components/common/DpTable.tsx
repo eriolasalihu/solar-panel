@@ -32,6 +32,12 @@ type DpTableProps<T> = {
    * screens through their header `className`.
    */
   stickyHeader?: boolean;
+  /**
+   * Inside a card of its own (a toolbar above it): from `md` up no frame
+   * of the table's own, a tinted header row and, on clickable rows, a
+   * chevron at the end. Phones keep their cards.
+   */
+  embedded?: boolean;
 };
 
 type RowActionsProps<T> = Pick<
@@ -84,15 +90,24 @@ const STICKY_OFFSET = 'calc(66px + env(safe-area-inset-top))';
 const TableFrame = ({
   sticky,
   minWidth,
+  embedded,
   children,
 }: {
   sticky: boolean;
   minWidth: number;
+  embedded: boolean;
   children: ReactNode;
 }) =>
-  // A white card with soft corners and shadow around the table. Sticky
-  // headers need visible overflow, so that frame only rounds.
-  sticky ? (
+  // Embedded: the card around it is the page's. Otherwise a white card
+  // with soft corners and shadow around the table; sticky headers need
+  // visible overflow, so that frame only rounds.
+  embedded ? (
+    <Box className='mt-3 hidden md:block'>
+      <Table.ScrollContainer minWidth={minWidth}>
+        {children}
+      </Table.ScrollContainer>
+    </Box>
+  ) : sticky ? (
     <Box className='mt-4 hidden rounded-card bg-surface shadow-card md:block dark:ring-1 dark:ring-line'>
       {children}
     </Box>
@@ -124,9 +139,12 @@ function DpTable<T>({
   rowLabel,
   mobileRow,
   stickyHeader = false,
+  embedded = false,
 }: DpTableProps<T>): ReactElement {
   const hasActions = Boolean(onEdit || onDelete || rowActions);
-  const colSpan = headers.length + (hasActions ? 1 : 0);
+  // The chevron column of an embedded table with clickable rows.
+  const chevron = embedded && Boolean(onRowClick);
+  const colSpan = headers.length + (hasActions ? 1 : 0) + (chevron ? 1 : 0);
   const [titleHeader, ...detailHeaders] = headers;
 
   const renderCell = (row: T, header: TableHeader<T>): ReactNode =>
@@ -250,7 +268,7 @@ function DpTable<T>({
       </Box>
 
       {/* Tablet and up: table */}
-      <TableFrame sticky={stickyHeader} minWidth={minWidth}>
+      <TableFrame sticky={stickyHeader} minWidth={minWidth} embedded={embedded}>
         <Table
           borderColor='rgb(var(--c-line))'
           verticalSpacing='sm'
@@ -259,13 +277,19 @@ function DpTable<T>({
           stickyHeaderOffset={STICKY_OFFSET}
           className='w-full bg-surface'
         >
-          <Table.Thead className='!bg-surface text-caption text-secondary'>
+          <Table.Thead
+            className={cx(
+              'text-caption text-secondary',
+              embedded ? '!bg-surface-muted' : '!bg-surface',
+            )}
+          >
             <Table.Tr>
               {headers.map((header) => (
                 <Table.Th
                   key={String(header.key)}
                   className={cx(
-                    'px-[18px] py-3.5 font-semibold',
+                    'px-[18px] font-semibold',
+                    embedded ? 'py-2.5' : 'py-3.5',
                     header.className,
                   )}
                 >
@@ -275,6 +299,11 @@ function DpTable<T>({
               {hasActions && (
                 <Table.Th className='px-[18px] py-3.5 text-right font-semibold'>
                   Veprimet
+                </Table.Th>
+              )}
+              {chevron && (
+                <Table.Th className='w-12 px-[18px] py-3'>
+                  <span className='sr-only'>Hap</span>
                 </Table.Th>
               )}
             </Table.Tr>
@@ -300,7 +329,11 @@ function DpTable<T>({
                   {headers.map((header) => (
                     <Table.Td
                       key={String(header.key)}
-                      className={cx('px-[18px] py-4', header.className)}
+                      className={cx(
+                        'px-[18px]',
+                        embedded ? 'py-3' : 'py-4',
+                        header.className,
+                      )}
                     >
                       {renderCell(row, header)}
                     </Table.Td>
@@ -312,6 +345,15 @@ function DpTable<T>({
                         onEdit={onEdit}
                         onDelete={onDelete}
                         rowActions={rowActions}
+                      />
+                    </Table.Td>
+                  )}
+                  {chevron && (
+                    <Table.Td className='w-12 px-[18px] py-3 text-right'>
+                      <IconChevronRight
+                        size={18}
+                        aria-hidden
+                        className='inline-block text-tertiary'
                       />
                     </Table.Td>
                   )}
