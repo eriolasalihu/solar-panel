@@ -1,7 +1,16 @@
 import { Box, Tabs } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { DpPageHeader, EmptyState, PageLoader } from '@/components/common';
+import {
+  BAR_TAB,
+  BAR_TABS_LIST,
+  cx,
+  DpPageHeader,
+  EmptyState,
+  PageLoader,
+  TopBarCenterSlot,
+} from '@/components/common';
 import { ROUTE_PATHS } from '@/routes/paths';
 import { useOfertatMe } from '../queries';
 import { LIMIT_TABS, OFERTAT_PATHS, PAGE_TABS } from '../routes';
@@ -27,6 +36,12 @@ export const OfertatGate = ({ children }: { children: ReactNode }) => {
   return children;
 };
 
+/** The page tabs' short names, for the dark bar on a tablet. */
+const SHORT: Record<string, string> = {
+  [OFERTAT_PATHS.LIMITS]: 'Kufijtë',
+  [OFERTAT_PATHS.REPORT]: 'Raporti',
+};
+
 /** The page tab a path belongs to. */
 const pageTabOf = (pathname: string) =>
   pathname.startsWith(OFERTAT_PATHS.LIMITS)
@@ -38,6 +53,9 @@ const pageTabOf = (pathname: string) =>
 /**
  * The frame of every Ofertat page: the title, the page tabs (Ofertat ·
  * Kufijtë e rojës · Raporti i rojës) and, under Kufijtë, its four sub-tabs.
+ * From a tablet up the page tabs sit in the middle of the dark top bar,
+ * like Stoku's switch (a tablet shows their short names); on a phone they
+ * stay under the title.
  * The limits pages and the report open to who may see them (viewLimits).
  */
 export const OfertatShell = ({
@@ -62,6 +80,30 @@ export const OfertatShell = ({
     [...LIMIT_TABS].reverse().find((t) => pathname.startsWith(t.path))?.path ??
     OFERTAT_PATHS.LIMITS;
   const closed = pageTab !== OFERTAT_PATHS.LIST && !me.can.viewLimits;
+  const barCenter = useContext(TopBarCenterSlot);
+  const pageTabs = (
+    <Tabs.List
+      aria-label='Pjesët e Ofertave'
+      className={barCenter ? BAR_TABS_LIST : undefined}
+    >
+      {tabs.map((t) => (
+        <Tabs.Tab
+          key={t.path}
+          value={t.path}
+          className={barCenter ? BAR_TAB : undefined}
+        >
+          {barCenter && SHORT[t.path] ? (
+            <>
+              <span className='max-lg:hidden'>{t.label}</span>
+              <span className='lg:hidden'>{SHORT[t.path]}</span>
+            </>
+          ) : (
+            t.label
+          )}
+        </Tabs.Tab>
+      ))}
+    </Tabs.List>
+  );
 
   return (
     <Box>
@@ -77,15 +119,9 @@ export const OfertatShell = ({
           if (v) void navigate(v);
         }}
         keepMounted={false}
-        className='mb-5'
+        className={cx(!barCenter && 'mb-5')}
       >
-        <Tabs.List>
-          {tabs.map((t) => (
-            <Tabs.Tab key={t.path} value={t.path}>
-              {t.label}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
+        {barCenter ? createPortal(pageTabs, barCenter) : pageTabs}
       </Tabs>
       {pageTab === OFERTAT_PATHS.LIMITS && !closed && (
         <Tabs

@@ -8,8 +8,8 @@ import { TopBarSlot } from './topBarSlot';
 export type Crumb = { label: string; to?: string };
 
 /**
- * Where the page is, in the app's top bar from a tablet up: the parents
- * as links, the page itself in bold, then whatever `children` adds (a
+ * Where the page is, in the app's dark top bar from a tablet up: the
+ * parents as quiet links, the page itself in bold, then whatever `children` adds (a
  * status). Without it the bar shows the open menu item's name. A phone's
  * bar has the brand instead, so the page keeps its own title there.
  */
@@ -30,7 +30,7 @@ export const PageCrumbs = ({
     >
       <Box
         component='ol'
-        className='m-0 flex min-w-0 list-none items-center gap-1.5 p-0 text-[15px]'
+        className='m-0 flex min-w-0 list-none items-center gap-1 p-0 text-sm'
       >
         {items.map((c, i) => {
           const last = i === items.length - 1;
@@ -40,14 +40,14 @@ export const PageCrumbs = ({
                 <IconChevronRight
                   size={14}
                   aria-hidden
-                  className='shrink-0 text-tertiary'
+                  className='shrink-0 text-sidebar-muted'
                 />
               )}
               <li className={last ? 'min-w-0' : 'shrink-0'}>
                 {c.to && !last ? (
                   <Link
                     to={c.to}
-                    className='rounded-md px-1 py-0.5 text-secondary no-underline transition-colors hover:bg-surface-hover hover:text-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+                    className='rounded-md px-1.5 py-1 text-on-sidebar/80 no-underline transition-colors hover:bg-sidebar-hover hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
                   >
                     {c.label}
                   </Link>
@@ -56,8 +56,8 @@ export const PageCrumbs = ({
                     aria-current={last ? 'page' : undefined}
                     className={
                       last
-                        ? 'block truncate px-1 font-semibold text-navy-fg'
-                        : 'px-1 text-secondary'
+                        ? 'block truncate px-1.5 font-semibold text-on-primary'
+                        : 'px-1.5 text-on-sidebar/80'
                     }
                   >
                     {c.label}

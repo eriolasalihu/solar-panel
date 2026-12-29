@@ -40,7 +40,7 @@ import {
   type SearchModule,
   type SearchResult,
 } from '@/interfaces';
-import { TOP_BAR_CONTROL } from '@/components/common';
+import { cx, TOP_BAR_CONTROL } from '@/components/common';
 import { useIsLogistics } from '@/hooks';
 import { searchPath } from '@/routes/paths';
 import { SearchResultRow, useSearchRecent } from '@/components/search';
@@ -361,8 +361,12 @@ const SearchPanel = ({
  * phone an icon that opens it full screen. Closes on a new page, and on a
  * phone also when anything in the app's top bar is tapped (the menu, the
  * bell, the profile), which then does its own thing.
+ *
+ * `tone='navy'`: in the dark top bar, a dark box; on a tablet only the
+ * magnifier, so the bar keeps its room.
  */
-const GlobalSearch = () => {
+const GlobalSearch = ({ tone = 'bar' }: { tone?: 'bar' | 'navy' }) => {
+  const navy = tone === 'navy';
   const [opened, { open, close }] = useDisclosure(false);
   const phone = useMediaQuery('(max-width: 47.99em)') ?? false;
   const os = useOs();
@@ -451,13 +455,31 @@ const GlobalSearch = () => {
             onClick={open}
             aria-haspopup='dialog'
             aria-label='Kërko në aplikacion'
-            className={`${TOP_BAR_CONTROL} flex h-10 w-[220px] items-center gap-2 pl-3.5 pr-2 text-tertiary lg:w-[260px]`}
+            className={
+              navy
+                ? 'flex h-10 w-10 items-center justify-center gap-2 rounded-[12px] bg-sidebar-hover text-sidebar-muted ring-1 ring-on-sidebar/10 transition hover:text-on-primary hover:ring-on-sidebar/25 xl:w-[240px] xl:justify-start xl:pl-3.5 xl:pr-2'
+                : `${TOP_BAR_CONTROL} flex h-10 w-[220px] items-center gap-2 pl-3.5 pr-2 text-tertiary lg:w-[260px]`
+            }
           >
             <IconSearch size={17} stroke={1.8} aria-hidden />
-            <Text className='flex-1 truncate text-sm text-tertiary'>
+            <Text
+              className={cx(
+                'flex-1 truncate text-sm',
+                navy ? 'hidden text-sidebar-muted xl:block' : 'text-tertiary',
+              )}
+            >
               Kërko…
             </Text>
-            <Kbd size='xs'>{mac ? '⌘' : 'Ctrl'} K</Kbd>
+            <Kbd
+              size='xs'
+              className={
+                navy
+                  ? 'hidden border-on-sidebar/20 bg-sidebar text-sidebar-muted xl:inline-block'
+                  : undefined
+              }
+            >
+              {mac ? '⌘' : 'Ctrl'} K
+            </Kbd>
           </UnstyledButton>
         </Popover.Target>
         <Popover.Dropdown

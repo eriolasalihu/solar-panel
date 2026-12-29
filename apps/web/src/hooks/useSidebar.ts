@@ -14,22 +14,12 @@ const WORK_PAGES = [
 export const isWorkPage = (pathname: string) =>
   WORK_PAGES.some((re) => re.test(pathname));
 
-/**
- * The pages with no top bar from a tablet up: the work pages (their own
- * header carries «Kthehu»).
- */
-export const hidesTopBar = (pathname: string) => isWorkPage(pathname);
-
-/**
- * Stoku (Stoku reference): from a tablet up the top bar is dark and runs
- * the full width, with which stock in its middle and the sidebar folded to
- * its icons, flush under it.
- */
-export const hasDarkBar = (pathname: string) => /^\/stock\/?$/.test(pathname);
+/** Stoku: its reference shows the sidebar folded to its icons. */
+const isStockHome = (pathname: string) => /^\/stock\/?$/.test(pathname);
 
 /** Where the sidebar folds on its own: the work pages and Stoku. */
 const foldsOnItsOwn = (pathname: string) =>
-  isWorkPage(pathname) || hasDarkBar(pathname);
+  isWorkPage(pathname) || isStockHome(pathname);
 
 /**
  * Whether the sidebar is folded, the edge button's toggle, and `close`

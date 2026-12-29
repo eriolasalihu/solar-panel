@@ -54,20 +54,7 @@ const ListBody = () => {
     r.status === 'E_PRANUAR' || data?.can.prepare || seeCost;
 
   return (
-    <OfertatShell
-      title='Ofertat'
-      action={
-        data?.can.prepare && (
-          <Button
-            component={Link}
-            to={OFERTAT_PATHS.NEW}
-            leftSection={<IconPlus size={16} />}
-          >
-            Ofertë e re
-          </Button>
-        )
-      }
-    >
+    <OfertatShell title='Ofertat'>
       <LoadState
         loading={offers.isPending}
         error={offers.isError ? getApiErrorMessage(offers.error) : null}
@@ -131,34 +118,57 @@ const ListBody = () => {
               ))}
             </Group>
 
-            <Box mt='md'>
-              <FilterPills<Filter>
-                value={filter}
-                onChange={setFilter}
-                options={[
-                  { value: 'all', label: 'Të gjitha', count: data.rows.length },
-                  {
-                    value: 'mine',
-                    label: 'Presin veprimin tim',
-                    count: data.rows.filter(MATCH.mine).length,
-                  },
-                  {
-                    value: 'waiting',
-                    label: 'Presin miratim',
-                    count: data.rows.filter(MATCH.waiting).length,
-                  },
-                  {
-                    value: 'client',
-                    label: 'Te klienti',
-                    count: data.rows.filter(MATCH.client).length,
-                  },
-                  {
-                    value: 'closed',
-                    label: 'Të mbyllura',
-                    count: data.rows.filter(MATCH.closed).length,
-                  },
-                ]}
-              />
+            {/* The filters, and «Ofertë e re» at the end of their row (on
+                a phone under them, the full width). */}
+            <Box
+              mt='md'
+              // The button stays at the right end of the row; when the pills
+              // don't fit they scroll sideways. A phone puts it under them.
+              className='flex items-center gap-3 max-sm:flex-col max-sm:items-stretch'
+            >
+              <Box className='min-w-0 max-w-full sm:flex-1 sm:overflow-hidden'>
+                <FilterPills<Filter>
+                  value={filter}
+                  onChange={setFilter}
+                  options={[
+                    {
+                      value: 'all',
+                      label: 'Të gjitha',
+                      count: data.rows.length,
+                    },
+                    {
+                      value: 'mine',
+                      label: 'Presin veprimin tim',
+                      count: data.rows.filter(MATCH.mine).length,
+                    },
+                    {
+                      value: 'waiting',
+                      label: 'Presin miratim',
+                      count: data.rows.filter(MATCH.waiting).length,
+                    },
+                    {
+                      value: 'client',
+                      label: 'Te klienti',
+                      count: data.rows.filter(MATCH.client).length,
+                    },
+                    {
+                      value: 'closed',
+                      label: 'Të mbyllura',
+                      count: data.rows.filter(MATCH.closed).length,
+                    },
+                  ]}
+                />
+              </Box>
+              {data.can.prepare && (
+                <Button
+                  component={Link}
+                  to={OFERTAT_PATHS.NEW}
+                  leftSection={<IconPlus size={16} />}
+                  className='shrink-0 max-sm:w-full'
+                >
+                  Ofertë e re
+                </Button>
+              )}
             </Box>
 
             <Card mt='md'>

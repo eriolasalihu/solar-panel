@@ -137,8 +137,8 @@ const TrashPage = () => {
 
   return (
     <>
-      {/* The page's band above the content. */}
-      <Box className='-mx-4 -mt-4 mb-4 px-4 py-4 lg:-mx-5 lg:-mt-6 lg:mb-5 lg:px-5 lg:py-5'>
+      {/* The page's band above the content. From md the dark bar names the page, so the band gives up its box (the h1 stays for screen readers). */}
+      <Box className='-mx-4 -mt-4 mb-4 px-4 py-4 md:contents'>
         <DpPageHeader title='Koshi' />
       </Box>
 

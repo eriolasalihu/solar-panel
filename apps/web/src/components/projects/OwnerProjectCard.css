@@ -881,6 +881,18 @@ body:has(.opc-nav--pinned) button[aria-label='Asistenti AI'] {
   }
 }
 
+/* From a tablet up «Kthehu» and «Projektet › …» are in the dark top bar,
+   and the page drops the app's bottom padding: the pinned strip keeps its
+   own room (.opc-nav-spacer), so the padding would only add scroll. */
+@media (min-width: 48em) {
+  .opc-banner .opc-back {
+    display: none;
+  }
+  .mantine-AppShell-main > div:has(.opc-shell) {
+    padding-bottom: 0;
+  }
+}
+
 /*
  * Desktop: the whole Kartela fits in one screen above the pinned strip.
  * Sizes follow the window height as well as the width, so a short laptop

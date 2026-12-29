@@ -5,8 +5,6 @@ import {
   Menu,
   Text,
   UnstyledButton,
-  useComputedColorScheme,
-  useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
@@ -14,8 +12,6 @@ import {
   IconChevronDown,
   IconLogin,
   IconLogout,
-  IconMoon,
-  IconSun,
   IconId,
   IconUserCircle,
   IconUserPlus,
@@ -31,6 +27,7 @@ import { ROUTE_PATHS } from '@/routes/paths';
 import { useAuthStore } from '@/stores';
 import { initials } from '@/utils';
 import { cx } from './cx';
+import ThemeSwitch from './ThemeSwitch';
 
 /**
  * The signed-in person's menu in the header (profile, undo, light/dark,
@@ -46,10 +43,6 @@ const UserMenu = ({ tone = 'bar' }: { tone?: 'bar' | 'navy' }) => {
   const clearSession = useAuthStore((s) => s.clearSession);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // Light/dark lives here, not in the header; Mantine saves the choice and
-  // index.html applies it before the app loads.
-  const { setColorScheme } = useMantineColorScheme();
-  const isDark = useComputedColorScheme('light') === 'dark';
   // "Zhbëj" lives here too; a dot on the avatar says there is something.
   const [undoOpen, undo] = useDisclosure(false);
   const { data: actions } = useUndoActions();
@@ -176,15 +169,8 @@ const UserMenu = ({ tone = 'bar' }: { tone?: 'bar' | 'navy' }) => {
           >
             Zhbëj një veprim
           </Menu.Item>
-          <Menu.Item
-            leftSection={
-              isDark ? <IconSun size={16} /> : <IconMoon size={16} />
-            }
-            closeMenuOnClick={false}
-            onClick={() => setColorScheme(isDark ? 'light' : 'dark')}
-          >
-            {isDark ? 'Pamja e çelët' : 'Pamja e errët'}
-          </Menu.Item>
+          {/* Dark, as the device, or light (not in the top bar). */}
+          <ThemeSwitch />
           <Menu.Divider />
           <Menu.Item
             color='danger'
