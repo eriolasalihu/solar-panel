@@ -1,6 +1,7 @@
 import {
-  Tooltip,
-  UnstyledButton,
+  Box,
+  Menu,
+  Text,
   useMantineColorScheme,
   type MantineColorScheme,
 } from '@mantine/core';
@@ -14,40 +15,46 @@ const SCHEMES: { value: MantineColorScheme; label: string; icon: Icon }[] = [
 ];
 
 /**
- * Dark, as the device, or light: three small buttons on the dark top bar
- * (Stoku reference). The same choice as in the person's menu; Mantine
- * saves it and color-scheme.js applies it before the app loads.
+ * «Pamja» in the person's menu: dark, as the device, or light, three small
+ * buttons in one row. Each is a menu item, so the arrow keys reach them;
+ * picking one keeps the menu open. Mantine saves the choice and
+ * color-scheme.js applies it before the app loads.
  */
 const ThemeSwitch = () => {
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   return (
-    <div
-      role='group'
-      aria-label='Pamja'
-      className='flex items-center gap-0.5 rounded-full bg-sidebar-hover p-1 ring-1 ring-on-sidebar/10'
-    >
-      {SCHEMES.map(({ value, label, icon: SchemeIcon }) => {
-        const on = colorScheme === value;
-        return (
-          <Tooltip key={value} label={label} withArrow openDelay={300}>
-            <UnstyledButton
-              type='button'
-              aria-label={label}
-              aria-pressed={on}
+    <Box className='flex items-center justify-between gap-3 py-1 pl-3 pr-2'>
+      <Text className='text-sm text-default'>Pamja</Text>
+      <Box
+        role='group'
+        aria-label='Pamja'
+        className='flex items-center gap-0.5 rounded-full bg-surface-muted p-1'
+      >
+        {SCHEMES.map(({ value, label, icon: SchemeIcon }) => {
+          const on = colorScheme === value;
+          return (
+            <Menu.Item
+              key={value}
+              // A menu item can't be "checked" (Mantine keeps its role), so
+              // the name says which one is on.
+              aria-label={on ? `${label}, e zgjedhur` : label}
+              data-on={on || undefined}
+              title={label}
+              closeMenuOnClick={false}
               onClick={() => setColorScheme(value)}
               className={cx(
-                'flex h-7 w-7 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+                '!flex !h-7 !w-7 !min-h-0 !items-center !justify-center !rounded-full !p-0',
                 on
-                  ? 'bg-sidebar-active text-on-primary'
-                  : 'text-sidebar-muted hover:text-on-primary',
+                  ? '!bg-navy !text-on-navy'
+                  : '!text-secondary hover:!text-default',
               )}
             >
               <SchemeIcon size={16} stroke={1.8} aria-hidden />
-            </UnstyledButton>
-          </Tooltip>
-        );
-      })}
-    </div>
+            </Menu.Item>
+          );
+        })}
+      </Box>
+    </Box>
   );
 };
 

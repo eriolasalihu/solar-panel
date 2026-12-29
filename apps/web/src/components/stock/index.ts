@@ -65,3 +65,9 @@ export { default as StockProfileModal } from './StockProfileModal';
 export { default as UnitSuffix } from './UnitSuffix';
 export { default as WarehouseField } from './WarehouseField';
 export { storageRows } from './storageRows';
+export {
+  default as StockKindSwitch,
+  KIND_PARAM,
+  STOCK_KINDS,
+  type StockKind,
+} from './StockKindSwitch';

@@ -11,3 +11,10 @@ export const TopBarSlot = createContext<HTMLElement | null>(null);
  * puts which stock is open. Null everywhere else.
  */
 export const TopBarCenterSlot = createContext<HTMLElement | null>(null);
+
+/**
+ * The page's name the dark top bar shows (the open menu item's name), so a
+ * page header with the same title doesn't say it twice. Null on a phone,
+ * whose bar shows the brand instead.
+ */
+export const TopBarTitle = createContext<string | null>(null);

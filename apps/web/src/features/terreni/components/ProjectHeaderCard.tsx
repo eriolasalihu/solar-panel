@@ -18,7 +18,7 @@ import { Link } from 'react-router-dom';
 import { projectPath } from '@/routes/paths';
 import { formatQty } from '@/features/terreni/format';
 import { isRoofTemplate, type ProjectDetail } from '@/features/terreni/shared';
-import { BackButton, HeroPill } from '@/components/common';
+import { HeroPill } from '@/components/common';
 import { inWorkText, ProgressRing } from '@/features/terreni/components';
 
 /** The seven numbers of the strip, in the prototype's order and words. */
@@ -94,9 +94,7 @@ const ProjectHeaderCard = ({
       className='overflow-hidden rounded-card bg-surface shadow-card dark:ring-1 dark:ring-line'
     >
       <div className='flex flex-wrap items-center gap-x-6 gap-y-4 bg-navy px-5 py-5 text-on-navy sm:px-7 sm:py-6'>
-        {/* No top bar here from a tablet up: «Kthehu» (the page before)
-            sits first on the band. */}
-        <BackButton variant='navy' className='-ml-2' />
+        {/* «Kthehu» is in the dark top bar from a tablet up. */}
         {backTo && (
           <ActionIcon
             component={Link}

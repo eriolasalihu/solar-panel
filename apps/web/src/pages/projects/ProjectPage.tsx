@@ -2,7 +2,7 @@ import { Button } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import { useOwnerKartela, useProject } from '@/api/queries';
-import { LoadState } from '@/components/common';
+import { LoadState, PageCrumbs } from '@/components/common';
 import { ProjectActionsProvider, ProjectProfile } from '@/components/projects';
 import { PROJECT_ACTIONS, PROJECT_LOAD_ERRORS } from '@/config';
 import { useRoles } from '@/hooks';
@@ -27,6 +27,13 @@ const ProjectPage = () => {
   if (project && kartela.settled) {
     return (
       <ProjectActionsProvider project={project}>
+        {/* In the dark top bar: «Projektet › Hotel, Deçan». */}
+        <PageCrumbs
+          items={[
+            { label: PROJECT_ACTIONS.back, to: ROUTE_PATHS.PROJECTS },
+            { label: project.title },
+          ]}
+        />
         {kartela.on ? (
           <OwnerProjectPage key={project.id} />
         ) : (

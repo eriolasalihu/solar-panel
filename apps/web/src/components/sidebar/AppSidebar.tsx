@@ -14,7 +14,6 @@ import {
 } from '@/features/finance/nav';
 import { useNavSections, useRoles, useSidebar } from '@/hooks';
 import {
-  BrandMark,
   FinanceMenu,
   isActivePath,
   useFinanceV2Menu,
@@ -63,24 +62,22 @@ const SidebarItem = ({
   );
 
 /**
- * The admin navigation: a navy panel that floats on the page with round
- * corners. Folded, a click anywhere on it opens it. Its colours are the `sidebar` tokens, which have their own
- * values in the dark scheme. The button on its edge folds it to its icons
- * (each with its name on hover, the sections apart by a thin line) and
- * back; the choice is remembered.
+ * The admin navigation: a navy column flush under the dark top bar (which
+ * carries the logo). Folded, a click anywhere on it opens it. Its colours
+ * are the `sidebar` tokens, which have their own values in the dark
+ * scheme. The round button on its edge folds it to its icons (each with its name
+ * on hover, the sections apart by a thin line) and back; the choice is
+ * remembered.
  *
  * Financa: for a Financa-only login (Erza), whose
  * daily work it is, its pages are a section of their own, "Financa", at
  * the top. For everyone else "Financa" opens its pages under it.
- *
- * `flush`: under the dark top bar (Stoku), square against the page's left
- * edge, without the logo (the bar carries it).
  */
-const AppSidebar = ({ flush = false }: { flush?: boolean }) => {
+const AppSidebar = () => {
   const { pathname, search } = useLocation();
   // The stock manager's menu is shorter (useNavSections).
   const navSections = useNavSections();
-  const { isAdmin, isFinanceOnly } = useRoles();
+  const { isFinanceOnly } = useRoles();
   const financeMenu = useFinanceV2Menu();
   // Folds on its own on a work page (useSidebar).
   const { collapsed, toggle } = useSidebar();
@@ -124,24 +121,10 @@ const AppSidebar = ({ flush = false }: { flush?: boolean }) => {
     <Box
       onClick={collapsed ? toggle : undefined}
       className={cx(
-        'relative flex h-full flex-col bg-sidebar text-on-sidebar',
-        flush ? 'py-3' : 'rounded-[24px] py-[22px]',
+        'relative flex h-full flex-col bg-sidebar pb-3 pt-5 text-on-sidebar',
         collapsed ? 'cursor-pointer px-2' : 'px-3.5',
       )}
     >
-      {/* Only admins carry the tag; everyone else just sees the logo. */}
-      {!flush && (
-        <BrandMark
-          on='sidebar'
-          admin={isAdmin}
-          iconOnly={collapsed}
-          className={cx(
-            'pb-3.5 pt-0.5',
-            collapsed ? 'justify-center' : 'px-2.5',
-          )}
-        />
-      )}
-
       <Tooltip
         label={collapsed ? 'Hape menunë' : 'Mbylle menunë'}
         position='right'
@@ -159,10 +142,7 @@ const AppSidebar = ({ flush = false }: { flush?: boolean }) => {
           size={28}
           variant='default'
           // On a phone the panel is off screen: its edge button would peek in.
-          className={cx(
-            'absolute -right-3.5 z-10 shadow-card max-md:!hidden',
-            flush ? 'top-5' : 'top-[74px]',
-          )}
+          className='absolute -right-3.5 top-5 z-10 shadow-card max-md:!hidden'
         >
           {collapsed ? (
             <IconChevronRight size={16} stroke={2} />

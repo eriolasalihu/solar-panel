@@ -11,7 +11,7 @@ import {
 import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Callout, EmptyState, Sheet } from '@/components/common';
+import { Callout, EmptyState, PageCrumbs, Sheet } from '@/components/common';
 import { useIsWide } from '@/hooks';
 import {
   Banner,
@@ -214,6 +214,13 @@ const TerreniProjectPage = () => {
     const ground = available && !isRoof;
     return (
       <Box className='flex flex-col gap-4'>
+        {/* In the dark top bar: «Terreni › Hotel, Deçan». */}
+        <PageCrumbs
+          items={[
+            { label: 'Terreni', to: TERRENI_PATHS.LIST },
+            { label: data.project.title },
+          ]}
+        />
         <ProjectHeaderCard
           backTo={TERRENI_PATHS.LIST}
           detail={
@@ -301,6 +308,13 @@ const TerreniProjectPage = () => {
   return (
     <SketchTemplateContext.Provider value={templateCode ?? undefined}>
       <Box className='flex flex-col gap-4'>
+        {/* In the dark top bar: «Terreni › Hotel, Deçan». */}
+        <PageCrumbs
+          items={[
+            { label: 'Terreni', to: TERRENI_PATHS.LIST },
+            { label: data.project.title },
+          ]}
+        />
         <ProjectHeaderCard
           backTo={TERRENI_PATHS.LIST}
           detail={data}

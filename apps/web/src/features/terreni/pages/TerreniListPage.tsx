@@ -19,7 +19,8 @@ import {
   IconLock,
   IconUsers,
 } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Link,
   useLocation,
@@ -28,6 +29,8 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import {
+  BAR_TAB,
+  BAR_TABS_LIST,
   Callout,
   cx,
   DpPageHeader,
@@ -35,6 +38,7 @@ import {
   DpTable,
   FilterPills,
   LoadState,
+  TopBarCenterSlot,
 } from '@/components/common';
 import { usePagination, useRoles } from '@/hooks';
 import type { TableHeader } from '@/interfaces';
@@ -343,6 +347,8 @@ const TerreniListPage = () => {
   const v2 = Boolean(me.data?.raportiV2);
   const wide = useMediaQuery('(min-width: 75em)') ?? false;
   const split = v2 && wide;
+  // The dark top bar's middle (from a tablet up), where the tabs go.
+  const barCenter = useContext(TopBarCenterSlot);
   const canArchive = v2 && Boolean(me.capabilities.archive);
   const [queueFilter, setQueueFilter] = useState<QueueFilter>('te-gjitha');
   const queueItems = queue.data?.items ?? [];
@@ -515,92 +521,103 @@ const TerreniListPage = () => {
     );
   }
 
-  return (
-    <Box className='flex flex-col gap-[18px]'>
-      <DpPageHeader
-        title='Terreni'
-        description={
-          tab === 'arkivi'
-            ? 'Çdo raport nga terreni ruhet këtu. Gjeje sipas ditës, projektit, fazës ose numrit.'
-            : v2 && canReview && today && queue.data
-              ? `${formatWorkDay(today)} · ${queueLine(queueItems)}`
-              : undefined
-        }
-        aside={
-          <span className='flex items-center gap-2'>
-            <LiveChip live={live} />
-            {offline.pending > 0 && (
-              <Chip tone='warning'>
-                Në pritje për dërgim ({offline.pending})
-              </Chip>
-            )}
-          </span>
-        }
-        action={
-          <>
-            {isAdmin && (
-              <Button
-                variant='default'
-                component={Link}
-                to={ROUTE_PATHS.USERS}
-                leftSection={<IconUsers size={16} aria-hidden />}
-              >
-                Punëtorët
-              </Button>
-            )}
-            {me.capabilities.report && (
-              <Button
-                leftSection={<IconPlus size={16} aria-hidden />}
-                onClick={() => setPicking(true)}
-              >
-                Raport ditor
-              </Button>
-            )}
-          </>
-        }
-      />
-
-      <Tabs value={tab} onChange={setTab} keepMounted={false}>
-        <Tabs.List>
-          {canReview && (
-            <Tabs.Tab
-              value='shqyrtim'
-              leftSection={
-                <IconClipboardText
-                  size={16}
-                  aria-hidden
-                  className='max-sm:hidden'
-                />
-              }
-            >
-              Për shqyrtim ({queueCount})
-            </Tabs.Tab>
-          )}
+  // The page's parts, one row of tabs. From a tablet up they sit in the
+  // middle of the dark top bar, like Stoku's Normal/Doganor/Transporti
+  // (the open one white); on a phone under the header, as before. In the
+  // bar a tablet gets the short names, without icons.
+  const tabList = (inBar: boolean) => {
+    const long = inBar ? 'max-lg:hidden' : 'max-sm:hidden';
+    const short = inBar ? 'lg:hidden' : 'sm:hidden';
+    const tabClass = inBar ? BAR_TAB : undefined;
+    return (
+      <Tabs.List
+        aria-label='Pjesët e Terrenit'
+        className={inBar ? BAR_TABS_LIST : undefined}
+      >
+        {canReview && (
           <Tabs.Tab
-            value='terren'
+            value='shqyrtim'
+            className={tabClass}
             leftSection={
-              <IconHelmet size={16} aria-hidden className='max-sm:hidden' />
+              <IconClipboardText size={16} aria-hidden className={long} />
             }
           >
-            <span className='max-sm:hidden'>Projektet në terren</span>
-            <span className='sm:hidden'>Në terren</span> ({rows.length})
+            <span className={long}>Për shqyrtim</span>
+            <span className={short}>Shqyrtim</span> ({queueCount})
           </Tabs.Tab>
-          {canArchive && (
-            <Tabs.Tab
-              value='arkivi'
-              aria-label='Arkivi i raporteve'
-              leftSection={
-                <IconArchive size={16} aria-hidden className='max-sm:hidden' />
-              }
-            >
-              <span className='max-sm:hidden'>Arkivi i raporteve</span>
-              <span className='sm:hidden'>Arkivi</span>
-            </Tabs.Tab>
-          )}
-        </Tabs.List>
+        )}
+        <Tabs.Tab
+          value='terren'
+          className={tabClass}
+          leftSection={<IconHelmet size={16} aria-hidden className={long} />}
+        >
+          <span className={long}>Projektet në terren</span>
+          <span className={short}>Në terren</span> ({rows.length})
+        </Tabs.Tab>
+        {canArchive && (
+          <Tabs.Tab
+            value='arkivi'
+            aria-label='Arkivi i raporteve'
+            className={tabClass}
+            leftSection={<IconArchive size={16} aria-hidden className={long} />}
+          >
+            <span className={long}>Arkivi i raporteve</span>
+            <span className={short}>Arkivi</span>
+          </Tabs.Tab>
+        )}
+      </Tabs.List>
+    );
+  };
+
+  return (
+    <Tabs value={tab} onChange={setTab} keepMounted={false}>
+      <Box className='flex flex-col gap-[18px]'>
+        <DpPageHeader
+          title='Terreni'
+          description={
+            tab === 'arkivi'
+              ? 'Çdo raport nga terreni ruhet këtu. Gjeje sipas ditës, projektit, fazës ose numrit.'
+              : v2 && canReview && today && queue.data
+                ? `${formatWorkDay(today)} · ${queueLine(queueItems)}`
+                : undefined
+          }
+          aside={
+            <span className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+              <LiveChip live={live} />
+              {offline.pending > 0 && (
+                <Chip tone='warning'>
+                  Në pritje për dërgim ({offline.pending})
+                </Chip>
+              )}
+            </span>
+          }
+          action={
+            <>
+              {isAdmin && (
+                <Button
+                  variant='default'
+                  component={Link}
+                  to={ROUTE_PATHS.USERS}
+                  leftSection={<IconUsers size={16} aria-hidden />}
+                >
+                  Punëtorët
+                </Button>
+              )}
+              {me.capabilities.report && (
+                <Button
+                  leftSection={<IconPlus size={16} aria-hidden />}
+                  onClick={() => setPicking(true)}
+                >
+                  Raport ditor
+                </Button>
+              )}
+            </>
+          }
+        />
+        {barCenter ? createPortal(tabList(true), barCenter) : tabList(false)}
 
         {canArchive && (
-          <Tabs.Panel value='arkivi' className='mt-[18px]'>
+          <Tabs.Panel value='arkivi'>
             {archiveDay ? (
               <ArchiveTab
                 date={archiveDay}
@@ -613,7 +630,7 @@ const TerreniListPage = () => {
           </Tabs.Panel>
         )}
 
-        <Tabs.Panel value='shqyrtim' className='mt-[18px]'>
+        <Tabs.Panel value='shqyrtim'>
           {v2 ? (
             <LoadState
               loading={queue.isLoading}
@@ -682,10 +699,7 @@ const TerreniListPage = () => {
           )}
         </Tabs.Panel>
 
-        <Tabs.Panel
-          value='terren'
-          className='mt-[18px] flex flex-col gap-[18px]'
-        >
+        <Tabs.Panel value='terren' className='flex flex-col gap-[18px]'>
           {missing.length > 0 && (
             <Banner tone='info'>
               <b>Ende pa raport sot (afati {REPORT_DEADLINE})</b>
@@ -787,34 +801,34 @@ const TerreniListPage = () => {
             </div>
           )}
         </Tabs.Panel>
-      </Tabs>
 
-      <RoofNoticeModal project={roof} onClose={() => setRoof(null)} />
-      <PickProjectModal
-        rows={rows}
-        opened={picking}
-        onClose={() => setPicking(false)}
-      />
-      {archiveId && (
-        <ReviewPanel
-          report={review.data ?? null}
-          loading={review.isLoading}
-          capabilities={me.capabilities}
-          onClose={closeArchiveReport}
-          onDecided={closeArchiveReport}
+        <RoofNoticeModal project={roof} onClose={() => setRoof(null)} />
+        <PickProjectModal
+          rows={rows}
+          opened={picking}
+          onClose={() => setPicking(false)}
         />
-      )}
-      {!split && !archiveId && (
-        <ReviewPanel
-          report={reviewId ? (queued ?? review.data ?? null) : null}
-          loading={Boolean(reviewId) && !queued && review.isLoading}
-          capabilities={me.capabilities}
-          onClose={closeReview}
-          pager={pager}
-          onDecided={v2 ? afterDecision : undefined}
-        />
-      )}
-    </Box>
+        {archiveId && (
+          <ReviewPanel
+            report={review.data ?? null}
+            loading={review.isLoading}
+            capabilities={me.capabilities}
+            onClose={closeArchiveReport}
+            onDecided={closeArchiveReport}
+          />
+        )}
+        {!split && !archiveId && (
+          <ReviewPanel
+            report={reviewId ? (queued ?? review.data ?? null) : null}
+            loading={Boolean(reviewId) && !queued && review.isLoading}
+            capabilities={me.capabilities}
+            onClose={closeReview}
+            pager={pager}
+            onDecided={v2 ? afterDecision : undefined}
+          />
+        )}
+      </Box>
+    </Tabs>
   );
 };
 

@@ -1,4 +1,5 @@
 import { Box, Text } from '@mantine/core';
+import type { ReactNode } from 'react';
 import { Callout, cx } from '@/components/common';
 import { CALENDAR_TEXT } from '@/config';
 import type { CalendarState } from '@/hooks';
@@ -19,6 +20,8 @@ type CalendarTabProps = {
   calendar: CalendarState;
   onAdd: (day: string) => void;
   onEdit: (item: ICalendarItem) => void;
+  /** The page's "add" button, at the end of the toolbar. */
+  action?: ReactNode;
 };
 
 /** Every item of the shown range once (multi-day items sit on many days). */
@@ -60,7 +63,7 @@ const Legend = () => (
  * "Kalendari": the toolbar, the colour filter, then the month grid with
  * the selected day beside it, the week, or the list.
  */
-const CalendarTab = ({ calendar, onAdd, onEdit }: CalendarTabProps) => {
+const CalendarTab = ({ calendar, onAdd, onEdit, action }: CalendarTabProps) => {
   const { view, days, byDay, selected, select, loading } = calendar;
 
   return (
@@ -73,6 +76,7 @@ const CalendarTab = ({ calendar, onAdd, onEdit }: CalendarTabProps) => {
         onNext={calendar.next}
         onToday={calendar.today}
         fetching={calendar.fetching && !loading}
+        action={action}
       >
         <CategoryFilter
           counts={calendar.counts}

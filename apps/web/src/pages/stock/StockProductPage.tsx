@@ -2,7 +2,7 @@ import { Box, Button, Text, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useStockProduct } from '@/api/queries';
-import { Card, LoadState, StatusPill } from '@/components/common';
+import { Card, LoadState, PageCrumbs, StatusPill } from '@/components/common';
 import {
   ProductActions,
   ProductDocumentsPanel,
@@ -41,6 +41,20 @@ const StockProductPage = () => {
 
   return (
     <StockActionsProvider>
+      {/* In the dark top bar: «Stoku › Panel solar 550 W». */}
+      {product && (
+        <PageCrumbs
+          items={[
+            {
+              label: fromCustoms ? 'Stoku doganor' : 'Stoku',
+              to: fromCustoms
+                ? `${ROUTE_PATHS.STOCK}?stoku=doganor`
+                : `${ROUTE_PATHS.STOCK}?tab=products`,
+            },
+            { label: product.name },
+          ]}
+        />
+      )}
       <Button
         component={Link}
         to={

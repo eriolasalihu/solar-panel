@@ -25,8 +25,8 @@ const appDepth = () => {
  *
  * - `bar`: the top bar, quiet; from a tablet up it says «Kthehu», on a
  *   phone only ‹ (44×44).
- * - `navy`: on the navy band of a page with no top bar (a project, a
- *   Terreni project), from a tablet up only; phones have the top bar.
+ * - `navy`: in the dark top bar, from a tablet up only (phones have the
+ *   light bar).
  */
 export const BackButton = ({
   variant = 'bar',
